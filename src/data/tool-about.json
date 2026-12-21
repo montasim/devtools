@@ -2294,5 +2294,1293 @@
                 "privacy"
             ]
         ]
+    },
+    "zip-extractor": {
+        "title": "How to extract files from a ZIP",
+        "lead": "Open a ZIP, TAR, TAR.GZ or GZ archive, browse its folders and take out some or all of its files. The archive is read and unpacked in this browser; nothing is uploaded.",
+        "stages": [
+            [
+                "Drop the archive",
+                "Drop or choose a ZIP, TAR, TAR.GZ or GZ file up to 4 GB.",
+                "drop-files"
+            ],
+            [
+                "Browse its folders",
+                "Pick a folder on the left, or type part of a name in Filter files.",
+                "archive-open"
+            ],
+            [
+                "Tick what you need",
+                "Tick files and use Extract selected, or Extract all for everything.",
+                "pick-files"
+            ],
+            [
+                "Get the files",
+                "One file downloads as itself; several come as a ZIP or go into a folder.",
+                "extract"
+            ]
+        ],
+        "facts": [
+            [
+                "Formats",
+                "ZIP, TAR, TAR.GZ and GZ, recognised by their bytes. 7-Zip, RAR, BZIP2, XZ, Zstandard and Cabinet files are named, not opened.",
+                "archive"
+            ],
+            [
+                "Limits",
+                "Archives up to 4 GB with up to 50,000 entries. A GZ or TAR.GZ can unpack to at most 2 GB.",
+                "size"
+            ],
+            [
+                "Safe paths",
+                "Paths that try to leave the folder are cleaned, and names that differ only by letter case get a number.",
+                "folder"
+            ],
+            [
+                "Download",
+                "All files (.zip), Selected files, All files into a folder where the browser allows it, and the Entry list (.csv).",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Is my archive uploaded?",
+                "No. The archive is read and unpacked in this browser on this device, and the files you extract are made here too. Nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Can it open 7z or RAR files?",
+                "No. It opens ZIP, TAR, TAR.GZ and GZ. A 7-Zip, RAR, BZIP2, XZ, Zstandard or Cabinet file is recognised and named, but not opened. Convert it to ZIP with 7-Zip or your system’s archive tool first.",
+                "archive",
+                "formats"
+            ],
+            [
+                "Why are some files skipped?",
+                "Password-protected entries, links to other files and entries packed with a method other than Stored or Deflate can’t be unpacked in the browser. They’re skipped and the status line says why. There’s no place to type a password.",
+                "lock",
+                "password-lost"
+            ],
+            [
+                "How big an archive can it open?",
+                "Up to 4 GB and 50,000 entries. A GZ or TAR.GZ is unpacked in memory first, so it can unpack to at most 2 GB, which is about what a browser tab can hold.",
+                "size",
+                "big-file"
+            ],
+            [
+                "What do I get when I extract several files?",
+                "One file downloads as itself. Several come as one ZIP, stored without compression and named after the archive, with -selected added when you didn’t take everything. Their folders are kept inside it.",
+                "download",
+                "file-download"
+            ],
+            [
+                "Can I extract straight into a folder?",
+                "Where the browser allows it, Download → All files into a folder asks for a folder and writes the files there with their subfolders. Where it doesn’t, that option isn’t shown; use All files (.zip).",
+                "folder",
+                "folder-tree"
+            ],
+            [
+                "Does Save keep the archive?",
+                "No. Save keeps the entry list, not the archive, in your Library as a report of up to 2,000 lines. It reopens read-only; choose the archive again to extract from it.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "zip-creator": {
+        "title": "How to make a ZIP file",
+        "lead": "Put files or a whole folder into one ZIP archive, compressed or stored, with your own archive name. The ZIP is built in this browser; nothing is uploaded.",
+        "stages": [
+            [
+                "Add the files",
+                "Drop them, or use Choose files or Choose folder. Up to 50,000 files.",
+                "drop-files"
+            ],
+            [
+                "Choose how to pack",
+                "Set the Archive name, and turn off Compress files for photos and videos.",
+                "pack"
+            ],
+            [
+                "Check the list",
+                "Each file shows its Size, its size In the ZIP and what it Saved.",
+                "size-bars"
+            ],
+            [
+                "Download",
+                "The ZIP archive (.zip), the Report (.txt) or the File list (.csv).",
+                "file-download"
+            ]
+        ],
+        "facts": [
+            [
+                "Limits",
+                "Up to 50,000 files and 2 GB in all, the largest ZIP the browser builds here.",
+                "size"
+            ],
+            [
+                "Compression",
+                "Deflate for each file, or stored as is when compressing wouldn’t make it smaller. Turn Compress files off to store everything.",
+                "archive"
+            ],
+            [
+                "Folders",
+                "A dropped folder keeps its paths inside the ZIP. Files chosen one by one go at the top.",
+                "folder"
+            ],
+            [
+                "Privacy",
+                "The ZIP is built in this browser from the files you chose. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Are my files uploaded?",
+                "No. The files are read and packed in this browser on this device, and the ZIP is downloaded from there. Nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Why did my ZIP barely get smaller?",
+                "Photos, videos, music and other archives are already compressed. Files that wouldn’t get smaller are stored as is, and the status line counts them. Turn off Compress files to skip trying.",
+                "chart",
+                "size-bars"
+            ],
+            [
+                "How much can I put in one ZIP?",
+                "Up to 50,000 files and 2 GB in all. Above 2 GB the page asks you to choose fewer files. The files are held in memory while the ZIP is made.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Are folders kept inside the ZIP?",
+                "Yes. Drop a folder or use Choose folder and every file keeps its path, starting with the folder’s name. Files chosen one by one go at the top of the ZIP. Empty folders aren’t added.",
+                "folder",
+                "folder-tree"
+            ],
+            [
+                "What can I call the archive?",
+                "Anything up to 200 characters in Archive name. .zip is added once, and characters file names can’t have, such as / : * ?, become -. An empty name gives archive.zip.",
+                "rename",
+                "rename"
+            ],
+            [
+                "Does the ZIP keep file dates?",
+                "Yes. Each file is stored with its last-modified date. Details shows the Method (Deflate or Stored) and how the content shrank.",
+                "time",
+                "inspect"
+            ],
+            [
+                "Does Save keep my files?",
+                "No. Save keeps the settings and the report, the file list with sizes, in your Library. It reopens read-only; choose the files again to make the ZIP again.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "file-size-analyzer": {
+        "title": "How to find what takes up space in a folder",
+        "lead": "Choose a folder or files to see them ranked from largest to smallest, with each one’s share of the total and totals by type and folder. Sizes are read in this browser; nothing is uploaded.",
+        "stages": [
+            [
+                "Drop a folder",
+                "Drop a folder or files, or use Choose folder. Up to 50,000 files.",
+                "drop-files"
+            ],
+            [
+                "Biggest first",
+                "Files are listed largest first, each with its Share of the total.",
+                "size-bars"
+            ],
+            [
+                "By type and folder",
+                "Details totals each type and lists the largest folders.",
+                "folder-tree"
+            ],
+            [
+                "Download",
+                "The Report (.txt) or the File list (.csv).",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Columns",
+                "Name, Size, Share, Type and Folder for every file, largest first.",
+                "list"
+            ],
+            [
+                "By type",
+                "Images, Videos, Audio, Documents, Archives, Code, Fonts, Programs, Other and No extension, by extension.",
+                "chart"
+            ],
+            [
+                "Largest folders",
+                "Up to eight folders one level in, largest first, with everything inside them counted.",
+                "folder"
+            ],
+            [
+                "Limits",
+                "Up to 50,000 files at a time. Names, paths and sizes are used; contents aren’t read.",
+                "size"
+            ]
+        ],
+        "faq": [
+            [
+                "Is anything uploaded?",
+                "No. Only the names, paths and sizes the browser gives for the files you choose are used, on this device. File contents aren’t read and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "How is a file’s type decided?",
+                "By its extension only: .jpg is Images, .mp4 Videos, .pdf Documents, .py Code, and so on. Unknown extensions are Other, and files without one are No extension. A renamed file counts by its new extension.",
+                "type",
+                "wrong-extension"
+            ],
+            [
+                "What are Largest folders?",
+                "The folders one level inside what you chose, up to eight, largest first, each with its size and share of the total. Everything in their subfolders counts toward them. It isn’t shown when there are no subfolders.",
+                "folder",
+                "folder-tree"
+            ],
+            [
+                "How many files can it measure?",
+                "Up to 50,000 at a time; choose a smaller folder if you have more. The table shows 2,000 rows at once; filter or download the list for the rest.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Can I find one file in the results?",
+                "Type part of a name, a type or a folder in Filter results. Rows that match stay; if none do, the page says so.",
+                "search",
+                "filter"
+            ],
+            [
+                "Does it delete or move anything?",
+                "No. It only reads names and sizes and reports them. Delete or move files yourself in your file manager.",
+                "help",
+                "report"
+            ],
+            [
+                "Does Save keep my files?",
+                "No. Save keeps the file list and totals, not the files, in your Library as a report of up to 2,000 lines. It reopens read-only; choose the folder again to measure it again.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "batch-rename": {
+        "title": "How to rename many files at once",
+        "lead": "Rename files with a pattern, find and replace, letter case and numbering, then download renamed copies as a ZIP. Your original files aren’t changed, and nothing is uploaded.",
+        "stages": [
+            [
+                "Drop the files",
+                "Drop the files or a folder, or use Choose files or Choose folder.",
+                "drop-files"
+            ],
+            [
+                "Write a pattern",
+                "Build the Filename pattern from {name}, {n}, {date}, {folder} and {dotext}.",
+                "rename"
+            ],
+            [
+                "Check each row",
+                "Each row shows Current name, New name and Ready, Unchanged or what to fix.",
+                "inspect"
+            ],
+            [
+                "Download the copies",
+                "Renamed copies (.zip) keeps the folders; or the Rename list (.csv).",
+                "pack"
+            ]
+        ],
+        "facts": [
+            [
+                "Pattern parts",
+                "{name}, {ext}, {dotext}, {n}, {date}, {folder} and {original}. The default is {name}{dotext}.",
+                "rename"
+            ],
+            [
+                "Numbers",
+                "{n} counts from Start number (1) and is padded to Number width (2): 01, 02, 03.",
+                "list"
+            ],
+            [
+                "Letter case",
+                "Keep, Lowercase, Uppercase, Title case, kebab-case or snake_case, for the name before the extension.",
+                "type"
+            ],
+            [
+                "Originals",
+                "Your files aren’t renamed in place. You get renamed copies in a ZIP, in their folders.",
+                "file"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it rename my files in place?",
+                "No. Your originals stay as they are. You download renamed copies in renamed-files.zip, each in its folder, and use those instead.",
+                "download",
+                "file-download"
+            ],
+            [
+                "What do {n}, {date} and {folder} give?",
+                "{n} counts from Start number, padded with zeros to Number width: with the defaults, 01, 02, 03. {date} is the file’s last-modified date as YYYY-MM-DD. {folder} is the name of the folder it’s in.",
+                "list",
+                "rename"
+            ],
+            [
+                "How does Find in name work?",
+                "Each match in the name, not the extension, is replaced with Replace with, ignoring letter case; {name} gives the result. Turn on Find as a regular expression for patterns such as \\d+. An invalid one shows an error.",
+                "search",
+                "filter"
+            ],
+            [
+                "Why can’t I download the copies?",
+                "Every row must be Ready or Unchanged, and at least one name must change. Status flags two files given the same name (letter case ignored), empty names, characters like : or ?, a trailing dot or space and names such as CON.",
+                "warning",
+                "duplicates"
+            ],
+            [
+                "Is the extension changed?",
+                "Only if your pattern changes it. {dotext} adds the original extension with its dot, {ext} without it. Letter case and Find in name change only the name before it.",
+                "type",
+                "wrong-extension"
+            ],
+            [
+                "Are my files uploaded?",
+                "No. The new names are worked out and the ZIP of copies is made in this browser on this device. Nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Does Save keep my files?",
+                "No. Save keeps your pattern, settings and the rename list in your Library, not the files. It reopens read-only; choose the files again to rename them.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "duplicate-file-finder": {
+        "title": "How to find duplicate files",
+        "lead": "Find files with exactly the same content, whatever their names, in a folder or a set of files. Sizes are compared first, then SHA-256 digests, all in this browser.",
+        "stages": [
+            [
+                "Drop a folder",
+                "Drop a folder or files, or use Choose folder. Up to 50,000 files.",
+                "drop-files"
+            ],
+            [
+                "Contents compared",
+                "Files of the same size are read and given a SHA-256 digest.",
+                "hash"
+            ],
+            [
+                "See the groups",
+                "Copies are grouped A, B, C…, the most space to free first.",
+                "duplicates"
+            ],
+            [
+                "Download",
+                "The Report (.txt) or the Duplicate list (.csv).",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Method",
+                "Same size, then the same SHA-256 digest of the whole file. Names and dates don’t matter.",
+                "hash"
+            ],
+            [
+                "Keep",
+                "In each group, the file with the shortest path is suggested under Keep.",
+                "duplicate"
+            ],
+            [
+                "Space",
+                "The status line shows how much space removing the extra copies would free.",
+                "size"
+            ],
+            [
+                "Limits",
+                "Up to 50,000 files, and up to 20 GB of same-size files to read at once.",
+                "warning"
+            ]
+        ],
+        "faq": [
+            [
+                "Are my files uploaded?",
+                "No. Files are read and hashed in this browser on this device. Nothing is sent to a server, and nothing is deleted or moved.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Do the names have to match?",
+                "No. Only contents count: files with different names and dates are duplicates when their sizes and SHA-256 digests match. Two files with the same name but different contents are not.",
+                "compare",
+                "match"
+            ],
+            [
+                "Which copy should I keep?",
+                "Details suggests the file with the shortest path under Keep for each group. It’s only a suggestion: the tool deletes nothing, so remove the other copies yourself.",
+                "duplicate",
+                "duplicates"
+            ],
+            [
+                "Why are empty files left out?",
+                "Files of 0 bytes all have the same content, so they aren’t compared. Details counts them under Not compared.",
+                "file",
+                "inspect"
+            ],
+            [
+                "How much can it compare?",
+                "Up to 50,000 files. Only files that share a size with another file are read; if those add up to more than 20 GB, choose one folder at a time.",
+                "size",
+                "big-file"
+            ],
+            [
+                "What does “can be freed” mean?",
+                "It adds up the size of every copy beyond the first in each group: the space you’d get back by keeping one file per group. Groups that free the most come first.",
+                "chart",
+                "size-bars"
+            ],
+            [
+                "Does Save keep the files?",
+                "No. Save keeps the groups, sizes and digests, not the files, in your Library as a report of up to 2,000 lines. It reopens read-only; choose the folder again to check it again.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "folder-overview": {
+        "title": "How to get an overview of a folder",
+        "lead": "See how many files and folders a folder holds, their sizes, the newest and oldest files, and odd ones out. Only names, sizes and dates are read, in this browser.",
+        "stages": [
+            [
+                "Drop a folder",
+                "Drop a folder, or use Choose folder. Up to 50,000 files.",
+                "drop-files"
+            ],
+            [
+                "See each folder",
+                "Each folder with files of its own shows Files, Size and Newest.",
+                "folder-tree"
+            ],
+            [
+                "Read the Details",
+                "Totals, Average file, Largest, Newest, Oldest and Deepest.",
+                "inspect"
+            ],
+            [
+                "Download",
+                "The Report (.txt) or the Folder list (.csv).",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Overview",
+                "Files, Folders, Total size, Average file, Largest, Newest, Oldest and the Deepest path.",
+                "folder"
+            ],
+            [
+                "Odd files",
+                "Worth a look counts empty files, hidden files and paths over 260 characters, when there are any.",
+                "warning"
+            ],
+            [
+                "By type",
+                "The ten extensions that take the most space, with their counts and sizes.",
+                "type"
+            ],
+            [
+                "Depth",
+                "The status line names the folder with the most files and how many levels deep it goes.",
+                "list"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it read my files’ contents?",
+                "No. It uses only the names, paths, sizes and last-modified dates the browser gives for the files you choose. Nothing is opened or uploaded.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "What counts as a hidden file?",
+                "Any file whose name, or a folder in its path, starts with a dot, such as .git or .DS_Store. They’re counted like any other file and listed under Worth a look.",
+                "file",
+                "filter"
+            ],
+            [
+                "Why flag paths over 260 characters?",
+                "Many Windows programs stop at 260 characters, so copying or unzipping those files there can fail. Worth a look counts them.",
+                "warning",
+                "nested"
+            ],
+            [
+                "Why is a folder missing from the list?",
+                "The list shows folders that hold files of their own, with (top) for files directly in what you chose. A folder holding only other folders isn’t a row, and empty folders aren’t counted.",
+                "folder",
+                "folder-tree"
+            ],
+            [
+                "Where do the dates come from?",
+                "From each file’s last-modified date. Newest in the list is the latest change among a folder’s own files; Newest and Oldest in Details cover the whole folder.",
+                "time",
+                "inspect"
+            ],
+            [
+                "How many files can it read?",
+                "Up to 50,000 at a time. For a bigger folder, choose its subfolders one by one.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Does Save keep the folder?",
+                "No. Save keeps the overview and folder list, not the files, in your Library as a report of up to 2,000 lines. It reopens read-only; choose the folder again for a fresh overview.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "archive-browser": {
+        "title": "How to see what’s inside an archive",
+        "lead": "List every entry in a ZIP, TAR, TAR.GZ or GZ archive with its size, compressed size and ratio, without extracting anything. The archive is read in this browser.",
+        "stages": [
+            [
+                "Drop an archive",
+                "Drop or choose a ZIP, TAR, TAR.GZ or GZ file up to 4 GB.",
+                "drop-files"
+            ],
+            [
+                "See every entry",
+                "Path, Bytes, Compressed bytes and Ratio for each file.",
+                "archive-open"
+            ],
+            [
+                "Read the Details",
+                "Format, Files, Folders, Unpacked, Method, Encrypted and Comment.",
+                "inspect"
+            ],
+            [
+                "Download",
+                "The Entry list (.tsv), the Entry list (.csv) or the Report (.txt).",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Formats",
+                "ZIP, TAR, TAR.GZ and GZ, recognised by their bytes, not by the extension.",
+                "archive"
+            ],
+            [
+                "Ratio",
+                "Compressed bytes as a share of Bytes. Only ZIP lists it per file; other formats show —.",
+                "chart"
+            ],
+            [
+                "Limits",
+                "Archives up to 4 GB with up to 50,000 entries. A GZ or TAR.GZ can unpack to at most 2 GB.",
+                "size"
+            ],
+            [
+                "Nothing extracted",
+                "Files aren’t taken out or saved. To extract them, use ZIP Extractor.",
+                "file"
+            ]
+        ],
+        "faq": [
+            [
+                "Is the archive uploaded?",
+                "No. It’s read in this browser on this device. Nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Can it open 7z or RAR files?",
+                "No. It opens ZIP, TAR, TAR.GZ and GZ. A 7-Zip, RAR, BZIP2, XZ, Zstandard or Cabinet file is recognised and named, but not opened.",
+                "archive",
+                "formats"
+            ],
+            [
+                "What does the Ratio mean?",
+                "Compressed bytes divided by Bytes: 25% means the entry takes a quarter of its size in the archive. Files stored without compression show 100%. Only ZIP lists a compressed size per file; TAR, TAR.GZ and GZ entries show —.",
+                "chart",
+                "size-bars"
+            ],
+            [
+                "Why does Encrypted count some files?",
+                "Those entries are password-protected. The list still shows their names and sizes, and the status line counts files that can’t be extracted here. There’s no place to type a password.",
+                "lock",
+                "password-lost"
+            ],
+            [
+                "Why does it say the ZIP is cut off?",
+                "The file starts like a ZIP, but the list of files at its end is missing, which happens when a download or copy stops early. Get the file again.",
+                "warning",
+                "magic-bytes"
+            ],
+            [
+                "Does the file name matter?",
+                "No. The format is read from the bytes, so a .tgz opens as TAR.GZ and a ZIP with another extension still opens as ZIP. Format in Details shows what was found.",
+                "type",
+                "wrong-extension"
+            ],
+            [
+                "Does Save keep the archive?",
+                "No. Save keeps the entry list, not the archive, in your Library as a report of up to 2,000 lines. It reopens read-only; choose the archive again to browse it.",
+                "file",
+                "save-files"
+            ]
+        ]
+    },
+    "file-inspector": {
+        "title": "How to inspect a file",
+        "lead": "Look inside a file without opening it: its real type from its bytes, its signature, how random its contents are, and facts for documents, programs, PDFs and archives. The file is read in this browser.",
+        "stages": [
+            [
+                "Add a file",
+                "Drop any file or choose one, up to 10 GB.",
+                "drop-files"
+            ],
+            [
+                "Read its type",
+                "The real type comes from its first bytes, with its signature and a randomness score.",
+                "magic-bytes"
+            ],
+            [
+                "Check the details",
+                "PDFs, programs, images, archives and Office files get their own facts.",
+                "inspect"
+            ],
+            [
+                "Download the report",
+                "Save the report as text or JSON.",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Any file up to 10 GB. An empty file is turned away, as there is nothing to inspect.",
+                "size"
+            ],
+            [
+                "Randomness",
+                "From 0 to 8 bits per byte, over the first 1 MB. High values usually mean compressed or encrypted contents.",
+                "chart"
+            ],
+            [
+                "Documents",
+                "Office and OpenDocument files show title, author, dates, macros and embedded objects. PDFs show version and encryption.",
+                "file"
+            ],
+            [
+                "Privacy",
+                "The file is read on this device. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Is my file uploaded?",
+                "No. The file is read in this browser on this device, and nothing is sent to a server. The status bar says Read on this device.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "What does Worth knowing list?",
+                "Things to check before opening the file: macros, JavaScript in a PDF, embedded objects, programs or scripts inside an archive, password-protected parts, names and dates in its properties, and an extension that does not fit.",
+                "warning",
+                "inspect"
+            ],
+            [
+                "What does the randomness score mean?",
+                "It shows how evenly the bytes are spread, from 0 to 8 bits per byte, over the first 1 MB. Close to 8 usually means compressed or encrypted contents. A file of unknown type above 7.9 gets a warning.",
+                "chart",
+                "hex-grid"
+            ],
+            [
+                "Why does it say the extension doesn’t fit?",
+                "The type is read from the bytes, not the name. A file named .jpg that holds PNG bytes was renamed, or is pretending to be something else. Usual extension shows the name it should have.",
+                "type",
+                "wrong-extension"
+            ],
+            [
+                "How big a file can I inspect?",
+                "Up to 10 GB. The signature and randomness come from the first 1 MB. Text files up to 50 MB are read whole for line counts, and PDFs up to 64 MB for pages, JavaScript, forms and attached files.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Can it spot a ZIP bomb?",
+                "It warns when a ZIP-based file would unpack to more than 100 times its size and over 1 GB in all. Only the list of parts is read, so nothing is unpacked.",
+                "archive",
+                "archive-open"
+            ],
+            [
+                "Does Save keep my file?",
+                "No. Save keeps the report text in My library, not the file. It reopens read-only; choose the file again to run the tool.",
+                "help",
+                "save-files"
+            ]
+        ]
+    },
+    "file-type-detector": {
+        "title": "How to find a file’s real type",
+        "lead": "Tell what a file really is from its bytes, not its name, and whether its extension matches. The file is read in this browser.",
+        "stages": [
+            [
+                "Add a file",
+                "Drop any file or choose one, up to 10 GB.",
+                "drop-files"
+            ],
+            [
+                "Read the first bytes",
+                "Its type comes from its signature, such as 89 50 4E 47 for a PNG image.",
+                "magic-bytes"
+            ],
+            [
+                "Check the extension",
+                "The status says whether the extension fits the contents.",
+                "inspect"
+            ],
+            [
+                "Download the report",
+                "Save the report as text or JSON.",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Any file up to 10 GB. Only the start of the file is read to find its type.",
+                "size"
+            ],
+            [
+                "Detected from",
+                "Its first bytes, the files inside a ZIP (Word, Excel, PowerPoint, EPUB, OpenDocument), or its text when there is no signature.",
+                "type"
+            ],
+            [
+                "Report",
+                "Type, MIME, usual extension, how it was detected, the extension it has, and its first 16 bytes in hex.",
+                "list"
+            ],
+            [
+                "Privacy",
+                "The file is read on this device. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why does it ignore the file name?",
+                "Anyone can rename a file. The type comes from the file’s signature, so a PNG renamed to .jpg still shows as a PNG image, with a warning that the extension doesn’t fit.",
+                "type",
+                "wrong-extension"
+            ],
+            [
+                "What does a mismatch mean?",
+                "The file was renamed, saved with the wrong extension, or is pretending to be something else. The status names the real type and its usual extension, so you know what to rename it to.",
+                "warning",
+                "magic-bytes"
+            ],
+            [
+                "Why is a .docx shown as a Word document, not a ZIP?",
+                "Word, Excel, PowerPoint, EPUB and OpenDocument files are ZIP archives inside. The tool reads the list of files in the ZIP to name the real format, and Detected from says The files inside it.",
+                "archive",
+                "nested"
+            ],
+            [
+                "What if no type matches?",
+                "The status says No known file type matches its bytes. The file may be in a rare format, or encrypted or damaged. File inspector shows how random its bytes are.",
+                "help",
+                "hex-grid"
+            ],
+            [
+                "Is my file uploaded?",
+                "No. The file is read in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "How big a file can I check?",
+                "Up to 10 GB. Only the start of the file is read, plus the file list for ZIP-based files, so large files are quick.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Does Save keep my file?",
+                "No. Save keeps the report text in My library, not the file. It reopens read-only; choose the file again to run the tool.",
+                "help",
+                "save-files"
+            ]
+        ]
+    },
+    "file-compare": {
+        "title": "How to compare two files byte by byte",
+        "lead": "Compare two files byte by byte and see every range where they differ, with the offset and the bytes on both sides. Both files are read in this browser.",
+        "stages": [
+            [
+                "Add two files",
+                "Drop both files, or choose one and then the second.",
+                "drop-files"
+            ],
+            [
+                "Compare",
+                "They are read in parts and compared byte by byte on this device.",
+                "compare"
+            ],
+            [
+                "Read the ranges",
+                "Each range shows its offset, its length and up to 16 bytes from each side.",
+                "hex-grid"
+            ],
+            [
+                "Download the report",
+                "Save the report as text or JSON.",
+                "report"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Two files up to 10 GB each.",
+                "size"
+            ],
+            [
+                "Ranges",
+                "Up to 500 differing ranges are counted and the first 200 are listed. Different bytes counts every one.",
+                "list"
+            ],
+            [
+                "Sizes",
+                "Bytes past the end of the shorter file count as different, and the status says how much the sizes differ by.",
+                "compare"
+            ],
+            [
+                "Privacy",
+                "Both files are read on this device. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "How do I know the files are identical?",
+                "The pane says Identical and the status shows the size of each. Every byte was compared, so the two files are the same, byte for byte.",
+                "compare",
+                "match"
+            ],
+            [
+                "What do − and + mean?",
+                "− is the first file and + is the second. Each range lists the bytes of both at the same offset; (file ends) means one file is shorter there.",
+                "help",
+                "offset"
+            ],
+            [
+                "Why aren’t all the ranges listed?",
+                "Up to 500 ranges are counted and the first 200 are listed, with a line saying how many more there are. Different bytes in Details always counts every byte that differs.",
+                "list",
+                "report"
+            ],
+            [
+                "Can I compare files of different sizes?",
+                "Yes. The extra bytes at the end of the longer file count as a differing range, and the status says Sizes differ by and the number of bytes.",
+                "size",
+                "size-bars"
+            ],
+            [
+                "How big can the files be?",
+                "Up to 10 GB each. Both are read in 4 MB parts, so the whole files are never loaded into memory at once.",
+                "size",
+                "memory"
+            ],
+            [
+                "Is anything uploaded?",
+                "No. Both files are read in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "I added one file. What now?",
+                "The page asks for a second file: drop it or use Choose file. When you add more, the last two files are the ones compared.",
+                "file",
+                "pick-files"
+            ]
+        ]
+    },
+    "hex-viewer": {
+        "title": "How to view a file’s bytes in hex",
+        "lead": "See any file’s bytes as hex and text, jump to an offset, find bytes or text, and read the values at a position. The file is read in this browser, a page at a time.",
+        "stages": [
+            [
+                "Add a file",
+                "Drop any file or choose one, up to 10 GB.",
+                "drop-files"
+            ],
+            [
+                "Find or jump",
+                "Search in Hex or Text, or type an offset like 0x0400 in Go to.",
+                "hex-grid"
+            ],
+            [
+                "Read the values",
+                "Position reads the bytes at the cursor as numbers, dates and text.",
+                "inspect"
+            ],
+            [
+                "Download this page",
+                "Save this page as a hex dump (.txt) or as raw bytes (.bin).",
+                "file-download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Any file up to 10 GB, read 4,096 bytes at a time, so large files open quickly.",
+                "size"
+            ],
+            [
+                "Width",
+                "8, 16 or 32 bytes per row, shown as Hex with text alongside, or as Text.",
+                "bytes"
+            ],
+            [
+                "Values",
+                "Binary, Int8 to Int64, Uint64, Float32, Float64, Unix time and UTF-8, in Little-endian or Big-endian.",
+                "list"
+            ],
+            [
+                "Privacy",
+                "The file is read on this device. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "How do I search for bytes?",
+                "Pick Hex and type whole bytes, like 7F 45 4C 46, or pick Text to find words. The first hit at or after the offset is highlighted; Next and Previous move between hits.",
+                "search",
+                "filter"
+            ],
+            [
+                "What can I type in Go to?",
+                "A hex offset with 0x, like 0x0400, or a decimal number, like 1024. An offset past the end of the file shows a warning and the last byte instead.",
+                "bytes",
+                "offset"
+            ],
+            [
+                "What does Byte order change?",
+                "How the bytes at the cursor are read as numbers. Little-endian puts the lowest byte first, Big-endian the highest. It changes Int16 to Float64 and Unix time.",
+                "bytes",
+                "hex-grid"
+            ],
+            [
+                "Can it open very large files?",
+                "Yes, up to 10 GB. Only the 4,096 bytes on screen are read, and searches go through the file in 4 MB parts, so the whole file is never loaded at once.",
+                "size",
+                "memory"
+            ],
+            [
+                "Can I edit the bytes?",
+                "No. The hex viewer only reads. To keep a part, download this page as a hex dump or as raw bytes.",
+                "help",
+                "report"
+            ],
+            [
+                "Is my file uploaded?",
+                "No. The file is read in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "Does Save keep my file?",
+                "No. Save keeps the hex dump of the page you are on in My library, not the file. It reopens read-only; choose the file again to run the tool.",
+                "help",
+                "save-files"
+            ]
+        ]
+    },
+    "file-checksum": {
+        "title": "How to check a file’s checksum",
+        "lead": "Work out a file’s SHA-256, SHA-384, SHA-512, SHA-1 or MD5 digest and check it against the one you were given. The file is hashed in this browser, in parts.",
+        "stages": [
+            [
+                "Add a file",
+                "Drop the file to check, up to 10 GB.",
+                "drop-files"
+            ],
+            [
+                "Pick the Algorithm",
+                "SHA-256, SHA-384, SHA-512, SHA-1 or MD5. SHA-256 is the default.",
+                "hash"
+            ],
+            [
+                "Paste the expected digest",
+                "Paste it from the download page; the status says whether it matches.",
+                "compare"
+            ],
+            [
+                "Download",
+                "Save a checksum file like name.sha256, or the report.",
+                "file-download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Any file up to 10 GB, hashed in 4 MB parts on this device.",
+                "size"
+            ],
+            [
+                "Algorithms",
+                "SHA-256, SHA-384, SHA-512, SHA-1 and MD5.",
+                "hash"
+            ],
+            [
+                "Expected digest",
+                "Hex digits, a whole sha256sum line, or a base64 value with or without a sha256- prefix.",
+                "compare"
+            ],
+            [
+                "Privacy",
+                "The file is read on this device. Nothing is uploaded.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Where do I find the expected digest?",
+                "On the download page, or in a .sha256 or similar file next to the download. Paste the digest, the whole line with the file name, or a base64 integrity value.",
+                "help",
+                "copy"
+            ],
+            [
+                "How do I know the file is intact?",
+                "When the digests are equal, the status says Matches the expected digest: the file is intact. Any change to the file, even one byte, gives a different digest.",
+                "hash",
+                "match"
+            ],
+            [
+                "It doesn’t match. What now?",
+                "If the expected digest has a different length, the status names the algorithm it fits, such as SHA-512: pick that one. If the algorithm is right, the file differs from the published one, so download it again.",
+                "warning",
+                "compare"
+            ],
+            [
+                "Which algorithm should I use?",
+                "The one the download page names. SHA-256 is the default and the most common. MD5 and SHA-1 still catch accidental damage, but they are no longer safe against deliberate tampering.",
+                "hash",
+                "hash"
+            ],
+            [
+                "How big can the file be?",
+                "Up to 10 GB. It is read in 4 MB parts, so the whole file is never loaded into memory at once.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Is my file uploaded?",
+                "No. The file is read in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "What is in the checksum file?",
+                "One line with the digest and the file name, as sha256sum writes it. It is named after the file with the algorithm as the extension, like setup.exe.sha256.",
+                "download",
+                "report"
+            ]
+        ]
+    },
+    "encrypt-file": {
+        "title": "How to encrypt a file with a password",
+        "lead": "Lock a file with a password using AES-256 on this device. Only someone with the password can open it again.",
+        "stages": [
+            [
+                "Add a file",
+                "Drop the file to encrypt, up to 1 GB.",
+                "drop-files"
+            ],
+            [
+                "Set the password",
+                "Type a Password and pick the Format: AES-256-GCM or OpenSSL (AES-256-CBC).",
+                "encrypt"
+            ],
+            [
+                "Check the result",
+                "The pane shows the .enc name, its size, the Format and the PBKDF2 rounds.",
+                "inspect"
+            ],
+            [
+                "Download",
+                "Save the .enc file. Keep the password: without it the file can’t be opened.",
+                "file-download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Files up to 1 GB. Empty files are turned away.",
+                "size"
+            ],
+            [
+                "AES-256-GCM",
+                "The key comes from PBKDF2-SHA-256 with 600,000 rounds and a random 16-byte salt. Any change to the file is caught when it is opened.",
+                "lock"
+            ],
+            [
+                "OpenSSL",
+                "AES-256-CBC with PBKDF2-SHA-256 and 10,000 rounds, in the Salted__ format that openssl enc -d -aes-256-cbc -pbkdf2 opens.",
+                "key"
+            ],
+            [
+                "Privacy",
+                "The file and the password stay on this device. Save never keeps either, and Share is off.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "What if I forget the password?",
+                "The file can’t be opened. The password isn’t stored anywhere and there is no recovery, so keep it somewhere safe.",
+                "key",
+                "password-lost"
+            ],
+            [
+                "Which Format should I pick?",
+                "AES-256-GCM for files you will open here with Decrypt file. OpenSSL (AES-256-CBC) if someone will open it with the openssl command; the pane shows the exact command.",
+                "help",
+                "decrypt"
+            ],
+            [
+                "Is the file or password uploaded?",
+                "No. Both stay in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "What is inside the .enc file?",
+                "For AES-256-GCM: a 3-byte header, the 16-byte salt, the 12-byte IV, then the encrypted data and its 16-byte tag. For OpenSSL: Salted__, an 8-byte salt, then the encrypted data.",
+                "bytes",
+                "hex-grid"
+            ],
+            [
+                "Why is the .enc file bigger?",
+                "It gains 47 bytes with AES-256-GCM: the header, salt, IV and tag. With OpenSSL it gains 17 to 32 bytes: the salt header and padding.",
+                "size",
+                "size-bars"
+            ],
+            [
+                "How big a file can I encrypt?",
+                "Up to 1 GB. The whole file is read into memory to encrypt it, so large files need a device with enough free memory.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Can I save or share the result?",
+                "Share is off here, as results with secrets are never shared, and Save never keeps the file or the password. Download the .enc file to keep it.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "decrypt-file": {
+        "title": "How to decrypt a file",
+        "lead": "Open a file locked with Encrypt file, Encrypt text or OpenSSL (enc -aes-256-cbc -pbkdf2) using its password. The file is decrypted in this browser.",
+        "stages": [
+            [
+                "Add the file",
+                "Drop a file from Encrypt file, Encrypt text or OpenSSL, up to 1 GB.",
+                "drop-files"
+            ],
+            [
+                "Type the Password",
+                "The one it was encrypted with. It stays on this device.",
+                "decrypt"
+            ],
+            [
+                "Check the result",
+                "The pane shows the new file’s name, size, detected type and format.",
+                "inspect"
+            ],
+            [
+                "Download",
+                "Save the decrypted file, named after the original.",
+                "file-download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size limit",
+                "Files up to 1 GB. Encrypted text saved as a base64 file is read too, under 64 MB.",
+                "size"
+            ],
+            [
+                "Formats",
+                "AES-256-GCM, CBC and CTR from Encrypt file and Encrypt text, and OpenSSL’s Salted__ format.",
+                "lock"
+            ],
+            [
+                "File name",
+                "A .enc, .aes, .encrypted or .locked ending is removed. Other files are named decrypted- plus the name.",
+                "rename"
+            ],
+            [
+                "Privacy",
+                "The file and the password stay on this device. Save never keeps either, and Share is off.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why does it say wrong password or damaged file?",
+                "A wrong password and a changed file give the same error, on purpose. Check capitals and spaces. If the password is right, the file was changed after it was encrypted.",
+                "warning",
+                "password-lost"
+            ],
+            [
+                "Which files can it open?",
+                "Files from Encrypt file, text from Encrypt text saved as a file, and files made with openssl enc -aes-256-cbc -pbkdf2. Other encrypted files, such as password-protected ZIPs, can’t be opened here.",
+                "file",
+                "encrypt"
+            ],
+            [
+                "How is the decrypted file named?",
+                "A .enc, .aes, .encrypted or .locked ending is removed, and the detected type’s extension is added if none is left. Other files are named decrypted- plus the name, with the detected extension or .bin.",
+                "rename",
+                "rename"
+            ],
+            [
+                "Can I use a key instead of a password?",
+                "Yes, if the text was encrypted with a key in Encrypt text: type the 16, 24 or 32-byte key as hex or base64 in Password. The pane then says with a raw key.",
+                "key",
+                "copy"
+            ],
+            [
+                "Is the file or password uploaded?",
+                "No. Both stay in this browser on this device, and nothing is sent to a server.",
+                "privacy",
+                "privacy-files"
+            ],
+            [
+                "How big a file can I decrypt?",
+                "Up to 1 GB. The whole file is read into memory to decrypt it, so large files need a device with enough free memory.",
+                "size",
+                "big-file"
+            ],
+            [
+                "Can I save or share the decrypted file?",
+                "Share is off here, as results with secrets are never shared, and Save never keeps the file or the password. Download the decrypted file to keep it.",
+                "lock",
+                "save-files"
+            ]
+        ]
     }
 }

@@ -53,7 +53,7 @@ const GROUPS: [string, string, string[]][] = [
 function describe(field: SettingField): AboutSetting {
     const first = valueText(field.i);
     const base = {
-        label: field.l,
+        label: field.l.replace(/<(.+?)>/, 'each $1'),
         choices: [],
         first,
         when: (field.when ?? '').replace(/\s*\(.*\)$/, ''),
@@ -71,12 +71,22 @@ function describe(field: SettingField): AboutSetting {
             detail: `${field.min ?? 0}–${field.max ?? ''}${unit}, starts at ${first}${unit}`,
         };
     }
-    if (field.k === 'file') return { ...base, kind: 'text', detail: `Any image, ${field.u ?? ''}` };
-    return {
-        ...base,
-        kind: 'text',
-        detail: field.max ? `Up to ${field.max} characters` : 'Your own text',
-    };
+    if (field.k === 'file') {
+        const limit = field.u ?? '';
+        const detail =
+            field.key === 'photo'
+                ? `Any image, ${limit}`
+                : limit.charAt(0).toUpperCase() + limit.slice(1);
+        return { ...base, kind: 'text', detail };
+    }
+    if (field.k === 'password') return { ...base, kind: 'text', detail: 'Never saved or shared' };
+    if (field.k === 'list') return { ...base, kind: 'text', detail: 'Tick the ones you want' };
+    const detail = field.max
+        ? `Up to ${field.max} characters`
+        : first
+          ? `Starts as ${first}`
+          : 'Your own text';
+    return { ...base, kind: 'text', detail };
 }
 
 export function aboutSettingsFor(toolId: string): AboutSettingGroup[] {
