@@ -397,8 +397,12 @@ function ToolRail({
     );
 }
 
-const canvasVariants = cva('relative flex min-h-0 flex-1 bg-canvas [scrollbar-width:none]', {
+const canvasVariants = cva('relative flex min-h-0 flex-1 [scrollbar-width:none]', {
     variants: {
+        surface: {
+            canvas: 'bg-canvas',
+            card: 'bg-card',
+        },
         align: {
             center: 'items-center justify-center overflow-hidden p-5',
             top: 'items-start overflow-auto p-5',
@@ -410,11 +414,17 @@ const canvasVariants = cva('relative flex min-h-0 flex-1 bg-canvas [scrollbar-wi
         gap: { md: 'gap-4', lg: 'gap-[18px]' },
         pad: { lg: 'p-5' },
     },
-    defaultVariants: { align: 'center' },
+    defaultVariants: { align: 'center', surface: 'canvas' },
 });
 
-function Canvas({ align, gap, pad, children }: VariantProps<typeof canvasVariants> & Children) {
-    return <div className={cn(canvasVariants({ align, gap, pad }))}>{children}</div>;
+function Canvas({
+    align,
+    gap,
+    pad,
+    surface,
+    children,
+}: VariantProps<typeof canvasVariants> & Children) {
+    return <div className={cn(canvasVariants({ align, gap, pad, surface }))}>{children}</div>;
 }
 
 const THUMB_COLOURS = ['#9fe1cb', '#fac775', '#b5d4f4', '#f4c0d1', '#c0dd97', '#cecbf6'];
@@ -847,12 +857,16 @@ function ZoomControl() {
     );
 }
 
-function StatusBar({ children }: Children) {
+function StatusBar({ split = false, children }: { split?: boolean } & Children) {
     return (
         <footer
             data-slot="status-bar"
             data-copy="skip"
-            className="flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0"
+            className={cn(
+                'relative flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0',
+                split &&
+                    "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:border-l after:border-border after:content-['']",
+            )}
         >
             {children}
         </footer>

@@ -62,6 +62,20 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                 resolve(true);
             }, true),
         );
+    const chooseSide = (index: number, selected: File) => {
+        const current = useChosenFiles.getState().files[TOOL] ?? [];
+        const slot = index === 1 && !current[0] ? 0 : index;
+        const next =
+            slot === 0
+                ? current[1]
+                    ? [selected, current[1]]
+                    : [selected]
+                : current[0]
+                  ? [current[0], selected]
+                  : [selected];
+        useChosenFiles.getState().choose(TOOL, next);
+        run.open();
+    };
     const states: ToolStates = {
         drop: {
             icon: Pdf01Icon,
@@ -98,24 +112,20 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             detail: 'Pages past the end of the shorter PDF are shown as fully changed.',
         },
     };
-    const shown =
-        broken || opened.length === 1
-            ? 'error'
-            : pair && run.state === 'empty'
-              ? 'ready'
-              : run.state;
+    const shown = broken ? 'error' : opened.length && run.state === 'empty' ? 'ready' : run.state;
     return (
         <ToolWorkspace
             history={HISTORY}
             guide={{
                 steps: [
-                    'Choose both PDFs together, the older version first.',
+                    'Choose both PDFs together, or add them one at a time with the older version first.',
                     'Side by side shows the real pages of both files. Scroll either one, or use the arrows and page box under a page, and the other follows.',
                     'Overlay, Blink and Difference lay the two versions of one page over each other. Pick the page in Page of N.',
                     'The status bar shows how much of this page changed and how many pages changed.',
                 ],
             }}
             fitPercent={75}
+            statusSplit
             state={shown}
             states={states}
             title={title}
@@ -150,13 +160,19 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                 broken ? (
                     <Canvas>{null}</Canvas>
                 ) : (
-                    <PdfCompareView size={size} files={pair} total={total} />
+                    <PdfCompareView
+                        size={size}
+                        files={opened.length ? [opened[0], opened[1]] : undefined}
+                        total={total}
+                        onChoose={chooseSide}
+                    />
                 )
             }
             status={
                 <PdfCompareStatus
                     shares={pair ? shares : undefined}
                     total={pair ? (total ?? 1) : undefined}
+                    waitingForSecond={opened.length === 1}
                 />
             }
         />

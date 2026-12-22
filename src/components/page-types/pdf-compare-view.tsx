@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { settingOf } from '@/components/page-types/pdf-run';
-import { Pane, PaneRow } from '@/components/ui/code';
+import { Pane, PaneRow, Placeholder } from '@/components/ui/code';
 import { StackedPanels } from '@/components/ui/figures';
+import { PdfImportMenu } from '@/components/ui/pdf-import-menu';
 import {
     DocumentPage,
     DocumentTitle,
@@ -21,10 +22,12 @@ export function PdfCompareView({
     size,
     files,
     total,
+    onChoose,
 }: {
     size: WorkspaceSize;
-    files?: [File, File];
+    files?: [File | undefined, File | undefined];
     total?: number;
+    onChoose?: (index: number, file: File) => void;
 }) {
     const values = useToolValues();
     const page = comparePage(settingOf(values, 'page'), total);
@@ -36,26 +39,52 @@ export function PdfCompareView({
         const timer = setInterval(() => setShowRevised((current) => !current), 700);
         return () => clearInterval(timer);
     }, [mode]);
-    if (files) {
+    const canCompare = Boolean(files?.[0] && files[1]);
+    if (files && (!canCompare || mode === 'Side by side')) {
         const turn = (next: number) => values?.set('page', next);
-        if (mode === 'Side by side') {
-            const panes = files.map((file, index) => (
-                <Pane key={index} title={file.name}>
-                    <PdfPages file={file} page={page} onPage={turn} short={size === 'phone'} />
-                </Pane>
-            ));
-            return size === 'phone' ? (
-                <StackedPanels>{panes}</StackedPanels>
-            ) : (
-                <PaneRow>{panes}</PaneRow>
-            );
-        }
+        const panes = files.map((file, index) => (
+            <Pane
+                key={index}
+                title={file?.name ?? (index === 0 ? 'Older PDF' : 'Newer PDF')}
+                actions={
+                    onChoose ? (
+                        <PdfImportMenu onFile={(selected) => onChoose(index, selected)} />
+                    ) : null
+                }
+            >
+                {file ? (
+                    <PdfPages
+                        file={file}
+                        page={page}
+                        onPage={turn}
+                        short={size === 'phone'}
+                        surface="card"
+                    />
+                ) : (
+                    <Placeholder tone="centered">
+                        <Text size="sm" tone="muted">
+                            Choose the {index === 0 ? 'older' : 'newer'} PDF to compare
+                        </Text>
+                    </Placeholder>
+                )}
+            </Pane>
+        ));
+        return size === 'phone' ? (
+            <StackedPanels>{panes}</StackedPanels>
+        ) : (
+            <PaneRow divider="edge">{panes}</PaneRow>
+        );
+    }
+    if (files && files[0] && files[1] && canCompare) {
+        const first = files[0];
+        const second = files[1];
         return (
             <PdfLayers
-                files={files}
+                files={[first, second]}
                 page={page}
                 mode={mode === 'Difference' ? 'difference' : 'overlay'}
                 opacity={mode === 'Blink' ? (showRevised ? 100 : 0) : opacity}
+                surface="card"
             />
         );
     }
@@ -74,17 +103,19 @@ export function PdfCompareView({
     if (mode === 'Side by side') {
         const panes = [false, true].map((revised) => (
             <Pane key={String(revised)} title={revised ? 'contract-v2.pdf' : 'contract-v1.pdf'}>
-                <Canvas align="document">{sheet(revised)}</Canvas>
+                <Canvas align="document" surface="card">
+                    {sheet(revised)}
+                </Canvas>
             </Pane>
         ));
         return size === 'phone' ? (
             <StackedPanels>{panes}</StackedPanels>
         ) : (
-            <PaneRow>{panes}</PaneRow>
+            <PaneRow divider="edge">{panes}</PaneRow>
         );
     }
     return (
-        <Canvas align="document">
+        <Canvas align="document" surface="card">
             {mode === 'Overlay' ? (
                 <PageLayers base={sheet(false)} top={sheet(true)} opacity={opacity} />
             ) : mode === 'Blink' ? (

@@ -15843,7 +15843,7 @@
         "facts": [
             [
                 "Input",
-                "This tool accepts two PDFs (first two chosen are kept).",
+                "This tool accepts two PDFs. Choose them together or add one to each side, with the older version first.",
                 "file"
             ],
             [
@@ -15871,7 +15871,7 @@
             ],
             [
                 "What input does it use?",
-                "This tool accepts two PDFs (first two chosen are kept).",
+                "This tool accepts two PDFs. Choose them together or add one to each side, with the older version first.",
                 "file",
                 "limits"
             ],

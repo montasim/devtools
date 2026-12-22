@@ -127,6 +127,7 @@ type ToolWorkspaceProps = Omit<
     sheetTitle?: string;
     main: ReactNode | ((size: WorkspaceSize) => ReactNode);
     status?: ReactNode;
+    statusSplit?: boolean;
     inspector?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     inspectorLabel?: string;
     keepInspector?: boolean;
@@ -232,6 +233,7 @@ export function ToolWorkspace({
     sheetTitle,
     main,
     status,
+    statusSplit = false,
     inspector,
     inspectorLabel = 'Details',
     keepInspector = false,
@@ -868,7 +870,9 @@ export function ToolWorkspace({
                                                     : undefined,
                                             )}
                                             {shownStatus ? (
-                                                <StatusBar>{shownStatus}</StatusBar>
+                                                <StatusBar split={statusSplit && size !== 'phone'}>
+                                                    {shownStatus}
+                                                </StatusBar>
                                             ) : null}
                                         </WorkspaceMain>
                                         {showInspector ? (

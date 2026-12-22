@@ -5,8 +5,24 @@ import { useToolValues } from '@/hooks/use-tool-values';
 import { CHANGED_PAGES, COMPARE_PAGES, comparePage, compareSummary } from '@/lib/pdf-compare';
 import { changedText } from '@/lib/pdf-view';
 
-export function PdfCompareStatus({ shares, total }: { shares?: number[]; total?: number }) {
+export function PdfCompareStatus({
+    shares,
+    total,
+    waitingForSecond = false,
+}: {
+    shares?: number[];
+    total?: number;
+    waitingForSecond?: boolean;
+}) {
     const values = useToolValues();
+    if (waitingForSecond) {
+        return (
+            <>
+                <StatusNote>Choose the other PDF to compare</StatusNote>
+                <BarSpacer />
+            </>
+        );
+    }
     const pages = total ?? COMPARE_PAGES.length;
     const page = comparePage(settingOf(values, 'page'), pages);
     const mode = String(settingOf(values, 'mode') ?? 'Side by side');

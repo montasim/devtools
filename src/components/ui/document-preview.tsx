@@ -177,9 +177,22 @@ function PageOverlay({
     );
 }
 
-function PreviewError({ title, detail }: { title: string; detail: string }) {
+function PreviewError({
+    title,
+    detail,
+    surface = 'canvas',
+}: {
+    title: string;
+    detail: string;
+    surface?: 'canvas' | 'card';
+}) {
     return (
-        <div className="flex flex-1 items-start justify-center bg-canvas p-4">
+        <div
+            className={cn(
+                'flex flex-1 items-start justify-center p-4',
+                surface === 'card' ? 'bg-card' : 'bg-canvas',
+            )}
+        >
             <Notice tone="error" title={title} detail={detail} />
         </div>
     );
@@ -191,9 +204,11 @@ function PreviewScroll({
     onScroll,
     nav,
     short,
+    surface = 'canvas',
     children,
 }: {
     short?: boolean;
+    surface?: 'canvas' | 'card';
     nav?: { page: number; total: number; onPage: (page: number) => void };
     scrollerRef: RefObject<HTMLDivElement | null>;
     measure: (node: HTMLElement | null) => void;
@@ -214,7 +229,8 @@ function PreviewScroll({
                 data-slot="document-preview"
                 onScroll={onScroll}
                 className={cn(
-                    'relative min-h-0 min-w-0 flex-1 overflow-auto bg-canvas',
+                    'relative min-h-0 min-w-0 flex-1 overflow-auto',
+                    surface === 'card' ? 'bg-card' : 'bg-canvas',
                     short && 'absolute inset-0',
                 )}
             >
@@ -254,6 +270,7 @@ function PdfPages({
     overlay,
     only,
     short,
+    surface = 'canvas',
 }: {
     short?: boolean;
     file: Blob;
@@ -261,6 +278,7 @@ function PdfPages({
     onPage?: (page: number) => void;
     overlay?: (page: number) => ReactNode;
     only?: number;
+    surface?: 'canvas' | 'card';
 }) {
     const [own, setOwn] = useState(1);
     const page = given ?? own;
@@ -278,7 +296,7 @@ function PdfPages({
     );
     const count = doc?.numPages ?? 0;
     const onScroll = usePageScroll(scrollerRef, pages, count, page, onPage);
-    if (opened?.error) return <PreviewError {...pdfMessage(opened.error)} />;
+    if (opened?.error) return <PreviewError {...pdfMessage(opened.error)} surface={surface} />;
     const numbers = only ? [only] : Array.from({ length: count }, (_, index) => index + 1);
     return (
         <PreviewScroll
@@ -287,6 +305,7 @@ function PdfPages({
             onScroll={onScroll}
             nav={only ? undefined : { page, total: count, onPage }}
             short={short}
+            surface={surface}
         >
             {doc ? (
                 numbers.map((number) => (
@@ -333,11 +352,13 @@ function PdfLayers({
     page,
     mode,
     opacity = 50,
+    surface = 'canvas',
 }: {
     files: [Blob, Blob];
     page: number;
     mode: 'overlay' | 'difference';
     opacity?: number;
+    surface?: 'canvas' | 'card';
 }) {
     const first = usePdfDocument(files[0])?.doc;
     const second = usePdfDocument(files[1])?.doc;
@@ -354,7 +375,10 @@ function PdfLayers({
     return (
         <div
             ref={measure}
-            className="flex min-h-0 flex-1 justify-center overflow-auto bg-canvas p-5"
+            className={cn(
+                'flex min-h-0 flex-1 justify-center overflow-auto p-5',
+                surface === 'card' ? 'bg-card' : 'bg-canvas',
+            )}
         >
             <div className="isolate grid h-max *:col-start-1 *:row-start-1">
                 {layer(first)}

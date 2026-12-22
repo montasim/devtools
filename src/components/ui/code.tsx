@@ -392,9 +392,18 @@ function PaneStack({ split, children }: VariantProps<typeof paneStackVariants> &
     return <div className={paneStackVariants({ split })}>{children}</div>;
 }
 
-function PaneRow({ children }: Children) {
+function PaneRow({ divider = 'default', children }: { divider?: 'default' | 'edge' } & Children) {
     return (
-        <div className="flex min-h-0 flex-1 [&>*+*]:border-l [&>*+*]:border-border">{children}</div>
+        <div
+            className={cn(
+                'flex min-h-0 flex-1',
+                divider === 'edge'
+                    ? '[&>*:first-child]:border-r [&>*:first-child]:border-border'
+                    : '[&>*+*]:border-l [&>*+*]:border-border',
+            )}
+        >
+            {children}
+        </div>
     );
 }
 
