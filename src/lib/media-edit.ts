@@ -364,6 +364,7 @@ function audioBase(id: string, values: MediaValues, A: typeof AUDIO): MediaResul
     const whole = A.seconds;
     const base = { length: whole, at: 0.38, levels: flat, density: 1 };
     const mp3 = (seconds: number) => megabytes((seconds * A.kbps * 1000) / 8);
+    const wav = (seconds: number) => megabytes(44 + seconds * 44100 * 2);
     const file = (suffix: string, ext = 'mp3') => `${A.name}-${suffix}.${ext}`;
     if (id === 'audio-inspector' || id === 'speech-to-text')
         return {
@@ -527,8 +528,8 @@ function audioBase(id: string, values: MediaValues, A: typeof AUDIO): MediaResul
     return {
         ...base,
         range: [start, end],
-        status: `${clock(start, 1)} → ${clock(end, 1)} · ${clock(end - start)} kept · ${mp3(end - start)} MP3`,
-        file: file('trim'),
+        status: `WAV · ${clock(start, 1)} → ${clock(end, 1)} · ${clock(end - start)} kept · ${wav(end - start)}`,
+        file: file('trim', 'wav'),
     };
 }
 
@@ -573,6 +574,8 @@ function known(source: MediaFacts): MediaFacts {
 
 console.assert(
     audioResult('audio-trimmer', {}, { name: 'tone', seconds: 2, mb: 0 }).file ===
-        'tone-trim.mp3' && audioResult('audio-trimmer', {}, { seconds: 2 }).range?.[1] === 2,
+        'tone-trim.wav' &&
+        audioResult('audio-trimmer', {}, { seconds: 2 }).status.startsWith('WAV ·') &&
+        audioResult('audio-trimmer', {}, { seconds: 2 }).range?.[1] === 2,
     'a real file sets the name and length',
 );

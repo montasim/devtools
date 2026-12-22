@@ -30,6 +30,7 @@ export const MEDIA_DOWNLOADS: Record<string, string[]> = {
     'video-converter': ['WebM', 'MP4'],
     'video-metadata-cleaner': ['MP4'],
     'audio-inspector': ['JSON', 'Text'],
+    'audio-trimmer': ['WAV'],
     'waveform-viewer': ['PNG', 'SVG'],
     'audio-spectrogram': ['PNG'],
     'audio-to-wav-converter': ['WAV'],

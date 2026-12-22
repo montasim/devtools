@@ -11,15 +11,20 @@ export function MediaResultStatus({
     facts?: MediaFacts;
 }) {
     const result = useMediaResult(kind, facts);
+    const unchanged = result.status.startsWith('Read on this device');
     return (
         <>
             <Text size="inherit" tone="muted">
                 {result.status}
             </Text>
-            <BarSpacer />
-            <Text size="inherit" tone="muted">
-                {result.file}
-            </Text>
+            {unchanged ? null : (
+                <>
+                    <BarSpacer />
+                    <Text size="inherit" tone="muted">
+                        {result.file}
+                    </Text>
+                </>
+            )}
         </>
     );
 }

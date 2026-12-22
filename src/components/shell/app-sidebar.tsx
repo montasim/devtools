@@ -72,6 +72,7 @@ const PAGES = [
 const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };
 
 const TOOLS_SHOWN = 6;
+const MEDIA_SIDEBAR_IDS = ['audio-inspector', 'audio-trimmer', 'video-frame-extractor'] as const;
 
 type AppSidebarProps = {
     searchKeys: string;
@@ -205,60 +206,108 @@ export function AppSidebar({
                             count={count(group)}
                         />
                         <SidebarScroll label={`${group.label} tools`}>
-                            {sections.map((section) => {
-                                const key = `${group.id}:${section.pageType}`;
-                                const open = expanded.includes(key);
-                                const current = section.tools.find((tool) => tool.id === toolId);
-                                const first = section.tools.slice(0, TOOLS_SHOWN);
-                                const shown = open
-                                    ? section.tools
-                                    : current && !first.includes(current)
-                                      ? [...first.slice(0, TOOLS_SHOWN - 1), current]
-                                      : first;
-                                const more = section.tools.length - shown.length;
-                                return (
-                                    <SidebarSection key={section.pageType}>
-                                        <SidebarLabel>
-                                            {section.name} · {section.tools.length}
-                                        </SidebarLabel>
-                                        {shown.map((tool) => {
-                                            const hit = findTool(tool.id);
-                                            const toolGroupId = hit?.group.id ?? group.id;
-                                            const toolSection = hit?.section.name ?? section.name;
-                                            return (
-                                                <SidebarItem
-                                                    key={tool.id}
-                                                    toolId={tool.id}
-                                                    {...toolLook(tool, toolGroupId, toolSection)}
-                                                    ai={isAiTool(tool.id)}
-                                                    label={tool.name}
-                                                    indent
-                                                    state={
-                                                        tool.id === toolId ? 'current' : 'default'
-                                                    }
-                                                    onClick={() => onTool(tool.id, toolGroupId)}
-                                                />
-                                            );
-                                        })}
-                                        {more > 0 || open ? (
+                            {group.id === 'media' ? (
+                                <>
+                                    {MEDIA_SIDEBAR_IDS.map((id) => {
+                                        const hit = findTool(id);
+                                        if (!hit) return null;
+                                        return (
                                             <SidebarItem
+                                                key={id}
+                                                toolId={hit.tool.id}
+                                                {...toolLook(
+                                                    hit.tool,
+                                                    hit.group.id,
+                                                    hit.section.name,
+                                                )}
+                                                ai={isAiTool(hit.tool.id)}
+                                                label={hit.tool.name}
                                                 indent
-                                                tone="muted"
-                                                label={open ? 'Show fewer' : `${more} more`}
-                                                onClick={() =>
-                                                    setExpanded(
-                                                        open
-                                                            ? expanded.filter(
-                                                                  (item) => item !== key,
-                                                              )
-                                                            : [...expanded, key],
-                                                    )
+                                                state={
+                                                    hit.tool.id === toolId ? 'current' : 'default'
                                                 }
+                                                onClick={() => onTool(hit.tool.id, hit.group.id)}
                                             />
-                                        ) : null}
-                                    </SidebarSection>
-                                );
-                            })}
+                                        );
+                                    })}
+                                    <SidebarItem
+                                        indent
+                                        tone="muted"
+                                        label={`All ${count(group)}`}
+                                        onClick={() => {
+                                            onLevel('group', group.id);
+                                            void navigate({
+                                                to: '/browse/$groupId',
+                                                params: { groupId: group.id },
+                                            });
+                                        }}
+                                    />
+                                </>
+                            ) : (
+                                sections.map((section) => {
+                                    const key = `${group.id}:${section.pageType}`;
+                                    const open = expanded.includes(key);
+                                    const current = section.tools.find(
+                                        (tool) => tool.id === toolId,
+                                    );
+                                    const first = section.tools.slice(0, TOOLS_SHOWN);
+                                    const shown = open
+                                        ? section.tools
+                                        : current && !first.includes(current)
+                                          ? [...first.slice(0, TOOLS_SHOWN - 1), current]
+                                          : first;
+                                    const more = section.tools.length - shown.length;
+                                    return (
+                                        <SidebarSection key={section.pageType}>
+                                            <SidebarLabel>
+                                                {section.name} · {section.tools.length}
+                                            </SidebarLabel>
+                                            {shown.map((tool) => {
+                                                const hit = findTool(tool.id);
+                                                const toolGroupId = hit?.group.id ?? group.id;
+                                                const toolSection =
+                                                    hit?.section.name ?? section.name;
+                                                return (
+                                                    <SidebarItem
+                                                        key={tool.id}
+                                                        toolId={tool.id}
+                                                        {...toolLook(
+                                                            tool,
+                                                            toolGroupId,
+                                                            toolSection,
+                                                        )}
+                                                        ai={isAiTool(tool.id)}
+                                                        label={tool.name}
+                                                        indent
+                                                        state={
+                                                            tool.id === toolId
+                                                                ? 'current'
+                                                                : 'default'
+                                                        }
+                                                        onClick={() => onTool(tool.id, toolGroupId)}
+                                                    />
+                                                );
+                                            })}
+                                            {more > 0 || open ? (
+                                                <SidebarItem
+                                                    indent
+                                                    tone="muted"
+                                                    label={open ? 'Show fewer' : `${more} more`}
+                                                    onClick={() =>
+                                                        setExpanded(
+                                                            open
+                                                                ? expanded.filter(
+                                                                      (item) => item !== key,
+                                                                  )
+                                                                : [...expanded, key],
+                                                        )
+                                                    }
+                                                />
+                                            ) : null}
+                                        </SidebarSection>
+                                    );
+                                })
+                            )}
                         </SidebarScroll>
                     </>
                 ) : (
@@ -279,7 +328,7 @@ export function AppSidebar({
                         ) : (
                             <SidebarLabel count={TOOL_TOTAL}>Tools</SidebarLabel>
                         )}
-                        {recent.length && !rail ? (
+                        {!rail ? (
                             <SidebarItem
                                 icon={Clock01Icon}
                                 hue={ART_HUES.slate}
