@@ -50,6 +50,8 @@ type DesignSort = 'recommended' | 'popular' | 'recent' | 'az';
 type DesignFilter = 'all' | 'svg' | 'image' | 'font' | 'text';
 type MediaSort = 'recommended' | 'popular' | 'recent' | 'az';
 type MediaFilter = 'all' | 'video' | 'audio' | 'image';
+type ImagesSort = 'recommended' | 'popular' | 'recent' | 'az';
+type ImagesFilter = 'all' | 'image' | 'svg' | 'pdf';
 const BUSINESS_RECOMMENDED_IDS = [
     'invoice-generator',
     'receipt-generator',
@@ -229,6 +231,121 @@ const MEDIA_FILTER_IDS: Record<Exclude<MediaFilter, 'all'>, readonly string[]> =
     ],
     image: ['gif-frame-extractor', 'gif-maker', 'webcam-photo'],
 };
+const IMAGES_RECOMMENDED_IDS = [
+    'photo-editor',
+    'screenshot-studio',
+    'image-compressor',
+    'image-converter',
+    'images-to-pdf',
+    'image-resizer',
+    'pdf-to-images',
+    'exif-remover',
+    'image-cropper',
+    'image-rotator',
+    'exif-viewer',
+    'image-optimizer',
+    'batch-resize',
+    'batch-converter',
+    'batch-compressor',
+    'blur-and-redact',
+    'pixelate-area',
+    'image-splitter',
+    'image-combiner',
+    'contact-sheet',
+    'image-color-extractor',
+    'image-dimensions',
+    'image-compare',
+    'image-watermark',
+    'remove-solid-background',
+    'remove-white-background',
+    'signature-extractor',
+    'green-screen-remover',
+    'image-filters',
+    'image-effects',
+    'grayscale-image',
+    'sepia-filter',
+    'invert-colors',
+    'duotone-effect',
+    'posterize-image',
+    'black-and-white-threshold',
+    'emboss-effect',
+    'edge-detection',
+    'photo-to-pencil-sketch',
+    'halftone-generator',
+    'pixelate-image',
+    'colorize-image',
+    'vignette',
+    'film-grain',
+    'blur-image',
+    'sharpen-image',
+    'gamma-correction',
+    'hue-shift',
+    'solarize',
+    'color-blindness-simulator',
+    'image-viewer',
+    'image-flipper',
+    'batch-rotate-flip-crop',
+    'batch-rotate',
+    'batch-crop-to-ratio',
+    'add-border-and-frame',
+    'rounded-corners',
+    'circle-crop',
+    'stitch-screenshots',
+    'stitch-images-side-by-side',
+    'browser-mockup',
+    'macos-window-frame',
+    'windows-window-frame',
+    'phone-mockup',
+    'laptop-mockup',
+    'jpg-to-png',
+    'png-to-jpg',
+    'jpg-to-webp',
+    'png-to-webp',
+    'webp-to-jpg',
+    'webp-to-png',
+    'avif-to-jpg',
+    'avif-to-png',
+    'bmp-to-png',
+    'gif-to-png',
+    'gif-maker',
+    'favicon-generator',
+    'image-to-ico',
+    'app-icon-generator',
+    'sprite-sheet-generator',
+    'batch-image-processor',
+    'extract-pdf-images',
+    'svg-to-png',
+    'gif-frame-extractor',
+    'remove-background',
+    'upscale-image',
+    'portrait-background-blur',
+    'image-to-text',
+    'add-text-to-image',
+    'edit-image',
+    'image-to-ascii-art',
+    'letter-emoji-favicon',
+    'placeholder-image',
+    'background-generator',
+    'mesh-gradient-generator',
+    'pattern-generator',
+    'noise-texture-generator',
+    'css-pattern-generator',
+    'meme-generator',
+    'add-caption-to-image',
+    'image-to-base64',
+    'webcam-photo',
+] as const;
+const IMAGES_FILTER_IDS: Record<Exclude<ImagesFilter, 'all'>, readonly string[]> = {
+    image: [],
+    svg: [
+        'image-converter',
+        'favicon-generator',
+        'image-to-ico',
+        'app-icon-generator',
+        'svg-to-png',
+    ],
+    pdf: ['pdf-to-images', 'extract-pdf-images'],
+};
 export const FAVOURITES_ID = 'favourites';
 export const RECENT_ID = 'recent';
 
@@ -256,6 +373,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const [designFilter, setDesignFilter] = useState<DesignFilter>('all');
     const [mediaSort, setMediaSort] = useState<MediaSort>('recommended');
     const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
+    const [imagesSort, setImagesSort] = useState<ImagesSort>('recommended');
+    const [imagesFilter, setImagesFilter] = useState<ImagesFilter>('all');
     const favourites = useFavourites();
     const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
@@ -277,7 +396,10 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const icon = starred ? StarIcon : recent ? Clock01Icon : groupIcon(group.id);
     const sectionsForBrowse = browseSections(group);
     const browseCount =
-        group.id === 'business' || group.id === 'design' || group.id === 'media'
+        group.id === 'images' ||
+        group.id === 'business' ||
+        group.id === 'design' ||
+        group.id === 'media'
             ? toolCount(group) + relatedTools(group.id).length
             : group.id === 'utilities'
               ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
@@ -286,6 +408,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         group.id === 'business' ||
         group.id === 'design' ||
         group.id === 'media' ||
+        group.id === 'images' ||
         group.id === 'files' ||
         group.id === 'utilities'
             ? relatedTools(group.id)
@@ -335,6 +458,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                       hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
               )
             : [];
+    const imagesHits =
+        group.id === 'images'
+            ? [...allGroupHits, ...relatedInSections].filter(
+                  (hit, index, hits) =>
+                      hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
+              )
+            : [];
     const popularBusinessIds = new Set([
         'invoice-generator',
         'receipt-generator',
@@ -353,6 +483,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         'video-frame-extractor',
         'trim-video',
     ]);
+    const popularImagesIds = new Set([
+        'image-converter',
+        'images-to-pdf',
+        'image-resizer',
+        'pdf-to-images',
+        'exif-remover',
+    ]);
     const featured =
         group.id === 'business'
             ? (['invoice-generator', 'receipt-generator', 'quote-generator']
@@ -366,11 +503,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                 ? (['audio-inspector', 'audio-trimmer', 'video-frame-extractor']
                       .map((id) => findTool(id))
                       .filter(isHit) as ToolHit[])
-                : group.id === 'utilities'
-                  ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                : group.id === 'images'
+                  ? (['photo-editor', 'screenshot-studio', 'image-compressor']
                         .map((id) => findTool(id))
                         .filter(isHit) as ToolHit[])
-                  : allGroupHits.slice(0, 3);
+                  : group.id === 'utilities'
+                    ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                          .map((id) => findTool(id))
+                          .filter(isHit) as ToolHit[])
+                    : allGroupHits.slice(0, 3);
     const popular =
         group.id === 'business'
             ? (['qr-code-generator'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
@@ -378,9 +519,19 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
               ? (['contrast-checker'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
               : group.id === 'media'
                 ? (['trim-video'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
-                : group.id === 'utilities'
-                  ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
-                  : allGroupHits.slice(3, 5);
+                : group.id === 'images'
+                  ? ([
+                        'image-converter',
+                        'images-to-pdf',
+                        'image-resizer',
+                        'pdf-to-images',
+                        'exif-remover',
+                    ]
+                        .map((id) => findTool(id))
+                        .filter(isHit) as ToolHit[])
+                  : group.id === 'utilities'
+                    ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
+                    : allGroupHits.slice(3, 5);
     const otherCategories =
         !sample && !collection
             ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
@@ -390,7 +541,10 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                   count:
                       item.id === 'social'
                           ? toolCount({ ...item, sections: browseSections(item, item.id) })
-                          : item.id === 'business' || item.id === 'design' || item.id === 'media'
+                          : item.id === 'images' ||
+                              item.id === 'business' ||
+                              item.id === 'design' ||
+                              item.id === 'media'
                             ? toolCount(item) + relatedTools(item.id).length
                             : toolCount(item),
                   onClick: () =>
@@ -525,6 +679,43 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                 const mediaDetail = words
                     ? `${mediaShown.length} of ${mediaHits.length} tools · choose a tool to open its workspace`
                     : `${mediaHits.length} tools · choose a tool to open its workspace`;
+                const imagesList = group.id === 'images' && section === '' && !collection;
+                const imagesMatches = (hit: ToolHit) =>
+                    (imagesFilter === 'all' ||
+                        (imagesFilter === 'image'
+                            ? allGroupHits.some((item) => item.tool.id === hit.tool.id)
+                            : IMAGES_FILTER_IDS[imagesFilter].includes(hit.tool.id))) &&
+                    matches(hit.tool);
+                const imagesShown = [...imagesHits].filter(imagesMatches).sort((a, b) => {
+                    if (imagesSort === 'az') return byName(a.tool.name, b.tool.name);
+                    if (imagesSort === 'recent') {
+                        const aIndex = recentTools.indexOf(a.tool.id);
+                        const bIndex = recentTools.indexOf(b.tool.id);
+                        if (aIndex === -1 && bIndex === -1) return 0;
+                        if (aIndex === -1) return 1;
+                        if (bIndex === -1) return -1;
+                        return aIndex - bIndex;
+                    }
+                    if (imagesSort === 'popular') {
+                        const aPopular = popularImagesIds.has(a.tool.id);
+                        const bPopular = popularImagesIds.has(b.tool.id);
+                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
+                    }
+                    const aRecommended = IMAGES_RECOMMENDED_IDS.indexOf(
+                        a.tool.id as (typeof IMAGES_RECOMMENDED_IDS)[number],
+                    );
+                    const bRecommended = IMAGES_RECOMMENDED_IDS.indexOf(
+                        b.tool.id as (typeof IMAGES_RECOMMENDED_IDS)[number],
+                    );
+                    return (
+                        (aRecommended < 0 ? IMAGES_RECOMMENDED_IDS.length : aRecommended) -
+                        (bRecommended < 0 ? IMAGES_RECOMMENDED_IDS.length : bRecommended)
+                    );
+                });
+                const imagesDetail =
+                    words || imagesFilter !== 'all'
+                        ? `${imagesShown.length} of ${imagesHits.length} tools · choose a tool to open its workspace`
+                        : `${imagesHits.length} tools · choose a tool to open its workspace`;
                 const open = (id: string) =>
                     void navigate({ to: '/tools/$toolId', params: { toolId: id } });
                 const renderTool = (
@@ -566,13 +757,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                         ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
                                         : group.id === 'media'
                                           ? `Inspect and trim audio, extract video frames, make GIFs · ${browseCount} tools`
-                                          : LOCAL_GROUPS.has(group.id)
-                                            ? `${browseCount} tools that work on your device; nothing is uploaded`
-                                            : group.id === 'design'
-                                              ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
-                                              : group.id === 'business'
-                                                ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
-                                                : `${browseCount} tools`
+                                          : group.id === 'images'
+                                            ? `Edit, convert, optimize and transform images locally · ${browseCount} tools`
+                                            : LOCAL_GROUPS.has(group.id)
+                                              ? `${browseCount} tools that work on your device; nothing is uploaded`
+                                              : group.id === 'design'
+                                                ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
+                                                : group.id === 'business'
+                                                  ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
+                                                  : `${browseCount} tools`
                             }
                         >
                             <FilterBox>
@@ -640,6 +833,25 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                     </FilterChip>
                                 ))}
                             </ControlBar>
+                        ) : group.id === 'images' ? (
+                            <ControlBar>
+                                {(
+                                    [
+                                        ['all', 'All', browseCount],
+                                        ['image', 'Works with Image', toolCount(group)],
+                                        ['svg', 'Works with SVG', IMAGES_FILTER_IDS.svg.length],
+                                        ['pdf', 'Works with PDF', IMAGES_FILTER_IDS.pdf.length],
+                                    ] as const
+                                ).map(([value, label, count]) => (
+                                    <FilterChip
+                                        key={value}
+                                        on={imagesFilter === value}
+                                        onClick={() => setImagesFilter(value)}
+                                    >
+                                        {`${label} · ${count}`}
+                                    </FilterChip>
+                                ))}
+                            </ControlBar>
                         ) : group.id === 'business' ? null : (
                             <ControlBar>
                                 {[
@@ -680,6 +892,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                           elsewhere.length === 0 &&
                           (!businessList || businessShown.length === 0) &&
                           (!designList || designShown.length === 0) &&
+                          (!imagesList || imagesShown.length === 0) &&
                           (!mediaList || mediaShown.length === 0) ? (
                             <NoMatch
                                 icon={Search01Icon}
@@ -710,7 +923,33 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                         ) : null}
                                     </>
                                 ) : null}
-                                {mediaList ? (
+                                {imagesList ? (
+                                    <>
+                                        <ControlBar flushLeft>
+                                            {(
+                                                [
+                                                    ['recommended', 'Recommended'],
+                                                    ['popular', 'Popular'],
+                                                    ['recent', 'Recently used'],
+                                                    ['az', 'A–Z'],
+                                                ] as const
+                                            ).map(([value, label]) => (
+                                                <FilterChip
+                                                    key={value}
+                                                    on={imagesSort === value}
+                                                    onClick={() => setImagesSort(value)}
+                                                >
+                                                    {label}
+                                                </FilterChip>
+                                            ))}
+                                        </ControlBar>
+                                        <ToolSection title="All Images tools" detail={imagesDetail}>
+                                            {imagesShown.map((hit, index) =>
+                                                renderTool(hit, index),
+                                            )}
+                                        </ToolSection>
+                                    </>
+                                ) : mediaList ? (
                                     <>
                                         <ControlBar flushLeft>
                                             {(
