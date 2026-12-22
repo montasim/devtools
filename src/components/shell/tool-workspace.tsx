@@ -515,6 +515,24 @@ export function ToolWorkspace({
         (states?.drop && 'multiple' in states.drop ? states.drop.multiple : undefined) ??
         MULTIPLE.has(identity?.pageType ?? '');
     const dropZone = states?.drop && states.drop.kind !== 'permission' ? states.drop : undefined;
+    const statesWithImport: ToolStates | undefined =
+        dropZone && states
+            ? {
+                  ...states,
+                  drop: {
+                      ...dropZone,
+                      onChoose: dropZone.onChoose ?? pick,
+                      onUrl:
+                          dropZone.onUrl ??
+                          ((file: File) => {
+                              if (dropZone.onFiles) dropZone.onFiles([file]);
+                              else open([file]);
+                              setClosed(false);
+                          }),
+                      ...(dropZone.folder && !dropZone.onFolder ? { onFolder: pickDir } : {}),
+                  },
+              }
+            : states;
     useDroppedFiles(
         (empty || state === 'error') && !readOnly && Boolean(dropZone) && !states?.empty,
         (files) => {
@@ -522,20 +540,22 @@ export function ToolWorkspace({
             setClosed(false);
         },
     );
-    const pick = () =>
-        new Promise<boolean>((resolve) =>
+    function pick() {
+        return new Promise<boolean>((resolve) =>
             pickFile((chosen) => {
                 open(chosen);
                 resolve(true);
             }, multiple),
         );
-    const pickDir = () =>
-        new Promise<boolean>((resolve) =>
+    }
+    function pickDir() {
+        return new Promise<boolean>((resolve) =>
             pickFolder((chosen) => {
                 open(chosen);
                 resolve(true);
             }),
         );
+    }
     const shownFile = empty
         ? undefined
         : chat?.file && taskBar.file
@@ -839,21 +859,7 @@ export function ToolWorkspace({
                                         <WorkspaceMain>
                                             {stateMain(
                                                 state,
-                                                states?.drop &&
-                                                    !states.drop.onChoose &&
-                                                    states.drop.kind !== 'permission'
-                                                    ? {
-                                                          ...states,
-                                                          drop: {
-                                                              ...states.drop,
-                                                              onChoose: pick,
-                                                              ...(states.drop.folder &&
-                                                              !states.drop.onFolder
-                                                                  ? { onFolder: pickDir }
-                                                                  : {}),
-                                                          },
-                                                      }
-                                                    : states,
+                                                statesWithImport,
                                                 typeof chosenMain === 'function'
                                                     ? chosenMain(size)
                                                     : chosenMain,

@@ -56,7 +56,13 @@ export function FilesToolPage({
             ...setup.drop,
             icon: setup.icon,
             multiple: setup.multiple,
-            ...(setup.two ? { onFiles: addFiles, onChoose: chooseMore } : {}),
+            ...(setup.two
+                ? {
+                      onFiles: addFiles,
+                      onChoose: chooseMore,
+                      onUrl: (file: File) => addFiles([file]),
+                  }
+                : {}),
         },
         work: { title: setup.work, steps: [{ label: setup.work, seconds: 2 }] },
         error:

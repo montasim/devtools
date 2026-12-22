@@ -1,15 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Image01Icon, TextFontIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { SOCIAL_DESIGN_TOOLS } from '@/components/page-types/social-design-tools';
 import { ToolWorkspace, type ToolState, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
-import { Button } from '@/components/ui/button';
 import { SocialCanvas, SocialStage } from '@/components/ui/social';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { BarSpacer, Canvas } from '@/components/ui/workspace';
-import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useDesignPhoto } from '@/hooks/use-design-photo';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
@@ -214,17 +212,15 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
                 !waiting ? (
                     <SocialStage
                         action={
-                            <Button
-                                size="sm"
-                                onClick={() =>
-                                    pickFile((files) =>
-                                        useChosenFiles.getState().hand(id, files.slice(0, 1)),
-                                    )
+                            <FileImportMenu
+                                onFiles={(files) =>
+                                    useChosenFiles.getState().hand(id, files.slice(0, 1))
                                 }
-                            >
-                                <HugeiconsIcon icon={Image01Icon} />
-                                {file ? 'Replace photo' : 'Add photo'}
-                            </Button>
+                                accept="image/*"
+                                label={file ? 'Replace photo' : 'Add photo'}
+                                icon={Image01Icon}
+                                variant="outline"
+                            />
                         }
                     >
                         {usable ? (

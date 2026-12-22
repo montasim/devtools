@@ -49,10 +49,11 @@ function copy(text: string, tell: ToolShortcutActions['tell'], title: string, de
         .catch(() => tell('Couldn’t copy', 'The browser blocked the clipboard'));
 }
 
-export function pickFile(onFiles: (files: File[]) => void, multiple = false) {
+export function pickFile(onFiles: (files: File[]) => void, multiple = false, accept?: string) {
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = multiple;
+    if (accept) input.accept = accept;
     input.addEventListener('change', () => {
         const files = [...(input.files ?? [])];
         if (files.length) onFiles(files);

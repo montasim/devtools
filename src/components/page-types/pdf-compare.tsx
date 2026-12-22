@@ -54,11 +54,14 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     const pair: [File, File] | undefined =
         opened[0] && opened[1] ? [opened[0], opened[1]] : undefined;
     const total = first && second ? Math.max(first.numPages, second.numPages) : undefined;
+    const openFiles = (files: File[]) => {
+        useChosenFiles.getState().choose(TOOL, files);
+        run.open();
+    };
     const choose = () =>
         new Promise<boolean>((resolve) =>
             pickFile((files) => {
-                useChosenFiles.getState().choose(TOOL, files);
-                run.open();
+                openFiles(files);
                 resolve(true);
             }, true),
         );
@@ -84,6 +87,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             action: 'Choose PDFs',
             limit: FILE_LIMITS.pdfs,
             onChoose: choose,
+            onUrl: (file) => openFiles([file]),
         },
         work: {
             title: 'Comparing pages',

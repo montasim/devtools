@@ -35,6 +35,7 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { FILE_LIMITS, limitForFile } from '@/lib/file-limits';
 import type { HistorySeed } from '@/lib/tool-history';
 import { PdfThumb, WordPages } from '@/components/ui/document-preview';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfDocuments } from '@/hooks/use-pdf-document';
@@ -154,12 +155,15 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
               ]
             : kept.list;
     const setEntries = (list: Entry[]) => setStored({ real, total: sourceTotal, list });
+    const openFiles = (files: File[]) => {
+        useChosenFiles.getState().choose(toolId, files);
+        run.open();
+    };
     const choose = () =>
         new Promise<boolean>((resolve) =>
             pickFile(
                 (files) => {
-                    useChosenFiles.getState().choose(toolId, files);
-                    run.open();
+                    openFiles(files);
                     resolve(true);
                 },
                 !mock || MANY.has(toolId),
@@ -193,6 +197,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                             ? limitForFile(tool.name)
                             : FILE_LIMITS.pdf,
                   onChoose: reads ? choose : run.open,
+                  onUrl: reads ? (file) => openFiles([file]) : () => run.open(),
               }
             : {
                   icon: Files01Icon,
@@ -201,6 +206,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                   action: 'Choose PDFs',
                   limit: FILE_LIMITS.pdfs,
                   onChoose: choose,
+                  onUrl: (file) => openFiles([file]),
               },
         work: tool
             ? {
@@ -298,24 +304,25 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
             sheetTitle="Files and output"
             options={
                 <>
-                    <Button
-                        size="sm"
-                        disabled={!real && fileCount === FILES.length}
-                        onClick={() =>
-                            real
-                                ? pickFile(
-                                      (files) =>
-                                          useChosenFiles
-                                              .getState()
-                                              .choose(toolId, [...opened, ...files]),
-                                      true,
-                                  )
-                                : setFileCount(fileCount + 1)
-                        }
-                    >
-                        <HugeiconsIcon icon={Add01Icon} />
-                        Add PDFs
-                    </Button>
+                    {real ? (
+                        <FileImportMenu
+                            onFiles={(files) =>
+                                useChosenFiles.getState().choose(toolId, [...opened, ...files])
+                            }
+                            multiple
+                            label="Add PDFs"
+                            icon={Add01Icon}
+                        />
+                    ) : (
+                        <Button
+                            size="sm"
+                            disabled={fileCount === FILES.length}
+                            onClick={() => setFileCount(fileCount + 1)}
+                        >
+                            <HugeiconsIcon icon={Add01Icon} />
+                            Add PDFs
+                        </Button>
+                    )}
                     <BarDivider />
                     <Button
                         size="sm"

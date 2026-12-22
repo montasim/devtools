@@ -1,4 +1,4 @@
-import { Cursor01Icon, Upload04Icon } from '@hugeicons/core-free-icons';
+import { Cursor01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CodeBlock, CopyButton, Token } from '@/components/ui/code';
 import { ColorField } from '@/components/ui/design';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -223,22 +224,19 @@ function FileControl({ field }: { field: SettingField }) {
           ? (chosen[0]?.name ?? null)
           : `${chosen.length} files`;
     return (
-        <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2.5 text-sm font-medium [&>svg]:size-[17px]">
-            <HugeiconsIcon icon={Upload04Icon} />
-            {name ?? 'Choose a file'}
+        <span className="inline-flex items-center gap-1.5">
+            <FileImportMenu
+                onFiles={(files) => useChosenFiles.getState().choose(key, files)}
+                multiple
+                label={name ?? 'Choose a file'}
+                title={`Open ${field.l} from a web address`}
+                variant="outline"
+                size="field"
+            />
             {field.u && !name ? (
                 <span className="text-xs font-normal text-muted-foreground">{field.u}</span>
             ) : null}
-            <input
-                type="file"
-                className="sr-only"
-                multiple
-                aria-label={field.l}
-                onChange={(event) =>
-                    useChosenFiles.getState().choose(key, [...(event.target.files ?? [])])
-                }
-            />
-        </label>
+        </span>
     );
 }
 

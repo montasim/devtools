@@ -11,6 +11,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { cn } from '@/lib/utils';
 
 function DropZone({
@@ -21,6 +22,7 @@ function DropZone({
     kind = 'file',
     limit,
     onChoose,
+    onUrl,
     folder,
     folderIcon = FolderUploadIcon,
     onFolder,
@@ -30,6 +32,7 @@ function DropZone({
     detail: string;
     action: string;
     onChoose?: () => unknown;
+    onUrl?: (file: File) => unknown;
     folder?: string;
     folderIcon?: IconSvgElement;
     onFolder?: () => unknown;
@@ -53,6 +56,18 @@ function DropZone({
                         {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
                         {action}
                     </Button>
+                    {onUrl ? (
+                        <FileImportMenu
+                            onFiles={(files) => {
+                                const file = files[0];
+                                if (file) void onUrl(file);
+                            }}
+                            label="From URL"
+                            icon={Link01Icon}
+                            variant="outline"
+                            urlOnly
+                        />
+                    ) : null}
                     {folder ? (
                         <Button onClick={() => void onFolder?.()}>
                             <HugeiconsIcon icon={folderIcon} />

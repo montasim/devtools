@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { settingOf } from '@/components/page-types/pdf-run';
 import { Pane, PaneRow, Placeholder } from '@/components/ui/code';
 import { StackedPanels } from '@/components/ui/figures';
-import { PdfImportMenu } from '@/components/ui/pdf-import-menu';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import {
     DocumentPage,
     DocumentTitle,
@@ -48,7 +48,13 @@ export function PdfCompareView({
                 title={file?.name ?? (index === 0 ? 'Older PDF' : 'Newer PDF')}
                 actions={
                     onChoose ? (
-                        <PdfImportMenu onFile={(selected) => onChoose(index, selected)} />
+                        <FileImportMenu
+                            accept="application/pdf"
+                            onFiles={(selected) => {
+                                const file = selected[0];
+                                if (file) onChoose(index, file);
+                            }}
+                        />
                     ) : null
                 }
             >

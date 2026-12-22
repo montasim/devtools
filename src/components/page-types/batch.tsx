@@ -14,13 +14,13 @@ import { BatchSummary } from '@/components/page-types/batch-summary';
 import { BatchThumbs } from '@/components/page-types/batch-thumbs';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropZone } from '@/components/ui/state';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
+import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { BatchSourceContext } from '@/hooks/use-batch-plan';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfImages } from '@/hooks/use-pdf-images';
@@ -250,6 +250,10 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 resolve(true);
             }),
         );
+    const importPdf = (file: File) => {
+        setExportProblem(undefined);
+        useChosenFiles.getState().choose(toolId, [file]);
+    };
     const pdfDrop = {
         icon: Pdf01Icon,
         title: 'Drop a PDF',
@@ -257,6 +261,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
         action: 'Choose PDF',
         limit: FILE_LIMITS.pdfExtract,
         onChoose: choosePdf,
+        onUrl: importPdf,
     };
     const exportPdf = () => {
         if (!pdfFile || exporting || pdfProblem) return;
@@ -356,6 +361,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
         multiple: true,
         onChoose: chooseMany,
         onFiles: readDropped,
+        onUrl: (file: File) => readDropped([file]),
     };
     const hasInput = multiMode ? multiFiles.length > 0 : Boolean(shown);
     const primaryAction = multiMode
@@ -488,15 +494,38 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 sheetTitle="Resize and export"
                 options={
                     <>
-                        <Button
-                            size="sm"
-                            onClick={() =>
-                                void (pdfMode ? choosePdf() : multiMode ? chooseMany() : choose())
-                            }
-                        >
-                            <HugeiconsIcon icon={pdfMode ? Pdf01Icon : Add01Icon} />
-                            {pdfMode ? 'Choose another PDF' : 'Add images'}
-                        </Button>
+                        {pdfMode ? (
+                            <FileImportMenu
+                                onFiles={(files) => {
+                                    const file = files[0];
+                                    if (file) importPdf(file);
+                                }}
+                                accept="application/pdf"
+                                label="Choose another PDF"
+                                icon={Pdf01Icon}
+                                variant="outline"
+                            />
+                        ) : multiMode ? (
+                            <FileImportMenu
+                                onFiles={(files) => void acceptMulti(files)}
+                                accept="image/*"
+                                multiple
+                                label="Add images"
+                                icon={Add01Icon}
+                                variant="outline"
+                            />
+                        ) : (
+                            <FileImportMenu
+                                onFiles={(files) => {
+                                    const file = files[0];
+                                    if (file) void readImage(file).then(take);
+                                }}
+                                accept="image/*"
+                                label="Add images"
+                                icon={Add01Icon}
+                                variant="outline"
+                            />
+                        )}
                         {pdfMode ? null : (
                             <Text size="inherit" tone="muted">
                                 Select images to remove or reorder them

@@ -113,6 +113,10 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const total = opened ? (pdf?.doc?.numPages ?? texts?.length ?? 1) : PAGES;
     const page = Math.min(total, turned.file === opened ? turned.page : opened ? 1 : 3);
     const setPage = (next: number) => setTurned({ file: opened, page: next });
+    const openFiles = (files: File[]) => {
+        useChosenFiles.getState().choose(toolId, files);
+        run.open();
+    };
     const [section, setSection] = useState('Redact');
     const rail = RAIL.map((item) => ({
         ...item,
@@ -129,11 +133,11 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
             onChoose: () =>
                 new Promise<boolean>((resolve) =>
                     pickFile((files) => {
-                        useChosenFiles.getState().choose(toolId, files);
-                        run.open();
+                        openFiles(files);
                         resolve(true);
                     }),
                 ),
+            onUrl: (file) => openFiles([file]),
         },
         work: {
             title: tool.work,
