@@ -2248,7 +2248,10 @@
     },
     "app-icon-generator": {
         "n": "App Icon Generator",
-        "f": []
+        "f": [],
+        "out": [
+            "ZIP app-icons.zip"
+        ]
     },
     "remove-background": {
         "n": "Remove Background",

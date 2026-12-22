@@ -3537,7 +3537,13 @@
   "app-icon-generator": {
    "n": "App Icon Generator",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [],
+   "act": [
+    "Download ZIP of generated icon files"
+   ],
+   "out": [
+    "ZIP app-icons.zip"
+   ]
   },
   "remove-background": {
    "n": "Remove Background",
