@@ -16,6 +16,7 @@ import {
     findGroup,
     findTool,
     GROUPS,
+    relatedTools,
     showcaseTools,
     toolCount,
     type ToolHit,
@@ -59,7 +60,12 @@ export function catalogGroup(id: string) {
               .flatMap((tool) => hits.filter((hit) => hit.tool.id === tool));
     return {
         label: group?.label ?? id,
-        count: group ? toolCount(group) : 0,
+        count:
+            group && (id === 'business' || id === 'design' || id === 'media')
+                ? toolCount(group) + relatedTools(id).length
+                : group
+                  ? toolCount(group)
+                  : 0,
         lead,
     };
 }
