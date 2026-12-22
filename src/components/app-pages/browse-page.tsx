@@ -49,6 +49,8 @@ const LOCAL_GROUPS = new Set(['images', 'pdf', 'media', 'files']);
 type BusinessSort = 'recommended' | 'popular' | 'recent' | 'az';
 type DesignSort = 'recommended' | 'popular' | 'recent' | 'az';
 type DesignFilter = 'all' | 'svg' | 'image' | 'font' | 'text';
+type MediaSort = 'recommended' | 'popular' | 'recent' | 'az';
+type MediaFilter = 'all' | 'video' | 'audio' | 'image';
 const BUSINESS_RECOMMENDED_IDS = [
     'invoice-generator',
     'receipt-generator',
@@ -141,6 +143,93 @@ const DESIGN_FILTER_IDS: Record<Exclude<DesignFilter, 'all'>, readonly string[]>
     font: ['font-preview'],
     text: ['code-to-image'],
 };
+const MEDIA_RECOMMENDED_IDS = [
+    'audio-inspector',
+    'waveform-viewer',
+    'audio-trimmer',
+    'video-metadata',
+    'video-frame-extractor',
+    'video-thumbnails',
+    'video-to-gif',
+    'gif-frame-extractor',
+    'audio-spectrogram',
+    'extract-audio-from-video',
+    'change-audio-volume',
+    'audio-fade',
+    'trim-video',
+    'crop-video',
+    'compress-video',
+    'resize-video',
+    'remove-audio-from-video',
+    'screen-recorder',
+    'webcam-recorder',
+    'voice-recorder',
+    'webcam-photo',
+    'change-audio-speed',
+    'change-tempo',
+    'pitch-shifter',
+    'reverse-audio',
+    'normalize-audio',
+    'remove-silence',
+    'stereo-to-mono',
+    'audio-to-wav-converter',
+    'audio-joiner',
+    'tone-generator',
+    'white-noise-generator',
+    'frequency-sweep',
+    'binaural-beats',
+    'dtmf-tone-generator',
+    'metronome',
+    'rotate-video',
+    'change-video-speed',
+    'video-converter',
+    'gif-maker',
+    'video-metadata-cleaner',
+    'speech-to-text',
+] as const;
+const MEDIA_FILTER_IDS: Record<Exclude<MediaFilter, 'all'>, readonly string[]> = {
+    video: [
+        'video-metadata',
+        'video-frame-extractor',
+        'video-thumbnails',
+        'video-to-gif',
+        'extract-audio-from-video',
+        'trim-video',
+        'crop-video',
+        'compress-video',
+        'resize-video',
+        'remove-audio-from-video',
+        'change-audio-speed',
+        'change-tempo',
+        'pitch-shifter',
+        'reverse-audio',
+        'normalize-audio',
+        'remove-silence',
+        'stereo-to-mono',
+        'audio-to-wav-converter',
+        'rotate-video',
+        'change-video-speed',
+        'video-converter',
+    ],
+    audio: [
+        'audio-inspector',
+        'waveform-viewer',
+        'audio-trimmer',
+        'audio-spectrogram',
+        'change-audio-volume',
+        'audio-fade',
+        'change-audio-speed',
+        'change-tempo',
+        'pitch-shifter',
+        'reverse-audio',
+        'normalize-audio',
+        'remove-silence',
+        'stereo-to-mono',
+        'audio-to-wav-converter',
+        'audio-joiner',
+    ],
+    image: ['gif-frame-extractor', 'gif-maker', 'webcam-photo'],
+};
 export const FAVOURITES_ID = 'favourites';
 export const RECENT_ID = 'recent';
 
@@ -166,6 +255,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const [businessSort, setBusinessSort] = useState<BusinessSort>('recommended');
     const [designSort, setDesignSort] = useState<DesignSort>('recommended');
     const [designFilter, setDesignFilter] = useState<DesignFilter>('all');
+    const [mediaSort, setMediaSort] = useState<MediaSort>('recommended');
+    const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
     const favourites = useFavourites();
     const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
@@ -187,7 +278,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const icon = starred ? StarIcon : recent ? Clock01Icon : groupIcon(group.id);
     const sectionsForBrowse = browseSections(group);
     const browseCount =
-        group.id === 'business' || group.id === 'design'
+        group.id === 'business' || group.id === 'design' || group.id === 'media'
             ? toolCount(group) + relatedTools(group.id).length
             : group.id === 'utilities'
               ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
@@ -195,6 +286,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const relatedInSections =
         group.id === 'business' ||
         group.id === 'design' ||
+        group.id === 'media' ||
         group.id === 'files' ||
         group.id === 'utilities'
             ? relatedTools(group.id)
@@ -215,7 +307,9 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         toolDescription(tool.id).toLowerCase().includes(words);
     const label = smart ? 'AI' : group.label.toLowerCase();
     const browseTitle =
-        group.id === 'business' || group.id === 'design' ? `${group.label} tools` : group.label;
+        group.id === 'business' || group.id === 'design' || group.id === 'media'
+            ? `${group.label} tools`
+            : group.label;
     const allGroupHits = sectionsForBrowse
         .flatMap((item) => item.tools.map((tool) => findTool(tool.id)).filter(isHit))
         .filter(
@@ -235,6 +329,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                       hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
               )
             : [];
+    const mediaHits =
+        group.id === 'media'
+            ? [...allGroupHits, ...relatedInSections].filter(
+                  (hit, index, hits) =>
+                      hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
+              )
+            : [];
     const popularBusinessIds = new Set([
         'invoice-generator',
         'receipt-generator',
@@ -247,6 +348,12 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         'svg-viewer',
         'contrast-checker',
     ]);
+    const popularMediaIds = new Set([
+        'audio-inspector',
+        'audio-trimmer',
+        'video-frame-extractor',
+        'trim-video',
+    ]);
     const featured =
         group.id === 'business'
             ? (['invoice-generator', 'receipt-generator', 'quote-generator']
@@ -256,19 +363,25 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
               ? (['color-picker', 'gradient-generator', 'svg-viewer']
                     .map((id) => findTool(id))
                     .filter(isHit) as ToolHit[])
-              : group.id === 'utilities'
-                ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+              : group.id === 'media'
+                ? (['audio-inspector', 'audio-trimmer', 'video-frame-extractor']
                       .map((id) => findTool(id))
                       .filter(isHit) as ToolHit[])
-                : allGroupHits.slice(0, 3);
+                : group.id === 'utilities'
+                  ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                        .map((id) => findTool(id))
+                        .filter(isHit) as ToolHit[])
+                  : allGroupHits.slice(0, 3);
     const popular =
         group.id === 'business'
             ? (['qr-code-generator'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
             : group.id === 'design'
               ? (['contrast-checker'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
-              : group.id === 'utilities'
-                ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
-                : allGroupHits.slice(3, 5);
+              : group.id === 'media'
+                ? (['trim-video'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
+                : group.id === 'utilities'
+                  ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
+                  : allGroupHits.slice(3, 5);
     const otherCategories =
         !sample && !collection
             ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
@@ -278,7 +391,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                   count:
                       item.id === 'social'
                           ? toolCount({ ...item, sections: browseSections(item, item.id) })
-                          : item.id === 'business' || item.id === 'design'
+                          : item.id === 'business' || item.id === 'design' || item.id === 'media'
                             ? toolCount(item) + relatedTools(item.id).length
                             : toolCount(item),
                   onClick: () =>
@@ -315,6 +428,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                     words.length === 0 && section === '' && !sample && !starred && !recent;
                 const businessList = group.id === 'business' && section === '' && !collection;
                 const designList = group.id === 'design' && section === '' && !collection;
+                const mediaList = group.id === 'media' && section === '' && !collection;
                 const businessShown = [...businessHits]
                     .sort((a, b) => {
                         if (businessSort === 'az') return byName(a.tool.name, b.tool.name);
@@ -379,6 +493,39 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                 const designDetail = words
                     ? `${designShown.length} of ${designHits.length} tools · choose a tool to open its workspace`
                     : `${designHits.length} tools · choose a tool to open its workspace`;
+                const mediaMatches = (hit: ToolHit) =>
+                    (mediaFilter === 'all' ||
+                        MEDIA_FILTER_IDS[mediaFilter].includes(hit.tool.id)) &&
+                    matches(hit.tool);
+                const mediaShown = [...mediaHits].filter(mediaMatches).sort((a, b) => {
+                    if (mediaSort === 'az') return byName(a.tool.name, b.tool.name);
+                    if (mediaSort === 'recent') {
+                        const aIndex = recentTools.indexOf(a.tool.id);
+                        const bIndex = recentTools.indexOf(b.tool.id);
+                        if (aIndex === -1 && bIndex === -1) return 0;
+                        if (aIndex === -1) return 1;
+                        if (bIndex === -1) return -1;
+                        return aIndex - bIndex;
+                    }
+                    if (mediaSort === 'popular') {
+                        const aPopular = popularMediaIds.has(a.tool.id);
+                        const bPopular = popularMediaIds.has(b.tool.id);
+                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
+                    }
+                    const aRecommended = MEDIA_RECOMMENDED_IDS.indexOf(
+                        a.tool.id as (typeof MEDIA_RECOMMENDED_IDS)[number],
+                    );
+                    const bRecommended = MEDIA_RECOMMENDED_IDS.indexOf(
+                        b.tool.id as (typeof MEDIA_RECOMMENDED_IDS)[number],
+                    );
+                    return (
+                        (aRecommended < 0 ? MEDIA_RECOMMENDED_IDS.length : aRecommended) -
+                        (bRecommended < 0 ? MEDIA_RECOMMENDED_IDS.length : bRecommended)
+                    );
+                });
+                const mediaDetail = words
+                    ? `${mediaShown.length} of ${mediaHits.length} tools · choose a tool to open its workspace`
+                    : `${mediaHits.length} tools · choose a tool to open its workspace`;
                 const open = (id: string) =>
                     void navigate({ to: '/tools/$toolId', params: { toolId: id } });
                 const renderTool = (
@@ -418,13 +565,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                       ? `${toolCount(group)} tools you opened recently`
                                       : smart
                                         ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
-                                        : LOCAL_GROUPS.has(group.id)
-                                          ? `${browseCount} tools that work on your device; nothing is uploaded`
-                                          : group.id === 'design'
-                                            ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
-                                            : group.id === 'business'
-                                              ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
-                                              : `${browseCount} tools`
+                                        : group.id === 'media'
+                                          ? `Inspect and trim audio, extract video frames, make GIFs · ${browseCount} tools`
+                                          : LOCAL_GROUPS.has(group.id)
+                                            ? `${browseCount} tools that work on your device; nothing is uploaded`
+                                            : group.id === 'design'
+                                              ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
+                                              : group.id === 'business'
+                                                ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
+                                                : `${browseCount} tools`
                             }
                         >
                             <FilterBox>
@@ -437,7 +586,38 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                 />
                             </FilterBox>
                         </GroupHeader>
-                        {group.id === 'design' ? (
+                        {group.id === 'media' ? (
+                            <ControlBar>
+                                {(
+                                    [
+                                        ['all', 'All', browseCount],
+                                        [
+                                            'video',
+                                            'Works with Video',
+                                            MEDIA_FILTER_IDS.video.length,
+                                        ],
+                                        [
+                                            'audio',
+                                            'Works with Audio',
+                                            MEDIA_FILTER_IDS.audio.length,
+                                        ],
+                                        [
+                                            'image',
+                                            'Works with Image',
+                                            MEDIA_FILTER_IDS.image.length,
+                                        ],
+                                    ] as const
+                                ).map(([value, label, count]) => (
+                                    <FilterChip
+                                        key={value}
+                                        on={mediaFilter === value}
+                                        onClick={() => setMediaFilter(value)}
+                                    >
+                                        {`${label} · ${count}`}
+                                    </FilterChip>
+                                ))}
+                            </ControlBar>
+                        ) : group.id === 'design' ? (
                             <ControlBar>
                                 {(
                                     [
@@ -500,7 +680,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                         ) : shown.length === 0 &&
                           elsewhere.length === 0 &&
                           (!businessList || businessShown.length === 0) &&
-                          (!designList || designShown.length === 0) ? (
+                          (!designList || designShown.length === 0) &&
+                          (!mediaList || mediaShown.length === 0) ? (
                             <NoMatch
                                 icon={Search01Icon}
                                 title={`No tools match “${query}”`}
@@ -530,7 +711,32 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                         ) : null}
                                     </>
                                 ) : null}
-                                {designList ? (
+                                {mediaList ? (
+                                    <>
+                                        <ControlBar>
+                                            <Label kind="section">Sort</Label>
+                                            {(
+                                                [
+                                                    ['recommended', 'Recommended'],
+                                                    ['popular', 'Popular'],
+                                                    ['recent', 'Recently used'],
+                                                    ['az', 'A–Z'],
+                                                ] as const
+                                            ).map(([value, label]) => (
+                                                <FilterChip
+                                                    key={value}
+                                                    on={mediaSort === value}
+                                                    onClick={() => setMediaSort(value)}
+                                                >
+                                                    {label}
+                                                </FilterChip>
+                                            ))}
+                                        </ControlBar>
+                                        <ToolSection title="All Media tools" detail={mediaDetail}>
+                                            {mediaShown.map((hit, index) => renderTool(hit, index))}
+                                        </ToolSection>
+                                    </>
+                                ) : designList ? (
                                     <>
                                         <ControlBar>
                                             <Label kind="section">Sort</Label>

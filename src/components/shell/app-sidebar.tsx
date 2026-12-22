@@ -146,7 +146,7 @@ export function AppSidebar({
     const count = (item: CatalogGroup) =>
         item.id === 'social' && browseId === item.id
             ? toolCount({ ...item, sections: browseSections(item, browseId) })
-            : item.id === 'business' || item.id === 'design'
+            : item.id === 'business' || item.id === 'design' || item.id === 'media'
               ? toolCount(item) + relatedTools(item.id).length
               : toolCount(item);
     const showGroup = !rail && level === 'group' && group;
