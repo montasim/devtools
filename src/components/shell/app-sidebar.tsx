@@ -148,7 +148,9 @@ export function AppSidebar({
             ? toolCount({ ...item, sections: browseSections(item, browseId) })
             : item.id === 'business' || item.id === 'design' || item.id === 'media'
               ? toolCount(item) + relatedTools(item.id).length
-              : toolCount(item);
+              : item.id === 'pdf'
+                ? toolCount(item) + 1
+                : toolCount(item);
     const showGroup = !rail && level === 'group' && group;
     return (
         <Sidebar label="Main" mode={mode}>

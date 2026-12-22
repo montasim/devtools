@@ -52,6 +52,8 @@ type MediaSort = 'recommended' | 'popular' | 'recent' | 'az';
 type MediaFilter = 'all' | 'video' | 'audio' | 'image';
 type ImagesSort = 'recommended' | 'popular' | 'recent' | 'az';
 type ImagesFilter = 'all' | 'image' | 'svg' | 'pdf';
+type PdfSort = 'recommended' | 'popular' | 'recent' | 'az';
+type PdfFilter = 'all' | 'pdf' | 'image' | 'text' | 'markdown' | 'html';
 const BUSINESS_RECOMMENDED_IDS = [
     'invoice-generator',
     'receipt-generator',
@@ -346,6 +348,91 @@ const IMAGES_FILTER_IDS: Record<Exclude<ImagesFilter, 'all'>, readonly string[]>
     ],
     pdf: ['pdf-to-images', 'extract-pdf-images'],
 };
+const PDF_RECOMMENDED_IDS = [
+    'pdf-editor',
+    'pdf-studio',
+    'compress-pdf',
+    'unlock-pdf',
+    'images-to-pdf',
+    'merge-pdf',
+    'split-pdf',
+    'pdf-to-images',
+    'redact-pdf',
+    'pdf-viewer',
+    'extract-pages',
+    'delete-pages',
+    'reorder-pdf-pages',
+    'duplicate-pages',
+    'reverse-pages',
+    'pdf-annotator',
+    'sign-pdf',
+    'pdf-to-text',
+    'pdf-metadata-viewer',
+    'remove-pdf-metadata',
+    'pdf-size-analyzer',
+    'add-watermark',
+    'add-page-numbers',
+    'pdf-screenshot',
+    'remove-pages-by-range',
+    'compare-pdfs',
+    'pdf-header-and-footer',
+    'add-date-to-pdf',
+    'bates-numbering',
+    'flatten-pdf-form',
+    'pdf-structure-inspector',
+    'pdf-page-counter',
+    'pdf-page-size',
+    'pdf-version-checker',
+    'pdf-font-inspector',
+    'pdf-attachment-extractor',
+    'pdf-color-space-inspector',
+    'rasterize-pdf',
+    'pdf-to-black-and-white',
+    'text-to-pdf',
+    'markdown-to-pdf',
+    'word-to-pdf',
+    'powerpoint-to-pdf',
+    'excel-to-pdf',
+    'html-to-pdf',
+    'pdf-word-counter',
+    'pdf-to-html',
+    'pdf-presentation-mode',
+    'pdf-to-markdown',
+    'word-to-markdown',
+    'pdf-to-webp',
+    'pdf-to-jpg',
+    'pdf-to-png',
+    'extract-odd-or-even-pages',
+    'protect-pdf',
+    'change-pdf-password',
+    'restrict-pdf-permissions',
+    'n-up-pdf',
+    'pdf-booklet-maker',
+    'crop-pdf',
+    'resize-pdf-pages',
+    'add-margins-to-pdf',
+    'merge-front-and-back-scans',
+    'latex-editor',
+] as const;
+const PDF_FILTER_IDS: Record<Exclude<PdfFilter, 'all'>, readonly string[]> = {
+    pdf: PDF_RECOMMENDED_IDS.filter(
+        (id) =>
+            ![
+                'images-to-pdf',
+                'text-to-pdf',
+                'markdown-to-pdf',
+                'word-to-pdf',
+                'powerpoint-to-pdf',
+                'excel-to-pdf',
+                'html-to-pdf',
+            ].includes(id),
+    ),
+    image: ['images-to-pdf'],
+    text: ['text-to-pdf'],
+    markdown: ['markdown-to-pdf'],
+    html: ['html-to-pdf'],
+};
+const PDF_RELATED_IDS = ['pdf-to-images'] as const;
 export const FAVOURITES_ID = 'favourites';
 export const RECENT_ID = 'recent';
 
@@ -375,6 +462,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
     const [imagesSort, setImagesSort] = useState<ImagesSort>('recommended');
     const [imagesFilter, setImagesFilter] = useState<ImagesFilter>('all');
+    const [pdfSort, setPdfSort] = useState<PdfSort>('recommended');
+    const [pdfFilter, setPdfFilter] = useState<PdfFilter>('all');
     const favourites = useFavourites();
     const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
@@ -401,16 +490,19 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         group.id === 'design' ||
         group.id === 'media'
             ? toolCount(group) + relatedTools(group.id).length
-            : group.id === 'utilities'
-              ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
-              : toolCount(group);
+            : group.id === 'pdf'
+              ? toolCount(group) + PDF_RELATED_IDS.length
+              : group.id === 'utilities'
+                ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
+                : toolCount(group);
     const relatedInSections =
         group.id === 'business' ||
         group.id === 'design' ||
         group.id === 'media' ||
         group.id === 'images' ||
         group.id === 'files' ||
-        group.id === 'utilities'
+        group.id === 'utilities' ||
+        group.id === 'pdf'
             ? relatedTools(group.id)
             : [];
     const sections = [
@@ -429,7 +521,10 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         toolDescription(tool.id).toLowerCase().includes(words);
     const label = smart ? 'AI' : group.label.toLowerCase();
     const browseTitle =
-        group.id === 'business' || group.id === 'design' || group.id === 'media'
+        group.id === 'business' ||
+        group.id === 'design' ||
+        group.id === 'media' ||
+        group.id === 'pdf'
             ? `${group.label} tools`
             : group.label;
     const allGroupHits = sectionsForBrowse
@@ -465,6 +560,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                       hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
               )
             : [];
+    const pdfHits =
+        group.id === 'pdf'
+            ? [...allGroupHits, ...PDF_RELATED_IDS.map((id) => findTool(id)).filter(isHit)].filter(
+                  (hit, index, hits) =>
+                      hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
+              )
+            : [];
     const popularBusinessIds = new Set([
         'invoice-generator',
         'receipt-generator',
@@ -490,6 +592,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         'pdf-to-images',
         'exif-remover',
     ]);
+    const popularPdfIds = new Set([
+        'unlock-pdf',
+        'images-to-pdf',
+        'split-pdf',
+        'pdf-to-images',
+        'redact-pdf',
+    ]);
     const featured =
         group.id === 'business'
             ? (['invoice-generator', 'receipt-generator', 'quote-generator']
@@ -507,11 +616,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                   ? (['photo-editor', 'screenshot-studio', 'image-compressor']
                         .map((id) => findTool(id))
                         .filter(isHit) as ToolHit[])
-                  : group.id === 'utilities'
-                    ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                  : group.id === 'pdf'
+                    ? (['pdf-editor', 'pdf-studio', 'compress-pdf']
                           .map((id) => findTool(id))
                           .filter(isHit) as ToolHit[])
-                    : allGroupHits.slice(0, 3);
+                    : group.id === 'utilities'
+                      ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                            .map((id) => findTool(id))
+                            .filter(isHit) as ToolHit[])
+                      : allGroupHits.slice(0, 3);
     const popular =
         group.id === 'business'
             ? (['qr-code-generator'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
@@ -529,9 +642,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                     ]
                         .map((id) => findTool(id))
                         .filter(isHit) as ToolHit[])
-                  : group.id === 'utilities'
-                    ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
-                    : allGroupHits.slice(3, 5);
+                  : group.id === 'pdf'
+                    ? (['unlock-pdf', 'images-to-pdf', 'split-pdf', 'pdf-to-images', 'redact-pdf']
+                          .map((id) => findTool(id))
+                          .filter(isHit) as ToolHit[])
+                    : group.id === 'utilities'
+                      ? relatedTools(group.id).filter(
+                            (hit) => hit.tool.id === 'timestamp-converter',
+                        )
+                      : allGroupHits.slice(3, 5);
     const otherCategories =
         !sample && !collection
             ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
@@ -546,7 +665,9 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                               item.id === 'design' ||
                               item.id === 'media'
                             ? toolCount(item) + relatedTools(item.id).length
-                            : toolCount(item),
+                            : item.id === 'pdf'
+                              ? toolCount(item) + PDF_RELATED_IDS.length
+                              : toolCount(item),
                   onClick: () =>
                       void navigate({ to: '/browse/$groupId', params: { groupId: item.id } }),
               }))
@@ -716,6 +837,52 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                     words || imagesFilter !== 'all'
                         ? `${imagesShown.length} of ${imagesHits.length} tools · choose a tool to open its workspace`
                         : `${imagesHits.length} tools · choose a tool to open its workspace`;
+                const pdfList = group.id === 'pdf' && section === '' && !collection;
+                const pdfMatches = (hit: ToolHit) =>
+                    (pdfFilter === 'all' ||
+                        (pdfFilter === 'pdf'
+                            ? ![
+                                  'images-to-pdf',
+                                  'text-to-pdf',
+                                  'markdown-to-pdf',
+                                  'word-to-pdf',
+                                  'powerpoint-to-pdf',
+                                  'excel-to-pdf',
+                                  'html-to-pdf',
+                                  'latex-editor',
+                              ].includes(hit.tool.id)
+                            : PDF_FILTER_IDS[pdfFilter].includes(hit.tool.id))) &&
+                    matches(hit.tool);
+                const pdfShown = [...pdfHits].filter(pdfMatches).sort((a, b) => {
+                    if (pdfSort === 'az') return byName(a.tool.name, b.tool.name);
+                    if (pdfSort === 'recent') {
+                        const aIndex = recentTools.indexOf(a.tool.id);
+                        const bIndex = recentTools.indexOf(b.tool.id);
+                        if (aIndex === -1 && bIndex === -1) return 0;
+                        if (aIndex === -1) return 1;
+                        if (bIndex === -1) return -1;
+                        return aIndex - bIndex;
+                    }
+                    if (pdfSort === 'popular') {
+                        const aPopular = popularPdfIds.has(a.tool.id);
+                        const bPopular = popularPdfIds.has(b.tool.id);
+                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
+                    }
+                    const aRecommended = PDF_RECOMMENDED_IDS.indexOf(
+                        a.tool.id as (typeof PDF_RECOMMENDED_IDS)[number],
+                    );
+                    const bRecommended = PDF_RECOMMENDED_IDS.indexOf(
+                        b.tool.id as (typeof PDF_RECOMMENDED_IDS)[number],
+                    );
+                    return (
+                        (aRecommended < 0 ? PDF_RECOMMENDED_IDS.length : aRecommended) -
+                        (bRecommended < 0 ? PDF_RECOMMENDED_IDS.length : bRecommended)
+                    );
+                });
+                const pdfDetail =
+                    words || pdfFilter !== 'all'
+                        ? `${pdfShown.length} of ${pdfHits.length} tools · choose a tool to open its workspace`
+                        : `${pdfHits.length} tools · choose a tool to open its workspace`;
                 const open = (id: string) =>
                     void navigate({ to: '/tools/$toolId', params: { toolId: id } });
                 const renderTool = (
@@ -759,13 +926,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                           ? `Inspect and trim audio, extract video frames, make GIFs · ${browseCount} tools`
                                           : group.id === 'images'
                                             ? `Edit, convert, optimize and transform images locally · ${browseCount} tools`
-                                            : LOCAL_GROUPS.has(group.id)
-                                              ? `${browseCount} tools that work on your device; nothing is uploaded`
-                                              : group.id === 'design'
-                                                ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
-                                                : group.id === 'business'
-                                                  ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
-                                                  : `${browseCount} tools`
+                                            : group.id === 'pdf'
+                                              ? 'Work with PDFs privately. Merge, split, organize, sign and convert.'
+                                              : LOCAL_GROUPS.has(group.id)
+                                                ? `${browseCount} tools that work on your device; nothing is uploaded`
+                                                : group.id === 'design'
+                                                  ? `Color, gradients, CSS, SVG and typography · ${browseCount} tools`
+                                                  : group.id === 'business'
+                                                    ? `Invoices, receipts, quotes and the numbers behind a business · ${browseCount} tools`
+                                                    : `${browseCount} tools`
                             }
                         >
                             <FilterBox>
@@ -852,6 +1021,27 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                     </FilterChip>
                                 ))}
                             </ControlBar>
+                        ) : group.id === 'pdf' ? (
+                            <ControlBar>
+                                {(
+                                    [
+                                        ['all', 'All', browseCount],
+                                        ['pdf', 'Works with PDF', 56],
+                                        ['image', 'Works with Image', 1],
+                                        ['text', 'Works with Text', 1],
+                                        ['markdown', 'Works with Markdown', 1],
+                                        ['html', 'Works with HTML', 1],
+                                    ] as const
+                                ).map(([value, label, count]) => (
+                                    <FilterChip
+                                        key={value}
+                                        on={pdfFilter === value}
+                                        onClick={() => setPdfFilter(value)}
+                                    >
+                                        {`${label} · ${count}`}
+                                    </FilterChip>
+                                ))}
+                            </ControlBar>
                         ) : group.id === 'business' ? null : (
                             <ControlBar>
                                 {[
@@ -893,7 +1083,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                           (!businessList || businessShown.length === 0) &&
                           (!designList || designShown.length === 0) &&
                           (!imagesList || imagesShown.length === 0) &&
-                          (!mediaList || mediaShown.length === 0) ? (
+                          (!mediaList || mediaShown.length === 0) &&
+                          (!pdfList || pdfShown.length === 0) ? (
                             <NoMatch
                                 icon={Search01Icon}
                                 title={`No tools match “${query}”`}
@@ -1026,6 +1217,30 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                             {businessShown.map((hit, index) =>
                                                 renderTool(hit, index),
                                             )}
+                                        </ToolSection>
+                                    </>
+                                ) : pdfList ? (
+                                    <>
+                                        <ControlBar flushLeft>
+                                            {(
+                                                [
+                                                    ['recommended', 'Recommended'],
+                                                    ['popular', 'Popular'],
+                                                    ['recent', 'Recently used'],
+                                                    ['az', 'A–Z'],
+                                                ] as const
+                                            ).map(([value, label]) => (
+                                                <FilterChip
+                                                    key={value}
+                                                    on={pdfSort === value}
+                                                    onClick={() => setPdfSort(value)}
+                                                >
+                                                    {label}
+                                                </FilterChip>
+                                            ))}
+                                        </ControlBar>
+                                        <ToolSection title="All PDF tools" detail={pdfDetail}>
+                                            {pdfShown.map((hit, index) => renderTool(hit, index))}
                                         </ToolSection>
                                     </>
                                 ) : collection && section === '' ? (
