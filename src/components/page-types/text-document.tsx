@@ -315,6 +315,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                               : undefined,
                     })),
             }}
+            optionsRight={identity?.id === 'markdown-to-pdf' || identity?.id === 'latex-editor'}
             sheetTitle="Outline and export"
             options={
                 <>

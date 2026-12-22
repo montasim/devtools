@@ -211,6 +211,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                 }
             }
             canUndo
+            optionsRight={!own}
             mainAction={
                 tool.present
                     ? {

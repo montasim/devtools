@@ -288,6 +288,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 onRemove: run.close,
             }}
             canUndo
+            optionsRight
             mainAction={{
                 label: tool ? 'Download' : 'Merge',
                 menuLabel: tool ? 'Download options' : 'Merge options',
