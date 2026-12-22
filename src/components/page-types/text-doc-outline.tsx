@@ -12,12 +12,14 @@ export function TextDocOutline({
     current = 0,
     onPick,
     empty = 'Start a line with # to add one',
+    showTitle = true,
 }: {
     empty?: string;
     own?: TextDocTool;
     headings?: string[];
     current?: number;
     onPick?: (index: number) => void;
+    showTitle?: boolean;
 }) {
     const own = useTextDoc(given);
     const outline =
@@ -25,12 +27,12 @@ export function TextDocOutline({
         (own?.source || own?.page || own?.sourcePage ? outlineOf(own) : EXAMPLE_OUTLINE);
     if (headings && !headings.length)
         return (
-            <InspectorSection title="Outline">
+            <InspectorSection title={showTitle ? 'Outline' : undefined}>
                 <KeyValue label="Headings">{empty}</KeyValue>
             </InspectorSection>
         );
     return outline.length ? (
-        <InspectorSection title="Outline">
+        <InspectorSection title={showTitle ? 'Outline' : undefined}>
             <HistoryList label="Outline">
                 {outline.map((heading, index) => (
                     <HistoryItem

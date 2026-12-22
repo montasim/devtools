@@ -491,12 +491,12 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
             inspectorLabel={tool ? 'Output' : 'Files and output'}
             inspector={
                 tool ? (
-                    <InspectorSection title="Output">
+                    <InspectorSection>
                         <KeyValue label="Pages">{total}</KeyValue>
                     </InspectorSection>
                 ) : (
                     <>
-                        <InspectorSection title="Files, in order">
+                        <InspectorSection>
                             <FileOrderList>
                                 {sources.map((file) => (
                                     <FileOrderItem
@@ -508,7 +508,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                                 ))}
                             </FileOrderList>
                         </InspectorSection>
-                        <InspectorSection title="Output">
+                        <InspectorSection>
                             <KeyValue label="Result">1 PDF · {entries.length} pages</KeyValue>
                             <KeyValue label="Size, estimated">
                                 ≈ {(entries.length * 0.23).toFixed(1)} MB

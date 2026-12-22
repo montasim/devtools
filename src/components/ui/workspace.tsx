@@ -647,7 +647,8 @@ function Inspector({
 function InspectorSection({
     title,
     children,
-}: { title: string; defaultOpen?: boolean } & Children) {
+}: { title?: string; defaultOpen?: boolean } & Children) {
+    if (!title) return <InspectorSettings>{children}</InspectorSettings>;
     return (
         <section className="group/section">
             <h3 className="flex h-[38px] w-full items-center px-5 text-sm font-bold">{title}</h3>

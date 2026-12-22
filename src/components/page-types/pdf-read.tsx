@@ -342,7 +342,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
             inspectorLabel="Redact"
             inspector={
                 own ? undefined : (
-                    <InspectorSection title="Redact">
+                    <InspectorSection>
                         <KeyValue label="Marked">{marks} areas</KeyValue>
                         <Label kind="inline">
                             <Checkbox

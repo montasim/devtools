@@ -133,6 +133,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const [layout, setLayout] = useState('split');
     const [exportAs, setExportAs] = useState('html');
     const latex = identity?.id === 'latex-editor';
+    const hidePdfSidebarHeadings = latex || identity?.id === 'markdown-to-pdf';
     const definition = toolDefinition(identity?.id);
     const still = useStillPreview();
     const wordTool = Boolean(own?.file.endsWith('.docx')) && !definition;
@@ -399,6 +400,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     <>
                         <TextDocOutline
                             own={own}
+                            showTitle={!hidePdfSidebarHeadings}
                             headings={
                                 live
                                     ? headings.map(({ title }) => title)
@@ -421,7 +423,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                             empty={word ? 'None in this Word file' : undefined}
                         />
                         {own ? null : (
-                            <InspectorSection title="Export">
+                            <InspectorSection title={hidePdfSidebarHeadings ? undefined : 'Export'}>
                                 <InspectorField label="As">
                                     <Select value={exportAs} onValueChange={setExportAs}>
                                         <SelectTrigger width="full" aria-label="Export as">
