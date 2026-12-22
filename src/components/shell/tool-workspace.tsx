@@ -801,7 +801,7 @@ export function ToolWorkspace({
             {...taskBar}
             mainAction={shownAction}
             file={closable}
-            ready={!busy}
+            ready={!busy && state !== 'error'}
             readOnly={readOnly}
             history={historySeeds && !readOnly ? history : undefined}
             external={Boolean(taskBarHost)}

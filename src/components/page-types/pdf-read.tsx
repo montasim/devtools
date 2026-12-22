@@ -33,6 +33,7 @@ import { PdfTextView } from '@/components/page-types/pdf-text-view';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { StatusNote } from '@/components/ui/code';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/typography';
@@ -182,7 +183,10 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     'Choose a PDF. It opens on this device and is never uploaded.',
                     'Scroll through its pages, or use the arrows and the page box under the page. Type a page number and press Enter to jump to it.',
                     'Zoom with Fit, −, + and 100% in the status bar.',
-                    `${tool.present ? 'Present' : 'Download'} when it is ready`,
+                    ...(own
+                        ? []
+                        : ['Use the side panel to find text, find faces and manage marks.']),
+                    `${tool.present ? 'Present' : 'Download'} from the task bar`,
                 ],
                 tip: 'Click a thumbnail on the left to go to that page.',
             }}
@@ -238,7 +242,6 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                                     },
                                 ]
                               : [{ label: 'PDF' }, { label: 'Pages as images' }],
-                          onClick: run.start,
                       }
             }
             rail={rail}
@@ -324,6 +327,9 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         </Text>
                     )}
                     <BarSpacer />
+                    <StatusNote tone="success">
+                        Choose {tool.present ? 'Present' : 'Download'} in the task bar
+                    </StatusNote>
                     <Text size="inherit" tone="muted">
                         {[
                             tool.report || tool.text
@@ -354,6 +360,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         <KeyValue label="Hidden text, metadata">
                             {scrub ? 'Removed when saved' : 'Kept in the saved PDF'}
                         </KeyValue>
+                        <KeyValue label="Next">Download PDF</KeyValue>
                         <Button size="sm" disabled={!marks} onClick={() => setMarks(0)}>
                             Clear marks
                         </Button>

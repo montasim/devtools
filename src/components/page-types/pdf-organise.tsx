@@ -22,6 +22,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { FileOrderItem, FileOrderList, PageThumb } from '@/components/ui/pages';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { StatusNote } from '@/components/ui/code';
 import { Text } from '@/components/ui/typography';
 import {
     BarDivider,
@@ -265,8 +266,8 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                                     ? 'Choose the PDF'
                                     : 'Choose two or more PDFs. Add PDFs adds more.',
                                 'Each thumbnail is a real page of your file. Click thumbnails to pick pages.',
-                                'Set the options in the bar above the pages',
-                                `${mock ? 'Download' : 'Merge'} the result`,
+                                'Set the options in the side panel',
+                                `${mock ? 'Download' : 'Merge'} the result from the task bar`,
                             ],
                         }
                       : undefined
@@ -295,12 +296,6 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 items: tool
                     ? [{ label: 'PDF' }]
                     : [{ label: 'One PDF' }, { label: 'Selected pages only' }],
-                onClick: run.start
-                    ? () => {
-                          setExtracting(false);
-                          run.start?.();
-                      }
-                    : undefined,
             }}
             sheetTitle="Files and output"
             options={
@@ -482,9 +477,9 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                             selected
                         </Text>
                         <BarSpacer />
-                        <Text size="inherit" tone="muted">
-                            Drag pages to reorder
-                        </Text>
+                        <StatusNote tone="success">
+                            Reorder pages, then choose Merge to create the PDF
+                        </StatusNote>
                     </>
                 )
             }
@@ -493,6 +488,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 tool ? (
                     <InspectorSection>
                         <KeyValue label="Pages">{total}</KeyValue>
+                        <KeyValue label="Next">Download PDF</KeyValue>
                     </InspectorSection>
                 ) : (
                     <>
@@ -513,6 +509,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                             <KeyValue label="Size, estimated">
                                 ≈ {(entries.length * 0.23).toFixed(1)} MB
                             </KeyValue>
+                            <KeyValue label="Next">Merge PDF</KeyValue>
                         </InspectorSection>
                     </>
                 )

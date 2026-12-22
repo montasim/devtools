@@ -19,6 +19,7 @@ import { DropZone } from '@/components/ui/state';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
+import { StatusNote } from '@/components/ui/code';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { BatchSourceContext } from '@/hooks/use-batch-plan';
@@ -580,6 +581,14 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                             />
                         )}
                         <BatchSummary selected={selected.length} plan={plan} />
+                        {pdfMode ? (
+                            <>
+                                <BarSpacer />
+                                <StatusNote tone="success">
+                                    Choose {plan.action} in the task bar to save the ZIP
+                                </StatusNote>
+                            </>
+                        ) : null}
                     </>
                 }
                 inspectorLabel={own ? 'Result' : 'Resize and export'}

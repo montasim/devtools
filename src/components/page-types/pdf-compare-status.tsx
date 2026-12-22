@@ -41,6 +41,8 @@ export function PdfCompareStatus({
                     {changed} of {pages} pages changed
                 </StatusNote>
             ) : null}
+            <BarSpacer />
+            <StatusNote tone="success">Choose Download to save the comparison CSV</StatusNote>
         </>
     );
 }

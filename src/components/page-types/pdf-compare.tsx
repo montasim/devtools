@@ -11,7 +11,9 @@ import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfDocuments } from '@/hooks/use-pdf-document';
 import { FILE_LIMITS } from '@/lib/file-limits';
+import { downloadText } from '@/lib/download';
 import { comparePdfPages, pdfMessage, type PdfDocument } from '@/lib/pdf-view';
+import { COMPARE_PAGES } from '@/lib/pdf-compare';
 import { bytesText } from '@/lib/recording';
 import type { HistorySeed } from '@/lib/tool-history';
 import { useChosenFiles } from '@/stores/chosen-files';
@@ -117,6 +119,21 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
         },
     };
     const shown = broken ? 'error' : opened.length && run.state === 'empty' ? 'ready' : run.state;
+    const downloadComparison = () => {
+        const values =
+            shares ??
+            Array.from(
+                { length: total ?? COMPARE_PAGES.length },
+                (_, index) => COMPARE_PAGES[index]?.changed ?? 0,
+            );
+        downloadText(
+            'pdf-comparison.csv',
+            ['page,changed_pixels', ...values.map((value, index) => `${index + 1},${value}`)].join(
+                '\n',
+            ),
+            'text/csv',
+        );
+    };
     return (
         <ToolWorkspace
             history={HISTORY}
@@ -126,6 +143,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                     'Side by side shows the real pages of both files. Scroll either one, or use the arrows and page box under a page, and the other follows.',
                     'Overlay, Blink and Difference lay the two versions of one page over each other. Pick the page in Page of N.',
                     'The status bar shows how much of this page changed and how many pages changed.',
+                    'Choose Download from the task bar to save the comparison CSV.',
                 ],
             }}
             fitPercent={75}
@@ -157,8 +175,8 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'CSV · changed pixels per page' }],
-                onClick: run.start,
+                disabled: !pair,
+                items: [{ label: 'CSV · changed pixels per page', onSelect: downloadComparison }],
             }}
             main={(size) =>
                 broken ? (

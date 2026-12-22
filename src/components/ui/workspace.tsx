@@ -207,6 +207,8 @@ function MenuButton({
     disabled,
     variant = 'primary',
     compact,
+    onClick,
+    menuLabel,
 }: {
     label: string;
     icon?: IconSvgElement;
@@ -218,6 +220,60 @@ function MenuButton({
     compact?: boolean;
 }) {
     const formats = items.some((item) => splitFormat(item.label).extension);
+    const menu = (
+        <DropdownMenuContent align="end" className="w-auto">
+            {items.map((item) => (
+                <DropdownMenuItem
+                    key={item.label}
+                    onSelect={item.onSelect}
+                    className="whitespace-nowrap"
+                >
+                    {item.icon || formats ? (
+                        <HugeiconsIcon
+                            icon={item.icon ?? formatIcon(splitFormat(item.label).extension)}
+                        />
+                    ) : null}
+                    {splitFormat(item.label).name}
+                    {splitFormat(item.label).extension ? (
+                        <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
+                            {splitFormat(item.label).extension}
+                        </span>
+                    ) : null}
+                </DropdownMenuItem>
+            ))}
+        </DropdownMenuContent>
+    );
+    if (onClick) {
+        return (
+            <div className="inline-flex">
+                <Button
+                    variant={variant}
+                    size={compact ? 'icon' : 'default'}
+                    aria-label={compact ? label : undefined}
+                    disabled={disabled}
+                    onClick={onClick}
+                    className="rounded-r-none"
+                >
+                    {icon ? <HugeiconsIcon icon={icon} /> : null}
+                    {compact ? null : label}
+                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant={variant}
+                            size="icon-sm"
+                            aria-label={menuLabel ?? `${label} options`}
+                            disabled={disabled}
+                            className="rounded-l-none border-l-0"
+                        >
+                            <HugeiconsIcon icon={ArrowDown01Icon} />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    {menu}
+                </DropdownMenu>
+            </div>
+        );
+    }
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -231,27 +287,7 @@ function MenuButton({
                     {compact ? null : label}
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-auto">
-                {items.map((item) => (
-                    <DropdownMenuItem
-                        key={item.label}
-                        onSelect={item.onSelect}
-                        className="whitespace-nowrap"
-                    >
-                        {item.icon || formats ? (
-                            <HugeiconsIcon
-                                icon={item.icon ?? formatIcon(splitFormat(item.label).extension)}
-                            />
-                        ) : null}
-                        {splitFormat(item.label).name}
-                        {splitFormat(item.label).extension ? (
-                            <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
-                                {splitFormat(item.label).extension}
-                            </span>
-                        ) : null}
-                    </DropdownMenuItem>
-                ))}
-            </DropdownMenuContent>
+            {menu}
         </DropdownMenu>
     );
 }
