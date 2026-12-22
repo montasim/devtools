@@ -705,9 +705,14 @@ function FilterChip({ on, onClick, children }: { on?: boolean } & Press & Childr
     );
 }
 
-function ControlBar({ children }: Children) {
+function ControlBar({ children, flushLeft }: Children & { flushLeft?: boolean }) {
     return (
-        <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+        <div
+            className={cn(
+                'flex flex-wrap items-center gap-2 border-b border-border py-3',
+                flushLeft ? 'pr-5 pl-0' : 'px-5',
+            )}
+        >
             {children}
         </div>
     );

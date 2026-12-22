@@ -8,7 +8,6 @@ import { SocialBrowse } from '@/components/app-pages/social-browse';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     CategoryLinks,
     ControlBar,
@@ -713,8 +712,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                 ) : null}
                                 {mediaList ? (
                                     <>
-                                        <ControlBar>
-                                            <Label kind="section">Sort</Label>
+                                        <ControlBar flushLeft>
                                             {(
                                                 [
                                                     ['recommended', 'Recommended'],
@@ -738,8 +736,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                     </>
                                 ) : designList ? (
                                     <>
-                                        <ControlBar>
-                                            <Label kind="section">Sort</Label>
+                                        <ControlBar flushLeft>
                                             {(
                                                 [
                                                     ['recommended', 'Recommended'],
@@ -765,8 +762,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                     </>
                                 ) : businessList ? (
                                     <>
-                                        <ControlBar>
-                                            <Label kind="section">Sort</Label>
+                                        <ControlBar flushLeft>
                                             {(
                                                 [
                                                     ['recommended', 'Recommended'],
