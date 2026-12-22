@@ -35,6 +35,7 @@ import {
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { FILE_LIMITS, limitForFile } from '@/lib/file-limits';
 import type { HistorySeed } from '@/lib/tool-history';
+import { settingsFor } from '@/lib/tool-settings';
 import { PdfThumb, WordPages } from '@/components/ui/document-preview';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
@@ -96,6 +97,10 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
     const identity = useToolIdentity();
     const mock = identity ? PDF_ORGANISE_TOOLS[identity.id] : undefined;
     const toolId = identity?.id ?? 'merge-pdf';
+    const hasPagesSetting = Boolean(
+        identity &&
+        settingsFor(identity.id, identity.pageType)?.f.some((field) => field.l === 'Pages'),
+    );
     const word = toolId === 'word-to-pdf';
     const reads = !mock || !mock.source || word;
     const run = usePdfRun(state ?? 'empty');
@@ -486,9 +491,11 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
             inspectorLabel={tool ? 'Output' : 'Files and output'}
             inspector={
                 tool ? (
-                    <InspectorSection>
-                        <KeyValue label="Pages">{total}</KeyValue>
-                    </InspectorSection>
+                    hasPagesSetting ? null : (
+                        <InspectorSection>
+                            <KeyValue label="Pages">{total}</KeyValue>
+                        </InspectorSection>
+                    )
                 ) : (
                     <>
                         <InspectorSection>

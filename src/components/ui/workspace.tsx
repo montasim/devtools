@@ -670,6 +670,7 @@ function Inspector({
                     data-slot="inspector"
                     className={cn(
                         'flex min-h-0 w-[300px] flex-1 flex-col overflow-y-auto',
+                        '[&>[data-slot=inspector-settings]+[data-slot=inspector-settings]]:pt-0',
                         SCROLL_FADE,
                     )}
                 >
@@ -697,7 +698,10 @@ function InspectorSection({
 
 function InspectorSettings({ children }: Children) {
     return (
-        <div className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+        <div
+            data-slot="inspector-settings"
+            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]"
+        >
             {children}
         </div>
     );
