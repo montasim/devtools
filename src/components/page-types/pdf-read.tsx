@@ -360,7 +360,6 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         <KeyValue label="Hidden text, metadata">
                             {scrub ? 'Removed when saved' : 'Kept in the saved PDF'}
                         </KeyValue>
-                        <KeyValue label="Next">Download PDF</KeyValue>
                         <Button size="sm" disabled={!marks} onClick={() => setMarks(0)}>
                             Clear marks
                         </Button>

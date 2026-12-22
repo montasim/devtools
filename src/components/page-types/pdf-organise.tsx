@@ -488,7 +488,6 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 tool ? (
                     <InspectorSection>
                         <KeyValue label="Pages">{total}</KeyValue>
-                        <KeyValue label="Next">Download PDF</KeyValue>
                     </InspectorSection>
                 ) : (
                     <>
@@ -509,7 +508,6 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                             <KeyValue label="Size, estimated">
                                 ≈ {(entries.length * 0.23).toFixed(1)} MB
                             </KeyValue>
-                            <KeyValue label="Next">Merge PDF</KeyValue>
                         </InspectorSection>
                     </>
                 )
