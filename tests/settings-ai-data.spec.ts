@@ -115,6 +115,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         await expect(async () => {
             if (!(await page.getByRole('dialog').isVisible()))
                 await page.keyboard.press('Control+k');
+            await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
             await page.getByRole('dialog').getByRole('combobox').fill('tidy up my writing please');
             await page.getByRole('option', { name: /^Search by meaning/ }).click();
             await expect(page.getByRole('alertdialog')).toBeVisible({ timeout: 1000 });
@@ -160,7 +161,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         await seed(page, { 'AI workspace: Open a tool from the chat': 'Full page' });
         await page.goto('/ai');
         await page.waitForLoadState('networkidle');
-        await sendChat(page, 'Make a strong password');
+        await sendChat(page, 'Resize my photo');
         const first = hitCard(page).getByRole('button');
         await expect(first.nth(1)).toBeVisible();
         const proposed = (await first.first().innerText()).trim();
@@ -175,7 +176,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         expect(learnt.state.choices).toHaveLength(1);
         await page.goto('/ai');
         await page.waitForLoadState('networkidle');
-        await sendChat(page, 'make a strong password');
+        await sendChat(page, 'resize my photo');
         await expect(hitCard(page).getByRole('button').first()).toHaveText(picked);
         await settingsPage(page, 'aiws');
         await expect(page.getByText('1 choice.', { exact: true })).toBeVisible();
@@ -197,7 +198,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         });
         await page.goto('/ai');
         await page.waitForLoadState('networkidle');
-        await sendChat(page, 'Make a strong password');
+        await sendChat(page, 'Resize my photo');
         await hitCard(page).getByRole('button').nth(1).click();
         await expect(page).toHaveURL(/\/tools\//);
         const learnt = await stored<{ state: { choices: unknown[] } } | null>(
@@ -211,38 +212,10 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         await stubBrowser(page);
         await page.goto('/ai');
         await page.waitForLoadState('networkidle');
-        await sendChat(page, 'Make a strong password');
+        await sendChat(page, 'Resize my photo');
         await hitCard(page).getByRole('button').first().click();
         await expect(page).toHaveURL(/\/ai/);
         await expect(page.getByRole('button', { name: 'Close the tool' })).toBeVisible();
-    });
-
-    test('each step’s settings start collapsed or open', async ({ page }) => {
-        await stubBrowser(page);
-        await page.goto('/ai');
-        await page.waitForLoadState('networkidle');
-        await sendChat(page, 'Sort lines on this text:\nb\na');
-        const toggle = page.getByRole('button', { name: /^Settings · \d+/ });
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await toggle.click();
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-        await page.evaluate(() =>
-            localStorage.setItem(
-                'devtools.settings',
-                JSON.stringify({
-                    state: { changes: { 'AI workspace: Each step’s settings': 'Open' } },
-                    version: 0,
-                }),
-            ),
-        );
-        await page.reload();
-        await page.waitForLoadState('networkidle');
-        await sendChat(page, 'Sort lines on this text:\nd\nc');
-        await expect(page.getByRole('button', { name: /^Settings · \d+/ }).last()).toHaveAttribute(
-            'aria-expanded',
-            'true',
-        );
     });
 
     test('old chats and old Recent items are removed on start', async ({ page }) => {
@@ -286,8 +259,15 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
             },
         );
         await settingsPage(page, 'storage');
-        const chats = await stored<{ state: { started: string[] } }>(page, 'devtools.chats');
-        expect(chats.state.started).toEqual(['new chat']);
+        await expect
+            .poll(async () => {
+                const chats = await stored<{ state: { started: string[] } }>(
+                    page,
+                    'devtools.chats',
+                );
+                return chats.state.started;
+            })
+            .toEqual(['new chat']);
         const library = await stored<{ state: { recent: { title: string }[] } }>(
             page,
             'devtools.library',

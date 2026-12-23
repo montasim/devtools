@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { ToolPreview } from '@/components/design/tool-preview';
+import { useVisitCount } from '@/hooks/use-visit-count';
 import { currentToolId } from '@/lib/tool-renames';
 
 export const Route = createFileRoute('/tools/$toolId')({
@@ -24,5 +25,6 @@ export const Route = createFileRoute('/tools/$toolId')({
 
 function ToolRoute() {
     const { toolId } = Route.useParams();
+    useVisitCount(toolId);
     return <ToolPreview toolId={toolId} state="ready" live />;
 }

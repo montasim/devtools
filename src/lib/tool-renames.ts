@@ -1,4 +1,4 @@
-import renames from '@/data/tool-renames.json';
+import renames from '@/data/tool-renames.json' with { type: 'json' };
 
 const RENAMED: Record<string, string> = renames;
 

@@ -104,8 +104,8 @@ const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
 console.assert(
-    GROUPS.length === 12 && ALL_TOOLS.length === 582,
-    'the catalogue must hold 12 groups and all 582 tools',
+    GROUPS.length === 12 && ALL_TOOLS.length === 609,
+    'the catalogue must hold 12 groups and all 609 tools',
 );
 console.assert(
     new Set(ALL_TOOLS.map((hit) => hit.tool.id)).size === ALL_TOOLS.length,
@@ -155,35 +155,38 @@ const UTILITY_IDS = new Set([
 
 export const isUtilityTool = (id: string) => UTILITY_IDS.has(id);
 
-export function browseSections(group: CatalogGroup, browseId?: string): CatalogSection[] {
-    const social = group.id === 'social' && browseId === 'social';
-    const related =
-        group.id === 'business' ||
-        group.id === 'design' ||
-        group.id === 'files' ||
-        group.id === 'utilities' ||
-        social
-            ? relatedTools(group.id)
-            : [];
+const RELATED_NAMES: Record<string, string> = {
+    images: 'image',
+    pdf: 'PDF',
+    files: 'file',
+    utilities: 'utility',
+};
+
+export function browseSections(group: CatalogGroup): CatalogSection[] {
+    const related = relatedTools(group.id);
     return related.length
         ? [
               ...group.sections,
               {
                   pageType: `${group.id}-related`,
-                  name: social
-                      ? 'Other social tools'
-                      : group.id === 'utilities'
-                        ? 'Other utility tools'
-                        : group.id === 'business'
-                          ? 'Other business tools'
-                          : group.id === 'design'
-                            ? 'Other design tools'
-                            : 'Other file tools',
+                  name: `Other ${RELATED_NAMES[group.id] ?? group.label.toLowerCase()} tools`,
                   tools: related.map((hit) => hit.tool),
               },
           ]
         : group.sections;
 }
+
+export const browseCount = (group: CatalogGroup) =>
+    toolCount({ ...group, sections: browseSections(group) });
+
+console.assert(
+    GROUPS.every((group) => {
+        const ids = browseSections(group).flatMap((section) => section.tools.map(({ id }) => id));
+        const related = ENTRIES.find((entry) => entry.id === group.id)?.related ?? [];
+        return new Set(ids).size === ids.length && ids.length === toolCount(group) + related.length;
+    }),
+    'a group lists each of its own and shared tools once',
+);
 
 export function findToolByName(name: string): ToolHit | undefined {
     const wanted = name.toLowerCase();
@@ -253,6 +256,8 @@ const stems = (text: string) =>
         text
             .toLowerCase()
             .replaceAll('&', ' and ')
+            .replaceAll('pdf/a', 'pdfa')
+            .replace(/\b(\d+)([a-z]{2,})\b/g, '$1 $2')
             .match(/[a-z0-9]+/g) ?? []
     ).map((word) => SAME[word] ?? stem(word));
 
@@ -283,9 +288,9 @@ const INDEX = ALL_TOOLS.map((hit) => ({
     hit,
     name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
     about: new Set(stems(toolDescription(hit.tool.id))),
-    phrases: (ALIASES[hit.tool.id] ?? [])
-        .map(phrase)
-        .filter((alias) => /[a-z]/.test(alias) || alias.length > 2),
+    phrases: [...new Set((ALIASES[hit.tool.id] ?? []).map(phrase))].filter(
+        (alias) => /[a-z]/.test(alias) || alias.length > 2,
+    ),
     exact: phrase(hit.tool.name),
 }));
 

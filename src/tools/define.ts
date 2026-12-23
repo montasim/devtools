@@ -92,12 +92,13 @@ type NumberField = {
     type?: string;
     minValue?: number | null;
     maxValue?: number | null;
-    def?: { innerType?: unknown };
+    def?: { innerType?: unknown; out?: unknown };
 };
 
 function numberRange(field: unknown) {
     let inner = field as NumberField | undefined;
-    while (inner?.def?.innerType) inner = inner.def.innerType as NumberField;
+    while (inner?.def?.innerType ?? inner?.def?.out)
+        inner = (inner?.def?.innerType ?? inner?.def?.out) as NumberField;
     return inner?.type === 'number' ? inner : undefined;
 }
 
@@ -133,7 +134,13 @@ console.assert(
         ),
     ) === '{"length":1024,"characters":"abc"}' &&
         optionsOf(z.object({ length: z.number().min(1).max(9).default(4) }), { length: 0 })
-            .length === 1,
+            .length === 1 &&
+        optionsOf(
+            z.object({
+                size: z.preprocess((value) => value, z.number().max(9)).default(4),
+            }),
+            { size: 20 },
+        ).size === 9,
     'an out-of-range number is clamped and the other settings are kept',
 );
 

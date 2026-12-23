@@ -354,6 +354,12 @@ export const MCP_GROUPS: McpGroup[] = [
                 '/api/v1/tools/random-values/hex',
             ],
             [
+                'random_values_base64',
+                'Random Base64 Generator',
+                'Generate random bytes as Base64 or URL-safe Base64, with or without padding',
+                '/api/v1/tools/random-values/base64',
+            ],
+            [
                 'random_values_key',
                 'Secret key generator',
                 'Generate random keys as hex, Base64 or Base64URL',
@@ -1362,6 +1368,12 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Decode',
                 'A JSON Web Token’s header and payload, its time claims as dates, and what to watch out for. The signature isn’t checked: use verify.',
                 '/api/v1/tools/jwt/decode',
+            ],
+            [
+                'jwt_inspect',
+                'Token Inspector',
+                'Whether a token has expired, who issued it, who it is for, how long it lasts, and what makes it risky. The signature isn’t checked.',
+                '/api/v1/tools/jwt/inspect',
             ],
             [
                 'jwt_verify',
@@ -2373,6 +2385,18 @@ export const MCP_GROUPS: McpGroup[] = [
                 '/api/v1/tools/timestamp/now',
             ],
             [
+                'timestamp_iso',
+                'ISO 8601 Formatter',
+                'A date and time in a zone, written in every ISO 8601 form, and as RFC 2822, HTTP and Unix time.',
+                '/api/v1/tools/timestamp/iso',
+            ],
+            [
+                'timestamp_unix',
+                'Unix Timestamp',
+                'The Unix time now, or a timestamp or date you send, in seconds to nanoseconds, with its week, day of the year and the time in several cities.',
+                '/api/v1/tools/timestamp/unix',
+            ],
+            [
                 'timestamp_diff',
                 'Date difference',
                 'The time between two dates: years, months and days, total days, weeks, and business days (Monday to Friday, minus the holidays you send).',
@@ -2473,9 +2497,15 @@ export const MCP_GROUPS: McpGroup[] = [
         [
             [
                 'math_tools_scientific',
-                'Scientific Calculator Pro',
+                'Scientific Calculator',
                 'Evaluate scientific expressions with reusable answers, memory, and history.',
                 '/api/v1/tools/math-tools/scientific',
+            ],
+            [
+                'math_tools_scientific_pro',
+                'Scientific Calculator Pro',
+                'Evaluate expressions with hyperbolic, reciprocal and number functions, in degrees, radians or gradians, as fixed, scientific or engineering notation.',
+                '/api/v1/tools/math-tools/scientific-pro',
             ],
             [
                 'math_tools_percentage',
@@ -2962,6 +2992,12 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Convert',
                 'A CSS length in every unit: px, pt, cm, mm, in, rem, em, %, vw, vh, vmin and vmax, for a root font size and a viewport you set.',
                 '/api/v1/tools/css-units/convert',
+            ],
+            [
+                'css_units_viewport',
+                'Viewport Unit Calculator',
+                'Convert between vw, vh, vmin, vmax, px and rem for a viewport you set.',
+                '/api/v1/tools/css-units/viewport',
             ],
         ],
     ],

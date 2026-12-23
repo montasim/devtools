@@ -1,4 +1,4 @@
-import ABOUT from '@/data/tool-about.json';
+import ABOUT from '@/data/tool-about.json' with { type: 'json' };
 import { GROUPS as CATALOG_GROUPS } from '@/lib/catalog';
 import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
@@ -32,10 +32,10 @@ console.assert(
             about.stages.length === 4 &&
             about.stages.every((row) => row.length === 3) &&
             about.facts.every((row) => row.length === 3) &&
-            [5, 7].includes(about.faq.length) &&
+            [5, 7, 8].includes(about.faq.length) &&
             about.faq.every((row) => row.length === 4),
     ),
-    'every tool page text has a title, a lead, four stages with scenes, facts, and five or seven questions with icons and scenes',
+    'every tool page text has a title, a lead, four stages with scenes, facts, and five, seven or eight questions with icons and scenes',
 );
 export type AboutSetting = {
     label: string;

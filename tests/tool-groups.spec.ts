@@ -8,7 +8,7 @@ const sidebarGroup = (page: Page) =>
         .getByRole('region', { name: / tools$/ })
         .first();
 
-test('every tool lives in exactly one group', async ({ page }) => {
+test('every tool has exactly one home group', async ({ page }) => {
     await stubBrowser(page);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -35,7 +35,7 @@ test('every tool lives in exactly one group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(582);
+    expect(found.tools).toBe(609);
     expect(found.twice).toEqual([]);
     expect(found.ai).toBe(12);
     expect(found.homeless).toEqual([]);
@@ -56,9 +56,7 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
             .filter({ has: page.getByRole('heading', { name: 'Other categories', exact: true }) })
             .getByRole('button'),
     ).toHaveCount(11);
-    await expect(
-        page.getByRole('heading', { name: 'Also useful, from other groups' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Other developer tools' })).toBeVisible();
     await page.getByRole('textbox', { name: 'Filter developer tools' }).fill('camel');
     await page
         .getByRole('button', { name: /^camelCase/ })
@@ -67,6 +65,46 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
     await expect(page).toHaveURL(/\/tools\/camel-case$/);
     await expect(sidebarGroup(page)).toHaveAccessibleName('Text tools');
 });
+
+const GROUP_TOTALS: Record<string, number> = {
+    images: 104,
+    pdf: 81,
+    data: 40,
+    developer: 156,
+    text: 77,
+    design: 45,
+    files: 17,
+    utilities: 91,
+    business: 34,
+    social: 33,
+    security: 37,
+    media: 42,
+};
+
+for (const [id, total] of Object.entries(GROUP_TOTALS)) {
+    test(`${id} lists and counts its own and shared tools`, async ({ page }) => {
+        await stubBrowser(page);
+        await page.goto(`/browse/${id}`);
+        await page.waitForLoadState('networkidle');
+        const main = page.locator('section');
+        const lists = main.filter({
+            hasNot: page.getByRole('heading', { name: /^(Featured|Popular|Other categories)$/ }),
+        });
+        const titles = await lists.locator('button b').allTextContents();
+        expect(titles).toHaveLength(total);
+        expect(new Set(titles).size).toBe(total);
+        await expect(
+            page.getByRole('button', { name: new RegExp(`^All · ${total}$`) }),
+        ).toHaveCount(id === 'business' ? 0 : 1);
+        await expect(sidebarGroup(page)).toBeVisible();
+        const sections = await sidebarGroup(page)
+            .getByText(/ · \d+$/)
+            .allTextContents();
+        expect(sections.reduce((sum, text) => sum + Number(text.split(' · ').pop()), 0)).toBe(
+            total,
+        );
+    });
+}
 
 test('On-device AI is a collection, and its tools open in their own groups', async ({ page }) => {
     await stubBrowser(page);
@@ -81,7 +119,9 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
     await expect(sidebarGroup(page)).toHaveAccessibleName('Images tools');
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(
+        page.locator('nav').getByRole('button', { name: /^Remove background/ }),
+    ).toBeVisible();
     await page
         .getByRole('button', { name: /^On-device AI/ })
         .first()
@@ -155,7 +195,7 @@ test('special collections use browse pages and group links navigate into their s
     await expect(page.getByRole('heading', { name: 'Featured', exact: true })).toBeVisible();
     await page.goto('/recent');
     await page.waitForLoadState('networkidle');
-    await page.getByRole('button', { name: /^Media 40$/ }).click();
+    await page.getByRole('button', { name: /^Media 42$/ }).click();
     await expect(page).toHaveURL(/\/browse\/media$/);
     await expect(sidebarGroup(page)).toHaveAccessibleName('Media tools');
     await page.goto('/recent');

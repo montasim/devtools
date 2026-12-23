@@ -1,4 +1,4 @@
-import { Cursor01Icon } from '@hugeicons/core-free-icons';
+import { Add01Icon, Cancel01Icon, Cursor01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 
@@ -6,12 +6,14 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useChosenFiles } from '@/stores/chosen-files';
-import { bizDoc } from '@/lib/biz-doc';
-import { calcResult } from '@/lib/calc-results';
+import { calcResult, missingFields } from '@/lib/calc-results';
+import { readStops, withNewStop, writeStops, type GradientStop } from '@/lib/gradient-stops';
 import { cn } from '@/lib/utils';
 
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CodeBlock, CopyButton, Token } from '@/components/ui/code';
+import { DataTable } from '@/components/ui/data-table';
 import { ColorField } from '@/components/ui/design';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { Input } from '@/components/ui/input';
@@ -23,6 +25,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { SearchSelect } from '@/components/ui/search-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -103,6 +106,7 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
             />
         );
     if (field.k === 'file') return <FileControl field={field} />;
+    if (field.k === 'stops') return <StopsControl value={value} set={set} />;
     if (field.k === 'password')
         return (
             <Input
@@ -169,11 +173,13 @@ function SyncedInput({ field, place }: { field: SettingField; place: Place }) {
 function RangeControl({ field, min, max }: { field: SettingField; min: number; max: number }) {
     const ctx = useToolValues();
     const start = Number(savedValue(field, ctx));
-    const [at, setAt] = useState(Number.isFinite(start) ? start : min);
+    const first = Number.isFinite(start) ? start : min;
+    const [own, setOwn] = useState(first);
+    const at = ctx ? first : own;
     const move = (next: number) => {
         if (!Number.isFinite(next)) return;
         const clamped = Math.min(max, Math.max(min, next));
-        setAt(clamped);
+        setOwn(clamped);
         ctx?.set(field.key, clamped);
     };
     return (
@@ -200,17 +206,69 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
 
 function ColorControl({ field, start }: { field: SettingField; start: string }) {
     const ctx = useToolValues();
-    const [color, setColor] = useState(/^#[0-9a-f]{6}$/i.test(start) ? start : '#21804f');
+    const first = /^#[0-9a-f]{6}$/i.test(start) ? start : '#21804f';
+    const [own, setOwn] = useState(first);
     return (
         <ColorField
             label={field.l}
-            color={color}
+            color={ctx ? first : own}
             outlined
             onChange={(next) => {
-                setColor(next);
+                setOwn(next);
                 ctx?.set(field.key, next);
             }}
         />
+    );
+}
+
+function StopsControl({ value, set }: { value: string; set: (next: string) => void }) {
+    const stops = readStops(value);
+    const save = (next: GradientStop[]) => set(writeStops(next));
+    const change = (index: number, part: Partial<GradientStop>) =>
+        save(stops.map((stop, i) => (i === index ? { ...stop, ...part } : stop)));
+    return (
+        <span className="grid w-full gap-1.5">
+            {stops.map((stop, index) => (
+                <span key={index} className="flex items-center gap-1.5">
+                    <ColorField
+                        label={`Colour ${index + 1}`}
+                        color={stop.color}
+                        outlined
+                        onChange={(color) => change(index, { color })}
+                    />
+                    <Input
+                        aria-label={`Position ${index + 1}`}
+                        inputMode="numeric"
+                        value={String(stop.at)}
+                        onChange={(event) => {
+                            const at = Number(event.target.value);
+                            if (Number.isFinite(at))
+                                change(index, { at: Math.min(100, Math.max(0, at)) });
+                        }}
+                        className="ml-auto w-11 flex-none px-1 text-center tabular-nums"
+                    />
+                    <span className="text-xs text-muted-foreground">%</span>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Remove colour ${index + 1}`}
+                        disabled={stops.length < 3}
+                        onClick={() => save(stops.filter((_, i) => i !== index))}
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                    </Button>
+                </span>
+            ))}
+            <Button
+                variant="dashed"
+                size="field"
+                className="justify-self-start"
+                onClick={() => save(withNewStop(stops))}
+            >
+                <HugeiconsIcon icon={Add01Icon} />
+                Add colour
+            </Button>
+        </span>
     );
 }
 
@@ -254,7 +312,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
             >
                 <Checkbox
                     key={String(hydrated)}
-                    defaultChecked={on}
+                    {...(ctx ? { checked: on } : { defaultChecked: on })}
                     onCheckedChange={(checked) => ctx?.set(field.key, checked === true)}
                 />
                 {field.l}
@@ -272,16 +330,20 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 <Control key={String(hydrated)} field={field} place={place} />
             </label>
         );
+    const several = isSegmented(field) || field.k === 'stops';
+    const Row = several ? 'div' : 'label';
+    const group = several ? { role: 'group', 'aria-label': field.l } : {};
     if (place === 'strip')
         return (
-            <label
+            <Row
+                {...group}
                 data-setting={field.key}
                 data-kind={field.k}
                 className="inline-flex items-center gap-1.5"
             >
                 {field.l}
                 <Control key={String(hydrated)} field={field} place={place} />
-            </label>
+            </Row>
         );
     const min = Number(field.min);
     const max = Number(field.max);
@@ -292,10 +354,8 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
         max > min &&
         max - min <= 1000;
     const tall =
-        ['multiline', 'list', 'file', 'textarea'].includes(field.k) ||
+        ['multiline', 'list', 'file', 'textarea', 'stops'].includes(field.k) ||
         (field.k === 'text' && Number(field.max ?? 0) > 80);
-    const Row = isSegmented(field) ? 'div' : 'label';
-    const group = isSegmented(field) ? { role: 'group', 'aria-label': field.l } : {};
     if (place === 'panel' && !range && !tall && (!isSegmented(field) || segmentedFitsRow(field)))
         return (
             <Row
@@ -489,10 +549,25 @@ function FormResult({
     const values = Object.fromEntries(
         (ctx?.fields ?? []).map((field) => [field.key, ctx?.values[field.key] ?? field.i]),
     );
-    const result = identity ? calcResult(identity.id, values) : undefined;
+    const missing = missingFields(ctx?.fields ?? [], values);
+    const hydrated = useHydrated();
+    const result =
+        hydrated && identity && !missing.length ? calcResult(identity.id, values) : undefined;
+    if (missing.length)
+        return (
+            <ResultEmpty
+                title="The result will appear here"
+                hint={`Enter ${missing.map((label) => label.toLowerCase()).join(', ')}`}
+            />
+        );
     return (
         <div className="grid flex-1 content-start gap-2.5 bg-card p-5">
-            <span className="text-xs font-semibold text-muted-foreground uppercase">Result</span>
+            <span
+                data-copy="skip"
+                className="text-xs font-semibold text-muted-foreground uppercase"
+            >
+                Result
+            </span>
             <span
                 className={cn(
                     'font-bold tracking-[-0.02em] break-words',
@@ -513,6 +588,9 @@ function FormResult({
                         </Fragment>
                     ))}
                 </dl>
+            ) : null}
+            {result?.table ? (
+                <DataTable separated columns={result.table.columns} rows={result.table.rows} />
             ) : null}
             {!result && outputs?.length ? (
                 <span className="text-muted-foreground">{outputs.join(' · ')}</span>
@@ -586,98 +664,10 @@ function CodeResult({ name }: { name: string }) {
     );
 }
 
-function PaperResult({ title, phone }: { title: string; phone: boolean }) {
-    const ctx = useToolValues();
-    const doc = bizDoc(ctx?.fields ?? [], (key) =>
-        ctx && key in ctx.values
-            ? ctx.values[key]
-            : ctx?.fields.find((field) => field.key === key)?.i,
-    );
-    const row = 'flex justify-between gap-3';
-    return (
-        <div
-            className={
-                phone
-                    ? 'grid h-[230px] flex-none items-start justify-items-center overflow-hidden bg-canvas p-3.5'
-                    : 'grid flex-1 items-start justify-items-center overflow-hidden bg-canvas p-6'
-            }
-        >
-            <div
-                className={
-                    phone
-                        ? 'grid aspect-[0.77] w-[62%] content-start gap-3 overflow-hidden rounded bg-white p-[26px] text-[11px] text-[#172033] shadow-[0_8px_28px_rgb(0_0_0/0.12)]'
-                        : 'grid aspect-[0.77] w-[min(440px,90%)] content-start gap-3 overflow-hidden rounded bg-white p-[26px] text-[11px] text-[#172033] shadow-[0_8px_28px_rgb(0_0_0/0.12)]'
-                }
-            >
-                <span className={row}>
-                    <b className="text-lg">{title}</b>
-                    <span className="text-right break-all text-[#5b6475]">
-                        {[doc.number || 'No number', doc.date || 'No date'].join(' · ')}
-                    </span>
-                </span>
-                <div className={cn(row, 'text-[#5b6475]')}>
-                    {[
-                        [doc.fromLabel, doc.from],
-                        [doc.toLabel, doc.to],
-                    ].map(([label, value], index) => (
-                        <span
-                            key={label}
-                            className={cn('min-w-0 break-words', index && 'text-right')}
-                        >
-                            {label}
-                            <br />
-                            <b className={value ? 'text-[#172033]' : 'text-[#b26b00]'}>
-                                {value || 'needed'}
-                            </b>
-                        </span>
-                    ))}
-                </div>
-                {doc.extras.map((line) => (
-                    <span key={line.label} className={cn(row, 'text-[#5b6475]')}>
-                        {line.label}
-                        <span className="min-w-0 text-right break-words text-[#172033]">
-                            {line.value}
-                        </span>
-                    </span>
-                ))}
-                <div className="grid gap-1.5 border-t border-[#dde2ea] pt-2">
-                    {doc.lines.length ? (
-                        doc.lines.map((line, index) => (
-                            <span key={index} className={row}>
-                                <span className="min-w-0 break-words">{line.label}</span>
-                                <span className="tabular-nums">{line.value}</span>
-                            </span>
-                        ))
-                    ) : (
-                        <span className="text-[#b26b00]">
-                            Items needed: one per line as {doc.columns.join(' | ')}
-                        </span>
-                    )}
-                </div>
-                <div className="grid gap-1 border-t border-[#dde2ea] pt-2">
-                    {doc.totals.map((line) => (
-                        <span key={line.label} className={cn(row, 'text-[#5b6475]')}>
-                            {line.label}
-                            <span className="tabular-nums">{line.value}</span>
-                        </span>
-                    ))}
-                    {doc.total ? (
-                        <b className={cn(row, 'text-[13px]')}>
-                            {doc.total.label}
-                            <span className="tabular-nums">{doc.total.value}</span>
-                        </b>
-                    ) : null}
-                </div>
-            </div>
-        </div>
-    );
-}
-
 export {
     CanvasHint,
     CodeResult,
     FormResult,
-    PaperResult,
     SettingControl,
     SettingsCode,
     SettingsNote,

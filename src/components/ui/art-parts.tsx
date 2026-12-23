@@ -178,8 +178,12 @@ function ArtArrow({
     const my = (y1 + y2) / 2 - bend;
     const angle = Math.atan2(y2 - my, x2 - mx);
     const head = 5;
-    const left = [x2 - head * Math.cos(angle - 0.5), y2 - head * Math.sin(angle - 0.5)];
-    const right = [x2 - head * Math.cos(angle + 0.5), y2 - head * Math.sin(angle + 0.5)];
+    const tip = (turn: number) => [
+        (x2 - head * Math.cos(angle + turn)).toFixed(2),
+        (y2 - head * Math.sin(angle + turn)).toFixed(2),
+    ];
+    const left = tip(-0.5);
+    const right = tip(0.5);
     return (
         <g
             data-move="nudge"

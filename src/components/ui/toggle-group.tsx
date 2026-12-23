@@ -33,7 +33,7 @@ function ToggleGroup({
                     ? 'w-full [&>*]:flex-1 [&>*]:justify-center'
                     : width === 'stretch'
                       ? 'w-full'
-                      : 'w-fit',
+                      : 'w-fit flex-none',
                 className,
             )}
             {...root}

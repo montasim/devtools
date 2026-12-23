@@ -32,12 +32,12 @@ const editable = (target: EventTarget | null) =>
     target instanceof HTMLElement &&
     (target.isContentEditable || Boolean(target.closest('input,textarea,select')));
 
-export type ShortcutOptions = { enabled?: boolean; nativeInFields?: boolean };
+export type ShortcutOptions = { enabled?: boolean; nativeInFields?: boolean; first?: boolean };
 
 export function useAppShortcut(
     label: string,
     run: (index: number) => void,
-    { enabled = true, nativeInFields = false }: ShortcutOptions = {},
+    { enabled = true, nativeInFields = false, first = false }: ShortcutOptions = {},
 ) {
     const bindings = useShortcutsStore((state) => state.overrides[label]) ?? DEFAULTS[label];
     const singleKeys = useSettingsStore((state) => state.changes[SINGLE_KEYS] !== false);
@@ -59,9 +59,9 @@ export function useAppShortcut(
             event.preventDefault();
             latest.current(index);
         };
-        window.addEventListener('keydown', handle);
-        return () => window.removeEventListener('keydown', handle);
-    }, [bindings, enabled, nativeInFields, singleKeys]);
+        window.addEventListener('keydown', handle, first);
+        return () => window.removeEventListener('keydown', handle, first);
+    }, [bindings, enabled, nativeInFields, singleKeys, first]);
 }
 
 console.assert(

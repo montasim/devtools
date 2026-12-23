@@ -1290,7 +1290,7 @@ function Face({
 }) {
     const hand = (value: number, total: number, length: number) => {
         const angle = (value / total) * Math.PI * 2 - Math.PI / 2;
-        return `M${cx} ${cy} L${cx + Math.cos(angle) * length} ${cy + Math.sin(angle) * length}`;
+        return `M${cx} ${cy} L${(cx + Math.cos(angle) * length).toFixed(2)} ${(cy + Math.sin(angle) * length).toFixed(2)}`;
     };
     return (
         <g>
@@ -1301,8 +1301,8 @@ function Face({
                 return (
                     <circle
                         key={index}
-                        cx={cx + Math.cos(angle) * r * 0.8}
-                        cy={cy + Math.sin(angle) * r * 0.8}
+                        cx={(cx + Math.cos(angle) * r * 0.8).toFixed(2)}
+                        cy={(cy + Math.sin(angle) * r * 0.8).toFixed(2)}
                         r={index % 3 === 0 ? 1.6 : 0.9}
                         fill={INK.ink}
                         opacity={0.6}

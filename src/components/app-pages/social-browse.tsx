@@ -22,12 +22,12 @@ import {
 } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
 import {
+    browseCount,
     browseSections,
     findTool,
     GROUPS,
     groupIcon,
     isAiTool,
-    toolCount,
     toolDescription,
     type CatalogGroup,
     type CatalogTool,
@@ -111,7 +111,7 @@ function SocialBrowse() {
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState<Category>('all');
     const group = GROUPS.find((item) => item.id === 'social') as CatalogGroup;
-    const sections = browseSections(group, 'social');
+    const sections = browseSections(group);
     const allHits = uniqueHits(
         sections.flatMap((section) => section.tools.map((tool) => findTool(tool.id)).filter(isHit)),
     );
@@ -144,7 +144,7 @@ function SocialBrowse() {
             label: item.label,
             icon: groupIcon(item.id),
             hue: GROUP_HUES[item.id] ?? '#21804f',
-            count: toolCount(item),
+            count: browseCount(item),
             onClick: () => void navigate({ to: '/browse/$groupId', params: { groupId: item.id } }),
         }));
     const card = (hit: ToolHit, index: number) => (

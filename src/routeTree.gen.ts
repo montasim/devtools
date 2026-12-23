@@ -22,6 +22,7 @@ import { Route as OnDeviceAiRouteImport } from './routes/on-device-ai'
 import { Route as RecentRouteImport } from './routes/recent'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as ShortRouteImport } from './routes/short'
+import { Route as ApiNetRouteImport } from './routes/api/net'
 import { Route as BrowseGroupIdRouteImport } from './routes/browse/$groupId'
 import { Route as DesignIndexRouteImport } from './routes/design/index'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
@@ -33,10 +34,12 @@ import { Route as SettingsLicencesRouteImport } from './routes/settings/licences
 import { Route as SettingsModelsRouteImport } from './routes/settings/models'
 import { Route as SettingsUsageRouteImport } from './routes/settings/usage'
 import { Route as ToolsToolIdRouteImport } from './routes/tools/$toolId'
+import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
 import { Route as DesignPagesPageIdRouteImport } from './routes/design/pages/$pageId'
 import { Route as DesignToolsIndexRouteImport } from './routes/design/tools/index'
 import { Route as DesignToolsToolIdRouteImport } from './routes/design/tools/$toolId'
 import { Route as ApiV1ToolsToolSlugRouteImport } from './routes/api/v1/tools/$tool/$slug'
+import { Route as ApiIconVersionStyleColorFileRouteImport } from './routes/api/icon/$version/$style/$color/$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -103,6 +106,11 @@ const ShortRoute = ShortRouteImport.update({
   path: '/short',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNetRoute = ApiNetRouteImport.update({
+  id: '/api/net',
+  path: '/api/net',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrowseGroupIdRoute = BrowseGroupIdRouteImport.update({
   id: '/browse/$groupId',
   path: '/browse/$groupId',
@@ -158,6 +166,11 @@ const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
   path: '/tools/$toolId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
+  id: '/api/webhook/$id',
+  path: '/api/webhook/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesignPagesPageIdRoute = DesignPagesPageIdRouteImport.update({
   id: '/design/pages/$pageId',
   path: '/design/pages/$pageId',
@@ -178,6 +191,12 @@ const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
   path: '/api/v1/tools/$tool/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIconVersionStyleColorFileRoute =
+  ApiIconVersionStyleColorFileRouteImport.update({
+    id: '/api/icon/$version/$style/$color/$file',
+    path: '/api/icon/$version/$style/$color/$file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -193,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/s/$id': typeof SIdRoute
@@ -204,10 +224,12 @@ export interface FileRoutesByFullPath {
   '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools/': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -223,6 +245,7 @@ export interface FileRoutesByTo {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/s/$id': typeof SIdRoute
@@ -234,10 +257,12 @@ export interface FileRoutesByTo {
   '/design': typeof DesignIndexRoute
   '/games': typeof GamesIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -254,6 +279,7 @@ export interface FileRoutesById {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/s/$id': typeof SIdRoute
@@ -265,10 +291,12 @@ export interface FileRoutesById {
   '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools/': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,6 +314,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
     | '/s/$id'
@@ -297,10 +326,12 @@ export interface FileRouteTypes {
     | '/design/'
     | '/games/'
     | '/settings/'
+    | '/api/webhook/$id'
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools/'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -316,6 +347,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
     | '/s/$id'
@@ -327,10 +359,12 @@ export interface FileRouteTypes {
     | '/design'
     | '/games'
     | '/settings'
+    | '/api/webhook/$id'
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   id:
     | '__root__'
     | '/'
@@ -346,6 +380,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
     | '/s/$id'
@@ -357,10 +392,12 @@ export interface FileRouteTypes {
     | '/design/'
     | '/games/'
     | '/settings/'
+    | '/api/webhook/$id'
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools/'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -377,6 +414,7 @@ export interface RootRouteChildren {
   RecentRoute: typeof RecentRoute
   ShareRoute: typeof ShareRoute
   ShortRoute: typeof ShortRoute
+  ApiNetRoute: typeof ApiNetRoute
   BrowseGroupIdRoute: typeof BrowseGroupIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
   SIdRoute: typeof SIdRoute
@@ -388,10 +426,12 @@ export interface RootRouteChildren {
   DesignIndexRoute: typeof DesignIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
+  ApiWebhookIdRoute: typeof ApiWebhookIdRoute
   DesignPagesPageIdRoute: typeof DesignPagesPageIdRoute
   DesignToolsToolIdRoute: typeof DesignToolsToolIdRoute
   DesignToolsIndexRoute: typeof DesignToolsIndexRoute
   ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
+  ApiIconVersionStyleColorFileRoute: typeof ApiIconVersionStyleColorFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -487,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/net': {
+      id: '/api/net'
+      path: '/api/net'
+      fullPath: '/api/net'
+      preLoaderRoute: typeof ApiNetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/browse/$groupId': {
       id: '/browse/$groupId'
       path: '/browse/$groupId'
@@ -564,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsToolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhook/$id': {
+      id: '/api/webhook/$id'
+      path: '/api/webhook/$id'
+      fullPath: '/api/webhook/$id'
+      preLoaderRoute: typeof ApiWebhookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/design/pages/$pageId': {
       id: '/design/pages/$pageId'
       path: '/design/pages/$pageId'
@@ -592,6 +646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ToolsToolSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/icon/$version/$style/$color/$file': {
+      id: '/api/icon/$version/$style/$color/$file'
+      path: '/api/icon/$version/$style/$color/$file'
+      fullPath: '/api/icon/$version/$style/$color/$file'
+      preLoaderRoute: typeof ApiIconVersionStyleColorFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -609,6 +670,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecentRoute: RecentRoute,
   ShareRoute: ShareRoute,
   ShortRoute: ShortRoute,
+  ApiNetRoute: ApiNetRoute,
   BrowseGroupIdRoute: BrowseGroupIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,
   SIdRoute: SIdRoute,
@@ -620,10 +682,12 @@ const rootRouteChildren: RootRouteChildren = {
   DesignIndexRoute: DesignIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
+  ApiWebhookIdRoute: ApiWebhookIdRoute,
   DesignPagesPageIdRoute: DesignPagesPageIdRoute,
   DesignToolsToolIdRoute: DesignToolsToolIdRoute,
   DesignToolsIndexRoute: DesignToolsIndexRoute,
   ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
+  ApiIconVersionStyleColorFileRoute: ApiIconVersionStyleColorFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-import docs from '@/data/api-docs.json';
+import docs from '@/data/api-docs.json' with { type: 'json' };
 
 export type ApiEndpoint = {
     slug: string;

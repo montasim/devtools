@@ -40,7 +40,12 @@ import { useZoom, zoomPercent, zoomStep } from '@/hooks/use-zoom';
 
 type Children = { children: ReactNode };
 
-type MenuItem = { label: string; icon?: IconSvgElement; onSelect?: () => void };
+type MenuItem = {
+    label: string;
+    icon?: IconSvgElement;
+    onSelect?: () => void;
+    waiting?: boolean;
+};
 
 function WorkspaceFrame({
     ref,
@@ -669,7 +674,7 @@ function Inspector({
                     aria-label={label}
                     data-slot="inspector"
                     className={cn(
-                        'flex min-h-0 w-[300px] flex-1 flex-col overflow-y-auto',
+                        'flex min-h-0 w-[300px] flex-1 [scrollbar-width:none] flex-col overflow-y-auto',
                         '[&>[data-slot=inspector-settings]+[data-slot=inspector-settings]]:pt-0',
                         SCROLL_FADE,
                     )}

@@ -5,10 +5,33 @@ type Values = Record<string, string | number | boolean>;
 
 const KEPT_LINES = 2000;
 
-const shown = (values: Values) =>
+type Names = Record<string, string>;
+
+function draftValues(draft: string): [string, unknown][] {
+    try {
+        const { values, items } = JSON.parse(draft) as {
+            values?: Record<string, unknown>;
+            items?: { cells?: Record<string, unknown> }[];
+        };
+        return [
+            ...Object.entries(values ?? {}),
+            ...(items ?? []).flatMap((item) => Object.entries(item.cells ?? {})),
+        ];
+    } catch {
+        return [];
+    }
+}
+
+const shown = (values: Values, names: Names) =>
     Object.entries(values)
-        .filter(([key, value]) => value !== '' && !isSecretField({ key, l: key, k: '' }))
-        .map(([key, value]) => `${key}: ${String(value)}`);
+        .flatMap(([key, value]): [string, unknown][] =>
+            key === 'draft' && typeof value === 'string' ? draftValues(value) : [[key, value]],
+        )
+        .filter(
+            ([key, value]) =>
+                value !== '' && key !== 'started' && !isSecretField({ key, l: key, k: '' }),
+        )
+        .map(([key, value]) => `${names[key] ?? key}: ${String(value)}`);
 
 const kept = (values: Values) =>
     Object.fromEntries(
@@ -21,8 +44,9 @@ export function libraryItemFor(
     values: Values,
     now: Date,
     result?: { toolId: string; lines?: string[]; keep?: boolean },
+    names: Names = {},
 ) {
-    const lines = result?.lines ?? shown(values);
+    const lines = result?.lines ?? shown(values, names);
     const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const bytes = new TextEncoder().encode(lines.join('\n')).length;
     const item: LibraryItem = {
@@ -67,4 +91,15 @@ console.assert(
         }).reopen?.values ?? {})
     ),
     'secrets never reach a reopened item',
+);
+console.assert(
+    libraryItemFor(
+        'Invoice',
+        undefined,
+        { draft: '{"values":{"number":"A1"},"items":[{"cells":{"price":"5"}}]}', started: true },
+        new Date(),
+        { toolId: 'invoice-generator' },
+        { number: 'Invoice number' },
+    ).preview.join() === 'Invoice number: A1,price: 5',
+    'a draft reads as its fields',
 );

@@ -30,9 +30,14 @@ function FormPanel({ pad, children }: VariantProps<typeof formPanelVariants> & C
     );
 }
 
-function ResultPanel({ children }: Children) {
+function ResultPanel({ narrow, children }: { narrow?: boolean } & Children) {
     return (
-        <div className="grid min-h-0 min-w-0 flex-1 content-start gap-3.5 overflow-auto bg-card p-5">
+        <div
+            className={cn(
+                'grid min-h-0 min-w-0 flex-1 content-start gap-3.5 overflow-auto bg-card p-5',
+                narrow && '*:max-w-md',
+            )}
+        >
             {children}
         </div>
     );
@@ -183,7 +188,7 @@ function Meter({ label, value, percent }: { label: string; value: string; percen
 }
 
 function ControlRow({ children }: Children) {
-    return <div className="flex gap-2">{children}</div>;
+    return <div className="flex flex-wrap gap-2">{children}</div>;
 }
 
 export {

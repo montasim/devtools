@@ -8,8 +8,11 @@ test('icon buttons share the sidebar tooltip', async ({ page }) => {
     await openTool(page, 'emoji');
     const tip = page.locator('[data-slot=tooltip-content]');
 
-    await page.getByRole('button', { name: 'Hide the side panel' }).hover();
-    await expect(tip).toHaveText(/Hide the side panel/);
+    await expect(async () => {
+        await page.mouse.move(0, 0);
+        await page.getByRole('button', { name: 'Hide the side panel' }).hover();
+        await expect(tip).toHaveText(/Hide the side panel/, { timeout: 2000 });
+    }).toPass();
     expect(
         await page.getByRole('button', { name: 'Hide the side panel' }).getAttribute('title'),
     ).toBeNull();

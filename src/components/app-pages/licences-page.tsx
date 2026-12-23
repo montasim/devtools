@@ -13,7 +13,6 @@ const HREFS: Record<string, string> = {
     'Face finder':
         'https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Short-Range',
     'Text reader': 'https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE',
-    'Document reader': 'https://huggingface.co/llamaindex/OCRia-nano/blob/main/LICENSE',
     'Background remover': 'https://huggingface.co/Xenova/modnet',
     'Depth reader': 'https://huggingface.co/onnx-community/depth-anything-v2-small',
     'Image upscaler': 'https://huggingface.co/Xenova/swin2SR-lightweight-x2-64',
@@ -33,6 +32,12 @@ const GROUPS = [
                 icon: SourceCodeIcon,
                 hue: ART_HUES.green,
                 label: 'DevTools',
+                href: 'https://github.com/montasim/devtools/blob/main/LICENSE',
+            },
+            {
+                icon: SourceCodeIcon,
+                hue: ART_HUES.green,
+                label: 'Parts from DevToolsApp by Ahmed Shamim (MIT)',
                 href: 'https://github.com/montasim/devtools/blob/main/LICENSE',
             },
         ],

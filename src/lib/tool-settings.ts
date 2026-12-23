@@ -1,4 +1,4 @@
-import SETTINGS from '@/data/tool-settings.json';
+import SETTINGS from '@/data/tool-settings.json' with { type: 'json' };
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 
 export type SettingField = {
@@ -12,6 +12,8 @@ export type SettingField = {
     max?: number | string;
     view?: number;
     when?: string;
+    d?: string;
+    opt?: number;
 };
 
 export type SubTool = { name: string; f: SettingField[] };
@@ -30,22 +32,16 @@ console.assert(
 );
 
 export const EXAMPLE_TOOLS: Record<string, string> = {
-    'img-edit': 'photo-editor',
     'text-xform': 'text-cleaner',
     'pdf-read': 'redact-pdf',
-    'media-audio': 'audio-trimmer',
-    'img-batch': 'batch-resize',
-    'dev-xform': 'jwt-decoder',
     'pdf-org': 'merge-pdf',
     'media-rec': 'screen-recorder',
     'text-doc': 'markdown-to-html',
     'text-diff': 'text-diff',
     'data-table': 'csv-cleaner',
     'data-json': 'json-viewer',
-    'util-calc': 'loan-calculator',
     'dev-play': 'regex-tester',
     'dev-build': 'cron-expression-helper',
-    'design-diagram': 'mermaid-renderer',
     'dev-net': 'http-client',
     'dev-ref': 'http-status-codes',
     'dev-code': 'html-css-js-playground',
@@ -53,27 +49,30 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
     'design-check': 'contrast-checker',
     'files-browse': 'zip-extractor',
     'util-timer': 'pomodoro-timer',
-    'biz-doc': 'invoice-generator',
-    'media-video': 'trim-video',
 };
 
-export const FORM_PAGE_TYPES = new Set(['util-calc', 'dev-build', 'biz-doc']);
+export const FORM_PAGE_TYPES = new Set(['util-calc', 'dev-build']);
 
 export const PANEL_PAGE_TYPES = new Set([
     'social-design',
     'files-browse',
     'files-hex',
     'img-batch',
+    'img-edit',
+    'pdf-read',
+    'pdf-org',
 ]);
 
-const DOC_NEEDED = new Set(['number', 'from', 'to', 'date', 'items']);
 const OPTIONAL =
     /note|reference|deadline|due|discount|shipping|tax|logo|subtitle|badge|caption|description|title|prefix|suffix|label|alt|canonical|header|footer|filter|replace/i;
 
 export function settingsFor(toolId: string, pageType: string) {
-    if (EXAMPLE_TOOLS[pageType] === toolId) return undefined;
+    if (pageType === 'biz-doc' || EXAMPLE_TOOLS[pageType] === toolId) return undefined;
     return ALL[toolId];
 }
+
+export const fieldNames = (toolId: string): Record<string, string> =>
+    Object.fromEntries((ALL[toolId]?.f ?? []).map((field) => [field.key, field.l]));
 
 export function valueText(value: SettingField['i']) {
     if (value === undefined || value === '') return '';
@@ -111,6 +110,24 @@ const KNOWN_NAMES: Record<string, string> = {
     pem: 'PEM',
     'der-base64': 'DER as Base64',
     base64url: 'URL-safe Base64',
+    sql: 'Standard SQL',
+    postgresql: 'PostgreSQL',
+    postgres: 'PostgreSQL',
+    mssql: 'SQL Server',
+    mysql: 'MySQL',
+    mariadb: 'MariaDB',
+    sqlite: 'SQLite',
+    tsql: 'SQL Server',
+    plsql: 'Oracle PL/SQL',
+    bigquery: 'BigQuery',
+    duckdb: 'DuckDB',
+    spark: 'Spark SQL',
+    fetch: 'JavaScript fetch()',
+    httpie: 'HTTPie',
+    powershell: 'PowerShell',
+    php: 'PHP',
+    node: 'Node.js',
+    nolookalikes: 'No look-alikes',
 };
 
 export function pretty(value: string) {
@@ -168,7 +185,7 @@ function fieldWidth(field: SettingField) {
     if (field.k === 'switch') return label + 26;
     if (isSegmented(field))
         return label + (field.c ?? []).reduce((sum, choice) => sum + choice.length * 7 + 19, 2);
-    if (field.k === 'multiline' || field.k === 'list' || field.k === 'file') return 999;
+    if (['multiline', 'list', 'file', 'stops'].includes(field.k)) return 999;
     return label + Math.max(64, Math.min(180, valueText(field.i).length * 7 + 30));
 }
 
@@ -178,8 +195,14 @@ export function isSecretField(field: Pick<SettingField, 'key' | 'l' | 'k'>) {
     return field.k === 'password' || SECRET_WORDS.test(`${field.key} ${field.l}`);
 }
 
+const isBlankField = (field: SettingField) =>
+    ['text', 'number', 'multiline'].includes(field.k) &&
+    !field.opt &&
+    !field.view &&
+    valueText(field.i) === '';
+
 export function isNeeded(field: SettingField, pageType: string) {
-    if (pageType === 'biz-doc') return DOC_NEEDED.has(field.key);
+    if (pageType === 'util-calc') return isBlankField(field);
     return (
         ['text', 'multiline', 'list', 'file'].includes(field.k) &&
         valueText(field.i) === '' &&
@@ -187,29 +210,7 @@ export function isNeeded(field: SettingField, pageType: string) {
     );
 }
 
-const EFFECT_FIELDS: Record<string, string[]> = {
-    strength: [
-        'sepia',
-        'emboss',
-        'edges',
-        'sketch',
-        'colorize',
-        'vignette',
-        'grain',
-        'sharpen',
-        'contrast',
-        'saturation',
-    ],
-    'color-levels': ['posterize'],
-    cutoff: ['threshold'],
-    'block-size': ['pixelate', 'halftone'],
-    'ink-color': ['sketch', 'halftone'],
-    'tint-color': ['colorize'],
-    seed: ['grain'],
-    'blur-radius': ['blur'],
-    gamma: ['gamma'],
-    'hue-rotation': ['hue'],
-};
+const SWITCH_WORDS: Record<string, string> = { on: 'true', off: 'false' };
 
 export function fieldShown(
     field: SettingField,
@@ -222,8 +223,6 @@ export function fieldShown(
         return values.__filesAdded === true;
     const current = (key: string) =>
         String(values[key] ?? all.find((other) => other.key === key)?.i ?? '').toLowerCase();
-    if (when.includes('chosen effect'))
-        return (EFFECT_FIELDS[field.key] ?? []).includes(current('effect'));
     const clauses = when.split(' or ');
     if (clauses.length > 1 && clauses.every((clause) => /^.+? (=|is|>) .+$/.test(clause)))
         return clauses.some((clause) => fieldShown({ ...field, when: clause }, all, values));
@@ -237,7 +236,7 @@ export function fieldShown(
     const wanted = (match[2] === 'is' && match[4] ? match[4] : (match[3] ?? ''))
         .toLowerCase()
         .split(/,| or /)
-        .map((option) => option.trim())
+        .map((option) => SWITCH_WORDS[option.trim()] ?? option.trim())
         .filter(Boolean);
     return wanted.some((option) => option.startsWith(value) || value.startsWith(option));
 }
@@ -302,7 +301,6 @@ const desk = layoutSettings(sample, 'desktop', true);
 console.assert(desk.strip.length === 1 && desk.rest.length === 1, 'wide fields go to the panel');
 console.assert(desk.hidden === 1 && desk.views.length === 1, 'conditional and view fields split');
 console.assert(layoutSettings(sample, 'phone', true).strip.length === 2, 'phone shows every field');
-console.assert(isNeeded({ key: 'from', l: 'From', k: 'text' }, 'biz-doc'), 'document needs from');
 console.assert(valueText('["a",{"name":"b"}]') === 'a, b', 'lists read as text');
 console.assert(pretty('dark-mode') === 'Dark mode', 'slugs read as words');
 const designer = settingsFor('instagram-post', 'social-design')?.f ?? [];
@@ -320,10 +318,15 @@ console.assert(
 
 console.assert(
     fieldShown(
-        { key: 'cutoff', l: 'Cutoff', k: 'number', when: 'the chosen effect uses it' },
-        [{ key: 'effect', l: 'Effect', k: 'choice', i: 'threshold' }],
+        { key: 'color', l: 'Color', k: 'color', when: 'Transparent background is Off' },
+        [{ key: 'clear', l: 'Transparent background', k: 'switch', i: false }],
         {},
     ) &&
+        !fieldShown(
+            { key: 'color', l: 'Color', k: 'color', when: 'Fill background is On' },
+            [{ key: 'fill', l: 'Fill background', k: 'switch', i: false }],
+            {},
+        ) &&
         !fieldShown(
             { key: 'q', l: 'Quality', k: 'number', when: 'Output is JPEG, WebP or AVIF' },
             [{ key: 'out', l: 'Output', k: 'choice', i: 'PNG' }],

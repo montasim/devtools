@@ -58,6 +58,10 @@
                             "name": "Image watermark"
                         },
                         {
+                            "id": "image-watermark-remover",
+                            "name": "Image watermark remover"
+                        },
+                        {
                             "id": "image-filters",
                             "name": "Image filters"
                         },
@@ -324,6 +328,10 @@
                             "name": "AVIF to PNG"
                         },
                         {
+                            "id": "heic-to-jpg",
+                            "name": "HEIC to JPG"
+                        },
+                        {
                             "id": "bmp-to-png",
                             "name": "BMP to PNG"
                         },
@@ -423,6 +431,10 @@
                             "name": "PDF studio"
                         },
                         {
+                            "id": "edit-pdf-text",
+                            "name": "Edit PDF text"
+                        },
+                        {
                             "id": "pdf-viewer",
                             "name": "PDF viewer"
                         },
@@ -439,6 +451,10 @@
                             "name": "PDF to text"
                         },
                         {
+                            "id": "ocr-pdf",
+                            "name": "OCR PDF"
+                        },
+                        {
                             "id": "pdf-metadata-viewer",
                             "name": "PDF metadata viewer"
                         },
@@ -453,6 +469,10 @@
                         {
                             "id": "add-watermark",
                             "name": "Add watermark"
+                        },
+                        {
+                            "id": "remove-pdf-watermark",
+                            "name": "Remove PDF watermark"
                         },
                         {
                             "id": "add-page-numbers",
@@ -561,6 +581,10 @@
                             "name": "Compress PDF"
                         },
                         {
+                            "id": "repair-pdf",
+                            "name": "Repair PDF"
+                        },
+                        {
                             "id": "rasterize-pdf",
                             "name": "Rasterize PDF"
                         },
@@ -593,12 +617,20 @@
                             "name": "Duplicate pages"
                         },
                         {
+                            "id": "rotate-pdf-pages",
+                            "name": "Rotate PDF pages"
+                        },
+                        {
                             "id": "reverse-pages",
                             "name": "Reverse pages"
                         },
                         {
                             "id": "remove-pages-by-range",
                             "name": "Remove pages by range"
+                        },
+                        {
+                            "id": "file-to-pdf",
+                            "name": "File to PDF"
                         },
                         {
                             "id": "word-to-pdf",
@@ -617,6 +649,30 @@
                             "name": "HTML to PDF"
                         },
                         {
+                            "id": "pdf-to-word",
+                            "name": "PDF to Word"
+                        },
+                        {
+                            "id": "pdf-to-excel",
+                            "name": "PDF to Excel"
+                        },
+                        {
+                            "id": "pdf-to-powerpoint",
+                            "name": "PDF to PowerPoint"
+                        },
+                        {
+                            "id": "epub-to-pdf",
+                            "name": "EPUB to PDF"
+                        },
+                        {
+                            "id": "pdf-to-epub",
+                            "name": "PDF to EPUB"
+                        },
+                        {
+                            "id": "pdf-to-pdfa",
+                            "name": "PDF to PDF/A"
+                        },
+                        {
                             "id": "pdf-to-webp",
                             "name": "PDF to WebP"
                         },
@@ -627,6 +683,10 @@
                         {
                             "id": "pdf-to-png",
                             "name": "PDF to PNG"
+                        },
+                        {
+                            "id": "file-to-images",
+                            "name": "File to images"
                         },
                         {
                             "id": "extract-odd-or-even-pages",
@@ -688,8 +748,11 @@
                 }
             ],
             "related": [
+                "pdf-to-images",
+                "extract-pdf-images",
                 "markdown-to-word",
-                "extract-pdf-images"
+                "markdown-to-html",
+                "html-to-markdown"
             ]
         },
         {
@@ -1086,6 +1149,10 @@
                         {
                             "id": "email-header-analyzer",
                             "name": "Email header analyzer"
+                        },
+                        {
+                            "id": "spam-words",
+                            "name": "Spam words"
                         }
                     ]
                 },
@@ -1218,16 +1285,6 @@
                     ]
                 },
                 {
-                    "pageType": "text-xform",
-                    "name": "Transform",
-                    "tools": [
-                        {
-                            "id": "spam-words",
-                            "name": "Spam words"
-                        }
-                    ]
-                },
-                {
                     "pageType": "util-calc",
                     "name": "Calculator",
                     "tools": [
@@ -1254,6 +1311,10 @@
                         {
                             "id": "ip-address-converter",
                             "name": "IP address converter"
+                        },
+                        {
+                            "id": "ipv6-calculator",
+                            "name": "IPv6 calculator"
                         },
                         {
                             "id": "chmod-calculator",
@@ -1749,7 +1810,14 @@
                 "text-to-pdf",
                 "markdown-to-pdf",
                 "image-to-ascii-art",
-                "pdf-to-text"
+                "pdf-to-text",
+                "bold-text-generator",
+                "italic-text-generator",
+                "cursive-text-generator",
+                "strikethrough-text",
+                "upside-down-text",
+                "small-caps-text",
+                "bubble-text"
             ]
         },
         {
@@ -2038,6 +2106,10 @@
                     "tools": [
                         {
                             "id": "scientific-calculator",
+                            "name": "Scientific calculator"
+                        },
+                        {
+                            "id": "scientific-calculator-pro",
                             "name": "Scientific calculator Pro"
                         },
                         {
@@ -2121,8 +2193,20 @@
                             "name": "Time zone converter"
                         },
                         {
+                            "id": "unix-timestamp",
+                            "name": "Unix timestamp"
+                        },
+                        {
+                            "id": "iso-8601-formatter",
+                            "name": "ISO 8601 formatter"
+                        },
+                        {
                             "id": "resolution-calculator",
                             "name": "Resolution calculator"
+                        },
+                        {
+                            "id": "viewport-unit-calculator",
+                            "name": "Viewport unit calculator"
                         },
                         {
                             "id": "sip-calculator",
@@ -2263,6 +2347,10 @@
                             "name": "Countdown"
                         },
                         {
+                            "id": "countdown-timer",
+                            "name": "Countdown timer"
+                        },
+                        {
                             "id": "stopwatch",
                             "name": "Stopwatch"
                         },
@@ -2305,6 +2393,14 @@
                         {
                             "id": "qr-code-generator",
                             "name": "QR code generator"
+                        },
+                        {
+                            "id": "wifi-qr-code",
+                            "name": "Wi-Fi QR code"
+                        },
+                        {
+                            "id": "contact-qr-code",
+                            "name": "Contact QR code"
                         },
                         {
                             "id": "ean-13-barcode",
@@ -2396,6 +2492,14 @@
                         {
                             "id": "credit-note",
                             "name": "Credit note"
+                        },
+                        {
+                            "id": "email-signature-generator",
+                            "name": "Email signature generator"
+                        },
+                        {
+                            "id": "email-templates",
+                            "name": "Email templates"
                         }
                     ]
                 },
@@ -2486,6 +2590,7 @@
             ],
             "related": [
                 "qr-code-generator",
+                "contact-qr-code",
                 "signature-extractor",
                 "utm-link-builder"
             ]
@@ -2658,6 +2763,10 @@
                             "name": "Random hex generator"
                         },
                         {
+                            "id": "random-base64-generator",
+                            "name": "Random Base64 generator"
+                        },
+                        {
                             "id": "pin-generator",
                             "name": "PIN generator"
                         },
@@ -2698,6 +2807,10 @@
                         {
                             "id": "certificate-decoder",
                             "name": "Certificate decoder"
+                        },
+                        {
+                            "id": "token-inspector",
+                            "name": "Token inspector"
                         }
                     ]
                 }

@@ -9,8 +9,16 @@ function FormField({
     label,
     hint,
     missing,
+    inline,
     children,
-}: { label: ReactNode; hint?: string; missing?: string } & Children) {
+}: { label: ReactNode; hint?: string; missing?: string; inline?: boolean } & Children) {
+    if (inline)
+        return (
+            <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_*]:text-xs [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!">
+                <span>{label}</span>
+                {children}
+            </div>
+        );
     return (
         <div className="grid gap-1 text-xs text-muted-foreground [&_*]:text-xs [&_[data-slot=button]]:text-muted-foreground [&_[data-slot=input]]:text-muted-foreground [&_[data-slot=select-value]]:text-muted-foreground">
             <span className="flex justify-between">
@@ -86,7 +94,23 @@ function FormHeading({
 }
 
 function FormGroup({ children }: Children) {
-    return <div className="grid gap-2 border-t border-border pt-3">{children}</div>;
+    return (
+        <div className="grid gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+            {children}
+        </div>
+    );
 }
 
-export { ColumnLabel, FieldGrid, FormField, FormGroup, FormHeading };
+function ItemCard({ children }: Children) {
+    return (
+        <div className="grid gap-2 rounded-lg border border-border bg-background p-2.5">
+            {children}
+        </div>
+    );
+}
+
+function ItemHead({ children }: Children) {
+    return <div className="flex h-7 items-center justify-between font-medium">{children}</div>;
+}
+
+export { ItemCard, ItemHead, ColumnLabel, FieldGrid, FormField, FormGroup, FormHeading };

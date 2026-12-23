@@ -143,10 +143,10 @@ export function ToolTaskBar({
             {size === 'desktop' ? 'Send to chat' : null}
         </Button>
     ) : null;
-    const undoable = history ? history.canUndo : canUndo;
-    const redoable = history ? history.canRedo : canRedo;
-    const undo = history ? history.undo : onUndo;
-    const redo = history ? history.redo : onRedo;
+    const undoable = canUndo || history?.canUndo;
+    const redoable = canRedo || history?.canRedo;
+    const undo = history && !canUndo ? history.undo : onUndo;
+    const redo = history && !canRedo ? history.redo : onRedo;
     const saveItems = [
         { label: 'Save to Library', icon: Bookmark02Icon, onSelect: onSave },
         ...SAVE_PLACES.map((item) => ({

@@ -1,7 +1,17 @@
 import type { z } from 'zod';
 
 import type { ToolDefinition } from '@/tools/define';
+import { calcTools } from '@/tools/calc';
+import { dataTools } from '@/tools/data/index';
+import { designTools } from '@/tools/design/pictures';
+import { devTools } from '@/tools/dev/index';
+import { devNetTools } from '@/tools/dev-net/index';
+import { devRefTools } from '@/tools/dev-ref/index';
 import * as filesTools from '@/tools/files/index';
+import { imageTools } from '@/tools/images/index';
+import { diagramTools } from '@/tools/diagram/index';
+import { mediaTools } from '@/tools/media/index';
+import { pdfTools } from '@/tools/pdf/index';
 import * as caseTools from '@/tools/text/case';
 import { caseConverter } from '@/tools/text/case-converter';
 import * as countTools from '@/tools/text/count';
@@ -37,6 +47,7 @@ const DEFINED = [
     ...Object.values(styleTools),
     ...Object.values(markdownTools),
     compareTools.textDiff,
+    compareTools.jsonDiff,
     compareTools.markdownDiff,
     loremIpsum,
     findAndReplaceTool,
@@ -57,6 +68,7 @@ const DEFINED = [
     generatorTools.randomStringGenerator,
     generatorTools.secretKeyGenerator,
     generatorTools.randomHexGenerator,
+    generatorTools.randomBase64Generator,
     generatorTools.pinGenerator,
     generatorTools.uuidGenerator,
     totpGenerator,
@@ -67,12 +79,22 @@ const DEFINED = [
     asn1Inspector,
     certificateDecoder,
     ...Object.values(filesTools),
+    ...imageTools,
+    ...diagramTools,
+    ...mediaTools,
+    ...pdfTools,
+    ...designTools,
     socialPostTools.socialCharacterCounter,
     socialPostTools.threadSplitter,
     socialPostTools.captionFormatter,
     socialPostTools.lineBreakFormatter,
     socialPostTools.hashtagFormatter,
     socialPostTools.shareText,
+    ...devTools,
+    ...dataTools,
+    ...calcTools,
+    ...devNetTools,
+    ...devRefTools,
 ];
 
 export const TOOLS: Record<string, AnyTool> = Object.fromEntries(

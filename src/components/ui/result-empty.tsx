@@ -35,7 +35,7 @@ function ResultEmpty({
     const hydrated = useHydrated();
     if (!hydrated) return <LinesSkeleton />;
     return (
-        <div role="status" className={resultEmptyVariants({ tone })}>
+        <div role="status" data-slot="result-empty" className={resultEmptyVariants({ tone })}>
             <ToolArt recipe={recipe} size="compact" play />
             <span className="grid max-w-[300px] gap-1">
                 <span className="text-sm font-medium text-foreground">{title}</span>

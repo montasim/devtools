@@ -7,8 +7,9 @@ import {
     type ModelFallback,
     type ModelNeed,
 } from '@/lib/model-consent';
+import { isDropped } from '@/lib/plain-reason';
 import { markModelUsed, modelsChanged } from '@/lib/model-storage';
-import { isSecretField } from '@/lib/tool-settings';
+import { isSecretField, settingsFor } from '@/lib/tool-settings';
 import { useHeldInput } from '@/hooks/use-held-input';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { askBeforeDownload } from '@/stores/settings';
@@ -58,7 +59,11 @@ export const problemOf = (error: unknown) =>
           }
         : {
               title: 'This didn’t work',
-              detail: error instanceof Error ? error.message : 'Try again or change the input.',
+              detail: !(error instanceof Error)
+                  ? 'Try again or change the input.'
+                  : isDropped(error.message)
+                    ? 'The internet connection dropped. Check it and try again.'
+                    : error.message,
           };
 
 const PLAIN_INPUTS = new Set(['none', 'text', 'json']);
@@ -95,9 +100,17 @@ export function fingerprintOf(value: unknown) {
     return `${(b >>> 0).toString(36)}${(a >>> 0).toString(36)}:${text.length}`;
 }
 
-const holdsSecret = (values: Record<string, unknown>) =>
+const holdsSecret = (toolId: string, values: Record<string, unknown>) =>
     Object.entries(values).some(
-        ([key, value]) => value !== '' && isSecretField({ key, l: key, k: '' }),
+        ([key, value]) =>
+            value !== '' &&
+            isSecretField(
+                settingsFor(toolId, '')?.f.find((field) => field.key === key) ?? {
+                    key,
+                    l: key,
+                    k: '',
+                },
+            ),
     );
 
 function runOnPage(tool: AnyTool, input: unknown, options: Record<string, unknown>) {
@@ -145,7 +158,7 @@ export function useToolRun(
         !tool.varies &&
         PLAIN_INPUTS.has(tool.input) &&
         !isFile(input) &&
-        !holdsSecret(options);
+        !holdsSecret(tool.id, options);
     const fingerprint = useMemo(
         () => (remembers ? fingerprintOf([tool.id, input, options]) : ''),
         [remembers, tool, input, options],
@@ -267,7 +280,9 @@ console.assert(
 console.assert(fingerprintOf(['a', 1]) === fingerprintOf(['a', 1]), 'fingerprints are stable');
 console.assert(fingerprintOf(['a', 1]) !== fingerprintOf(['a', 2]), 'fingerprints follow settings');
 console.assert(
-    holdsSecret({ password: 'x' }) && !holdsSecret({ password: '' }),
+    holdsSecret('', { password: 'x' }) &&
+        !holdsSecret('', { password: '' }) &&
+        holdsSecret('jwt-decoder', { key: 'x' }),
     'typed passwords are never remembered',
 );
 

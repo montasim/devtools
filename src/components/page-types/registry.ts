@@ -1,10 +1,8 @@
-import { BatchPage } from '@/components/page-types/batch';
-import { DataJsonPage } from '@/components/page-types/data-json-page';
-import { DataTablePage } from '@/components/page-types/data-grid-page';
+import { DataPage } from '@/components/page-types/data-page';
 import { DesignCheckerPage } from '@/components/page-types/design-checker';
 import { DesignDiagramPage } from '@/components/page-types/design-diagram';
 import { DesignGeneratorPage } from '@/components/page-types/design-generator';
-import { BizDocumentPage } from '@/components/page-types/biz-document';
+import { BizPage } from '@/components/page-types/biz-page';
 import { DevBuildPage } from '@/components/page-types/dev-build';
 import { DevCodePage } from '@/components/page-types/dev-code';
 import { DevNetworkPage } from '@/components/page-types/dev-network';
@@ -21,21 +19,19 @@ import { UtilTimerPage } from '@/components/page-types/util-timer';
 import { FilesBrowsePage } from '@/components/page-types/files-browse';
 import { FilesHexPage } from '@/components/page-types/files-hex';
 import { SecGeneratorPage } from '@/components/page-types/sec-generator';
-import { MediaAudioPage } from '@/components/page-types/media-audio';
 import { MediaRecordPage } from '@/components/page-types/media-record';
-import { MediaVideoPage } from '@/components/page-types/media-video';
+import { MediaToolPage } from '@/components/page-types/media-tool-page';
 import type { PageTypeComponent } from '@/components/page-types/page-type-props';
-import { PdfOrganisePage } from '@/components/page-types/pdf-organise';
-import { PdfReadPage } from '@/components/page-types/pdf-read';
-import { PhotoEditorPage } from '@/components/page-types/photo-editor';
+import { PdfPagesPage } from '@/components/page-types/pdf-pages-page';
+import { ImagePage } from '@/components/page-types/image-page';
 
 export const PAGE_TYPES: Partial<Record<string, PageTypeComponent>> = {
-    'img-edit': PhotoEditorPage,
-    'img-batch': BatchPage,
-    'pdf-read': PdfReadPage,
-    'pdf-org': PdfOrganisePage,
-    'media-video': MediaVideoPage,
-    'media-audio': MediaAudioPage,
+    'img-edit': ImagePage,
+    'img-batch': ImagePage,
+    'pdf-read': PdfPagesPage,
+    'pdf-org': PdfPagesPage,
+    'media-video': MediaToolPage,
+    'media-audio': MediaToolPage,
     'media-rec': MediaRecordPage,
     'dev-xform': DevTransformPage,
     'dev-play': DevPlaygroundPage,
@@ -43,9 +39,9 @@ export const PAGE_TYPES: Partial<Record<string, PageTypeComponent>> = {
     'dev-net': DevNetworkPage,
     'dev-build': DevBuildPage,
     'dev-code': DevCodePage,
-    'biz-doc': BizDocumentPage,
-    'data-table': DataTablePage,
-    'data-json': DataJsonPage,
+    'biz-doc': BizPage,
+    'data-table': DataPage,
+    'data-json': DataPage,
     'text-xform': TextTransformPage,
     'text-doc': TextDocPage,
     'text-diff': TextComparePage,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { PhotoEditorPage } from '@/components/page-types/photo-editor';
+import { ImagePage } from '@/components/page-types/image-page';
 import { Label } from '@/components/ui/label';
 import { Panel, PreviewFrame, Row } from '@/components/ui/layout';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -27,7 +27,7 @@ export function WorkspacePreview() {
                 </ToggleGroup>
             </Row>
             <PreviewFrame label="Photo editor preview" width={width}>
-                <PhotoEditorPage />
+                <ImagePage />
             </PreviewFrame>
         </Panel>
     );

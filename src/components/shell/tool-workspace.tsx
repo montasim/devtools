@@ -26,13 +26,13 @@ import {
     isSecretField,
     layoutSettings,
     settingsFor,
+    fieldNames,
     type SettingField,
 } from '@/lib/tool-settings';
 import {
     CanvasHint,
     CodeResult,
     FormResult,
-    PaperResult,
     SettingControl,
     SettingsNote,
     ToolForm,
@@ -131,6 +131,8 @@ type ToolWorkspaceProps = Omit<
     inspector?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     inspectorLabel?: string;
     keepInspector?: boolean;
+    settingsFirst?: boolean;
+    takesCode?: boolean;
     hints?: Record<string, string>;
     fitPercent?: number;
     history?: HistorySeed[];
@@ -140,7 +142,6 @@ type ToolWorkspaceProps = Omit<
     settingsRight?: boolean;
     optionsRight?: boolean;
     guide?: { steps: string[]; tip?: string };
-    keepSettings?: boolean;
     run?: ToolRun;
     idle?: boolean;
     secrets?: Record<string, ToolValue>;
@@ -237,6 +238,8 @@ export function ToolWorkspace({
     inspector,
     inspectorLabel = 'Details',
     keepInspector = false,
+    settingsFirst = false,
+    takesCode = false,
     exactFormats = false,
     hints,
     fitPercent = FIT_PERCENT,
@@ -247,7 +250,6 @@ export function ToolWorkspace({
     settingsRight = false,
     optionsRight = false,
     guide,
-    keepSettings,
     run,
     idle,
     secrets: givenSecrets,
@@ -256,12 +258,13 @@ export function ToolWorkspace({
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const taskBarHost = useToolPageScrollHost();
-    const [inspectorOpen, setInspectorOpen] = useState(false);
+    const [inspectorOpen, setInspectorOpen] = useState(settingsFirst && optionsRight);
     const hydrated = useHydrated();
     const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
     const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
-    const state: ToolState = closed && (states?.drop || states?.empty) ? 'empty' : givenState;
+    const state: ToolState =
+        closed && !takesCode && (states?.drop || states?.empty) ? 'empty' : givenState;
     const [zoom, setZoom] = useState<Zoom>('fit');
     const [ownSecrets, setSecrets] = useState<Record<string, ToolValue>>({});
     const secrets = givenSecrets ?? ownSecrets;
@@ -343,7 +346,9 @@ export function ToolWorkspace({
     );
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const api = identity && state !== 'readonly' ? apiFor(identity.id) : undefined;
-    const form = Boolean(own && identity && FORM_PAGE_TYPES.has(identity.pageType));
+    const form = Boolean(
+        own && identity && FORM_PAGE_TYPES.has(identity.pageType) && run?.tool?.input !== 'text',
+    );
     const laid = own
         ? layoutSettings(
               own,
@@ -379,7 +384,7 @@ export function ToolWorkspace({
                 ) : null}
                 {laid.views.length ? (
                     <>
-                        {phone || laid.strip.length === 0 ? null : <BarSpacer />}
+                        {phone || optionsRight || laid.strip.length === 0 ? null : <BarSpacer />}
                         <SettingsNote>View</SettingsNote>
                         {laid.views.map((field) => (
                             <SettingControl
@@ -405,12 +410,13 @@ export function ToolWorkspace({
         resolvedInspector
     ) : form ? undefined : laid.rest.length ? (
         <>
-            {keepInspector ? resolvedInspector : null}
+            {keepInspector && !settingsFirst ? resolvedInspector : null}
             <InspectorSettings>
                 {laid.rest.map((field) => (
                     <SettingControl key={field.key} field={field} place="panel" />
                 ))}
             </InspectorSettings>
+            {keepInspector && settingsFirst ? resolvedInspector : null}
             {otherTools ? (
                 <InspectorSection title="Other tools" defaultOpen={false}>
                     {otherTools.slice(1, 8).map((tool) => (
@@ -467,12 +473,7 @@ export function ToolWorkspace({
                         empty={(laid?.list.length ?? 0) === 0}
                         settingsRight={settingsRight}
                         result={
-                            identity.pageType === 'biz-doc' ? (
-                                <PaperResult
-                                    phone={current === 'phone'}
-                                    title={own.n.replace(/ (Generator|Maker|Builder)$/, '')}
-                                />
-                            ) : typeof formResult === 'function' ? (
+                            typeof formResult === 'function' ? (
                                 formResult(current)
                             ) : identity.pageType === 'dev-build' ? (
                                 (formResult ?? <CodeResult name={own.n} />)
@@ -648,7 +649,7 @@ export function ToolWorkspace({
         ...(pageFields ?? []),
     ];
     const pageDownloads = taskBar.mainAction.items;
-    const choices = pageDownloads.some((item) => item.onSelect)
+    const choices = pageDownloads.some((item) => item.onSelect || item.waiting)
         ? []
         : downloadChoices(own?.out ?? []);
     const pageAction = choices.length
@@ -699,9 +700,10 @@ export function ToolWorkspace({
                           lines: run.tool.emailText(run.result).split('\n'),
                           keep: run.tool.input === 'files',
                       }
-                    : keepSettings && identity
+                    : identity && run?.tool?.effects !== 'secret'
                       ? { toolId: identity.id }
                       : undefined,
+                identity ? fieldNames(identity.id) : undefined,
             ),
         );
         tell('Saved to Library', taskBar.title);
@@ -761,16 +763,18 @@ export function ToolWorkspace({
                           : undefined
                       : () => void pick())),
         onFile: open,
-        undo: editable
-            ? { run: editable.undo, can: editable.canUndo }
-            : taskBar.onUndo
-              ? { run: taskBar.onUndo, can: Boolean(taskBar.canUndo) }
-              : undefined,
-        redo: editable
-            ? { run: editable.redo, can: editable.canRedo }
-            : taskBar.onRedo
-              ? { run: taskBar.onRedo, can: Boolean(taskBar.canRedo) }
-              : undefined,
+        undo:
+            editable && !taskBar.canUndo
+                ? { run: editable.undo, can: editable.canUndo }
+                : taskBar.onUndo
+                  ? { run: taskBar.onUndo, can: Boolean(taskBar.canUndo) }
+                  : undefined,
+        redo:
+            editable && !taskBar.canRedo
+                ? { run: editable.redo, can: editable.canRedo }
+                : taskBar.onRedo
+                  ? { run: taskBar.onRedo, can: Boolean(taskBar.canRedo) }
+                  : undefined,
         tell,
     });
     const taskBarNode = (
@@ -953,7 +957,9 @@ export function ToolWorkspace({
                                           .slice(0, 3)
                                           .map((field) => field.l)
                                           .join(', ')}`
-                                    : 'Pick the settings in the bar above the result',
+                                    : optionsRight && !phone
+                                      ? 'Fill in the settings in the side panel'
+                                      : 'Pick the settings in the bar above the result',
                                 `${taskBar.mainAction.label} the result`,
                             ]
                         }
@@ -1055,29 +1061,32 @@ function withNotice(
                     : tell(`${action.label === 'Export' ? 'Exported' : 'Downloaded'}`, detail)
                 : tell('Nothing to download yet', 'Add something to work on first'),
         );
-    return {
-        ...action,
-        onClick:
-            action.onClick ??
-            action.items[0]?.onSelect ??
-            fallback(action.items[0]?.label ?? action.label, name),
-        items: action.items.map((item) => {
-            const select = item.onSelect;
+    const items = action.items.map((item) => {
+        if (item.waiting)
             return {
                 ...item,
-                onSelect: select
-                    ? () => {
-                          const done: unknown = select();
-                          if (done instanceof Promise)
-                              done.catch((error: unknown) =>
-                                  tell(
-                                      'Couldn’t download',
-                                      error instanceof Error ? error.message : item.label,
-                                  ),
-                              );
-                      }
-                    : fallback(item.label, `${name} · ${item.label}`),
+                onSelect: () => tell('Nothing to download yet', 'Add something to work on first'),
             };
-        }),
+        const select = item.onSelect;
+        return {
+            ...item,
+            onSelect: select
+                ? () => {
+                      const done: unknown = select();
+                      if (done instanceof Promise)
+                          done.catch((error: unknown) =>
+                              tell(
+                                  'Couldn’t download',
+                                  error instanceof Error ? error.message : item.label,
+                              ),
+                          );
+                  }
+                : fallback(item.label, `${name} · ${item.label}`),
+        };
+    });
+    return {
+        ...action,
+        onClick: action.onClick ?? items[0]?.onSelect ?? fallback(action.label, name),
+        items,
     };
 }

@@ -46,15 +46,13 @@ import {
     AI_COLLECTION,
     AI_ID,
     byName,
+    browseCount,
     browseSections,
     GROUPS,
-    type CatalogGroup,
     TOOL_TOTAL,
     findTool,
     groupIcon,
     isAiTool,
-    relatedTools,
-    toolCount,
 } from '@/lib/catalog';
 import { toolLook } from '@/lib/tool-look';
 import { useSetting } from '@/stores/settings';
@@ -142,15 +140,7 @@ export function AppSidebar({
     );
     const activePage = page;
     const group = GROUPS.find((item) => item.id === groupId);
-    const sections = group ? browseSections(group, browseId) : [];
-    const count = (item: CatalogGroup) =>
-        item.id === 'social' && browseId === item.id
-            ? toolCount({ ...item, sections: browseSections(item, browseId) })
-            : item.id === 'business' || item.id === 'design' || item.id === 'media'
-              ? toolCount(item) + relatedTools(item.id).length
-              : item.id === 'pdf'
-                ? toolCount(item) + 1
-                : toolCount(item);
+    const sections = group ? browseSections(group) : [];
     const showGroup = !rail && level === 'group' && group;
     return (
         <Sidebar label="Main" mode={mode}>
@@ -204,7 +194,7 @@ export function AppSidebar({
                             icon={groupIcon(group.id)}
                             hue={GROUP_HUES[group.id]}
                             label={group.label}
-                            count={count(group)}
+                            count={browseCount(group)}
                         />
                         <SidebarScroll label={`${group.label} tools`}>
                             {sections.map((section) => {
@@ -393,7 +383,7 @@ export function AppSidebar({
                                 icon={groupIcon(item.id)}
                                 hue={GROUP_HUES[item.id]}
                                 label={item.label}
-                                count={count(item)}
+                                count={browseCount(item)}
                                 chevron
                                 compact={rail}
                                 state={

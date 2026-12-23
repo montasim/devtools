@@ -14,6 +14,7 @@ const EXTENSIONS: [RegExp, string][] = [
     [/html/i, 'html'],
     [/xml/i, 'xml'],
     [/yaml|yml/i, 'yaml'],
+    [/toml/i, 'toml'],
     [/svg/i, 'svg'],
     [/png/i, 'png'],
     [/jpe?g/i, 'jpg'],
@@ -21,7 +22,10 @@ const EXTENSIONS: [RegExp, string][] = [
     [/css/i, 'css'],
     [/javascript|\bjs\b/i, 'js'],
     [/typescript|\bts\b/i, 'ts'],
+    [/graphql/i, 'graphql'],
     [/sql/i, 'sql'],
+    [/\bpdf\b/i, 'pdf'],
+    [/\bzip\b/i, 'zip'],
     [/\.(\w{2,5})\b/, '$1'],
 ];
 
@@ -89,6 +93,14 @@ export function shownText(main: HTMLElement) {
     copy.querySelectorAll('input,textarea').forEach((field) => {
         const value = (field as HTMLInputElement).value;
         field.replaceWith(document.createTextNode(value));
+    });
+    copy.querySelectorAll('dt').forEach((name) => {
+        const value = name.nextElementSibling;
+        if (value?.tagName !== 'DD') return;
+        const line = document.createElement('div');
+        line.textContent = `${name.textContent}: ${value.textContent}`;
+        name.replaceWith(line);
+        value.remove();
     });
     Object.assign(copy.style, {
         position: 'fixed',
@@ -338,7 +350,7 @@ console.assert(ownText('txt', undefined) === '', 'no result text falls back');
 
 export async function downloadShownResult(name: string, label: string) {
     const main = document.querySelector<HTMLElement>('[data-slot=workspace-main]');
-    if (!main) return false;
+    if (!main || main.querySelector('[data-slot=result-empty]')) return false;
     const kind = kindFor(label);
     const stage = stageOf(resultPart(main));
     if (kind === 'print') {

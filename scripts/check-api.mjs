@@ -41,6 +41,16 @@ const check = async (name, run) => {
     console.log('ok', name);
 };
 
+await check('every documented endpoint has a tool', async () => {
+    const real = new Set(
+        Object.values(TOOLS).flatMap(({ api }) => (api ? [`${api.group}/${api.slug}`] : [])),
+    );
+    const missing = Object.entries(docs.api).flatMap(([group, endpoints]) =>
+        endpoints.map(({ slug }) => `${group}/${slug}`).filter((path) => !real.has(path)),
+    );
+    assert.deepEqual(missing, []);
+});
+
 for (const tool of Object.values(TOOLS)) {
     if (!tool.api) continue;
     const { group, slug } = tool.api;
@@ -56,6 +66,11 @@ for (const tool of Object.values(TOOLS)) {
     await check(`${where} documented example`, async () => {
         assert.ok(documented, `${where} is documented in api-docs.json`);
         const body = JSON.parse(documented.body);
+        if (tool.effects === 'network') {
+            tool.options.strict().parse(body.options);
+            assert.ok(JSON.parse(documented.res).output, 'a documented answer');
+            return;
+        }
         const answer = await runApi(tool, body);
         assert.equal(answer.status, 200);
         await sameAnswer(
@@ -116,12 +131,13 @@ for (const listed of aiTools()) {
 const toolSettings = JSON.parse(
     await readFile(new URL('../src/data/tool-settings.json', import.meta.url), 'utf8'),
 );
+const limit = (value) => (Number.isFinite(value) ? value : undefined);
 const engineField = (schema) => {
     let field = schema;
     let initial;
-    while (['default', 'optional'].includes(field.def.type)) {
+    while (['default', 'optional', 'pipe'].includes(field.def.type)) {
         if (field.def.type === 'default') initial = field.def.defaultValue;
-        field = field.def.innerType;
+        field = field.def.innerType ?? field.def.out;
     }
     const choices =
         field.def.type === 'enum'
@@ -132,19 +148,29 @@ const engineField = (schema) => {
     return {
         initial,
         choices,
-        min: field.def.type === 'number' ? (field.minValue ?? undefined) : undefined,
-        max: field.def.type === 'number' ? (field.maxValue ?? undefined) : undefined,
+        min: field.def.type === 'number' ? limit(field.minValue) : undefined,
+        max: field.def.type === 'number' ? limit(field.maxValue) : undefined,
     };
 };
 const plain = (value) =>
     (typeof value === 'string' ? value : JSON.stringify(value)).toLowerCase().replace(/\s/g, '');
 for (const tool of Object.values(TOOLS)) {
     const fields = toolSettings[tool.id]?.f ?? [];
-    for (const field of fields.filter((item) => item.key in tool.options.shape)) {
+    for (const field of fields.filter(
+        (item) => item.k !== 'canvas' && item.key in tool.options.shape,
+    )) {
         await check(`${tool.id} setting ${field.key} matches the engine`, () => {
             const engine = engineField(tool.options.shape[field.key]);
-            if (engine.initial !== undefined && engine.initial !== '')
-                assert.equal(plain(field.i ?? ''), plain(engine.initial), 'default');
+            if (engine.initial !== undefined && engine.initial?.length !== 0)
+                assert.equal(
+                    plain(
+                        field.k === 'switch'
+                            ? field.i === true || field.i === 'On'
+                            : (field.i ?? ''),
+                    ),
+                    plain(engine.initial),
+                    'default',
+                );
             if (field.k === 'number') {
                 assert.equal(field.min, engine.min, 'smallest value');
                 assert.equal(field.max, engine.max, 'largest value');

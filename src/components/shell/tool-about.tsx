@@ -29,6 +29,7 @@ import {
     PaintBoardIcon,
     ResizeFieldRectangleIcon,
     Search01Icon,
+    Settings01Icon,
     SmileIcon,
     SplitIcon,
     SquareLock02Icon,
@@ -38,6 +39,7 @@ import {
     TextNumberSignIcon,
     TextWrapIcon,
     UserCircleIcon,
+    ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
@@ -114,6 +116,8 @@ const ICONS: Record<string, IconSvgElement> = {
     chart: ChartHistogramIcon,
     list: LeftToRightListBulletIcon,
     time: Clock01Icon,
+    settings: Settings01Icon,
+    report: ViewIcon,
 };
 
 const iconOf = (name: string) => ICONS[name] ?? HelpCircleIcon;
