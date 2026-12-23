@@ -9,9 +9,10 @@ import {
     RecentCardLoading,
     RecentRow,
     Shimmer,
-    ShimmerRow,
 } from '@/components/ui/launcher';
+import { QuickGrid } from '@/components/ui/home-sections';
 
+const TILES = Array.from({ length: 12 }, (_, at) => at);
 const CARDS = ['a', 'b', 'c', 'd', 'e'];
 
 export function HomeLoading({ phone, large }: { phone: boolean; large: boolean }) {
@@ -20,15 +21,19 @@ export function HomeLoading({ phone, large }: { phone: boolean; large: boolean }
         <HomeColumn large={large}>
             <HomeHero>
                 <Shimmer width="240px" height={28} />
-                <Shimmer width={phone ? '70%' : '40%'} height={phone ? 34 : 52} />
+                <Shimmer width={phone ? '70%' : '640px'} height={phone ? 30 : 52} />
+                <Shimmer width={phone ? '90%' : '480px'} height={phone ? 72 : 48} />
                 <Shimmer width={phone ? '100%' : '680px'} height={56} />
-                <ShimmerRow>
-                    <Shimmer width="130px" height={28} />
-                    <Shimmer width="110px" height={28} />
-                    <Shimmer width="110px" height={28} />
-                </ShimmerRow>
-                {phone ? null : <Shimmer width="340px" height={28} />}
+                <Shimmer width={phone ? '100%' : '680px'} height={phone ? 178 : 110} />
             </HomeHero>
+            <LoadingSection>
+                <Shimmer width="110px" height={16} />
+            </LoadingSection>
+            <QuickGrid columns={phone ? 'two' : large ? 'six' : 'four'}>
+                {TILES.map((tile) => (
+                    <Shimmer key={tile} width="100%" height={56} />
+                ))}
+            </QuickGrid>
             <LoadingSection>
                 <Shimmer width="180px" height={16} />
             </LoadingSection>

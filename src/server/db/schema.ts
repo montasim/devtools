@@ -1,4 +1,14 @@
-import { boolean, index, integer, jsonb, pgSchema, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+    boolean,
+    date,
+    index,
+    integer,
+    jsonb,
+    pgSchema,
+    primaryKey,
+    text,
+    timestamp,
+} from 'drizzle-orm/pg-core';
 
 export const jsonTools = pgSchema('json_tools');
 
@@ -37,6 +47,16 @@ export const apiKeys = jsonTools.table(
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => [index('api_keys_email_idx').on(table.email)],
+);
+
+export const toolVisits = jsonTools.table(
+    'tool_visits',
+    {
+        tool: text('tool').notNull(),
+        day: date('day').notNull(),
+        visits: integer('visits').notNull().default(0),
+    },
+    (table) => [primaryKey({ columns: [table.tool, table.day] })],
 );
 
 export type SharedLink = typeof sharedLinks.$inferSelect;

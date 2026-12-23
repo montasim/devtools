@@ -2,56 +2,42 @@ import { SpeechConsent } from '@/components/ui/speech-consent';
 import { VoiceButton } from '@/components/ui/voice-button';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import {
-    BracesIcon,
+    ClipboardIcon,
     File01Icon,
     Image01Icon,
-    Invoice01Icon,
-    MagicWand01Icon,
     Mic01Icon,
     Pdf01Icon,
     Search01Icon,
     Shield01Icon,
     Upload04Icon,
 } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { matchTools, TOOL_TOTAL } from '@/lib/catalog';
 import { dropQuery, opensFile } from '@/lib/drop-query';
 import { sizeText } from '@/lib/files-browse';
-import { useChosenFiles } from '@/stores/chosen-files';
-import type { Ref } from 'react';
+import { handFile } from '@/lib/hand-file';
+import { clipboardFile } from '@/lib/pasted-file';
+import { useState, type Ref } from 'react';
 
-import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { hitRows, rows, toolRows } from '@/components/shell/search-dialog';
 import { SearchMore } from '@/components/shell/search-more';
 import { CommandEmpty, CommandFooter, CommandGroup, CommandList } from '@/components/ui/command';
 import {
     CommandBar,
-    DropHint,
     HeroBadge,
     HeroTitle,
     HomeHero,
     SearchFileChip,
-    SuggestionChip,
-    HeroSuggestions,
 } from '@/components/ui/launcher';
+import { Button } from '@/components/ui/button';
+import { DropCard, HeroLead } from '@/components/ui/home-sections';
 
-const SUGGESTIONS = [
-    { icon: Image01Icon, label: 'Compress images', group: 'images', tool: 'image-compressor' },
-    { icon: BracesIcon, label: 'Format JSON', group: 'data', tool: 'json-studio' },
-    { icon: Pdf01Icon, label: 'Merge PDFs', group: 'pdf', tool: 'merge-pdf' },
-    { icon: Invoice01Icon, label: 'Make an invoice', group: 'business', tool: 'invoice-generator' },
-    {
-        icon: MagicWand01Icon,
-        label: 'Remove a background',
-        group: 'images',
-        tool: 'remove-background',
-    },
-];
+const KINDS = ['Images', 'PDF', 'CSV', 'JSON', 'Text', 'Audio', 'Video', 'ZIP', 'SVG', 'Fonts'];
 
 export function HomeHeroSection({
     phone,
-    first,
     query,
     onQuery,
     inputRef,
@@ -60,7 +46,6 @@ export function HomeHeroSection({
     onClear,
 }: {
     phone: boolean;
-    first: boolean;
     query: string;
     onQuery: (query: string) => void;
     inputRef: Ref<HTMLInputElement>;
@@ -71,10 +56,24 @@ export function HomeHeroSection({
     const voice = useDictation(onQuery);
     const voiceTyping = useVoiceTyping();
     const navigate = useNavigate();
+    const [pasteError, setPasteError] = useState('');
+    const take = (file: File) => {
+        setPasteError('');
+        onFile(file);
+    };
+    const paste = () =>
+        clipboardFile().then(
+            (file) =>
+                file ? take(file) : setPasteError('The clipboard has no text or image to paste.'),
+            () =>
+                setPasteError(
+                    'The browser didn’t allow reading the clipboard. Press Ctrl+V on this page.',
+                ),
+        );
     const kind = held ? dropQuery(held.name, held.type) : '';
     const typed = query.trim().toLowerCase();
-    const open = (toolId: string) => {
-        if (held) useChosenFiles.getState().hand(toolId, [held]);
+    const open = async (toolId: string) => {
+        if (held) await handFile(toolId, held);
         onQuery('');
         if (held) onClear();
         void navigate({ to: '/tools/$toolId', params: { toolId } });
@@ -93,12 +92,14 @@ export function HomeHeroSection({
         kind === 'pdf' ? Pdf01Icon : held?.type.startsWith('image/') ? Image01Icon : File01Icon;
     return (
         <HomeHero>
-            <HeroBadge icon={Shield01Icon}>
-                {TOOL_TOTAL} tools · everything runs on your device
-            </HeroBadge>
+            <HeroBadge icon={Shield01Icon}>{TOOL_TOTAL} free tools · no account needed</HeroBadge>
             <HeroTitle size={phone ? 'compact' : 'default'}>
-                {first ? 'Welcome. What are we making today?' : 'Good evening. What’s next?'}
+                Small jobs, done in your browser
             </HeroTitle>
+            <HeroLead>
+                Edit photos, sign PDFs, clean up data, format code and more. Files you open stay on
+                your device.
+            </HeroLead>
             <CommandBar
                 icon={Search01Icon}
                 value={query}
@@ -169,25 +170,21 @@ export function HomeHeroSection({
                     </>
                 }
             />
-            <HeroSuggestions>
-                {SUGGESTIONS.slice(0, phone ? 3 : 5).map((item) => (
-                    <SuggestionChip
-                        key={item.label}
-                        icon={item.icon}
-                        hue={GROUP_HUES[item.group]}
-                        onClick={() =>
-                            void navigate({ to: '/tools/$toolId', params: { toolId: item.tool } })
-                        }
-                    >
-                        {item.label}
-                    </SuggestionChip>
-                ))}
-            </HeroSuggestions>
-            {phone ? null : (
-                <DropHint icon={Upload04Icon} onClick={() => pickFile(([file]) => onFile(file))}>
-                    Drop a file anywhere on this page and we’ll suggest a tool that takes it
-                </DropHint>
-            )}
+            <DropCard
+                icon={Upload04Icon}
+                title="Drop a file, or paste anything"
+                detail="We’ll suggest the tools that open it."
+                kinds={KINDS}
+                error={pasteError}
+            >
+                <Button variant="primary" onClick={() => pickFile(([file]) => take(file))}>
+                    Choose file
+                </Button>
+                <Button onClick={() => void paste()}>
+                    <HugeiconsIcon icon={ClipboardIcon} />
+                    Paste
+                </Button>
+            </DropCard>
             <SpeechConsent dictation={voice} />
         </HomeHero>
     );

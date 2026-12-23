@@ -12,13 +12,12 @@ import {
 
 import {
     AI_COLLECTION,
+    browseCount,
     byName,
     findGroup,
     findTool,
     GROUPS,
-    relatedTools,
     showcaseTools,
-    toolCount,
     type ToolHit,
 } from '@/lib/catalog';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
@@ -60,12 +59,7 @@ export function catalogGroup(id: string) {
               .flatMap((tool) => hits.filter((hit) => hit.tool.id === tool));
     return {
         label: group?.label ?? id,
-        count:
-            group && (id === 'business' || id === 'design' || id === 'media')
-                ? toolCount(group) + relatedTools(id).length
-                : group
-                  ? toolCount(group)
-                  : 0,
+        count: group ? browseCount(group) : 0,
         lead,
     };
 }
@@ -118,3 +112,75 @@ export const STARTERS = [
         detail: 'Paste JSON · fix mistakes · copy it back',
     },
 ];
+
+const hitsOf = (ids: string[]) => ids.map((id) => findTool(id)).filter((hit) => hit !== undefined);
+
+const QUICK_IDS = [
+    'photo-editor',
+    'image-compressor',
+    'image-converter',
+    'pdf-editor',
+    'merge-pdf',
+    'sign-pdf',
+    'json-studio',
+    'csv-studio',
+    'text-diff',
+    'password-generator',
+    'qr-code-generator',
+    'invoice-generator',
+];
+
+const TASK_IDS = [
+    'jpg-to-png',
+    'png-to-jpg',
+    'webp-to-jpg',
+    'heic-to-jpg',
+    'svg-to-png',
+    'remove-background',
+    'image-to-text',
+    'pdf-to-word',
+    'word-to-pdf',
+    'pdf-to-jpg',
+    'images-to-pdf',
+    'compress-pdf',
+    'unlock-pdf',
+    'trim-video',
+    'extract-audio-from-video',
+    'csv-to-json',
+    'yaml-to-json',
+    'unix-timestamp',
+];
+
+export const QUICK_TOOLS = hitsOf(QUICK_IDS);
+
+export const COMMON_TASKS = hitsOf(TASK_IDS);
+
+export const GROUP_DETAILS: Record<string, string> = {
+    ai: 'Models that run in your browser: cut out backgrounds, read text in pictures, translate and transcribe.',
+    images: 'Edit, compress, resize and convert pictures, one at a time or in batches.',
+    pdf: 'Edit, sign, merge, split, protect and convert PDF files.',
+    media: 'Trim, convert, inspect and record video and audio.',
+    developer: 'Test, encode, format and generate the pieces you need while you code.',
+    data: 'Explore, clean, check and convert CSV, JSON and YAML.',
+    text: 'Write, clean, count, compare and change text.',
+    design: 'Pick colors, build CSS and check contrast and type.',
+    social: 'Make images at each platform’s size and format posts.',
+    business: 'Make invoices and receipts, and work out prices, margins and rates.',
+    utilities: 'Convert units, work with dates and do everyday sums.',
+    files: 'Pack, open, compare, rename and inspect files.',
+    security: 'Make passwords and keys, and inspect certificates and tokens.',
+};
+
+export function showcaseHits(id: string) {
+    const ids = [...catalogGroup(id).lead.map((hit) => hit.tool.id), ...showcaseTools(id)];
+    return hitsOf([...new Set(ids)]).slice(0, 5);
+}
+
+console.assert(
+    QUICK_TOOLS.length === QUICK_IDS.length && COMMON_TASKS.length === TASK_IDS.length,
+    'every tool named on Home exists',
+);
+console.assert(
+    EXPLORE_GROUPS.every((id) => GROUP_DETAILS[id] && showcaseHits(id).length === 5),
+    'every group on Home has a line about it and five tools to show',
+);

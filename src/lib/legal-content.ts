@@ -25,7 +25,7 @@ const list = (...items: (string | LegalText[])[]): LegalBlock => ({
 
 export const PRIVACY: LegalDoc = {
     title: 'Privacy Policy',
-    updated: '17 Dec 2026',
+    updated: '23 Dec 2026',
     sections: [
         {
             id: 'local-tools',
@@ -50,7 +50,10 @@ export const PRIVACY: LegalDoc = {
                 'this browser keeps your Library, settings and recent work; our server sees normal request data.',
             blocks: [
                 p(
-                    'DevTools keeps Library items, favourites, settings, drafts, recent activity and the records you need to manage your links in this browser’s storage. It sets no cookies of its own and runs no analytics or advertising trackers.',
+                    'DevTools keeps Library items, favourites, settings, drafts, recent activity and the records you need to manage your links in this browser’s storage. It sets no cookies of its own and runs no advertising trackers.',
+                ),
+                p(
+                    'To show which tools are used most, the server counts how many times each tool is opened: the tool’s name, the day and a total. The count holds no IP address, account or identifier, and nothing you type or open. This browser remembers which tools it has counted until you close the tab. If Do Not Track or Global Privacy Control is on, your visits aren’t counted.',
                 ),
                 p(
                     'When a page loads, our hosting provider and server receive ordinary request data: your IP address, browser headers and the address you asked for. Some features use the IP address to enforce request limits.',
@@ -100,7 +103,7 @@ export const PRIVACY: LegalDoc = {
             summary: 'other services receive data only when they help deliver a feature.',
             blocks: [
                 list(
-                    'Vercel hosts DevTools. A PostgreSQL database stores share links, short links and API key records.',
+                    'Vercel hosts DevTools. A PostgreSQL database stores share links, short links, API key records and daily totals of how often each tool is opened.',
                     'Resend delivers the emails DevTools sends. It receives the recipient’s address and the message, which can be a confirmation link, a share link, a result or a note.',
                     'Work with AI opens ChatGPT, Claude or another assistant you pick with the text you chose to send. Opening an email draft hands the text to your own mail app. Those services handle it under their own privacy policies.',
                     'Saving to Google Drive, Dropbox or OneDrive downloads the file to your device and opens the service, where you upload it yourself.',

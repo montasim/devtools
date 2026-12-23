@@ -128,7 +128,9 @@ function CommandBar({
                     onValueChange={onValueChange}
                     placeholder={placeholder}
                     onFocus={() => setClosedAt(null)}
-                    onBlur={() => setClosedAt(value)}
+                    onBlur={({ relatedTarget }) => {
+                        if (!relatedTarget?.closest('[role=alertdialog]')) setClosedAt(value);
+                    }}
                     onKeyDown={(event) => {
                         if (event.key === 'Backspace' && !value && chip) onClear?.();
                         if (event.key !== 'Escape') return;
@@ -159,10 +161,6 @@ function CommandBar({
             ) : null}
         </Command>
     );
-}
-
-function HeroSuggestions({ children }: Children) {
-    return <div className="flex flex-wrap justify-center gap-2">{children}</div>;
 }
 
 function SuggestionChip({
@@ -207,19 +205,6 @@ function SearchFileChip({
                 <TooltipContent side="bottom">Clear file</TooltipContent>
             </Tooltip>
         </span>
-    );
-}
-
-function DropHint({ icon, onClick, children }: { icon: IconSvgElement } & Press & Children) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-xs text-muted-foreground outline-offset-2 hover:border-primary hover:bg-primary-soft hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-colors"
-        >
-            <HugeiconsIcon icon={icon} className="size-[15px] flex-none" />
-            {children}
-        </button>
     );
 }
 
@@ -291,8 +276,16 @@ const recentRowVariants = cva('grid gap-3.5', {
     defaultVariants: { layout: 'grid' },
 });
 
-function RecentRow({ layout, children }: VariantProps<typeof recentRowVariants> & Children) {
-    return <div className={recentRowVariants({ layout })}>{children}</div>;
+function RecentRow({
+    layout,
+    children,
+    ref,
+}: VariantProps<typeof recentRowVariants> & Children & { ref?: Ref<HTMLDivElement> }) {
+    return (
+        <div ref={ref} className={recentRowVariants({ layout })}>
+            {children}
+        </div>
+    );
 }
 
 const liftCardClass =
@@ -471,7 +464,7 @@ function DockItem({ glyph, label, onClick }: { glyph: ReactNode; label: string }
             className="grid flex-none cursor-pointer justify-items-center gap-[5px] rounded-[14px] text-label text-muted-foreground outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[color,translate] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5"
         >
             {glyph}
-            <span>{label}</span>
+            <span className="max-w-[84px] truncate">{label}</span>
         </button>
     );
 }
@@ -611,10 +604,6 @@ function Shimmer({ width, height = 12 }: { width: string; height?: number }) {
             style={{ width, height }}
         />
     );
-}
-
-function ShimmerRow({ children }: Children) {
-    return <div className="flex gap-2">{children}</div>;
 }
 
 function LoadingSection({ children }: Children) {
@@ -858,7 +847,6 @@ export {
     ChipBar,
     CommandBar,
     ControlBar,
-    DropHint,
     DockHint,
     DockItem,
     DockSlot,
@@ -888,10 +876,8 @@ export {
     RecentRow,
     SearchFileChip,
     Shimmer,
-    ShimmerRow,
     StarterCard,
     SuggestionChip,
-    HeroSuggestions,
     ToolCard,
     ToolList,
     ToolSection,

@@ -4,7 +4,8 @@ import { useOpenSearch } from '@/hooks/use-open-search';
 
 import { useNavigate } from '@tanstack/react-router';
 
-import { GROUP_HUES, TOOLKIT } from '@/components/app-pages/home-data';
+import { GROUP_HUES } from '@/components/app-pages/home-data';
+import { HomeToolGlyph } from '@/components/app-pages/home-tool-glyph';
 import { Button } from '@/components/ui/button';
 import {
     AskCard,
@@ -18,7 +19,10 @@ import {
     HomeSplit,
     HomeStack,
 } from '@/components/ui/launcher';
+import { useFavourites } from '@/hooks/use-favourites';
+import { useHydrated } from '@/hooks/use-hydrated';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { findTool } from '@/lib/catalog';
 
 const SLOTS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -33,6 +37,10 @@ export function HomeToolkitSection({
 }) {
     const openSearch = useOpenSearch();
     const navigate = useNavigate();
+    const hydrated = useHydrated();
+    const { ids } = useFavourites();
+    const starred =
+        first || !hydrated ? [] : ids.map((id) => findTool(id)).filter((hit) => hit !== undefined);
     const phone = size === 'phone';
     const desktop = size === 'desktop';
     return (
@@ -40,10 +48,11 @@ export function HomeToolkitSection({
             <HomeStack>
                 <HomeSection
                     title={<HomeSectionTitle>Your toolkit</HomeSectionTitle>}
-                    aside={first ? '' : 'Edit'}
+                    aside={starred.length ? 'All favorites' : ''}
+                    onAside={starred.length ? () => void navigate({ to: '/favorites' }) : undefined}
                 />
                 <HomeDock>
-                    {first ? (
+                    {starred.length === 0 ? (
                         <>
                             {SLOTS.slice(0, phone ? 4 : 6).map((slot) => (
                                 <DockSlot key={slot} icon={StarIcon} />
@@ -52,23 +61,17 @@ export function HomeToolkitSection({
                         </>
                     ) : (
                         <>
-                            {TOOLKIT.slice(0, phone ? 4 : large ? 9 : 7).map((item) => (
+                            {starred.slice(0, phone ? 4 : large ? 9 : 7).map((hit) => (
                                 <DockItem
-                                    key={item.label}
-                                    label={item.label}
+                                    key={hit.tool.id}
+                                    label={hit.tool.name}
                                     onClick={() =>
                                         void navigate({
                                             to: '/tools/$toolId',
-                                            params: { toolId: item.tool },
+                                            params: { toolId: hit.tool.id },
                                         })
                                     }
-                                    glyph={
-                                        <GroupGlyph
-                                            icon={item.icon}
-                                            hue={item.hue}
-                                            size={phone ? 44 : 48}
-                                        />
-                                    }
+                                    glyph={<HomeToolGlyph hit={hit} size={phone ? 44 : 48} />}
                                 />
                             ))}
                             {phone ? null : (
