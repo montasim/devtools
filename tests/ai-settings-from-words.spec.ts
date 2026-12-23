@@ -149,7 +149,7 @@ const CASES: Case[] = [
         tool: 'text-diff',
         pick: true,
         ask: 'ignore case and ignore whitespace',
-        rows: ['Ignore case · On', 'Ignore space · On'],
+        rows: ['Ignore case · On', 'Ignore whitespace · On'],
         check: { kind: 'stored', stored: { ignoreCase: true, ignoreSpace: true } },
     },
     {

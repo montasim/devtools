@@ -39,7 +39,7 @@ import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { useMentionTools } from '@/hooks/use-mention-tools';
 import { useDroppedFiles } from '@/hooks/use-dropped-files';
-import { keepChatFile } from '@/lib/chat-files';
+import { keepChatFiles } from '@/lib/chat-files';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { mentionAt, withoutMention } from '@/lib/mention';
 import { MEANING_NEED } from '@/lib/sentence-model';
@@ -443,14 +443,6 @@ const chatComposerVariants = cva('flex-none', {
 
 type ChatAttachment = { id: string; label: string; image: boolean };
 
-function attachmentsFor(files: File[]): ChatAttachment[] {
-    return files.map((file) => {
-        const id = crypto.randomUUID();
-        keepChatFile(id, file);
-        return { id, label: file.name, image: file.type.startsWith('image/') };
-    });
-}
-
 function pickFiles(): Promise<File[]> {
     return new Promise((resolve) => {
         const input = document.createElement('input');
@@ -523,7 +515,7 @@ function ChatComposer({
     mentions?: boolean;
     recall?: string[];
     acceptDrops?: boolean;
-    onSend?: (text: string, files: ChatAttachment[], tool?: string) => void;
+    onSend?: (text: string, files: ChatAttachment[], tool?: string) => unknown;
 } & VariantProps<typeof chatComposerVariants>) {
     const [recalled, setRecalled] = useState<{ at: number; draft: string } | null>(null);
     const [attached, setAttached] = useState(files);
@@ -539,7 +531,7 @@ function ChatComposer({
     const dictation = useDictation(setText);
     const voiceTyping = useVoiceTyping();
     const model = useSearchMeaning();
-    const attach = (picked: File[]) => setAttached((old) => [...old, ...attachmentsFor(picked)]);
+    const attach = (picked: File[]) => setAttached((old) => [...old, ...keepChatFiles(picked)]);
     useDroppedFiles(acceptDrops, attach);
     const found = mentions && !chosen ? mentionAt(text, caret) : null;
     if (closed !== null && found?.start !== closed) setClosed(null);
@@ -559,7 +551,7 @@ function ChatComposer({
     const ready = text.trim() !== '' || attached.length > 0 || chosen !== null;
     const send = () => {
         if (!ready) return;
-        onSend?.(text.trim(), attached, chosen?.id);
+        if (onSend?.(text.trim(), attached, chosen?.id) === false) return;
         setRecalled(null);
         setText('');
         setCaret(0);
@@ -639,6 +631,12 @@ function ChatComposer({
                     </div>
                 ) : null}
                 <textarea
+                    onPaste={(event) => {
+                        const pasted = [...event.clipboardData.files];
+                        if (!pasted.length || event.clipboardData.getData('text/plain')) return;
+                        event.preventDefault();
+                        attach(pasted);
+                    }}
                     ref={box}
                     readOnly={dictation.listening}
                     aria-label="Message"

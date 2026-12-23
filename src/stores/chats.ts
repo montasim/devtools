@@ -25,6 +25,8 @@ export type StoredMessage = {
     hits: string[];
     at?: number;
     chosen?: string;
+    offer?: boolean;
+    reused?: 'result' | 'sent';
     trace?: MessageTrace;
 };
 

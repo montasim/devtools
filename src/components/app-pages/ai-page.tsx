@@ -20,7 +20,8 @@ import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
 import { useStillPreview } from '@/hooks/use-still-preview';
-import { keepChatFile } from '@/lib/chat-files';
+import { keepChatFiles } from '@/lib/chat-files';
+import { chatBusy, keepChatResult, type ChatResult } from '@/lib/chat-media';
 import { findTool } from '@/lib/catalog';
 import { sentMessages, splitRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
@@ -69,7 +70,7 @@ import { ChatAbilities } from '@/components/app-pages/chat-abilities';
 import {
     attachedFiles,
     ChatThread,
-    decideMessage,
+    decideInChat,
     decidedTool,
 } from '@/components/app-pages/chat-thread';
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
@@ -205,17 +206,13 @@ export default function AiPage({ state }: { state: string }) {
     const hideChat = useChatsStore((store) => store.hide);
     const [toolOpen, setBeside] = useState<boolean | null>(null);
     const [besideId, setBesideId] = useState<string | null>(null);
+    const [besideFor, setBesideFor] = useState<string>();
     const fullPage = useSetting<string>(OPEN_KEY, 'Beside the chat') === 'Full page';
     const navigate = useNavigate();
     const [sent, setSent] = useState(false);
+    const [waiting, setWaiting] = useState(false);
     const [draft] = useState(() => useChatDraft.getState().take());
-    const [dropped] = useState(() =>
-        (useChosenFiles.getState().take('ai') ?? []).map((file) => {
-            const id = crypto.randomUUID();
-            keepChatFile(id, file);
-            return { id, label: file.name, image: file.type.startsWith('image/') };
-        }),
-    );
+    const [dropped] = useState(() => keepChatFiles(useChosenFiles.getState().take('ai') ?? []));
     const checkMeaning = useSearchMeaning((store) => store.check);
     useEffect(() => checkMeaning(), [checkMeaning]);
     const [docked, setDocked] = useState(true);
@@ -241,6 +238,7 @@ export default function AiPage({ state }: { state: string }) {
         setCurrent(chat);
         setBeside(null);
         setBesideId(null);
+        setBesideFor(undefined);
         setDocked(true);
     };
     const menuFor = (chat: string) => [
@@ -264,7 +262,13 @@ export default function AiPage({ state }: { state: string }) {
         },
     ];
     const send = async (text: string, files: ChatAttachment[], chosen?: string) => {
-        const message = await decideMessage(text, files, chosen);
+        const message = await decideInChat(
+            text,
+            files,
+            chosen,
+            current ? (threads[current] ?? []) : [],
+            toolOpen === false ? undefined : besideFor,
+        );
         const decision = decidedTool(message);
         if (chosen) {
             const { ask, text: input } = splitRequest(text);
@@ -287,6 +291,7 @@ export default function AiPage({ state }: { state: string }) {
             if (handed && toolDefinition(decision.id)?.input === 'files')
                 useChosenFiles.getState().hand(decision.id, handed);
             setBesideId(decision.id);
+            setBesideFor(message.id);
             setBeside(null);
         }
     };
@@ -304,8 +309,9 @@ export default function AiPage({ state }: { state: string }) {
     );
     const shownTool = besideId ? findTool(besideId) : current === CURRENT ? BESIDE : undefined;
     const PageType = shownTool ? PAGE_TYPES[shownTool.section.pageType] : undefined;
-    const openBeside = (toolId: string) => {
+    const openBeside = (toolId: string, messageId?: string) => {
         setBesideId(toolId);
+        setBesideFor(messageId);
         setBeside(true);
         setDocked(true);
     };
@@ -314,7 +320,14 @@ export default function AiPage({ state }: { state: string }) {
             ? void navigate({ to: '/tools/$toolId', params: { toolId: BESIDE.tool.id } })
             : setBeside(show);
     const link = besideId
-        ? { changes: 0, onBack: () => setBeside(false), onSend: () => setBeside(false) }
+        ? {
+              changes: 0,
+              onBack: () => setBeside(false),
+              onSend: () => setBeside(false),
+              onResult: (result: ChatResult) => {
+                  if (besideFor) keepChatResult(besideFor, result, 'panel');
+              },
+          }
         : {
               changes: 2,
               bar: docked ? undefined : 'Ask AI to change these images…',
@@ -604,7 +617,16 @@ export default function AiPage({ state }: { state: string }) {
                             key={current ?? 'new'}
                             mentions
                             recall={recall}
-                            onSend={(text, files, chosen) => void send(text, files, chosen)}
+                            onSend={(text, files, chosen) => {
+                                const last = current ? threads[current]?.at(-1)?.id : undefined;
+                                if (!files.length && chatBusy(last)) {
+                                    setWaiting(true);
+                                    return false;
+                                }
+                                setWaiting(false);
+                                void send(text, files, chosen);
+                                return true;
+                            }}
                             draft={current ? '' : draft}
                             files={
                                 current === CURRENT
@@ -614,12 +636,16 @@ export default function AiPage({ state }: { state: string }) {
                                       : dropped
                             }
                             note={
-                                <>
-                                    Runs on this device, except web lookups ·{' '}
-                                    <ChatNoteLink onClick={() => setAbilities(true)}>
-                                        What the chat can do
-                                    </ChatNoteLink>
-                                </>
+                                waiting ? (
+                                    'The last picture is still being made. Send this when it’s ready.'
+                                ) : (
+                                    <>
+                                        Runs on this device, except web lookups ·{' '}
+                                        <ChatNoteLink onClick={() => setAbilities(true)}>
+                                            What the chat can do
+                                        </ChatNoteLink>
+                                    </>
+                                )
                             }
                         />
                     </ChatLayout>

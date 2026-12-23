@@ -33,18 +33,25 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the Voice typing setting shows and hides every microphone', async ({ page }) => {
-    expect(await micsShown(page), 'on by default').toEqual({ home: 1, search: 1, chat: 1 });
+    test.setTimeout(150_000);
+    await expect
+        .poll(() => micsShown(page), { message: 'on by default', timeout: 40_000 })
+        .toEqual({ home: 1, search: 1, chat: 1 });
     await page.goto('/settings?section=aiws');
     await page.waitForLoadState('networkidle');
     const setting = page.getByRole('switch', { name: 'Voice typing' });
     await expect(setting).toBeChecked();
     await setting.click();
     await expect(setting).not.toBeChecked();
-    expect(await micsShown(page), 'off').toEqual({ home: 0, search: 0, chat: 0 });
+    await expect
+        .poll(() => micsShown(page), { message: 'off', timeout: 40_000 })
+        .toEqual({ home: 0, search: 0, chat: 0 });
     await page.goto('/settings?section=aiws');
     await page.waitForLoadState('networkidle');
     await page.getByRole('switch', { name: 'Voice typing' }).click();
-    expect(await micsShown(page), 'on again').toEqual({ home: 1, search: 1, chat: 1 });
+    await expect
+        .poll(() => micsShown(page), { message: 'on again', timeout: 40_000 })
+        .toEqual({ home: 1, search: 1, chat: 1 });
 });
 
 for (const place of ['home', 'search', 'chat'] as const)

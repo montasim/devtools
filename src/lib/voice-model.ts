@@ -12,16 +12,27 @@ export const VOICE_NEED: ModelNeed = {
     present: () => inModelCache(`/${VOICE_MODEL}/`),
 };
 
+export type VoiceOptions = {
+    max_new_tokens?: number;
+    return_timestamps?: boolean;
+    language?: string;
+    detect?: boolean;
+};
+
+export type HeardPart = { text: string; time: [number, number | null] };
+
+export type Heard = { text: string; parts: HeardPart[]; language?: string };
+
 type Reply =
     | { type: 'progress'; done: number; total: number }
-    | { type: 'text'; seq: number; text: string }
+    | ({ type: 'text'; seq: number } & Heard)
     | { type: 'error'; seq: number; message: string };
 
 let worker: Worker | undefined;
 let seq = 0;
 const waiting = new Map<
     number,
-    { resolve: (text: string) => void; reject: (cause: Error) => void }
+    { resolve: (heard: Heard) => void; reject: (cause: Error) => void }
 >();
 let onProgress: (done: number, total: number) => void = () => undefined;
 
@@ -33,7 +44,7 @@ function voiceWorker() {
         if (reply.type === 'progress') return onProgress(reply.done, reply.total);
         const wait = waiting.get(reply.seq);
         waiting.delete(reply.seq);
-        if (reply.type === 'text') wait?.resolve(reply.text);
+        if (reply.type === 'text') wait?.resolve(reply);
         else wait?.reject(new Error(reply.message));
     };
     worker.onerror = (event) => {
@@ -47,20 +58,26 @@ function voiceWorker() {
     return worker;
 }
 
-const ask = (audio: Float32Array | null, maxTokens = 0) => {
+const ask = (model: string, audio: Float32Array | null, options: VoiceOptions = {}) => {
     seq += 1;
     const id = seq;
-    return new Promise<string>((resolve, reject) => {
+    return new Promise<Heard>((resolve, reject) => {
         waiting.set(id, { resolve, reject });
-        voiceWorker().postMessage({ seq: id, audio, maxTokens });
+        voiceWorker().postMessage({ seq: id, model, audio, options });
     });
 };
 
-export async function loadVoiceModel(progress: (done: number, total: number) => void) {
+export async function loadVoiceModel(
+    progress: (done: number, total: number) => void,
+    model = VOICE_MODEL,
+) {
     onProgress = progress;
-    await ask(null);
-    markModelUsed(VOICE_MODEL);
+    await ask(model, null);
+    markModelUsed(model);
 }
+
+export const hearPiece = (model: string, mono: Float32Array, options: VoiceOptions) =>
+    ask(model, mono, options);
 
 export async function toSpeech(blob: Blob) {
     const bytes = await blob.arrayBuffer();
@@ -91,7 +108,8 @@ export async function hear(mono: Float32Array) {
     let text = '';
     for (const [from, to] of speechPieces(mono.length)) {
         const tokens = Math.max(8, Math.ceil(((to - from) / SPEECH_RATE) * 6.5));
-        text += ` ${await ask(mono.slice(from, to), tokens)}`;
+        const heard = await ask(VOICE_MODEL, mono.slice(from, to), { max_new_tokens: tokens });
+        text += ` ${heard.text}`;
     }
     return text.replace(/\s+/g, ' ').trim();
 }

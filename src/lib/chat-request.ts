@@ -49,6 +49,9 @@ console.assert(
     'text in double quotes is the input',
 );
 
+const POINTS_AT_TEXT =
+    /^(?!(?:i|we|you|he|she|it|they)\b)(?:\S+ ){1,3}(?:this|these|this text|the following)$/i;
+
 export function messageRequest(
     message: string,
     chosen?: string,
@@ -56,7 +59,13 @@ export function messageRequest(
 ): ChatRequest {
     const split = splitRequest(message);
     const oneLine = !message.trim().includes('\n');
-    if (chosen && oneLine && split.text && !readsSettings(split.ask))
+    if (
+        chosen &&
+        oneLine &&
+        split.text &&
+        !POINTS_AT_TEXT.test(split.ask) &&
+        !readsSettings(split.ask)
+    )
         return { ask: message.trim(), text: message.trim() };
     const pasted = chosen && message.includes('\n') && !/:\s*$/.test(message.split('\n')[0] ?? '');
     return chosen && (pasted || !split.text) && message.trim()
@@ -70,7 +79,9 @@ console.assert(
         messageRequest('to French: hi', 'translator').text === 'hi' &&
         messageRequest('a b\nc d', 'camel-case').text === 'a b\nc d' &&
         messageRequest('with 4 words:\nc d', 'camel-case').text === 'c d' &&
-        messageRequest('The report: is long', 'x', () => false).text === 'The report: is long',
+        messageRequest('The report: is long', 'x', () => false).text === 'The report: is long' &&
+        messageRequest('I love this: cake', 'x', () => false).text === 'I love this: cake' &&
+        messageRequest('shout this: hello there', 'x', () => false).text === 'hello there',
     'with a chosen tool, a message without a request is all input',
 );
 

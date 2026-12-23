@@ -40,17 +40,18 @@ test.describe('AI workspace answers', () => {
         await openChat(page);
         await send(page, 'what is 15 percent of 200');
         await expect(page.getByRole('button', { name: 'Close the tool' })).toBeVisible();
-        await expect(
-            page.getByRole('button', { name: 'Percentage calculator', exact: true }),
-        ).toBeVisible();
+        await expect(page.getByText('15% of 200').first()).toBeVisible();
+        await expect(page.getByText('30', { exact: true }).first()).toBeVisible();
     });
 
     test('accepts dropped files in the composer', async ({ page }) => {
         await openChat(page);
-        await page.evaluate(() => {
+        await page.waitForFunction(() => {
             const data = new DataTransfer();
             data.items.add(new File(['hello'], 'notes.txt', { type: 'text/plain' }));
-            window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, cancelable: true }));
+            return !window.dispatchEvent(
+                new DragEvent('drop', { dataTransfer: data, cancelable: true }),
+            );
         });
         await expect(page.getByText('notes.txt', { exact: true })).toBeVisible();
     });
@@ -109,6 +110,7 @@ test.describe('AI workspace answers', () => {
         expect(await page.evaluate(() => window.__test.copied)).toContain('UPPERCASE');
         const download = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Download', exact: true }).click();
+        await page.getByRole('menuitem', { name: 'Text .txt' }).click();
         expect((await download).suggestedFilename()).toBe('uppercase.txt');
         await page.getByRole('button', { name: 'Open in UPPERCASE' }).click();
         await expect(page).toHaveURL(/\/tools\/uppercase/);

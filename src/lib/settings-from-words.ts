@@ -23,7 +23,7 @@ export type OptionSpec = {
     items?: { enum?: unknown[] };
     anyOf?: { enum?: unknown[]; const?: unknown }[];
 };
-type Field = { key: string; l: string; c?: string[]; u?: string };
+type Field = { key: string; l: string; k: string; c?: string[]; u?: string };
 type Found = { index: number; words: string; negated: boolean; near: boolean; aimed: boolean };
 
 const FIELDS = SETTINGS as Record<string, { f: Field[] }>;
@@ -53,6 +53,7 @@ const VALUE_NAMES: Record<string, string[]> = {
     ' ': ['spaces'],
     'ecdsa-p256': ['ecdsa', 'p-?256'],
     ed25519: ['ed-?25519'],
+    JPEG: ['jpg'],
 };
 
 const LABEL_NAMES: Record<string, string[]> = {
@@ -96,6 +97,8 @@ const SWITCH_WORDS: Record<string, { on?: string[]; off?: string[] }> = {
 
 const NUMBER_WORDS: Record<string, string[]> = {
     readingSpeed: ['read\\p{L}*(?:\\s+(?:speed|rate|pace))?'],
+    width: ['wide'],
+    height: ['tall', 'high'],
     speakingSpeed: ['speak\\p{L}*(?:\\s+(?:speed|rate|pace))?', 'talk\\p{L}*'],
     phraseLength: ['phras\\p{L}*'],
     context: ['context(?:\\s+window)?'],
@@ -416,6 +419,187 @@ function pickFlags(ask: string, spec: OptionSpec): WordSetting | undefined {
     return { key: 'flags', label: 'Flags', words: caseWords.words, value, shown: value };
 }
 
+const COLORS: Record<string, string> = {
+    white: '#ffffff',
+    black: '#000000',
+    red: '#ff0000',
+    green: '#00aa44',
+    blue: '#0055ff',
+    yellow: '#ffdd00',
+    orange: '#ff8800',
+    pink: '#ff66aa',
+    purple: '#8833cc',
+    gray: '#808080',
+    grey: '#808080',
+};
+const COLOR = `(#[0-9a-f]{6}|${Object.keys(COLORS).join('|')})`;
+
+const PAGES =
+    /\bpages?\s+(\d+(?:\s*(?:-|–|to|,|and|&)\s*\d+)*)|\b(?:the\s+)?first\s+(?:(\d+)\s+)?pages?\b/i;
+
+function pagesIn(ask: string) {
+    const hit = ask.match(PAGES);
+    if (!hit) return undefined;
+    const listed = hit[1]
+        ?.replace(/\s*(?:-|–|to)\s*/gi, '-')
+        .replace(/\s*(?:,|and|&)\s*(?:and\s*)?/gi, ', ');
+    return { words: hit[0], pages: listed ?? (hit[2] ? `1-${hit[2]}` : '1') };
+}
+
+console.assert(
+    pagesIn('delete pages 1 to 3 and 5')?.pages === '1-3, 5' &&
+        pagesIn('keep the first 2 pages')?.pages === '1-2' &&
+        pagesIn('add page numbers') === undefined,
+    'the pages a message names are read',
+);
+
+function pickPicture(tool: ToolShape, ask: string, specs: Record<string, OptionSpec>) {
+    const design = Boolean(specs.primary ?? specs.foreground ?? specs.frequency);
+    if (!('input' in tool) || (tool.input !== 'files' && !design)) return [];
+    const rows: WordSetting[] = [];
+    const add = (key: string, words: string, value: WordValue) => {
+        if (!specs[key] || rows.some((row) => row.key === key)) return;
+        const shown = typeof value === 'boolean' ? (value ? 'On' : 'Off') : String(value);
+        rows.push({ key, label: labelOf(tool.id, key), words: words.trim(), value, shown });
+    };
+    const method = (words: string, inUnit: string, inResize: string) => {
+        add('unit', words, inUnit);
+        add('resize', words, inResize);
+    };
+    const quoted = ask.match(/"([^"]+)"|“([^”]+)”|‘([^’]+)’|(?<!\p{L})'([^']+)'/u);
+    if (quoted) {
+        add('text', quoted[0], firstOf(quoted.slice(1)));
+        add('label', quoted[0], firstOf(quoted.slice(1)));
+    }
+    const pages = pagesIn(ask);
+    if (
+        pages &&
+        !(/^(?:delete-pages|remove-pages-by-range)$/.test(tool.id) && /\bkeep\b/i.test(ask))
+    )
+        add('range', pages.words, pages.pages);
+    const saying = quoted ? undefined : ask.match(/\b(?:says?|saying|reads?|reading)\s+(.+)$/i);
+    if (saying) add('text', saying[0], saying[1] ?? '');
+    const sign =
+        ask.match(/()(\p{Extended_Pictographic}(?:\u200d\p{Extended_Pictographic}|\ufe0f)*)/u) ??
+        ask.match(/(?<!\p{L})(letters?|initials)\s+([\p{L}\p{N}]{1,3})(?!\p{L})/iu);
+    if (sign) add('label', sign[0], sign[2] ?? '');
+    const said = quoted ? ask.replace(quoted[0], ' ') : ask;
+    const both = said.match(/(\d{1,5})\s*(?:px)?\s*(?:x|×|by)\s*(\d{1,5})(?:\s*px)?/i);
+    const one = said.match(
+        /(\d{2,5})\s*(?:px|pixels?)(?:\s+(wide|width|tall|high|height))?|(width|height)\s+(?:of\s+)?(\d{2,5})/i,
+    );
+    const percent = said.match(
+        /(?<!quality\s*(?:of|at|to|=|:)?\s*)(\d{1,3})\s*(?:%|percent)(?!\s*quality)/i,
+    );
+    if (both) {
+        add('columns', both[0], Number(both[1]));
+        add('rows', both[0], Number(both[2]));
+        method(both[0], 'Pixels', 'Exact size');
+        add('width', both[0], Number(both[1]));
+        add('height', both[0], Number(both[2]));
+    } else if (one) {
+        const size = Number(one[1] ?? one[4]);
+        const side = (one[2] ?? one[3] ?? '').toLowerCase();
+        const tall = /^(?:tall|h)/.test(side);
+        method(one[0], 'Pixels', side ? 'Exact size' : 'Longest side');
+        if (!side) add('longest', one[0], size);
+        add('width', one[0], tall ? 0 : size);
+        add('height', one[0], tall ? size : 0);
+    } else if (percent && (specs.unit || specs.resize)) {
+        method(percent[0], 'Percent', 'Percent');
+        add('percent', percent[0], Number(percent[1]));
+    }
+    const shape = said.match(/(\d{1,2})\s*:\s*(\d{1,2})/);
+    const ratio = shape ? `${shape[1]}:${shape[2]}` : '';
+    if (shape && enumValues(specs.ratio ?? {}).includes(ratio)) add('ratio', shape[0], ratio);
+    const square = said.match(/\bsquare\b/i);
+    if (square) add('ratio', square[0], '1:1');
+    const face = said.match(/\bfaces?\b/i);
+    if (face && !NEGATION.test(said.slice(0, face.index))) add('faces', face[0], true);
+    const degrees = said.match(/(-?\d{1,3})\s*(?:°|deg(?:rees?)?)/i);
+    const left = /\b(?:left|anti-?clockwise|counter-?clockwise)\b/i.test(said);
+    const over = said.match(/\bupside[\s-]*down\b/i);
+    if (degrees) {
+        const turned = (((Number(degrees[1]) * (left ? -1 : 1)) % 360) + 540) % 360;
+        add('angle', degrees[0], turned - 180 === -180 ? 180 : turned - 180);
+    } else if (over) add('angle', over[0], 180);
+    else if (left) add('angle', 'left', -90);
+    if (over || degrees || left) {
+        const about = Math.abs(Number(degrees?.[1] ?? 0));
+        const turn =
+            over || about === 180
+                ? 'Upside down'
+                : left !== (about === 270)
+                  ? '90° left'
+                  : '90° right';
+        add('turn', over?.[0] ?? degrees?.[0] ?? 'left', turn);
+    }
+    const flip = said.match(/\b(?:flip|mirror)\w*\b.*?\b(vertical|horizontal)\w*/i);
+    if (flip) {
+        const vertical = flip[1]?.toLowerCase() === 'vertical';
+        add('flipX', flip[0], !vertical);
+        add('flipY', flip[0], vertical);
+    }
+    const behind = said.match(
+        new RegExp(
+            `\\b(?:on|onto|with|to|in)\\s+(?:an?\\s+|the\\s+)?${COLOR}\\s+background|background\\s+(?:to\\s+|is\\s+)?${COLOR}`,
+            'i',
+        ),
+    );
+    const ink = said.match(new RegExp(`(?<![\\p{L}])${COLOR}(?![\\p{L}])`, 'iu'));
+    const hex = (name = '') => COLORS[name.toLowerCase()] ?? name.toLowerCase();
+    if (behind) {
+        const words = `${hex(behind[1] ?? behind[2])}`;
+        if (tool.id !== 'remove-white-background') {
+            add('replace', behind[0], true);
+            add('transparent', behind[0], false);
+            add('background', behind[0], words);
+        }
+    } else if (ink && specs.text) add('color', ink[0], hex(ink[1]));
+    if (design) {
+        const named = (behind ? said.replace(behind[0], ' ') : said).matchAll(
+            new RegExp(`(?<![\\p{L}])${COLOR}(?![\\p{L}])`, 'giu'),
+        );
+        const keys = ['foreground', 'primary', 'secondary', 'middle', 'fourth'].filter(
+            (key) => specs[key],
+        );
+        [...named].forEach((match, index) => {
+            const key = keys[index];
+            if (key) add(key, match[0], hex(match[1]));
+        });
+    }
+    return rows;
+}
+
+const CLOCK =
+    '((?:\\d+:)?\\d+:\\d{1,2}(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)\\s*(s|secs?|seconds?|m|mins?|minutes?)?';
+const SPAN = new RegExp(
+    bounded(`(?:from\\s+|between\\s+)?${CLOCK}\\s*(?:to|-|–|until|and)\\s*${CLOCK}`),
+    'iu',
+);
+const OPENING = new RegExp(bounded(`first\\s+${CLOCK}`), 'iu');
+
+function secondsOf(clock: string, unit = '') {
+    const seconds = clock.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+    return unit.toLowerCase().startsWith('m') && !clock.includes(':') ? seconds * 60 : seconds;
+}
+
+function pickSpan(ask: string, specs: Record<string, OptionSpec>): WordSetting[] {
+    if (![specs.start?.type, specs.end?.type].every((type) => type === 'number')) return [];
+    const span = SPAN.exec(ask);
+    const opening = span ? null : OPENING.exec(ask);
+    const [words, from = '0', fromUnit, to = '0', toUnit] =
+        span ?? (opening ? [opening[0], '0', '', opening[1], opening[2]] : []);
+    if (!words) return [];
+    const start = secondsOf(from, fromUnit ?? toUnit);
+    const end = secondsOf(to, toUnit);
+    if (end <= start) return [];
+    return [
+        { key: 'start', label: 'Start', words, value: start, shown: String(start) },
+        { key: 'end', label: 'End', words, value: end, shown: String(end) },
+    ];
+}
+
 const specCache = new WeakMap<z.ZodObject, Record<string, OptionSpec>>();
 
 export function specsOf(options: z.ZodObject) {
@@ -478,11 +662,51 @@ function pickOne(
     return undefined;
 }
 
+const AMOUNT = '(-?\\d[\\d,]*(?:\\.\\d+)?)';
+const PERCENT = '\\s*(?:%|per\\s?cent(?:age)?)';
+const PERCENT_ASKS: [string, RegExp][] = [
+    ['Percent of', new RegExp(`${AMOUNT}${PERCENT}\\s+of\\s+${AMOUNT}`, 'i')],
+    [
+        'What percent',
+        new RegExp(`${AMOUNT}\\s+(?:is|as)\\s+(?:what|a)${PERCENT}\\s+of\\s+${AMOUNT}`, 'i'),
+    ],
+    [
+        'What percent',
+        new RegExp(
+            `what${PERCENT}\\s+(?:is|of)\\s+${AMOUNT}\\s+(?:of|is|out of)\\s+${AMOUNT}`,
+            'i',
+        ),
+    ],
+    ['Percent change', new RegExp(`change\\s+from\\s+${AMOUNT}\\s+to\\s+${AMOUNT}`, 'i')],
+];
+
+function pickPercent(id: string, ask: string): WordSetting[] {
+    if (id !== 'percentage-calculator') return [];
+    for (const [mode, pattern] of PERCENT_ASKS) {
+        const hit = ask.match(pattern);
+        if (!hit) continue;
+        const [first, second] = [hit[1], hit[2]].map((text) => Number(text?.replaceAll(',', '')));
+        const flipped = /^what\s*(?:%|per\s?cent(?:age)?)\s+of/i.test(hit[0]);
+        const values = { mode, a: flipped ? second : first, b: flipped ? first : second };
+        return Object.entries(values).map(([key, value]) => ({
+            key,
+            label: labelOf(id, key),
+            words: hit[0],
+            value: value ?? 0,
+            shown: String(value),
+        }));
+    }
+    return [];
+}
+
 export function readSettings(tool: ToolShape, ask: string): WordSetting[] {
     const specs = specsOf(tool.options);
     const swap = pickReplace(ask, new Set(Object.keys(specs)));
     const rest = swap.used.reduce((text, used) => text.replace(used, ' '.repeat(used.length)), ask);
-    const taken = new Set(swap.rows.map((row) => row.key));
+    const picture = pickPicture(tool, rest, specs);
+    const span = pickSpan(rest, specs);
+    const percent = pickPercent(tool.id, rest);
+    const taken = new Set([...swap.rows, ...picture, ...span, ...percent].map((row) => row.key));
     const read = Object.entries(specs).flatMap(([key, spec]) => {
         if (taken.has(key)) return [];
         const row = pickOne(tool.id, rest, key, spec, specs);
@@ -496,7 +720,7 @@ export function readSettings(tool: ToolShape, ask: string): WordSetting[] {
                     other !== row && other.at === row.at && other.words.length < row.words.length,
             ),
     );
-    return [...swap.rows, ...closest];
+    return [...swap.rows, ...picture, ...span, ...percent, ...closest];
 }
 
 export const valuesOf = (rows: WordSetting[]): Record<string, WordValue> =>
@@ -505,6 +729,26 @@ export const valuesOf = (rows: WordSetting[]): Record<string, WordValue> =>
 export const requestValues = (tool: ToolShape, ask: string) => valuesOf(readSettings(tool, ask));
 
 const languages = z.enum(['Bengali', 'English', 'French', 'German', 'Spanish']);
+const designShape = {
+    id: 'mesh-gradient-generator',
+    input: 'none',
+    options: z.object({
+        width: z.number().default(1200),
+        height: z.number().default(630),
+        primary: z.string().default('#6366f1'),
+        secondary: z.string().default('#22c55e'),
+        background: z.string().default('#ffffff'),
+    }),
+};
+
+console.assert(
+    JSON.stringify(
+        requestValues(designShape, 'a 1920x1080 mesh from purple to pink on a black background'),
+    ) ===
+        '{"width":1920,"height":1080,"background":"#000000","primary":"#8833cc","secondary":"#ff66aa"}',
+    'sizes and colors are read for drawn designs',
+);
+
 const translatorShape = {
     id: 'translator',
     options: z.object({
@@ -621,4 +865,69 @@ console.assert(
     JSON.stringify(requestValues(replaceShape, "replace 'cat' with dog, ignore case")) ===
         '{"pattern":"cat","replace":"dog","flags":"gi"}',
     'replace this with that fills the find and replace fields',
+);
+
+const pictureShape = {
+    id: 'image-resizer',
+    input: 'files',
+    options: z.object({
+        unit: z.enum(['Pixels', 'Percent', 'Preset']).default('Pixels'),
+        width: z.number().default(0),
+        height: z.number().default(0),
+        percent: z.number().default(50),
+        angle: z.number().default(0),
+        faces: z.boolean().default(false),
+        text: z.string().default(''),
+    }),
+};
+
+console.assert(
+    JSON.stringify(requestValues(pictureShape, 'resize to 800 px wide')) ===
+        '{"unit":"Pixels","width":800,"height":0}' &&
+        JSON.stringify(requestValues(pictureShape, 'make it 640 x 480')) ===
+            '{"unit":"Pixels","width":640,"height":480}' &&
+        JSON.stringify(requestValues(pictureShape, 'shrink to 25%')) ===
+            '{"unit":"Percent","percent":25}' &&
+        JSON.stringify(requestValues(pictureShape, 'rotate 90 degrees left')) === '{"angle":-90}' &&
+        JSON.stringify(requestValues(pictureShape, 'Blur every face')) === '{"faces":true}' &&
+        JSON.stringify(requestValues(pictureShape, 'add "Sale 50%"')) === '{"text":"Sale 50%"}',
+    'sizes, turns, faces and quoted text are read for pictures',
+);
+
+const clipShape = {
+    id: 'trim-video',
+    input: 'files',
+    options: z.object({ start: z.number().default(0), end: z.number().default(0) }),
+};
+
+console.assert(
+    [
+        'trim this video from 1 to 3 seconds',
+        'cut 0:30 - 1:05',
+        'keep the first 5 seconds',
+        'keep 1 to 2 minutes',
+        'trim it',
+    ]
+        .map((ask) => Object.values(requestValues(clipShape, ask)).join('-'))
+        .join() === '1-3,30-65,0-5,60-120,',
+    'a start and an end are read from the words for clips',
+);
+
+const percentShape = {
+    id: 'percentage-calculator',
+    options: z.object({ mode: z.string(), a: z.number(), b: z.number() }),
+};
+
+console.assert(
+    [
+        'what is 15 percent of 200',
+        '7.5% of 1,200',
+        '30 is what percent of 120',
+        'what percent of 120 is 30',
+        'percent change from 80 to 100',
+    ]
+        .map((ask) => Object.values(requestValues(percentShape, ask)).join('-'))
+        .join() ===
+        'Percent of-15-200,Percent of-7.5-1200,What percent-30-120,What percent-30-120,Percent change-80-100',
+    'the two numbers of a percentage question are read in the right order',
 );
