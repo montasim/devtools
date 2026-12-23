@@ -91,3 +91,36 @@ test('Settings lists every model and downloads one with progress', async ({ page
     );
     await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
+
+test('Download all fetches the models one by one and carries on after a failure', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    await page
+        .context()
+        .route(/huggingface\.co|storage\.googleapis\.com|jsdelivr\.net/, (route) => route.abort());
+    await page.goto('/settings?section=models');
+    await page.waitForLoadState('networkidle');
+    const all = page.getByRole('button', { name: 'Download all · 823 MB' });
+    await page.evaluate(() => {
+        const seen = new Set<string>();
+        Object.assign(window, { seenSteps: seen, mostAtOnce: 0 });
+        new MutationObserver(() => {
+            const text = document.body.innerText;
+            const step = /Downloading (\d) of 9/.exec(text);
+            if (step) seen.add(step[1]);
+            const busy = text.split('\n').filter((line) => line.trim() === 'Downloading').length;
+            const state = window as unknown as { mostAtOnce: number };
+            state.mostAtOnce = Math.max(state.mostAtOnce, busy);
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    await all.click();
+    await expect(page.getByRole('button', { name: /^Downloading \d of 9$/ })).toBeDisabled();
+    await expect(all, 'the button comes back for what is missing').toBeEnabled({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(9);
+    const run = await page.evaluate(() => {
+        const state = window as unknown as { seenSteps: Set<string>; mostAtOnce: number };
+        return { steps: [...state.seenSteps], atOnce: state.mostAtOnce };
+    });
+    expect(run).toEqual({ steps: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], atOnce: 1 });
+});

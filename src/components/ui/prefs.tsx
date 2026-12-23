@@ -15,6 +15,7 @@ const prefsLayoutVariants = cva('', {
             block: 'grid min-w-0 gap-2 motion-safe:animate-in motion-safe:fill-mode-backwards motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
             stack: 'grid min-w-0 gap-3',
             cards: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3',
+            heading: 'flex items-center justify-between gap-2',
             title: 'flex min-w-0 items-center gap-3',
             'title-text': 'flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5',
             toolbar: 'flex flex-wrap items-center gap-2 px-3 py-2.5',

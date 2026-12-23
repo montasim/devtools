@@ -1,6 +1,7 @@
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 
+import { DownloadAllModels } from '@/components/app-pages/download-all-models';
 import {
     SETTINGS,
     SETTINGS_CATEGORIES,
@@ -130,7 +131,12 @@ export default function SettingsPage({ state }: { state: string }) {
                     blocksOf(SETTINGS[category.key]).map((block, index) => (
                         <PrefsLayout key={index} kind="block" order={index}>
                             {block.label ? (
-                                <KeepSectionLabel inset="group">{block.label}</KeepSectionLabel>
+                                <PrefsLayout kind="heading">
+                                    <KeepSectionLabel inset="group">{block.label}</KeepSectionLabel>
+                                    {block.runs[0]?.items[0]?.type === 'models' ? (
+                                        <DownloadAllModels settings={settings} />
+                                    ) : null}
+                                </PrefsLayout>
                             ) : null}
                             {block.runs.map((run, at) =>
                                 run.rows ? (
