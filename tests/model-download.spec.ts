@@ -46,6 +46,7 @@ test('search by meaning shows its download, then what went wrong', async ({ page
     await page.goto('/');
     await until(page, async () => {
         if (!(await page.getByRole('dialog').isVisible())) await page.keyboard.press('Control+k');
+        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
         await page.getByRole('dialog').getByRole('combobox').fill('tidy up my writing please');
         await page.getByRole('option', { name: /^Search by meaning/ }).click();
     });
@@ -65,7 +66,17 @@ test('Settings lists every model and downloads one with progress', async ({ page
     await slowBrokenModels(page);
     await page.goto('/settings?section=models');
     await page.waitForLoadState('networkidle');
-    for (const name of ['Meaning model', 'Voice typing model', 'Translation model'])
+    for (const name of [
+        'Meaning model',
+        'Face finder',
+        'Text reader',
+        'Background remover',
+        'Depth reader',
+        'Image upscaler',
+        'Voice typing model',
+        'Speech model',
+        'Translation model',
+    ])
         await expect(page.getByText(name, { exact: true })).toBeVisible();
     const card = page
         .locator('div', { has: page.getByText('Voice typing model', { exact: true }) })

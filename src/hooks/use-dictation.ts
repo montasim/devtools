@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { askBeforeDownload, useSettingsStore } from '@/stores/settings';
 import { downloadLine, type ModelDownload } from '@/components/ui/model-consent-dialog';
+import { plainReason } from '@/lib/plain-reason';
 import { allowModels, forgetModels, missingModels, type ModelNeed } from '@/lib/model-consent';
 import { hear, loadVoiceModel, toSpeech, VOICE_NEED } from '@/lib/voice-model';
 
@@ -149,7 +150,7 @@ export function useDictation(onText: (text: string) => void) {
             forgetModels([VOICE_NEED.id]);
             const failed =
                 cause instanceof Error && cause.message
-                    ? `The voice typing model couldn’t be downloaded (${cause.message}).`
+                    ? `The voice typing model couldn’t be downloaded (${plainReason(cause.message)}).`
                     : 'The voice typing model couldn’t be downloaded.';
             setProgress({ done: 0, total: 0, failed });
             setNote(failed);

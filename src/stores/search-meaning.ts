@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import type { ModelDownload } from '@/components/ui/model-consent-dialog';
+import { plainReason } from '@/lib/plain-reason';
 import { startMeaningSearch } from '@/lib/meaning-search';
 import { allowModels, forgetModels, missingModels } from '@/lib/model-consent';
 import { markModelUsed, modelsChanged } from '@/lib/model-storage';
@@ -62,7 +63,7 @@ export const useSearchMeaning = create<SearchMeaningState>()((set, get) => ({
                     download: {
                         done: 0,
                         total: 0,
-                        failed: `Search by meaning couldn’t be set up (${message}).`,
+                        failed: `Search by meaning couldn’t be set up (${plainReason(message)}).`,
                     },
                 });
             },

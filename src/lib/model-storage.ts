@@ -1,12 +1,16 @@
-import { isPartKey } from '@/lib/model-cache';
+import { isPartKey, MODEL_CACHE } from '@/lib/model-cache';
 import { forgetModels } from '@/lib/model-consent';
+import { readerFiles, removeReaderFiles } from '@/lib/reader-storage';
 
-const CACHE = 'transformers-cache';
+const FACE_ID = 'face-finder';
+const READER_ID = 'text-reader';
 const CHANGED = 'devtools:models-changed';
 
 export type StoredModel = { id: string; name: string; use: string; bytes: number };
 
 export function modelIdOf(url: string) {
+    if (/\/(?:blaze_face_short_range\.tflite|vision_wasm_internal[^/]*\.wasm)/.test(url))
+        return FACE_ID;
     return url.match(/\/(?:Xenova|onnx-community)\/([^/]+)\//)?.[1];
 }
 
@@ -19,6 +23,14 @@ export function describeModel(id: string) {
         };
     if (id === 'moonshine-base-ONNX')
         return { name: 'Voice typing model', use: 'The microphone in the AI chat and search' };
+    if (id === 'whisper-tiny') return { name: 'Speech model', use: 'Speech to text' };
+    if (/^modnet/i.test(id)) return { name: 'Background remover', use: 'Remove background' };
+    if (/^depth-anything/i.test(id))
+        return { name: 'Depth reader', use: 'Portrait background blur' };
+    if (/^swin2SR/i.test(id)) return { name: 'Image upscaler', use: 'Upscale image 2×' };
+    if (id === FACE_ID) return { name: 'Face finder', use: 'Blur & redact, Redact PDF' };
+    if (id === READER_ID)
+        return { name: 'Text reader', use: 'Image to text, OCR PDF and scanned PDF pages' };
     return { name: id, use: 'On-device AI' };
 }
 
@@ -46,20 +58,23 @@ async function sizeOf(response: Response | undefined) {
 
 export async function storedModels(): Promise<StoredModel[]> {
     if (typeof caches === 'undefined') return [];
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(MODEL_CACHE);
     const totals = new Map<string, number>();
     for (const request of await cache.keys()) {
         const id = modelIdOf(request.url);
         if (!id || isPartKey(request.url)) continue;
         totals.set(id, (totals.get(id) ?? 0) + (await sizeOf(await cache.match(request))));
     }
+    for (const { bytes } of await readerFiles())
+        totals.set(READER_ID, (totals.get(READER_ID) ?? 0) + bytes);
     return [...totals]
         .map(([id, bytes]) => ({ id, bytes, ...describeModel(id) }))
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function removeModel(id: string) {
-    const cache = await caches.open(CACHE);
+    if (id === READER_ID) await removeReaderFiles();
+    const cache = await caches.open(MODEL_CACHE);
     for (const request of await cache.keys())
         if (modelIdOf(request.url) === id) await cache.delete(request);
     forgetModels([id, `Xenova/${id}`, `onnx-community/${id}`]);
@@ -85,7 +100,8 @@ export const megabytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e
 const USED = 'devtools.model-used';
 const DAY_MS = 86_400_000;
 
-export const shortModelId = (model: string) => model.split('/').pop() ?? model;
+export const shortModelId = (model: string) =>
+    model.startsWith(READER_ID) ? READER_ID : (model.split('/').pop() ?? model);
 
 export function modelUses(): Record<string, number> {
     try {

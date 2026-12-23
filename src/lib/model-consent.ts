@@ -29,11 +29,8 @@ export function forgetModels(ids?: string[]) {
         globalThis.localStorage?.removeItem(KEY);
         return;
     }
-    const gone = new Set(ids);
-    globalThis.localStorage?.setItem(
-        KEY,
-        JSON.stringify(readAllowed().filter((id) => !gone.has(id))),
-    );
+    const gone = (id: string) => ids.some((one) => id === one || id.startsWith(`${one}-`));
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(readAllowed().filter((id) => !gone(id))));
 }
 
 export async function missingModels(needs: ModelNeed[]) {

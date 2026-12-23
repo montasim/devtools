@@ -53,7 +53,13 @@ export function ModelConsentDialog({
     const text = consentText(needs);
     return (
         <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-            <DialogContent role="alertdialog" showCloseButton={false}>
+            <DialogContent
+                role="alertdialog"
+                showCloseButton={false}
+                onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.stopPropagation();
+                }}
+            >
                 <DialogHeader>
                     <DialogTitle>
                         {progress?.failed

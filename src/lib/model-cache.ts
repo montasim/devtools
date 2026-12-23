@@ -1,4 +1,4 @@
-const CACHE = 'transformers-cache';
+export const MODEL_CACHE = 'transformers-cache';
 const PART = 100e6;
 
 export const partKey = (key: string, index: number) =>
@@ -8,7 +8,7 @@ export const isPartKey = (url: string) => /[?&]part=\d+$/.test(url);
 
 export const splitCache = {
     async match(key: string) {
-        const cache = await caches.open(CACHE);
+        const cache = await caches.open(MODEL_CACHE);
         const hit = await cache.match(key);
         const parts = Number(hit?.headers.get('x-parts'));
         if (!hit || !parts) return hit;
@@ -25,7 +25,7 @@ export const splitCache = {
     },
     async put(key: string, response: Response) {
         try {
-            const cache = await caches.open(CACHE);
+            const cache = await caches.open(MODEL_CACHE);
             const body = await response.blob();
             if (body.size <= PART)
                 return await cache.put(key, new Response(body, { headers: response.headers }));
