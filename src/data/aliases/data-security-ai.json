@@ -35,7 +35,11 @@
         "copy text from image",
         "extract text from image",
         "screenshot to text",
-        "scan text"
+        "scan text",
+        "ocr image",
+        "ocr picture",
+        "text out of",
+        "text out of a screenshot"
     ],
     "blur-and-redact": [
         "blur faces",
@@ -44,7 +48,10 @@
         "censor image",
         "black out part of image",
         "redact image",
-        "hide sensitive part"
+        "hide sensitive part",
+        "blur every face",
+        "blur the faces",
+        "hide the face"
     ],
     "profile-picture-maker": [
         "pfp",
@@ -446,5 +453,26 @@
         "csr",
         "certificate chain",
         "read certificate"
+    ],
+    "random-base64-generator": [
+        "random base64",
+        "base64 key",
+        "base64 secret",
+        "base64 token",
+        "base64 random",
+        "random base64 key",
+        "bytes in base64",
+        "bytes as base64"
+    ],
+    "token-inspector": [
+        "token inspector",
+        "inspect token",
+        "check token",
+        "token expired",
+        "is my token valid",
+        "token expiry",
+        "access token",
+        "token lifetime",
+        "jwt expired"
     ]
 }

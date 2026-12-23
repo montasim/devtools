@@ -1,4 +1,4 @@
-export type Grid = { columns: string[]; rows: string[][] };
+export type Grid = { columns: string[]; rows: string[][]; lines?: number[]; open?: number };
 
 export type Get = (key: string) => unknown;
 
@@ -9,6 +9,8 @@ export type ChartData = {
     bars: ChartBar[];
     points: { x: number; y: number }[];
     caption: string;
+    across: string;
+    up: string;
     error?: string;
 };
 
@@ -21,47 +23,67 @@ const on = (value: unknown) => value === true || value === 'true';
 const count = (value: number, one: string, many = `${one}s`) =>
     `${value.toLocaleString('en-GB')} ${value === 1 ? one : many}`;
 
+const DELIMITERS = [',', ';', '\t', '|'];
+
 export function detectDelimiter(source: string) {
-    const first = source.split('\n')[0] ?? '';
-    return [',', ';', '\t', '|'].reduce(
-        (best, next) => (first.split(next).length > first.split(best).length ? next : best),
-        ',',
-    );
+    const start = source.slice(0, 50_000);
+    const cut = start.length < source.length ? start.slice(0, start.lastIndexOf('\n') + 1) : start;
+    const scores = DELIMITERS.map((delimiter) => {
+        const { columns, rows } = parseCsv(cut || start, delimiter);
+        const some = rows.filter((row) => row.length > 1 || row[0]).slice(0, 50);
+        const same = some.filter((row) => row.length === columns.length).length;
+        return columns.length < 2
+            ? 0
+            : (some.length ? same / some.length : 1) * 100 + columns.length;
+    });
+    return DELIMITERS[scores.indexOf(Math.max(...scores))] ?? ',';
 }
 
 export function parseCsv(source: string, delimiter: string): Grid {
     const records: string[][] = [];
+    const starts: number[] = [];
     let row: string[] = [];
     let cell = '';
     let quoted = false;
+    let line = 1;
+    let began = 1;
+    let opened = 0;
+    const endRow = () => {
+        row.push(cell);
+        records.push(row);
+        starts.push(began);
+        row = [];
+        cell = '';
+    };
     for (let index = 0; index < source.length; index++) {
-        const char = source[index];
+        const char = source.charAt(index);
+        const breaks = char === '\n' || (char === '\r' && source.charAt(index + 1) !== '\n');
+        if (breaks) line++;
         if (quoted) {
-            if (char === '"' && source[index + 1] === '"') {
+            if (char === '"' && source.charAt(index + 1) === '"') {
                 cell += '"';
                 index++;
             } else if (char === '"') quoted = false;
             else cell += char;
-        } else if (char === '"' && cell === '') quoted = true;
-        else if (char === delimiter) {
+        } else if (char === '"' && cell.trim() === '') {
+            quoted = true;
+            cell = '';
+            opened = line;
+        } else if (char === delimiter) {
             row.push(cell);
             cell = '';
-        } else if (char === '\n') {
-            row.push(cell);
-            records.push(row);
-            row = [];
-            cell = '';
+        } else if (breaks) {
+            endRow();
+            began = line;
         } else if (char !== '\r') cell += char;
     }
-    if (cell !== '' || row.length) {
-        row.push(cell);
-        records.push(row);
-    }
+    if (cell !== '' || row.length || quoted) endRow();
     const [columns = [], ...rows] = records;
-    return { columns, rows };
+    return { columns, rows, lines: starts.slice(1), ...(quoted ? { open: opened } : {}) };
 }
 
 export function csvLine(cells: string[], delimiter: string) {
+    if (cells.length === 1 && cells[0] === '') return '""';
     return cells
         .map((cell) =>
             /["\n\r]/.test(cell) || cell.includes(delimiter)
@@ -106,9 +128,9 @@ export function findColumn(grid: Grid, name: string) {
     return wanted ? grid.columns.findIndex((column) => column.trim().toLowerCase() === wanted) : -1;
 }
 
-const isNumber = (cell: string) =>
+export const isNumber = (cell: string) =>
     /^[-+]?(\d{1,3}(,\d{3})+|\d+)?(\.\d+)?$/.test(cell.trim()) && /\d/.test(cell);
-const toNumber = (cell: string) => Number(cell.trim().replace(/,/g, ''));
+export const toNumber = (cell: string) => Number(cell.trim().replace(/,/g, ''));
 const isEmail = (cell: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cell.trim());
 const isDate = (cell: string) => /^\d{4}-\d{2}-\d{2}/.test(cell.trim());
 
@@ -124,7 +146,10 @@ function normalizeCell(cell: string, mode: string) {
     const value = cell.trim();
     if (mode === 'lowercase') return cell.toLowerCase();
     if (mode === 'uppercase') return cell.toUpperCase();
-    if (mode === 'number') return isNumber(value) ? String(toNumber(value)) : cell;
+    if (mode === 'number')
+        return isNumber(value) && value.replace(/\D/g, '').length < 16
+            ? String(toNumber(value))
+            : cell;
     if (mode === 'boolean') {
         if (/^(true|yes|y|on)$/i.test(value)) return 'true';
         if (/^(false|no|n|off)$/i.test(value)) return 'false';
@@ -184,8 +209,8 @@ export function splitColumn(grid: Grid, get: Get) {
     const plan = `on ${shown}${prefixed ? ` into ${prefixed}_1…` : ''}${on(get('keepOriginal')) ? ', original kept' : ''}`;
     if (!name.trim()) return { grid, note: `Choose a column to split ${plan}` };
     if (at < 0) return { grid, note: `No column “${name.trim()}” to split ${plan}` };
-    const pieces = grid.rows.map((row) => (row[at] ?? '').split(separator));
-    const width = Math.max(1, ...pieces.map((list) => list.length));
+    const pieces = grid.rows.map((row) => (row[at] ?? '').trim().split(separator));
+    const width = pieces.reduce((most, list) => Math.max(most, list.length), 1);
     const prefix = prefixed || grid.columns[at] || 'part';
     const added = Array.from({ length: width }, (_, index) => `${prefix}_${index + 1}`);
     const keep = on(get('keepOriginal'));
@@ -368,7 +393,7 @@ export function mergeColumns(grid: Grid, get: Get) {
     };
 }
 
-function columnType(cells: string[]) {
+export function columnType(cells: string[]) {
     const filled = cells.filter((cell) => cell.trim());
     if (!filled.length) return 'empty';
     const share = (test: (cell: string) => boolean) => filled.filter(test).length / filled.length;
@@ -418,39 +443,56 @@ export function missingReport(grid: Grid, markers: Set<string>) {
 
 export function validate(grid: Grid) {
     const problems: string[][] = [];
+    const lineOf = (index: number) => String(grid.lines?.[index] ?? index + 2);
+    if (grid.open)
+        problems.push([String(grid.open), 'whole row', 'A quote opens here and never closes']);
+    const names = new Map<string, number>();
+    grid.columns.forEach((name, at) => {
+        const key = name.trim().toLowerCase();
+        if (!key) problems.push(['1', `Column ${at + 1}`, 'The column has no name']);
+        else if (names.has(key))
+            problems.push(['1', name.trim(), `The name is also used by column ${names.get(key)}`]);
+        else names.set(key, at + 1);
+    });
     const types = grid.columns.map((_, at) => columnType(grid.rows.map((row) => row[at] ?? '')));
     grid.rows.forEach((row, index) => {
-        const line = String(index + 2);
+        const line = lineOf(index);
+        if (row.length === 1 && !row[0]?.trim() && grid.columns.length > 1) {
+            problems.push([line, 'whole row', 'The line is empty']);
+            return;
+        }
         if (row.length !== grid.columns.length) {
             problems.push([
                 line,
-                '—',
-                `${row.length} values; the header has ${grid.columns.length}`,
+                'whole row',
+                `${count(row.length, 'value')}; the header has ${grid.columns.length}`,
             ]);
             return;
         }
         row.forEach((cell, at) => {
             const value = cell.trim();
             if (!value) return;
+            const name = grid.columns[at] ?? '';
             if (types[at] === 'number' && !isNumber(value))
-                problems.push([line, grid.columns[at] ?? '', `Not a number: “${value}”`]);
+                problems.push([line, name, `Not a number: “${value}”`]);
             if (types[at] === 'email' && !isEmail(value))
-                problems.push([line, grid.columns[at] ?? '', `Not an email: “${value}”`]);
+                problems.push([line, name, `Not an email: “${value}”`]);
             if (types[at] === 'date' && !isDate(value))
-                problems.push([line, grid.columns[at] ?? '', `Not a date: “${value}”`]);
+                problems.push([line, name, `Not a date: “${value}”`]);
         });
     });
     return problems;
 }
 
-function pickColumn(grid: Grid, wanted: string, numeric: boolean) {
+function pickColumn(grid: Grid, wanted: string, numeric: boolean, taken = -1) {
     if (wanted.trim()) return { at: findColumn(grid, wanted), name: wanted.trim() };
     const types = grid.columns.map((_, at) => columnType(grid.rows.map((row) => row[at] ?? '')));
+    const numbers = types.flatMap((type, at) => (type === 'number' ? [at] : []));
     const at = numeric
-        ? types.indexOf('number')
-        : types.indexOf('category') >= 0
-          ? types.indexOf('category')
-          : types.findIndex((type) => type !== 'number');
+        ? (numbers.find((index) => index !== taken) ?? numbers[0] ?? -1)
+        : ([types.indexOf('category'), types.findIndex((type) => type !== 'number')].find(
+              (index) => index >= 0,
+          ) ?? 0);
     return { at, name: grid.columns[at] ?? '' };
 }
 
@@ -458,8 +500,12 @@ export function chartData(grid: Grid, get: Get, markers: Set<string>): ChartData
     const kind = (text(get('chartType')) || 'bar') as ChartData['kind'];
     const bins = Math.min(50, Math.max(2, Math.round(Number(get('bins') ?? 10)) || 10));
     const x = pickColumn(grid, text(get('chartX')), kind === 'scatter');
-    const y = pickColumn(grid, text(get('chartY')), true);
-    const empty = { kind, bars: [], points: [] };
+    const y = pickColumn(grid, text(get('chartY')), true, kind === 'histogram' ? -1 : x.at);
+    const names = {
+        across: grid.columns[kind === 'histogram' ? y.at : x.at] ?? '',
+        up: kind === 'histogram' ? 'rows' : (grid.columns[y.at] ?? ''),
+    };
+    const empty = { kind, bars: [], points: [], ...names };
     const problems = [
         kind !== 'histogram' && x.at < 0 ? `X: no column “${x.name}”` : '',
         y.at < 0 ? `Y: no column “${y.name}”` : '',
@@ -473,16 +519,19 @@ export function chartData(grid: Grid, get: Get, markers: Set<string>): ChartData
     const xName = grid.columns[x.at] ?? '';
     if (kind === 'histogram') {
         const values = rows.map((row) => toNumber(row[y.at] ?? ''));
-        const low = Math.min(...values);
-        const high = Math.max(...values);
+        const low = values.reduce((least, value) => Math.min(least, value), Infinity);
+        const high = values.reduce((most, value) => Math.max(most, value), -Infinity);
         const step = (high - low) / bins || 1;
-        const bars = Array.from({ length: bins }, (_, index) => ({
-            label: String(Math.round(low + step * index)),
-            value: values.filter(
-                (value) => Math.min(bins - 1, Math.floor((value - low) / step)) === index,
-            ).length,
+        const counts = Array.from({ length: bins }, () => 0);
+        for (const value of values) {
+            const bin = Math.min(bins - 1, Math.floor((value - low) / step));
+            counts[bin] = (counts[bin] ?? 0) + 1;
+        }
+        const bars = counts.map((value, index) => ({
+            label: String(Number((low + step * index).toPrecision(4))),
+            value,
         }));
-        return { kind, bars, points: [], caption: `Histogram · ${yName} in ${bins} bins` };
+        return { ...empty, bars, caption: `Histogram · ${yName} in ${bins} bins` };
     }
     if (kind === 'scatter') {
         const points = rows
@@ -492,14 +541,14 @@ export function chartData(grid: Grid, get: Get, markers: Set<string>): ChartData
             const error = `X: “${xName}” has no numbers to plot`;
             return { ...empty, caption: error, error };
         }
-        return { kind, bars: [], points, caption: `Scatter · ${yName} against ${xName}` };
+        return { ...empty, points, caption: `Scatter · ${yName} against ${xName}` };
     }
     if (kind === 'line') {
         const bars = rows.map((row) => ({
             label: row[x.at] ?? '',
             value: toNumber(row[y.at] ?? ''),
         }));
-        return { kind, bars, points: [], caption: `Line · ${yName} by ${xName}` };
+        return { ...empty, bars, caption: `Line · ${yName} by ${xName}` };
     }
     const sums = new Map<string, number>();
     rows.forEach((row) => {
@@ -511,9 +560,8 @@ export function chartData(grid: Grid, get: Get, markers: Set<string>): ChartData
         value: Math.round(value * 100) / 100,
     }));
     return {
-        kind,
+        ...empty,
         bars,
-        points: [],
         caption: `${kind === 'pie' ? 'Pie' : 'Bar'} · ${yName} by ${xName}, summed`,
     };
 }

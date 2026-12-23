@@ -1,0 +1,74 @@
+import { Button } from '@/components/ui/button';
+import { CodeBlock, CodeSurface } from '@/components/ui/code';
+import { ChartPicture, DataTable, MoreRows } from '@/components/ui/data-table';
+import { SvgStage } from '@/components/ui/design';
+import { StackedPanels } from '@/components/ui/figures';
+import { JsonTree } from '@/components/ui/json-tree';
+import { ResultEmpty } from '@/components/ui/result-empty';
+import { Canvas } from '@/components/ui/workspace';
+import type { DataViewState } from '@/hooks/use-data-view';
+
+export function DataResult({
+    view,
+    result,
+    wrap,
+    before,
+}: {
+    view: DataViewState;
+    result: string;
+    wrap: boolean;
+    before?: string;
+}) {
+    if (view.kind === 'chart') return <ChartPicture svg={result} />;
+    if (view.kind === 'svg')
+        return (
+            <StackedPanels>
+                <Canvas>
+                    <SvgStage svg={before ?? result} />
+                </Canvas>
+                <CodeSurface>
+                    <CodeBlock lines={result.split('\n')} wrap />
+                </CodeSurface>
+            </StackedPanels>
+        );
+    if (view.find.trim() && !view.total)
+        return (
+            <CodeSurface>
+                <ResultEmpty
+                    title={`Nothing matches “${view.find.trim()}”`}
+                    hint="Try part of a word, a number or a date"
+                />
+            </CodeSurface>
+        );
+    const more = view.more ? (
+        <MoreRows>
+            {`${view.more.toLocaleString('en')} more ${view.more === 1 ? 'row' : 'rows'}; a download has them all`}
+            <Button size="sm" onClick={view.showMore}>
+                Show more
+            </Button>
+        </MoreRows>
+    ) : null;
+    if (view.kind === 'tree')
+        return (
+            <CodeSurface pad="none">
+                <JsonTree
+                    rows={view.tree}
+                    selected={view.picked?.id}
+                    showPath={Boolean(view.find.trim())}
+                    wrap={wrap}
+                    onSelect={view.pick}
+                    onFold={view.fold}
+                />
+                {more}
+            </CodeSurface>
+        );
+    return (
+        <DataTable
+            columns={view.columns}
+            rows={view.rows}
+            wrap={wrap}
+            footer={more}
+            report={view.report}
+        />
+    );
+}

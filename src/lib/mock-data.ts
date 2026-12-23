@@ -75,7 +75,7 @@ function record(dataset: string, index: number, next: () => number): Row {
     const created = new Date(Date.UTC(2026, Math.floor(next() * 12), 1 + Math.floor(next() * 28)));
     const shared = {
         id: index + 1,
-        uuid: `${hex(8)}-${hex(4)}-4${hex(3)}-${hex(4)}-${hex(12)}`,
+        uuid: `${hex(8)}-${hex(4)}-4${hex(3)}-${pick(['8', '9', 'a', 'b'])}${hex(3)}-${hex(12)}`,
         city,
         country,
         createdAt: created.toISOString().slice(0, 10),
@@ -125,6 +125,25 @@ function record(dataset: string, index: number, next: () => number): Row {
     };
 }
 
+export const MOCK_FIELDS = [
+    ...Object.keys(record('people', 0, random(1))),
+    ...['product', 'price', 'stock', 'sku', 'status', 'total'],
+];
+
+export function mockRows(types: string[], count: number, seed: number, nulls: number) {
+    const next = random(seed);
+    return Array.from({ length: count }, (_, index) => {
+        const row = {
+            ...record('orders', index, next),
+            ...record('products', index, next),
+            ...record('people', index, next),
+        };
+        return types.map((type) =>
+            type !== 'id' && next() * 100 < nulls ? null : (row[type] ?? null),
+        );
+    });
+}
+
 const value = (item: string | number | boolean | undefined) =>
     typeof item === 'string' ? `'${item.replace(/'/g, "''")}'` : String(item);
 
@@ -148,7 +167,7 @@ export function mockData(id: string, get: Get) {
     const picked = rows.map((row) =>
         Object.fromEntries(columns.map((column) => [column, row[column]])),
     );
-    const format = csvOnly ? 'csv' : String(get('format') ?? 'json');
+    const format = csvOnly ? 'csv' : String(get('format') ?? 'json').toLowerCase();
     const delimiter = csvOnly ? String(get('delimiter') ?? ',') : ',';
     let lines: string[];
     if (format === 'csv')
