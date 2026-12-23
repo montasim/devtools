@@ -43,6 +43,10 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
   There is no Guide button on any page, menu, tour or error state: H and ⌘K open a tool's guide.
   On tablets labels drop to icons instead of moving into a ⋯ menu that would hold one item.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
+- Developer and Business tools have no left panel inside the page. Fields, file lists and settings sit in the
+  collapsible side panel on the right (`settingsRight`, `optionsRight`). A page that has that panel has no
+  toolbar: what the toolbar held starts the panel. A page with only a toolbar keeps it. On tablets the
+  panel starts open (`settingsFirst`), so no input is hidden; phones keep the settings sheet.
 - A tool page may have a section below the tool (how to, questions, related and popular tools), only
   when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
   every answer there is checked against the tool's code, like the guide. Build it from the
@@ -62,6 +66,8 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
       read from `tool-settings.json`, grouped, with choices as chips, the starting one highlighted;
     - art scenes get a fixed height (`h-[144px] w-auto max-w-full`) and a viewBox with a margin,
       so labels at the edge never clip; look at every scene at 375, 1200 and 1440px.
+- **Only Home has a footer** (`home-footer-section.tsx`). Every other page is a workspace and ends with its
+  content; do not add a footer there.
 
 ## Settings
 

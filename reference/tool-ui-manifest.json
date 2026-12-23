@@ -24,6 +24,7 @@
    "image-dimensions",
    "image-compare",
    "image-watermark",
+   "image-watermark-remover",
    "image-filters",
    "image-effects",
    "grayscale-image",
@@ -69,6 +70,7 @@
    "webp-to-png",
    "avif-to-jpg",
    "avif-to-png",
+   "heic-to-jpg",
    "bmp-to-png",
    "gif-to-png",
    "gif-maker",
@@ -301,6 +303,7 @@
    "subnet-splitter",
    "ip-range-to-cidr",
    "ip-address-converter",
+   "ipv6-calculator",
    "chmod-calculator",
    "code-to-image",
    "favicon-generator",
@@ -617,6 +620,8 @@
    "purchase-order-generator",
    "proforma-invoice",
    "credit-note",
+   "email-templates",
+   "email-signature-generator",
    "freelance-rate-calculator",
    "signature-extractor",
    "utm-link-builder",
@@ -762,224 +767,404 @@
   "photo-editor": {
    "n": "Photo Editor",
    "src": "imageFields (the page’s own setting list)",
-   "f": [
+   "f": [],
+   "tl": [
     {
-     "key": "ratio",
-     "l": "Aspect ratio",
-     "k": "choice",
-     "i": "Original",
-     "c": [
-      "Original",
-      "1:1",
-      "4:5",
-      "3:2",
-      "4:3",
-      "16:9",
-      "9:16"
-     ],
-     "d": "Crop to these proportions. Original keeps the source proportions. A drawn area takes priority."
+     "name": "Crop",
+     "f": [
+      {
+       "key": "ratio",
+       "l": "Aspect ratio",
+       "k": "choice",
+       "i": "Original",
+       "c": [
+        "Original",
+        "1:1",
+        "4:5",
+        "3:2",
+        "2:3",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "21:9"
+       ]
+      },
+      {
+       "key": "anchorX",
+       "l": "Horizontal focus",
+       "k": "number",
+       "i": 50,
+       "min": 0,
+       "max": 100,
+       "u": "%",
+       "when": "Aspect ratio is not original"
+      },
+      {
+       "key": "anchorY",
+       "l": "Vertical focus",
+       "k": "number",
+       "i": 50,
+       "min": 0,
+       "max": 100,
+       "u": "%",
+       "when": "Aspect ratio is not original"
+      },
+      {
+       "key": "straighten",
+       "l": "Straighten",
+       "k": "number",
+       "i": 0,
+       "min": -45,
+       "max": 45,
+       "u": "°"
+      },
+      {
+       "key": "angle",
+       "l": "Rotation",
+       "k": "number",
+       "i": 0,
+       "min": -180,
+       "max": 180,
+       "u": "°"
+      },
+      {
+       "key": "flipX",
+       "l": "Mirror horizontally",
+       "k": "switch",
+       "i": false
+      },
+      {
+       "key": "flipY",
+       "l": "Mirror vertically",
+       "k": "switch",
+       "i": false
+      },
+      {
+       "key": "vertical",
+       "l": "Vertical perspective",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "horizontal",
+       "l": "Horizontal perspective",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "regions",
+       "l": "Open Choose area and mark the part to keep",
+       "k": "canvas"
+      }
+     ]
     },
     {
-     "key": "anchorX",
-     "l": "Horizontal focus",
-     "k": "number",
-     "i": 50,
-     "min": 0,
-     "max": 100,
-     "d": "Set the horizontal focus or text position as a percentage of the image."
+     "name": "Light",
+     "f": [
+      {
+       "key": "exposure",
+       "l": "Exposure",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "brightness",
+       "l": "Brightness",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "contrast",
+       "l": "Contrast",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "highlights",
+       "l": "Highlights",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "shadows",
+       "l": "Shadows",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      }
+     ]
     },
     {
-     "key": "anchorY",
-     "l": "Vertical focus",
-     "k": "number",
-     "i": 50,
-     "min": 0,
-     "max": 100,
-     "d": "Set the vertical focus or text position as a percentage of the image."
+     "name": "Color",
+     "f": [
+      {
+       "key": "saturation",
+       "l": "Saturation",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "vibrance",
+       "l": "Vibrance",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "temperature",
+       "l": "Temperature",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "tint",
+       "l": "Tint",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      }
+     ]
     },
     {
-     "key": "angle",
-     "l": "Rotation",
-     "k": "number",
-     "i": 0,
-     "min": -180,
-     "max": 180,
-     "d": "Rotate in degrees. Negative values turn counterclockwise."
+     "name": "Detail",
+     "f": [
+      {
+       "key": "sharpness",
+       "l": "Sharpness",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 100
+      },
+      {
+       "key": "blur",
+       "l": "Blur",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 100
+      },
+      {
+       "key": "vignette",
+       "l": "Vignette",
+       "k": "number",
+       "i": 0,
+       "min": -100,
+       "max": 100
+      },
+      {
+       "key": "grain",
+       "l": "Grain",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 100
+      }
+     ]
     },
     {
-     "key": "flipX",
-     "l": "Mirror horizontally",
-     "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
-     "d": "Mirror along the vertical axis to swap left and right."
+     "name": "Look",
+     "f": [
+      {
+       "key": "look",
+       "l": "Look",
+       "k": "choice",
+       "i": "Original",
+       "c": [
+        "Original",
+        "Noir",
+        "Mono",
+        "Sepia",
+        "Warm",
+        "Cool",
+        "Vintage",
+        "Fade",
+        "Matte",
+        "Punch",
+        "Cinematic",
+        "Dramatic",
+        "Film"
+       ]
+      },
+      {
+       "key": "lookStrength",
+       "l": "Look strength",
+       "k": "number",
+       "i": 100,
+       "min": 0,
+       "max": 100,
+       "u": "%"
+      }
+     ]
     },
     {
-     "key": "flipY",
-     "l": "Mirror vertically",
-     "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
-     "d": "Mirror along the horizontal axis to swap top and bottom."
+     "name": "Text",
+     "f": [
+      {
+       "key": "text",
+       "l": "Text",
+       "k": "text",
+       "i": ""
+      },
+      {
+       "key": "uppercase",
+       "l": "Uppercase",
+       "k": "switch",
+       "i": false
+      },
+      {
+       "key": "font",
+       "l": "Font",
+       "k": "choice",
+       "i": "system-ui",
+       "c": [
+        "system-ui",
+        "serif",
+        "monospace",
+        "impact",
+        "handwritten"
+       ]
+      },
+      {
+       "key": "fontSize",
+       "l": "Font size",
+       "k": "number",
+       "i": 8,
+       "min": 1,
+       "max": 30,
+       "u": "%"
+      },
+      {
+       "key": "color",
+       "l": "Text color",
+       "k": "color",
+       "i": "#ffffff"
+      },
+      {
+       "key": "outlineWidth",
+       "l": "Outline width",
+       "k": "number",
+       "i": 6,
+       "min": 0,
+       "max": 30,
+       "u": "%"
+      },
+      {
+       "key": "outline",
+       "l": "Outline color",
+       "k": "color",
+       "i": "#172033",
+       "when": "Outline width > 0"
+      },
+      {
+       "key": "anchorX",
+       "l": "Horizontal position",
+       "k": "number",
+       "i": 50,
+       "min": 0,
+       "max": 100,
+       "u": "%"
+      },
+      {
+       "key": "anchorY",
+       "l": "Vertical position",
+       "k": "number",
+       "i": 50,
+       "min": 0,
+       "max": 100,
+       "u": "%"
+      },
+      {
+       "key": "opacity",
+       "l": "Opacity",
+       "k": "number",
+       "i": 100,
+       "min": 0,
+       "max": 100,
+       "u": "%"
+      }
+     ]
     },
     {
-     "key": "brightness",
-     "l": "Brightness",
-     "k": "number",
-     "i": 100,
-     "min": 0,
-     "max": 200,
-     "d": "100% keeps the original brightness."
-    },
-    {
-     "key": "contrast",
-     "l": "Contrast",
-     "k": "number",
-     "i": 100,
-     "min": 0,
-     "max": 200,
-     "d": "Change the separation between light and dark areas."
-    },
-    {
-     "key": "saturation",
-     "l": "Saturation",
-     "k": "number",
-     "i": 100,
-     "min": 0,
-     "max": 250,
-     "d": "Change the intensity of the colors."
-    },
-    {
-     "key": "look",
-     "l": "Look",
-     "k": "choice",
-     "i": "Original",
-     "c": [
-      "Original",
-      "Noir",
-      "Warm",
-      "Matte",
-      "Cool",
-      "Vintage",
-      "Punch"
-     ],
-     "d": "Choose a film-style look. Original keeps the source color treatment."
-    },
-    {
-     "key": "layerSize",
-     "l": "Overlay width",
-     "k": "number",
-     "i": 32,
-     "min": 5,
-     "max": 100,
-     "d": "Set the second image width relative to the first image."
-    },
-    {
-     "key": "layerOpacity",
-     "l": "Overlay opacity",
-     "k": "number",
-     "i": 80,
-     "min": 0,
-     "max": 100,
-     "d": "Set how visible the second image is over the first."
-    },
-    {
-     "key": "layerX",
-     "l": "Overlay X",
-     "k": "number",
-     "i": 80,
-     "min": 0,
-     "max": 100,
-     "d": "Position the overlay horizontally, from left to right."
-    },
-    {
-     "key": "layerY",
-     "l": "Overlay Y",
-     "k": "number",
-     "i": 80,
-     "min": 0,
-     "max": 100,
-     "d": "Position the overlay vertically, from top to bottom."
-    },
-    {
-     "key": "text",
-     "l": "Text",
-     "k": "text",
-     "i": "",
-     "d": "Enter the words drawn on the image. Leave empty to omit text."
-    },
-    {
-     "key": "font",
-     "l": "Font",
-     "k": "choice",
-     "i": "system-ui",
-     "c": [
-      "system-ui",
-      "serif",
-      "monospace"
-     ],
-     "d": "Choose a built-in browser font family."
-    },
-    {
-     "key": "fontSize",
-     "l": "Font size",
-     "k": "number",
-     "i": 36,
-     "min": 8,
-     "max": 256,
-     "d": "Set the text size in pixels."
-    },
-    {
-     "key": "color",
-     "l": "Color",
-     "k": "color",
-     "i": "#ffffff",
-     "d": "Choose the effect or overlay color."
-    },
-    {
-     "key": "outline",
-     "l": "Outline color",
-     "k": "color",
-     "i": "#172033",
-     "d": "Choose a contrasting outline color for legibility."
-    },
-    {
-     "key": "outlineWidth",
-     "l": "Outline width",
-     "k": "number",
-     "i": 2,
-     "min": 0,
-     "max": 20,
-     "d": "Set the text outline width in pixels. Zero removes it."
-    },
-    {
-     "key": "opacity",
-     "l": "Opacity",
-     "k": "number",
-     "i": 100,
-     "min": 0,
-     "max": 100,
-     "d": "Control the text opacity from transparent to fully opaque."
-    },
-    {
-     "key": "mark-area",
-     "l": "Mark area",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Switch between the original image for marking and the processed preview."
-    },
-    {
-     "key": "area-controls",
-     "l": "Area controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Draw a rectangle on the source or use the percentage controls and Apply area. Undo area removes the last mark."
+     "name": "Frame",
+     "f": [
+      {
+       "key": "padding",
+       "l": "Padding",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 40,
+       "u": "%"
+      },
+      {
+       "key": "radius",
+       "l": "Corner radius",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 50,
+       "u": "%"
+      },
+      {
+       "key": "border",
+       "l": "Border width",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 10,
+       "u": "%"
+      },
+      {
+       "key": "borderColor",
+       "l": "Border color",
+       "k": "color",
+       "i": "#172033",
+       "when": "Border width > 0"
+      },
+      {
+       "key": "shadow",
+       "l": "Shadow",
+       "k": "number",
+       "i": 0,
+       "min": 0,
+       "max": 12,
+       "u": "%"
+      },
+      {
+       "key": "transparent",
+       "l": "Transparent background",
+       "k": "switch",
+       "i": true
+      },
+      {
+       "key": "background",
+       "l": "Background",
+       "k": "color",
+       "i": "#eef2ff",
+       "when": "Transparent background is Off"
+      }
+     ]
     }
    ]
   },
@@ -987,56 +1172,6 @@
    "n": "Screenshot Studio",
    "src": "imageFields (the page’s own setting list)",
    "f": [
-    {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "radius",
-     "l": "Corner radius",
-     "k": "number",
-     "i": 28,
-     "min": 0,
-     "max": 512,
-     "d": "Round the frame or image corners by this many pixels."
-    },
-    {
-     "key": "border",
-     "l": "Border width",
-     "k": "number",
-     "i": 0,
-     "min": 0,
-     "max": 60,
-     "d": "Set the border width, or zero to remove it."
-    },
-    {
-     "key": "borderColor",
-     "l": "Border color",
-     "k": "color",
-     "i": "#ffffff",
-     "d": "Choose the color behind the screenshot and along its border."
-    },
-    {
-     "key": "shadow",
-     "l": "Shadow",
-     "k": "number",
-     "i": 20,
-     "min": 0,
-     "max": 72,
-     "d": "Set the blur and depth of the frame shadow."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
-    },
     {
      "key": "frame",
      "l": "Window style",
@@ -1046,15 +1181,28 @@
       "Plain",
       "Browser",
       "macOS",
-      "Windows"
+      "Windows",
+      "Phone",
+      "Laptop"
      ],
      "d": "Choose plain framing or a browser, macOS, or Windows title bar."
+    },
+    {
+     "key": "theme",
+     "l": "Frame color",
+     "k": "choice",
+     "i": "Light",
+     "c": [
+      "Light",
+      "Dark"
+     ]
     },
     {
      "key": "title",
      "l": "Window title",
      "k": "text",
      "i": "Preview",
+     "when": "Window style = Browser, macOS or Windows",
      "d": "Set the text in the window title bar."
     },
     {
@@ -1062,85 +1210,142 @@
      "l": "Address",
      "k": "text",
      "i": "example.com",
+     "when": "Window style = Browser",
      "d": "Set the address displayed in the browser mockup."
     },
     {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "radius",
+     "l": "Corner radius",
+     "k": "number",
+     "i": 3,
+     "min": 0,
+     "max": 20,
+     "u": "%",
+     "d": "Round the frame or image corners by this many pixels."
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
      "key": "text",
-     "l": "Text",
+     "l": "Caption",
      "k": "text",
      "i": "",
      "d": "Enter the words drawn on the image. Leave empty to omit text."
     },
     {
-     "key": "font",
-     "l": "Font",
-     "k": "choice",
-     "i": "system-ui",
-     "c": [
-      "system-ui",
-      "serif",
-      "monospace"
-     ],
-     "d": "Choose a built-in browser font family."
-    },
-    {
-     "key": "fontSize",
-     "l": "Font size",
-     "k": "number",
-     "i": 36,
-     "min": 8,
-     "max": 256,
-     "d": "Set the text size in pixels."
-    },
-    {
      "key": "color",
-     "l": "Color",
+     "l": "Caption color",
      "k": "color",
      "i": "#ffffff",
+     "when": "Caption is set",
      "d": "Choose the effect or overlay color."
     },
     {
-     "key": "outline",
-     "l": "Outline color",
-     "k": "color",
-     "i": "#172033",
-     "d": "Choose a contrasting outline color for legibility."
-    },
-    {
-     "key": "outlineWidth",
-     "l": "Outline width",
+     "key": "fontSize",
+     "l": "Caption size",
      "k": "number",
-     "i": 2,
-     "min": 0,
-     "max": 20,
-     "d": "Set the text outline width in pixels. Zero removes it."
-    },
-    {
-     "key": "anchorX",
-     "l": "Horizontal focus",
-     "k": "number",
-     "i": 50,
-     "min": 0,
-     "max": 100,
-     "d": "Set the horizontal focus or text position as a percentage of the image."
-    },
-    {
-     "key": "anchorY",
-     "l": "Vertical focus",
-     "k": "number",
-     "i": 50,
-     "min": 0,
-     "max": 100,
-     "d": "Set the vertical focus or text position as a percentage of the image."
-    },
-    {
-     "key": "opacity",
-     "l": "Opacity",
-     "k": "number",
-     "i": 100,
-     "min": 0,
-     "max": 100,
-     "d": "Control the text opacity from transparent to fully opaque."
+     "i": 5,
+     "min": 1,
+     "max": 15,
+     "u": "%",
+     "when": "Caption is set",
+     "d": "Set the text size in pixels."
     },
     {
      "key": "markerSize",
@@ -1149,6 +1354,7 @@
      "i": 4,
      "min": 1,
      "max": 20,
+     "u": "px",
      "d": "Set the stroke width of drawn rectangles."
     },
     {
@@ -1159,18 +1365,9 @@
      "d": "Choose the stroke color of drawn rectangles."
     },
     {
-     "key": "mark-area",
-     "l": "Mark area",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Switch between the original image for marking and the processed preview."
-    },
-    {
-     "key": "area-controls",
-     "l": "Area controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Draw a rectangle on the source or use the percentage controls and Apply area. Undo area removes the last mark."
+     "key": "regions",
+     "l": "Open Mark areas and drag over what to highlight",
+     "k": "canvas"
     }
    ]
   },
@@ -1179,64 +1376,100 @@
    "src": "read from src/features/image/image-page.tsx (Remake, task image-compress)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
-     "key": "type",
-     "l": "Format",
+     "key": "format",
+     "l": "Output format",
      "k": "choice",
      "i": "WebP",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
       "AVIF"
-     ],
-     "when": "after an image is open",
-     "g": "Result panel header",
-     "d": "PNG (lossless, keeps transparency), JPEG (white background), WebP or AVIF."
+     ]
     },
     {
      "key": "quality",
      "l": "Quality",
-     "k": "range",
+     "k": "number",
      "i": 80,
-     "min": 10,
+     "min": 1,
      "max": 100,
-     "when": "format is lossy (JPEG, WebP, AVIF)",
-     "g": "Result panel header",
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Compress, for JPEG, WebP and AVIF: lower is smaller, with more visible loss. PNG has no quality to set."
     },
     {
-     "key": "w-and-h",
-     "l": "W and H",
-     "k": "text",
-     "from": "guide",
-     "d": "Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions."
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
     },
     {
-     "key": "keep-ratio",
-     "l": "Keep ratio",
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
      "k": "switch",
-     "from": "guide",
-     "d": "Resize: keep the image’s proportions. Unlinked, it is stretched to exactly W × H."
+     "i": true,
+     "when": "Resize = Exact size"
     },
     {
-     "key": "to",
-     "l": "To",
-     "k": "text",
-     "from": "guide",
-     "d": "Convert: the format to save in."
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
     },
     {
-     "key": "show",
-     "l": "Show",
+     "key": "suffix",
+     "l": "File name ending",
      "k": "text",
-     "from": "guide",
-     "view": 1,
-     "d": "Favicon: the Icons, or the HTML and manifest to use them."
+     "i": "-compressed"
     }
    ],
    "in": [
@@ -1258,60 +1491,101 @@
    "src": "read from src/features/image/image-page.tsx (Remake, task image-convert)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
-     "key": "type",
-     "l": "To",
+     "key": "format",
+     "l": "Output format",
      "k": "choice",
      "i": "WebP",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
       "AVIF"
      ],
-     "when": "after an image is open",
-     "g": "Result panel header",
-     "d": "Convert: the format to save in."
-    },
-    {
-     "key": "w-and-h",
-     "l": "W and H",
-     "k": "text",
-     "from": "guide",
-     "d": "Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions."
-    },
-    {
-     "key": "keep-ratio",
-     "l": "Keep ratio",
-     "k": "switch",
-     "from": "guide",
-     "d": "Resize: keep the image’s proportions. Unlinked, it is stretched to exactly W × H."
-    },
-    {
-     "key": "format",
-     "l": "Format",
-     "k": "text",
-     "from": "guide",
      "d": "PNG (lossless, keeps transparency), JPEG (white background), WebP or AVIF."
     },
     {
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "from": "guide",
+     "i": 90,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Compress, for JPEG, WebP and AVIF: lower is smaller, with more visible loss. PNG has no quality to set."
     },
     {
-     "key": "show",
-     "l": "Show",
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
      "k": "text",
-     "from": "guide",
-     "view": 1,
-     "d": "Favicon: the Icons, or the HTML and manifest to use them."
+     "i": ""
     }
    ],
    "in": [
@@ -1333,99 +1607,113 @@
    "src": "read from src/features/image/image-page.tsx (Remake, task image-resize)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "unit",
      "l": "Resize by",
      "k": "choice",
      "i": "Pixels",
      "c": [
       "Pixels",
-      "Percent"
-     ],
-     "when": "after an image is open",
-     "g": "Result panel header"
+      "Percent",
+      "Preset"
+     ]
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize by = Pixels"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize by = Pixels",
+     "d": "Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions."
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize by = Pixels"
     },
     {
      "key": "percent",
-     "l": "Scale",
+     "l": "Percent",
      "k": "number",
      "i": 50,
      "min": 1,
      "max": 400,
      "u": "%",
-     "when": "Resize by = Percent",
-     "g": "Result panel header"
+     "when": "Resize by = Percent"
     },
     {
-     "key": "width",
-     "l": "W",
-     "k": "number",
-     "min": 1,
-     "max": 8192,
-     "u": "px",
-     "when": "Resize by = Pixels (blank: placeholder shows the current width)",
-     "g": "Result panel header"
-    },
-    {
-     "key": "keep",
-     "l": "Keep ratio",
-     "k": "switch",
-     "i": true,
-     "when": "Resize by = Pixels",
-     "g": "Result panel header",
-     "d": "Resize: keep the image’s proportions. Unlinked, it is stretched to exactly W × H."
-    },
-    {
-     "key": "height",
-     "l": "H",
-     "k": "number",
-     "min": 1,
-     "max": 8192,
-     "u": "px",
-     "when": "Resize by = Pixels (blank: placeholder shows the current height)",
-     "g": "Result panel header",
-     "d": "Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions."
-    },
-    {
-     "key": "type",
-     "l": "Format",
+     "key": "preset",
+     "l": "Preset",
      "k": "choice",
-     "i": "PNG",
+     "i": "1080p 1920×1080",
      "c": [
+      "4K 3840×2160",
+      "1080p 1920×1080",
+      "720p 1280×720",
+      "Square 1080×1080",
+      "Portrait 1080×1350",
+      "Story 1080×1920",
+      "Link preview 1200×630",
+      "Avatar 512×512"
+     ],
+     "when": "Resize by = Preset"
+    },
+    {
+     "key": "fit",
+     "l": "When the shape differs",
+     "k": "choice",
+     "i": "Crop to fill",
+     "c": [
+      "Crop to fill",
+      "Fit inside",
+      "Stretch"
+     ],
+     "when": "Resize by = Preset"
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "Same as original",
+     "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
       "AVIF"
-     ],
-     "when": "after an image is open",
-     "g": "Result panel header",
-     "d": "PNG (lossless, keeps transparency), JPEG (white background), WebP or AVIF."
+     ]
     },
     {
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "from": "guide",
+     "i": 90,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Compress, for JPEG, WebP and AVIF: lower is smaller, with more visible loss. PNG has no quality to set."
     },
     {
-     "key": "to",
-     "l": "To",
-     "k": "text",
-     "from": "guide",
-     "d": "Convert: the format to save in."
-    },
-    {
-     "key": "show",
-     "l": "Show",
-     "k": "text",
-     "from": "guide",
-     "view": 1,
-     "d": "Favicon: the Icons, or the HTML and manifest to use them."
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
     }
    ],
    "in": [
@@ -1456,9 +1744,12 @@
       "1:1",
       "4:5",
       "3:2",
+      "2:3",
       "4:3",
+      "3:4",
       "16:9",
-      "9:16"
+      "9:16",
+      "21:9"
      ],
      "d": "Crop to these proportions. Original keeps the source proportions. A drawn area takes priority."
     },
@@ -1469,6 +1760,8 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
@@ -1478,21 +1771,39 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original",
      "d": "Set the vertical focus or text position as a percentage of the image."
     },
     {
-     "key": "mark-area",
-     "l": "Mark area",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Switch between the original image for marking and the processed preview."
+     "key": "straighten",
+     "l": "Straighten",
+     "k": "number",
+     "i": 0,
+     "min": -45,
+     "max": 45,
+     "u": "°"
     },
     {
-     "key": "area-controls",
-     "l": "Area controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Draw a rectangle on the source or use the percentage controls and Apply area. Undo area removes the last mark."
+     "key": "vertical",
+     "l": "Vertical perspective",
+     "k": "number",
+     "i": 0,
+     "min": -100,
+     "max": 100
+    },
+    {
+     "key": "horizontal",
+     "l": "Horizontal perspective",
+     "k": "number",
+     "i": 0,
+     "min": -100,
+     "max": 100
+    },
+    {
+     "key": "regions",
+     "l": "Mark the part to keep",
+     "k": "canvas"
     }
    ]
   },
@@ -1507,42 +1818,51 @@
      "i": 90,
      "min": -180,
      "max": 180,
+     "u": "°",
      "d": "Rotate in degrees. Negative values turn counterclockwise."
     },
     {
      "key": "flipX",
      "l": "Mirror horizontally",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the vertical axis to swap left and right."
     },
     {
      "key": "flipY",
      "l": "Mirror vertically",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the horizontal axis to swap top and bottom."
+    },
+    {
+     "key": "trim",
+     "l": "Crop away empty corners",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "vertical",
+     "l": "Vertical perspective",
+     "k": "number",
+     "i": 0,
+     "min": -100,
+     "max": 100
+    },
+    {
+     "key": "horizontal",
+     "l": "Horizontal perspective",
+     "k": "number",
+     "i": 0,
+     "min": -100,
+     "max": 100
     }
    ]
   },
   "exif-viewer": {
    "n": "Image Metadata",
    "src": "read from src/features/image/exif-result.tsx (ExifResult, via image-page.tsx)",
-   "f": [
-    {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    }
-   ],
+   "f": [],
    "in": [
     "one image file (image/*, .heic, .heif; up to 30 MB)"
    ],
@@ -1561,62 +1881,45 @@
    "src": "read from src/features/media-metadata/media-page.tsx (MediaPage)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "format",
-     "l": "Output",
+     "l": "Output format",
      "k": "choice",
-     "i": "Original format",
+     "i": "Same as original",
      "c": [
-      "Original format",
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
       "AVIF"
      ],
-     "when": "files chosen",
-     "g": "Panel settings",
      "d": "Original format removes metadata without re-encoding JPEG, PNG or WebP. Choose another format to re-encode through the image converter."
     },
     {
-     "key": "keepColorProfile",
-     "l": "Keep color profile",
-     "k": "switch",
-     "i": true,
-     "when": "Output = Original format",
-     "g": "Panel settings",
-     "d": "Retain color profile data in Original format."
+     "key": "quality",
+     "l": "Quality",
+     "k": "number",
+     "i": 85,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP or AVIF",
+     "d": "Set encoder quality for lossy output."
     },
     {
      "key": "keepOrientation",
      "l": "Keep orientation",
      "k": "switch",
      "i": true,
-     "when": "Output = Original format",
-     "g": "Panel settings",
+     "when": "Output format = Same as original",
      "d": "Retain a minimal orientation tag in Original format."
     },
     {
-     "key": "quality",
-     "l": "Quality",
-     "k": "range",
-     "i": 85,
-     "min": 1,
-     "max": 100,
-     "u": "%",
-     "when": "Output is JPEG, WebP or AVIF",
-     "g": "Panel settings",
-     "d": "Set encoder quality for lossy output."
-    },
-    {
-     "key": "active",
-     "l": "File list row",
-     "k": "list",
-     "i": 0,
-     "when": "files chosen"
+     "key": "keepColorProfile",
+     "l": "Keep color profile",
+     "k": "switch",
+     "i": true,
+     "when": "Output format = Same as original",
+     "d": "Retain color profile data in Original format."
     }
    ],
    "in": [
@@ -1637,20 +1940,71 @@
   "image-optimizer": {
    "n": "Image Optimizer",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
-  },
-  "batch-resize": {
-   "n": "Batch Resize",
-   "src": "imageFields (the page’s own setting list)",
    "f": [
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "WebP",
+     "c": [
+      "Same as original",
+      "PNG",
+      "JPEG",
+      "WebP",
+      "AVIF"
+     ]
+    },
+    {
+     "key": "quality",
+     "l": "Quality",
+     "k": "number",
+     "i": 80,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original"
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
     {
      "key": "width",
      "l": "Width",
      "k": "number",
      "i": 1200,
      "min": 0,
-     "max": 8192,
-     "d": "Set the output width in pixels."
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
     },
     {
      "key": "height",
@@ -1658,26 +2012,43 @@
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": 8192,
-     "d": "Set the output height in pixels. Zero calculates it automatically."
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
     },
     {
      "key": "lock",
-     "l": "Keep aspect ratio",
+     "l": "Keep the shape",
      "k": "switch",
-     "i": "On",
-     "c": [
-      "Off",
-      "On"
-     ],
-     "d": "Fit the source inside the requested size without stretching."
+     "i": true,
+     "when": "Resize = Exact size"
     },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
+  },
+  "batch-resize": {
+   "n": "Batch Resize",
+   "src": "imageFields (the page’s own setting list)",
+   "f": [
     {
      "key": "format",
      "l": "Output format",
      "k": "choice",
-     "i": "WebP",
+     "i": "Same as original",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
@@ -1689,10 +2060,87 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "Longest side",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size",
+     "d": "Set the output width in pixels."
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size",
+     "d": "Set the output height in pixels. Zero calculates it automatically."
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size",
+     "d": "Fit the source inside the requested size without stretching."
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": "-resized"
     }
    ]
   },
@@ -1706,6 +2154,7 @@
      "k": "choice",
      "i": "WebP",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
@@ -1717,10 +2166,84 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
@@ -1732,8 +2255,9 @@
      "key": "format",
      "l": "Output format",
      "k": "choice",
-     "i": "WebP",
+     "i": "JPEG",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
@@ -1745,10 +2269,84 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 72,
      "min": 1,
      "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": "-compressed"
     }
    ]
   },
@@ -1757,56 +2355,37 @@
    "src": "read from src/features/security/components/redact-file-page.tsx (RedactFilePage task image-redact) + find-faces.tsx + region-picker",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "mode",
-     "l": "Redaction",
+     "l": "Cover with",
      "k": "choice",
      "i": "Solid black",
      "c": [
       "Solid black",
-      "Blur"
+      "Blur",
+      "Pixelate"
      ],
-     "when": "image open (switches to Blur automatically when faces are found)",
-     "g": "Panel settings",
      "d": "Choose Solid black to cover an area or Blur to soften its detail."
     },
     {
-     "key": "findFaces",
-     "l": "Find faces",
-     "k": "button",
-     "when": "image open",
-     "d": "Mark every face it finds and switch to Blur. The first time, it downloads a 16 MB face model that runs on this device; manage it in Settings."
+     "key": "amount",
+     "l": "Blur or block size",
+     "k": "number",
+     "i": 60,
+     "min": 10,
+     "max": 100,
+     "u": "%",
+     "when": "Cover with = Blur, Pixelate"
     },
     {
-     "key": "clearFaces",
-     "l": "Clear face marks",
-     "k": "button",
-     "when": "after a face search",
-     "d": "Remove the rectangles Find faces added."
+     "key": "faces",
+     "l": "Find faces",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "regions",
-     "l": "Drag rectangles on the preview to mark areas",
-     "k": "list",
-     "i": "[]",
-     "when": "image open"
-    },
-    {
-     "key": "undo",
-     "l": "Undo mark",
-     "k": "button",
-     "when": "image open (enabled when a manual mark exists)",
-     "g": "Bar above preview"
-    },
-    {
-     "key": "remove",
-     "l": "Remove file",
-     "k": "button",
-     "when": "image open"
+     "l": "Mark the areas to hide",
+     "k": "canvas"
     }
    ],
    "in": [
@@ -1828,24 +2407,16 @@
      "key": "block",
      "l": "Block size",
      "k": "number",
-     "i": 12,
+     "i": 16,
      "min": 2,
      "max": 96,
+     "u": "px",
      "d": "Change the pixel block or dot spacing."
     },
     {
-     "key": "mark-area",
-     "l": "Mark area",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Switch between the original image for marking and the processed preview."
-    },
-    {
-     "key": "area-controls",
-     "l": "Area controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Draw a rectangle on the source or use the percentage controls and Apply area. Undo area removes the last mark."
+     "key": "regions",
+     "l": "Mark the areas to pixelate",
+     "k": "canvas"
     }
    ]
   },
@@ -1859,7 +2430,7 @@
      "k": "number",
      "i": 3,
      "min": 1,
-     "max": 12,
+     "max": 20,
      "d": "Divide the image into this many columns."
     },
     {
@@ -1868,8 +2439,19 @@
      "k": "number",
      "i": 3,
      "min": 1,
-     "max": 12,
+     "max": 20,
      "d": "Divide the image into this many rows."
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
     }
    ]
   },
@@ -1881,12 +2463,30 @@
      "key": "direction",
      "l": "Direction",
      "k": "choice",
-     "i": "Horizontal",
+     "i": "Side by side",
      "c": [
-      "Horizontal",
-      "Vertical"
+      "Side by side",
+      "Stacked"
      ],
      "d": "Join the inputs in a row or a column."
+    },
+    {
+     "key": "match",
+     "l": "Match sizes",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "align",
+     "l": "Align",
+     "k": "choice",
+     "i": "Center",
+     "c": [
+      "Start",
+      "Center",
+      "End"
+     ],
+     "when": "Match sizes is Off"
     },
     {
      "key": "gap",
@@ -1894,15 +2494,34 @@
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": 100,
+     "max": 200,
+     "u": "px",
      "d": "Set the space between the images."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
-     "i": "#eef2ff",
+     "i": "#ffffff",
+     "when": "Transparent background is Off",
      "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
     }
    ]
   },
@@ -1911,54 +2530,63 @@
    "src": "read from src/features/files/files-page.tsx + file-input.tsx + file-settings.tsx (task image-contact-sheet)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "columns",
      "l": "Columns",
      "k": "number",
      "i": 4,
      "min": 1,
-     "max": 12,
-     "when": "files added",
-     "g": "Panel settings",
+     "max": 20,
      "d": "Set how many images fit in each row."
     },
     {
      "key": "tile",
-     "l": "Tile size",
+     "l": "Cell size",
      "k": "number",
-     "i": 180,
+     "i": 360,
      "min": 64,
-     "max": 512,
+     "max": 1000,
      "u": "px",
-     "when": "files added",
-     "g": "Panel settings",
      "d": "Set the pixel dimensions of each square tile."
     },
     {
+     "key": "gap",
+     "l": "Spacing",
+     "k": "number",
+     "i": 24,
+     "min": 0,
+     "max": 120,
+     "u": "px"
+    },
+    {
      "key": "captions",
-     "l": "Filename captions",
+     "l": "File names",
      "k": "switch",
      "i": true,
-     "when": "files added",
-     "g": "Panel settings",
      "d": "Print the filenames under their images."
+    },
+    {
+     "key": "title",
+     "l": "Title",
+     "k": "text",
+     "i": ""
     },
     {
      "key": "background",
      "l": "Background",
-     "k": "choice",
-     "i": "White",
-     "c": [
-      "White",
-      "Dark"
-     ],
-     "when": "files added",
-     "g": "Panel settings",
+     "k": "color",
+     "i": "#ffffff",
      "d": "Choose a white or dark ground."
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
     }
    ],
    "in": [
@@ -1980,40 +2608,30 @@
    "src": "read from src/features/image/image-results.tsx (PaletteResult, via image-page.tsx)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "count",
-     "l": "Colours",
-     "k": "choice",
-     "i": "6",
-     "c": [
-      "4",
-      "5",
-      "6",
-      "8",
-      "10"
-     ],
-     "when": "after an image is open",
-     "g": "Bar under panel header",
+     "l": "Colors",
+     "k": "number",
+     "i": 6,
+     "min": 2,
+     "max": 16,
      "d": "How many main colours to find: 4 to 10."
     },
     {
      "key": "as",
-     "l": "Show",
+     "l": "Show as",
      "k": "choice",
-     "i": "Swatches",
+     "i": "HEX",
      "c": [
-      "Swatches",
-      "CSS",
-      "Tailwind",
-      "JSON"
+      "HEX",
+      "RGB",
+      "HSL"
      ],
-     "when": "after an image is open",
-     "g": "Bar under panel header",
      "d": "Swatches, or the palette as CSS variables, a Tailwind colors block or JSON."
+    },
+    {
+     "key": "pick",
+     "l": "Click the picture to pick a pixel",
+     "k": "canvas"
     }
    ],
    "in": [
@@ -2043,23 +2661,36 @@
    "f": [
     {
      "key": "mode",
-     "l": "View",
+     "l": "Compare with",
      "k": "choice",
      "i": "Slider",
      "c": [
       "Slider",
+      "Side by side",
       "Difference"
      ],
      "d": "Use a movable split or compare per-pixel differences."
     },
     {
      "key": "position",
-     "l": "Reveal",
+     "l": "Divider position",
      "k": "number",
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Compare with = Slider",
      "d": "Move the split to reveal each source image."
+    },
+    {
+     "key": "threshold",
+     "l": "Ignore differences below",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 50,
+     "u": "%",
+     "when": "Compare with = Difference"
     }
    ]
   },
@@ -2069,23 +2700,35 @@
    "f": [
     {
      "key": "text",
-     "l": "Watermark text",
+     "l": "Text",
      "k": "text",
      "i": "Watermark",
      "d": "Enter the words drawn on the image. Leave empty to omit text."
     },
     {
+     "key": "weight",
+     "l": "Weight",
+     "k": "choice",
+     "i": "Bold",
+     "c": [
+      "Regular",
+      "Bold",
+      "Black"
+     ]
+    },
+    {
      "key": "fontSize",
      "l": "Font size",
      "k": "number",
-     "i": 28,
-     "min": 8,
-     "max": 256,
+     "i": 6,
+     "min": 1,
+     "max": 30,
+     "u": "%",
      "d": "Set the text size in pixels."
     },
     {
      "key": "color",
-     "l": "Color",
+     "l": "Text color",
      "k": "color",
      "i": "#ffffff",
      "d": "Choose the effect or overlay color."
@@ -2094,39 +2737,55 @@
      "key": "opacity",
      "l": "Opacity",
      "k": "number",
-     "i": 45,
+     "i": 60,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Control the text opacity from transparent to fully opaque."
     },
     {
-     "key": "anchorX",
-     "l": "Horizontal focus",
+     "key": "dropShadow",
+     "l": "Drop shadow",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "repeat",
+     "l": "Repeat across the image",
+     "k": "switch",
+     "i": false,
+     "d": "Repeat the watermark across the image."
+    },
+    {
+     "key": "angle",
+     "l": "Text angle",
      "k": "number",
-     "i": 50,
+     "i": 0,
+     "min": -90,
+     "max": 90,
+     "u": "°"
+    },
+    {
+     "key": "anchorX",
+     "l": "Horizontal position",
+     "k": "number",
+     "i": 95,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Repeat across the image is Off",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
      "key": "anchorY",
-     "l": "Vertical focus",
+     "l": "Vertical position",
      "k": "number",
-     "i": 50,
+     "i": 95,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Repeat across the image is Off",
      "d": "Set the vertical focus or text position as a percentage of the image."
-    },
-    {
-     "key": "repeat",
-     "l": "Repeat across image",
-     "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
-     "d": "Repeat the watermark across the image."
     }
    ]
   },
@@ -2142,13 +2801,28 @@
      "c": [
       "Original",
       "Noir",
+      "Mono",
+      "Sepia",
       "Warm",
-      "Matte",
       "Cool",
       "Vintage",
-      "Punch"
+      "Fade",
+      "Matte",
+      "Punch",
+      "Cinematic",
+      "Dramatic",
+      "Film"
      ],
      "d": "Choose a film-style look. Original keeps the source color treatment."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2182,7 +2856,8 @@
       "hue",
       "solarize",
       "contrast",
-      "saturation"
+      "saturation",
+      "warmth"
      ],
      "d": "Choose an effect to see its controls and update the preview."
     },
@@ -2191,6 +2866,7 @@
      "l": "Shadow color",
      "k": "color",
      "i": "#26134e",
+     "when": "Effect = duotone",
      "d": "Choose the color mapped to the darkest pixels."
     },
     {
@@ -2198,87 +2874,139 @@
      "l": "Highlight color",
      "k": "color",
      "i": "#fbbf24",
+     "when": "Effect = duotone",
      "d": "Choose the color mapped to the brightest pixels."
     },
     {
-     "key": "strength",
-     "l": "Strength",
-     "k": "number",
-     "from": "guide",
-     "d": "Change how strongly the effect changes the photo.",
-     "when": "the chosen effect uses it"
-    },
-    {
-     "key": "color-levels",
+     "key": "levels",
      "l": "Color levels",
      "k": "number",
-     "from": "guide",
-     "d": "Choose the number of brightness levels per color channel.",
-     "when": "the chosen effect uses it"
+     "i": 4,
+     "min": 2,
+     "max": 32,
+     "when": "Effect = posterize"
     },
     {
      "key": "cutoff",
      "l": "Cutoff",
      "k": "number",
-     "from": "guide",
-     "d": "Change the brightness where the effect switches behavior.",
-     "when": "the chosen effect uses it"
+     "i": 128,
+     "min": 0,
+     "max": 255,
+     "when": "Effect = threshold, solarize",
+     "d": "Change the brightness where the effect switches behavior."
     },
     {
-     "key": "block-size",
+     "key": "block",
      "l": "Block size",
      "k": "number",
-     "from": "guide",
-     "d": "Change the pixel block or dot spacing.",
-     "when": "the chosen effect uses it"
+     "i": 12,
+     "min": 2,
+     "max": 96,
+     "u": "px",
+     "when": "Effect = halftone, pixelate"
     },
     {
-     "key": "ink-color",
+     "key": "ink",
      "l": "Ink color",
      "k": "color",
-     "from": "guide",
-     "d": "Choose the visible ink color.",
-     "when": "the chosen effect uses it"
+     "i": "#172033",
+     "when": "Effect = halftone"
     },
     {
-     "key": "tint-color",
+     "key": "line",
+     "l": "Line strength",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Effect = sketch"
+    },
+    {
+     "key": "color",
      "l": "Tint color",
      "k": "color",
-     "from": "guide",
-     "d": "Choose the effect or overlay color.",
-     "when": "the chosen effect uses it"
+     "i": "#c05bfb",
+     "when": "Effect = colorize"
+    },
+    {
+     "key": "size",
+     "l": "Clear center",
+     "k": "number",
+     "i": 60,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "when": "Effect = vignette"
+    },
+    {
+     "key": "amount",
+     "l": "Grain",
+     "k": "number",
+     "i": 25,
+     "min": 1,
+     "max": 100,
+     "when": "Effect = grain"
     },
     {
      "key": "seed",
      "l": "Seed",
      "k": "number",
-     "from": "guide",
-     "d": "Use the same seed to reproduce the grain pattern.",
-     "when": "the chosen effect uses it"
+     "i": 19,
+     "min": 0,
+     "max": 99999,
+     "when": "Effect = grain",
+     "d": "Use the same seed to reproduce the grain pattern."
     },
     {
-     "key": "blur-radius",
+     "key": "blur",
      "l": "Blur radius",
      "k": "number",
-     "from": "guide",
-     "d": "Set the blur radius in pixels.",
-     "when": "the chosen effect uses it"
+     "i": 6,
+     "min": 1,
+     "max": 50,
+     "u": "px",
+     "when": "Effect = blur"
     },
     {
      "key": "gamma",
      "l": "Gamma",
      "k": "number",
-     "from": "guide",
-     "d": "Choose a gamma above 1 to brighten midtones or below 1 to darken them.",
-     "when": "the chosen effect uses it"
+     "i": 1.4,
+     "min": 0.1,
+     "max": 4,
+     "when": "Effect = gamma",
+     "d": "Choose a gamma above 1 to brighten midtones or below 1 to darken them."
     },
     {
-     "key": "hue-rotation",
+     "key": "hue",
      "l": "Hue rotation",
      "k": "number",
-     "from": "guide",
-     "d": "Rotate the hue in degrees while retaining brightness and contrast.",
-     "when": "the chosen effect uses it"
+     "i": 70,
+     "min": -180,
+     "max": 180,
+     "u": "°",
+     "when": "Effect = hue"
+    },
+    {
+     "key": "level",
+     "l": "Amount",
+     "k": "number",
+     "i": 40,
+     "min": -100,
+     "max": 100,
+     "when": "Effect = contrast, saturation, warmth"
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Change how strongly the effect changes the photo."
     }
    ]
   },
@@ -2293,6 +3021,7 @@
      "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2308,6 +3037,7 @@
      "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2323,6 +3053,7 @@
      "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2344,6 +3075,15 @@
      "k": "color",
      "i": "#fbbf24",
      "d": "Choose the color mapped to the brightest pixels."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2359,6 +3099,15 @@
      "min": 2,
      "max": 32,
      "d": "Choose the number of brightness levels per color channel."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2374,6 +3123,15 @@
      "min": 0,
      "max": 255,
      "d": "Change the brightness where the effect switches behavior."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2385,9 +3143,10 @@
      "key": "strength",
      "l": "Strength",
      "k": "number",
-     "i": 65,
+     "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2400,9 +3159,10 @@
      "key": "strength",
      "l": "Strength",
      "k": "number",
-     "i": 65,
+     "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2412,12 +3172,22 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "line",
+     "l": "Line strength",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 100,
+     "u": "%"
+    },
+    {
      "key": "strength",
      "l": "Strength",
      "k": "number",
-     "i": 65,
+     "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2428,11 +3198,12 @@
    "f": [
     {
      "key": "block",
-     "l": "Block size",
+     "l": "Dot size",
      "k": "number",
      "i": 12,
      "min": 2,
      "max": 96,
+     "u": "px",
      "d": "Change the pixel block or dot spacing."
     },
     {
@@ -2441,6 +3212,15 @@
      "k": "color",
      "i": "#172033",
      "d": "Choose the visible ink color."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2455,7 +3235,17 @@
      "i": 12,
      "min": 2,
      "max": 96,
+     "u": "px",
      "d": "Change the pixel block or dot spacing."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2477,6 +3267,7 @@
      "i": 65,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2486,12 +3277,22 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "size",
+     "l": "Clear center",
+     "k": "number",
+     "i": 60,
+     "min": 0,
+     "max": 100,
+     "u": "%"
+    },
+    {
      "key": "strength",
      "l": "Strength",
      "k": "number",
      "i": 65,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2501,13 +3302,12 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "strength",
-     "l": "Strength",
+     "key": "amount",
+     "l": "Grain",
      "k": "number",
-     "i": 65,
-     "min": 0,
-     "max": 100,
-     "d": "Change how strongly the effect changes the photo."
+     "i": 25,
+     "min": 1,
+     "max": 100
     },
     {
      "key": "seed",
@@ -2517,6 +3317,16 @@
      "min": 0,
      "max": 99999,
      "d": "Use the same seed to reproduce the grain pattern."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Change how strongly the effect changes the photo."
     }
    ]
   },
@@ -2529,9 +3339,19 @@
      "l": "Blur radius",
      "k": "number",
      "i": 6,
-     "min": 0,
+     "min": 1,
      "max": 50,
+     "u": "px",
      "d": "Set the blur radius in pixels."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2546,6 +3366,7 @@
      "i": 65,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Change how strongly the effect changes the photo."
     }
    ]
@@ -2562,6 +3383,15 @@
      "min": 0.1,
      "max": 4,
      "d": "Choose a gamma above 1 to brighten midtones or below 1 to darken them."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2576,7 +3406,17 @@
      "i": 70,
      "min": -180,
      "max": 180,
+     "u": "°",
      "d": "Rotate the hue in degrees while retaining brightness and contrast."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2592,6 +3432,15 @@
      "min": 0,
      "max": 255,
      "d": "Change the brightness where the effect switches behavior."
+    },
+    {
+     "key": "strength",
+     "l": "Strength",
+     "k": "number",
+     "i": 100,
+     "min": 0,
+     "max": 100,
+     "u": "%"
     }
    ]
   },
@@ -2619,6 +3468,7 @@
      "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Set a value from 0 to 100."
     },
     {
@@ -2633,16 +3483,7 @@
   "image-viewer": {
    "n": "Image Viewer",
    "src": "imageFields (the page’s own setting list)",
-   "f": [
-    {
-     "key": "zoom",
-     "l": "Zoom",
-     "k": "number",
-     "from": "guide",
-     "view": 1,
-     "d": "Enlarge the preview and drag to pan. Fit restores the original view."
-    }
-   ]
+   "f": []
   },
   "batch-rotate-flip-crop": {
    "n": "Rotate, Flip & Crop (Batch)",
@@ -2658,11 +3499,20 @@
       "1:1",
       "4:5",
       "3:2",
+      "2:3",
       "4:3",
+      "3:4",
       "16:9",
-      "9:16"
+      "9:16",
+      "21:9"
      ],
      "d": "Crop to these proportions. Original keeps the source proportions. A drawn area takes priority."
+    },
+    {
+     "key": "circle",
+     "l": "Crop to a circle",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "anchorX",
@@ -2671,6 +3521,8 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original or Crop to a circle is On",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
@@ -2680,6 +3532,8 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original or Crop to a circle is On",
      "d": "Set the vertical focus or text position as a percentage of the image."
     },
     {
@@ -2689,46 +3543,41 @@
      "i": 0,
      "min": -180,
      "max": 180,
+     "u": "°",
      "d": "Rotate in degrees. Negative values turn counterclockwise."
     },
     {
      "key": "flipX",
      "l": "Mirror horizontally",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the vertical axis to swap left and right."
     },
     {
      "key": "flipY",
      "l": "Mirror vertically",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the horizontal axis to swap top and bottom."
     },
     {
      "key": "padding",
      "l": "Padding",
      "k": "number",
-     "i": 40,
+     "i": 0,
      "min": 0,
-     "max": 300,
+     "max": 40,
+     "u": "%",
      "d": "Set the distance from the frame to the edge of the output."
     },
     {
      "key": "radius",
      "l": "Corner radius",
      "k": "number",
-     "i": 28,
+     "i": 0,
      "min": 0,
-     "max": 512,
+     "max": 50,
+     "u": "%",
      "d": "Round the frame or image corners by this many pixels."
     },
     {
@@ -2737,30 +3586,40 @@
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": 60,
+     "max": 10,
+     "u": "%",
      "d": "Set the border width, or zero to remove it."
     },
     {
      "key": "borderColor",
      "l": "Border color",
      "k": "color",
-     "i": "#ffffff",
+     "i": "#172033",
+     "when": "Border width > 0",
      "d": "Choose the color behind the screenshot and along its border."
     },
     {
      "key": "shadow",
      "l": "Shadow",
      "k": "number",
-     "i": 20,
+     "i": 0,
      "min": 0,
-     "max": 72,
+     "max": 12,
+     "u": "%",
      "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": true
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
      "i": "#eef2ff",
+     "when": "Transparent background is Off",
      "d": "Choose the canvas color behind the image or animation frames."
     }
    ]
@@ -2773,22 +3632,14 @@
      "key": "flipX",
      "l": "Mirror horizontally",
      "k": "switch",
-     "i": "On",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": true,
      "d": "Mirror along the vertical axis to swap left and right."
     },
     {
      "key": "flipY",
      "l": "Mirror vertically",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the horizontal axis to swap top and bottom."
     }
    ]
@@ -2804,29 +3655,28 @@
      "i": 90,
      "min": -180,
      "max": 180,
+     "u": "°",
      "d": "Rotate in degrees. Negative values turn counterclockwise."
     },
     {
      "key": "flipX",
      "l": "Mirror horizontally",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the vertical axis to swap left and right."
     },
     {
      "key": "flipY",
      "l": "Mirror vertically",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": false,
      "d": "Mirror along the horizontal axis to swap top and bottom."
+    },
+    {
+     "key": "trim",
+     "l": "Crop away empty corners",
+     "k": "switch",
+     "i": false
     }
    ]
   },
@@ -2838,15 +3688,18 @@
      "key": "ratio",
      "l": "Aspect ratio",
      "k": "choice",
-     "i": "Original",
+     "i": "1:1",
      "c": [
       "Original",
       "1:1",
       "4:5",
       "3:2",
+      "2:3",
       "4:3",
+      "3:4",
       "16:9",
-      "9:16"
+      "9:16",
+      "21:9"
      ],
      "d": "Crop to these proportions. Original keeps the source proportions. A drawn area takes priority."
     },
@@ -2857,6 +3710,8 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
@@ -2866,6 +3721,8 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
+     "when": "Aspect ratio is not original",
      "d": "Set the vertical focus or text position as a percentage of the image."
     }
    ]
@@ -2878,50 +3735,62 @@
      "key": "padding",
      "l": "Padding",
      "k": "number",
-     "i": 40,
+     "i": 8,
      "min": 0,
-     "max": 300,
+     "max": 40,
+     "u": "%",
      "d": "Set the distance from the frame to the edge of the output."
     },
     {
      "key": "radius",
      "l": "Corner radius",
      "k": "number",
-     "i": 28,
+     "i": 3,
      "min": 0,
-     "max": 512,
+     "max": 50,
+     "u": "%",
      "d": "Round the frame or image corners by this many pixels."
     },
     {
      "key": "border",
      "l": "Border width",
      "k": "number",
-     "i": 0,
+     "i": 1.5,
      "min": 0,
-     "max": 60,
+     "max": 10,
+     "u": "%",
      "d": "Set the border width, or zero to remove it."
     },
     {
      "key": "borderColor",
      "l": "Border color",
      "k": "color",
-     "i": "#ffffff",
+     "i": "#172033",
+     "when": "Border width > 0",
      "d": "Choose the color behind the screenshot and along its border."
     },
     {
      "key": "shadow",
      "l": "Shadow",
      "k": "number",
-     "i": 20,
+     "i": 4,
      "min": 0,
-     "max": 72,
+     "max": 12,
+     "u": "%",
      "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
      "i": "#eef2ff",
+     "when": "Transparent background is Off",
      "d": "Choose the canvas color behind the image or animation frames."
     }
    ]
@@ -2931,13 +3800,61 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 40,
+     "u": "%"
+    },
+    {
      "key": "radius",
      "l": "Corner radius",
      "k": "number",
-     "i": 28,
+     "i": 8,
      "min": 0,
-     "max": 512,
+     "max": 50,
+     "u": "%",
      "d": "Round the frame or image corners by this many pixels."
+    },
+    {
+     "key": "border",
+     "l": "Border width",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 10,
+     "u": "%"
+    },
+    {
+     "key": "borderColor",
+     "l": "Border color",
+     "k": "color",
+     "i": "#172033",
+     "when": "Border width > 0"
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 12,
+     "u": "%"
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#eef2ff",
+     "when": "Transparent background is Off"
     }
    ]
   },
@@ -2952,6 +3869,7 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
@@ -2961,7 +3879,55 @@
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Set the vertical focus or text position as a percentage of the image."
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 40,
+     "u": "%"
+    },
+    {
+     "key": "border",
+     "l": "Border width",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 10,
+     "u": "%"
+    },
+    {
+     "key": "borderColor",
+     "l": "Border color",
+     "k": "color",
+     "i": "#172033",
+     "when": "Border width > 0"
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 12,
+     "u": "%"
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#eef2ff",
+     "when": "Transparent background is Off"
     }
    ]
   },
@@ -2970,20 +3936,57 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "match",
+     "l": "Match widths",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "align",
+     "l": "Align",
+     "k": "choice",
+     "i": "Center",
+     "c": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "Match widths is Off"
+    },
+    {
      "key": "gap",
      "l": "Gap",
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": 100,
+     "max": 200,
+     "u": "px",
      "d": "Set the space between the images."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
-     "i": "#eef2ff",
+     "i": "#ffffff",
+     "when": "Transparent background is Off",
      "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
     }
    ]
   },
@@ -2992,20 +3995,57 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "match",
+     "l": "Match heights",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "align",
+     "l": "Align",
+     "k": "choice",
+     "i": "Center",
+     "c": [
+      "Top",
+      "Center",
+      "Bottom"
+     ],
+     "when": "Match heights is Off"
+    },
+    {
      "key": "gap",
      "l": "Gap",
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": 100,
+     "max": 200,
+     "u": "px",
      "d": "Set the space between the images."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
-     "i": "#eef2ff",
+     "i": "#ffffff",
+     "when": "Transparent background is Off",
      "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
     }
    ]
   },
@@ -3014,54 +4054,14 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "radius",
-     "l": "Corner radius",
-     "k": "number",
-     "i": 28,
-     "min": 0,
-     "max": 512,
-     "d": "Round the frame or image corners by this many pixels."
-    },
-    {
-     "key": "border",
-     "l": "Border width",
-     "k": "number",
-     "i": 0,
-     "min": 0,
-     "max": 60,
-     "d": "Set the border width, or zero to remove it."
-    },
-    {
-     "key": "borderColor",
-     "l": "Border color",
-     "k": "color",
-     "i": "#ffffff",
-     "d": "Choose the color behind the screenshot and along its border."
-    },
-    {
-     "key": "shadow",
-     "l": "Shadow",
-     "k": "number",
-     "i": 20,
-     "min": 0,
-     "max": 72,
-     "d": "Set the blur and depth of the frame shadow."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
+     "key": "theme",
+     "l": "Frame color",
+     "k": "choice",
+     "i": "Light",
+     "c": [
+      "Light",
+      "Dark"
+     ]
     },
     {
      "key": "title",
@@ -3076,6 +4076,114 @@
      "k": "text",
      "i": "example.com",
      "d": "Set the address displayed in the browser mockup."
+    },
+    {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "radius",
+     "l": "Corner radius",
+     "k": "number",
+     "i": 3,
+     "min": 0,
+     "max": 20,
+     "u": "%",
+     "d": "Round the frame or image corners by this many pixels."
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
     }
    ]
   },
@@ -3084,54 +4192,14 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "radius",
-     "l": "Corner radius",
-     "k": "number",
-     "i": 28,
-     "min": 0,
-     "max": 512,
-     "d": "Round the frame or image corners by this many pixels."
-    },
-    {
-     "key": "border",
-     "l": "Border width",
-     "k": "number",
-     "i": 0,
-     "min": 0,
-     "max": 60,
-     "d": "Set the border width, or zero to remove it."
-    },
-    {
-     "key": "borderColor",
-     "l": "Border color",
-     "k": "color",
-     "i": "#ffffff",
-     "d": "Choose the color behind the screenshot and along its border."
-    },
-    {
-     "key": "shadow",
-     "l": "Shadow",
-     "k": "number",
-     "i": 20,
-     "min": 0,
-     "max": 72,
-     "d": "Set the blur and depth of the frame shadow."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
+     "key": "theme",
+     "l": "Frame color",
+     "k": "choice",
+     "i": "Light",
+     "c": [
+      "Light",
+      "Dark"
+     ]
     },
     {
      "key": "title",
@@ -3139,6 +4207,114 @@
      "k": "text",
      "i": "Preview",
      "d": "Set the text in the window title bar."
+    },
+    {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "radius",
+     "l": "Corner radius",
+     "k": "number",
+     "i": 3,
+     "min": 0,
+     "max": 20,
+     "u": "%",
+     "d": "Round the frame or image corners by this many pixels."
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
     }
    ]
   },
@@ -3147,54 +4323,14 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "radius",
-     "l": "Corner radius",
-     "k": "number",
-     "i": 28,
-     "min": 0,
-     "max": 512,
-     "d": "Round the frame or image corners by this many pixels."
-    },
-    {
-     "key": "border",
-     "l": "Border width",
-     "k": "number",
-     "i": 0,
-     "min": 0,
-     "max": 60,
-     "d": "Set the border width, or zero to remove it."
-    },
-    {
-     "key": "borderColor",
-     "l": "Border color",
-     "k": "color",
-     "i": "#ffffff",
-     "d": "Choose the color behind the screenshot and along its border."
-    },
-    {
-     "key": "shadow",
-     "l": "Shadow",
-     "k": "number",
-     "i": 20,
-     "min": 0,
-     "max": 72,
-     "d": "Set the blur and depth of the frame shadow."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
+     "key": "theme",
+     "l": "Frame color",
+     "k": "choice",
+     "i": "Light",
+     "c": [
+      "Light",
+      "Dark"
+     ]
     },
     {
      "key": "title",
@@ -3202,6 +4338,114 @@
      "k": "text",
      "i": "Preview",
      "d": "Set the text in the window title bar."
+    },
+    {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "radius",
+     "l": "Corner radius",
+     "k": "number",
+     "i": 3,
+     "min": 0,
+     "max": 20,
+     "u": "%",
+     "d": "Round the frame or image corners by this many pixels."
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%",
+     "d": "Set the blur and depth of the frame shadow."
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
     }
    ]
   },
@@ -3210,31 +4454,111 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
-    },
-    {
-     "key": "device",
-     "l": "Device color",
+     "key": "theme",
+     "l": "Frame color",
      "k": "choice",
      "i": "Dark",
      "c": [
-      "Dark",
-      "Light"
-     ],
-     "d": "Choose the light or dark device shell."
+      "Light",
+      "Dark"
+     ]
+    },
+    {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%"
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
     }
    ]
   },
@@ -3243,38 +4567,184 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
-     "key": "padding",
-     "l": "Padding",
-     "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 300,
-     "d": "Set the distance from the frame to the edge of the output."
-    },
-    {
-     "key": "background",
-     "l": "Background",
-     "k": "color",
-     "i": "#eef2ff",
-     "d": "Choose the canvas color behind the image or animation frames."
-    },
-    {
-     "key": "device",
-     "l": "Device color",
+     "key": "theme",
+     "l": "Frame color",
      "k": "choice",
      "i": "Dark",
      "c": [
-      "Dark",
-      "Light"
-     ],
-     "d": "Choose the light or dark device shell."
+      "Light",
+      "Dark"
+     ]
+    },
+    {
+     "key": "backgroundMode",
+     "l": "Background",
+     "k": "choice",
+     "i": "Gradient",
+     "c": [
+      "Gradient",
+      "Solid",
+      "Blurred",
+      "None"
+     ]
+    },
+    {
+     "key": "background",
+     "l": "Background color",
+     "k": "color",
+     "i": "#7c3aed",
+     "when": "Background = Gradient, Solid",
+     "d": "Choose the canvas color behind the image or animation frames."
+    },
+    {
+     "key": "background2",
+     "l": "Second color",
+     "k": "color",
+     "i": "#06b6d4",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "backgroundAngle",
+     "l": "Gradient angle",
+     "k": "number",
+     "i": 135,
+     "min": 0,
+     "max": 360,
+     "u": "°",
+     "when": "Background = Gradient"
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 9,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the distance from the frame to the edge of the output."
+    },
+    {
+     "key": "shadow",
+     "l": "Shadow",
+     "k": "number",
+     "i": 55,
+     "min": 0,
+     "max": 100,
+     "u": "%"
+    },
+    {
+     "key": "aspect",
+     "l": "Canvas shape",
+     "k": "choice",
+     "i": "Auto",
+     "c": [
+      "Auto",
+      "16:9",
+      "4:3",
+      "1:1",
+      "4:5",
+      "9:16"
+     ]
+    },
+    {
+     "key": "angle",
+     "l": "Rotation",
+     "k": "number",
+     "i": 0,
+     "min": -20,
+     "max": 20,
+     "u": "°"
+    },
+    {
+     "key": "tiltY",
+     "l": "Tilt up or down",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
+    },
+    {
+     "key": "tiltX",
+     "l": "Tilt left or right",
+     "k": "number",
+     "i": 0,
+     "min": -35,
+     "max": 35,
+     "u": "°"
     }
    ]
   },
   "jpg-to-png": {
    "n": "JPG to PNG",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
   },
   "png-to-jpg": {
    "n": "PNG to JPG",
@@ -3284,10 +4754,82 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
@@ -3299,10 +4841,76 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
@@ -3314,10 +4922,76 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
@@ -3329,17 +5003,155 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
   "webp-to-png": {
    "n": "WebP to PNG",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
   },
   "avif-to-jpg": {
    "n": "AVIF to JPG",
@@ -3349,27 +5161,297 @@
      "key": "quality",
      "l": "Quality",
      "k": "number",
-     "i": 82,
+     "i": 85,
      "min": 1,
      "max": 100,
+     "u": "%",
      "d": "Set the encoding quality for JPEG, WebP or AVIF. PNG stays lossless."
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
     }
    ]
   },
   "avif-to-png": {
    "n": "AVIF to PNG",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
   },
   "bmp-to-png": {
    "n": "BMP to PNG",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
   },
   "gif-to-png": {
    "n": "GIF to PNG",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
   },
   "gif-maker": {
    "n": "GIF Maker",
@@ -3381,34 +5463,54 @@
      "k": "number",
      "i": 480,
      "min": 32,
-     "max": 1024,
+     "max": 1200,
+     "u": "px",
      "d": "Set the output width in pixels."
+    },
+    {
+     "key": "fit",
+     "l": "Fit",
+     "k": "choice",
+     "i": "Fit inside",
+     "c": [
+      "Fit inside",
+      "Crop to fill"
+     ]
     },
     {
      "key": "delay",
      "l": "Frame delay",
      "k": "number",
-     "i": 150,
+     "i": 500,
      "min": 20,
      "max": 5000,
+     "u": "ms",
      "d": "Set the delay before the next frame or the camera capture."
     },
     {
      "key": "loop",
      "l": "Loop animation",
      "k": "switch",
-     "i": "On",
-     "c": [
-      "Off",
-      "On"
-     ],
+     "i": true,
      "d": "Repeat the animation in compatible viewers."
+    },
+    {
+     "key": "colors",
+     "l": "Colors",
+     "k": "choice",
+     "i": "256",
+     "c": [
+      "64",
+      "128",
+      "256"
+     ]
     },
     {
      "key": "background",
      "l": "Background",
      "k": "color",
      "i": "#eef2ff",
+     "when": "Fit = Fit inside",
      "d": "Choose the canvas color behind the image or animation frames."
     }
    ]
@@ -3418,57 +5520,43 @@
    "src": "read from src/features/image/image-page.tsx (Favicons)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
-     "key": "view",
-     "l": "Show",
+     "key": "shape",
+     "l": "Shape",
      "k": "choice",
-     "i": "Icons",
+     "i": "Square",
      "c": [
-      "Icons",
-      "HTML"
-     ],
-     "when": "after the set is drawn",
-     "g": "Result panel header",
-     "d": "Favicon: the Icons, or the HTML and manifest to use them."
+      "Square",
+      "Rounded",
+      "Circle"
+     ]
     },
     {
-     "key": "w-and-h",
-     "l": "W and H",
-     "k": "text",
-     "from": "guide",
-     "d": "Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions."
-    },
-    {
-     "key": "keep-ratio",
-     "l": "Keep ratio",
-     "k": "switch",
-     "from": "guide",
-     "d": "Resize: keep the image’s proportions. Unlinked, it is stretched to exactly W × H."
-    },
-    {
-     "key": "format",
-     "l": "Format",
-     "k": "text",
-     "from": "guide",
-     "d": "PNG (lossless, keeps transparency), JPEG (white background), WebP or AVIF."
-    },
-    {
-     "key": "quality",
-     "l": "Quality",
+     "key": "padding",
+     "l": "Padding",
      "k": "number",
-     "from": "guide",
-     "d": "Compress, for JPEG, WebP and AVIF: lower is smaller, with more visible loss. PNG has no quality to set."
+     "i": 0,
+     "min": 0,
+     "max": 30,
+     "u": "%"
     },
     {
-     "key": "to",
-     "l": "To",
+     "key": "fill",
+     "l": "Fill background",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Fill background is On"
+    },
+    {
+     "key": "siteName",
+     "l": "Site name",
      "k": "text",
-     "from": "guide",
-     "d": "Convert: the format to save in."
+     "i": "My site"
     }
    ],
    "in": [
@@ -3532,12 +5620,122 @@
   "image-to-ico": {
    "n": "Image to ICO",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "shape",
+     "l": "Shape",
+     "k": "choice",
+     "i": "Square",
+     "c": [
+      "Square",
+      "Rounded",
+      "Circle"
+     ]
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 30,
+     "u": "%"
+    },
+    {
+     "key": "fill",
+     "l": "Fill background",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Fill background is On"
+    },
+    {
+     "key": "size16",
+     "l": "16 px",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "size24",
+     "l": "24 px",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "size32",
+     "l": "32 px",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "size48",
+     "l": "48 px",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "size64",
+     "l": "64 px",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "size128",
+     "l": "128 px",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "size256",
+     "l": "256 px",
+     "k": "switch",
+     "i": false
+    }
+   ]
   },
   "app-icon-generator": {
    "n": "App Icon Generator",
    "src": "imageFields (the page’s own setting list)",
-   "f": [],
+   "f": [
+    {
+     "key": "shape",
+     "l": "Shape",
+     "k": "choice",
+     "i": "Square",
+     "c": [
+      "Square",
+      "Rounded",
+      "Circle"
+     ]
+    },
+    {
+     "key": "padding",
+     "l": "Padding",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 30,
+     "u": "%"
+    },
+    {
+     "key": "fill",
+     "l": "Fill background",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Fill background is On"
+    }
+   ],
    "act": [
     "Download ZIP of generated icon files"
    ],
@@ -3548,7 +5746,27 @@
   "remove-background": {
    "n": "Remove Background",
    "src": "imageFields (the page’s own setting list)",
-   "f": []
+   "f": [
+    {
+     "key": "square",
+     "l": "Make it square",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "replace",
+     "l": "Replace with a color",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "New background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Replace with a color is On"
+    }
+   ]
   },
   "upscale-image": {
    "n": "Upscale Image 2×",
@@ -3566,15 +5784,17 @@
      "i": 14,
      "min": 2,
      "max": 40,
+     "u": "px",
      "d": "Set the blur radius in pixels."
     },
     {
      "key": "focus",
-     "l": "Subject depth",
+     "l": "Keep in focus",
      "k": "number",
      "i": 50,
      "min": 5,
      "max": 95,
+     "u": "%",
      "d": "Set how much of the scene counts as the subject: higher keeps more of the background sharp."
     }
    ]
@@ -3589,40 +5809,72 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "method",
+     "l": "Remove",
+     "k": "choice",
+     "i": "From the edges",
+     "c": [
+      "From the edges",
+      "Everywhere"
+     ]
+    },
+    {
+     "key": "auto",
+     "l": "Find the color",
+     "k": "switch",
+     "i": true
+    },
+    {
      "key": "key",
      "l": "Background color",
      "k": "color",
      "i": "#ffffff",
+     "when": "Find the color is Off",
      "d": "Choose the color to make transparent."
     },
     {
      "key": "tolerance",
      "l": "Tolerance",
      "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 255,
+     "i": 12,
+     "min": 1,
+     "max": 60,
+     "u": "%",
      "d": "Increase the range of pixels removed."
     },
     {
      "key": "softness",
      "l": "Edge softness",
      "k": "number",
-     "i": 35,
+     "i": 6,
      "min": 0,
-     "max": 128,
+     "max": 40,
+     "u": "%",
      "d": "Fade the transition at the edge of removed pixels."
     },
     {
-     "key": "sample",
-     "l": "Use top-left pixel",
+     "key": "fringe",
+     "l": "Remove color fringe",
      "k": "switch",
-     "i": "Off",
-     "c": [
-      "Off",
-      "On"
-     ],
-     "d": "Use the top-left source pixel as the color to remove."
+     "i": true
+    },
+    {
+     "key": "replace",
+     "l": "Replace with a color",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "New background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Replace with a color is On"
+    },
+    {
+     "key": "pick",
+     "l": "Open Pick color and click the color to remove",
+     "k": "canvas"
     }
    ]
   },
@@ -3631,22 +5883,53 @@
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
+     "key": "method",
+     "l": "Remove",
+     "k": "choice",
+     "i": "Everywhere",
+     "c": [
+      "From the edges",
+      "Everywhere"
+     ]
+    },
+    {
      "key": "tolerance",
      "l": "Tolerance",
      "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 255,
+     "i": 12,
+     "min": 1,
+     "max": 60,
+     "u": "%",
      "d": "Increase the range of pixels removed."
     },
     {
      "key": "softness",
      "l": "Edge softness",
      "k": "number",
-     "i": 35,
+     "i": 6,
      "min": 0,
-     "max": 128,
+     "max": 40,
+     "u": "%",
      "d": "Fade the transition at the edge of removed pixels."
+    },
+    {
+     "key": "fringe",
+     "l": "Remove color fringe",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "replace",
+     "l": "Replace with a color",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "New background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Replace with a color is On"
     }
    ]
   },
@@ -3656,19 +5939,49 @@
    "f": [
     {
      "key": "cutoff",
-     "l": "Paper brightness cutoff",
+     "l": "Paper cutoff",
      "k": "number",
-     "i": 210,
-     "min": 10,
-     "max": 255,
+     "i": 82,
+     "min": 5,
+     "max": 100,
+     "u": "%",
      "d": "Change the brightness where the effect switches behavior."
+    },
+    {
+     "key": "softness",
+     "l": "Edge softness",
+     "k": "number",
+     "i": 12,
+     "min": 0,
+     "max": 40,
+     "u": "%"
+    },
+    {
+     "key": "recolor",
+     "l": "Change the ink color",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "ink",
      "l": "Ink color",
      "k": "color",
      "i": "#161616",
+     "when": "Change the ink color is On",
      "d": "Choose the visible ink color."
+    },
+    {
+     "key": "replace",
+     "l": "Replace with a color",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "New background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Replace with a color is On"
     }
    ]
   },
@@ -3691,28 +6004,44 @@
      "key": "tolerance",
      "l": "Tolerance",
      "k": "number",
-     "i": 40,
-     "min": 0,
-     "max": 255,
+     "i": 50,
+     "min": 1,
+     "max": 95,
+     "u": "%",
      "d": "Increase the range of pixels removed."
     },
     {
      "key": "softness",
      "l": "Edge softness",
      "k": "number",
-     "i": 35,
+     "i": 10,
      "min": 0,
-     "max": 128,
+     "max": 40,
+     "u": "%",
      "d": "Fade the transition at the edge of removed pixels."
     },
     {
      "key": "spill",
-     "l": "Spill suppression",
+     "l": "Spill reduction",
      "k": "number",
      "i": 75,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Reduce green or blue tint on the remaining pixels."
+    },
+    {
+     "key": "replace",
+     "l": "Replace with a color",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "background",
+     "l": "New background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Replace with a color is On"
     }
    ]
   },
@@ -3957,8 +6286,14 @@
      "key": "text",
      "l": "Text",
      "k": "text",
-     "i": "",
+     "i": "Your text",
      "d": "Enter the words drawn on the image. Leave empty to omit text."
+    },
+    {
+     "key": "uppercase",
+     "l": "Uppercase",
+     "k": "switch",
+     "i": false
     },
     {
      "key": "font",
@@ -3968,7 +6303,9 @@
      "c": [
       "system-ui",
       "serif",
-      "monospace"
+      "monospace",
+      "impact",
+      "handwritten"
      ],
      "d": "Choose a built-in browser font family."
     },
@@ -3976,50 +6313,55 @@
      "key": "fontSize",
      "l": "Font size",
      "k": "number",
-     "i": 36,
-     "min": 8,
-     "max": 256,
+     "i": 8,
+     "min": 1,
+     "max": 30,
+     "u": "%",
      "d": "Set the text size in pixels."
     },
     {
      "key": "color",
-     "l": "Color",
+     "l": "Text color",
      "k": "color",
      "i": "#ffffff",
      "d": "Choose the effect or overlay color."
+    },
+    {
+     "key": "outlineWidth",
+     "l": "Outline width",
+     "k": "number",
+     "i": 6,
+     "min": 0,
+     "max": 30,
+     "u": "%",
+     "d": "Set the text outline width in pixels. Zero removes it."
     },
     {
      "key": "outline",
      "l": "Outline color",
      "k": "color",
      "i": "#172033",
+     "when": "Outline width > 0",
      "d": "Choose a contrasting outline color for legibility."
     },
     {
-     "key": "outlineWidth",
-     "l": "Outline width",
-     "k": "number",
-     "i": 2,
-     "min": 0,
-     "max": 20,
-     "d": "Set the text outline width in pixels. Zero removes it."
-    },
-    {
      "key": "anchorX",
-     "l": "Horizontal focus",
+     "l": "Horizontal position",
      "k": "number",
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Set the horizontal focus or text position as a percentage of the image."
     },
     {
      "key": "anchorY",
-     "l": "Vertical focus",
+     "l": "Vertical position",
      "k": "number",
      "i": 50,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Set the vertical focus or text position as a percentage of the image."
     },
     {
@@ -4029,6 +6371,7 @@
      "i": 100,
      "min": 0,
      "max": 100,
+     "u": "%",
      "d": "Control the text opacity from transparent to fully opaque."
     }
    ]
@@ -4037,11 +6380,6 @@
    "n": "Image to ASCII Art",
    "src": "read from src/features/text-files/file-text-page.tsx (FileTextPage task image-to-ascii)",
    "f": [
-    {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
     {
      "key": "mode",
      "l": "Art style",
@@ -4052,34 +6390,35 @@
       "Unicode blocks",
       "Colored HTML"
      ],
-     "when": "image chosen",
-     "g": "Panel settings",
      "d": "Choose plain ASCII, Unicode blocks, or colored HTML."
     },
     {
      "key": "columns",
      "l": "Columns",
-     "k": "choice",
-     "i": "80 columns",
-     "c": [
-      "32 columns",
-      "48 columns",
-      "64 columns",
-      "80 columns",
-      "120 columns",
-      "160 columns"
-     ],
-     "when": "image chosen",
-     "g": "Panel settings",
+     "k": "number",
+     "i": 80,
+     "min": 20,
+     "max": 300,
      "d": "Set the number of characters across the image."
+    },
+    {
+     "key": "characters",
+     "l": "Characters",
+     "k": "choice",
+     "i": "Standard",
+     "c": [
+      "Standard",
+      "Detailed",
+      "Binary",
+      "Dots"
+     ],
+     "when": "Art style = Plain ASCII, Colored HTML"
     },
     {
      "key": "invert",
      "l": "Invert",
      "k": "switch",
      "i": false,
-     "when": "image chosen",
-     "g": "Panel settings",
      "d": "Reverse the mapping from light and dark pixels to characters."
     }
    ],
@@ -4101,12 +6440,22 @@
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
     {
+     "key": "layout",
+     "l": "Layout",
+     "k": "choice",
+     "i": "Uniform grid",
+     "c": [
+      "Uniform grid",
+      "Packed rows"
+     ]
+    },
+    {
      "key": "columns",
-     "l": "Columns",
+     "l": "Columns (0 picks for you)",
      "k": "number",
-     "i": 4,
-     "min": 1,
-     "max": 32,
+     "i": 0,
+     "min": 0,
+     "max": 100,
      "d": "Set a value from 1 to 32."
     },
     {
@@ -4116,7 +6465,14 @@
      "i": 2,
      "min": 0,
      "max": 64,
+     "u": "px",
      "d": "Set a value from 0 to 64."
+    },
+    {
+     "key": "prefix",
+     "l": "CSS class prefix",
+     "k": "text",
+     "i": "sprite"
     }
    ]
   },
@@ -4179,38 +6535,15 @@
    "src": "read from src/features/json/components/workspace.tsx (JSON Workspace, stacked) + quick-input.tsx (FileDrop) + task-options.tsx + result/media-view.tsx",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
-     "key": "clear",
-     "l": "Clear",
-     "k": "button",
-     "when": "file chosen"
-    },
-    {
      "key": "b64Output",
      "l": "Output",
      "k": "choice",
      "i": "Base64",
      "c": [
       "Base64",
-      "Data URL"
-     ],
-     "g": "Result header (output pane)"
-    },
-    {
-     "key": "base64-data-url",
-     "l": "Base64 or data URL",
-     "k": "choice",
-     "from": "guide",
-     "c": [
-      "Base64",
-      "Data URL"
-     ],
-     "i": "Base64",
-     "d": "The Base64 text alone, or a data:…;base64,… URL ready for HTML and CSS."
+      "Data URL",
+      "Base64URL"
+     ]
     }
    ],
    "in": [
@@ -4231,55 +6564,17 @@
    "src": "read from src/features/files/files-page.tsx + file-input.tsx + file-settings.tsx (task image-batch)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
-     "key": "type",
+     "key": "format",
      "l": "Output format",
      "k": "choice",
-     "i": "PNG",
+     "i": "Same as original",
      "c": [
+      "Same as original",
       "PNG",
       "JPEG",
       "WebP",
       "AVIF"
-     ],
-     "when": "files added",
-     "g": "Panel settings",
-     "d": "Export PNG, JPEG, WebP or AVIF."
-    },
-    {
-     "key": "width",
-     "l": "Width",
-     "k": "number",
-     "min": 0,
-     "max": 8192,
-     "u": "px",
-     "when": "files added (blank = placeholder \"Auto\")",
-     "g": "Panel settings",
-     "d": "Set the width or leave blank for automatic sizing."
-    },
-    {
-     "key": "height",
-     "l": "Height",
-     "k": "number",
-     "min": 0,
-     "max": 8192,
-     "u": "px",
-     "when": "files added (blank = placeholder \"Auto\")",
-     "g": "Panel settings",
-     "d": "Set the height or leave blank for automatic sizing."
-    },
-    {
-     "key": "keep",
-     "l": "Keep aspect ratio",
-     "k": "switch",
-     "i": true,
-     "when": "files added",
-     "g": "Panel settings",
-     "d": "Fit the image into the requested bounds."
+     ]
     },
     {
      "key": "quality",
@@ -4289,17 +6584,82 @@
      "min": 1,
      "max": 100,
      "u": "%",
-     "when": "Output format is not PNG",
-     "g": "Panel settings",
+     "when": "Output format = JPEG, WebP, AVIF or Same as original",
      "d": "Set compression quality for lossy formats."
     },
     {
-     "key": "filter-results",
-     "l": "Filter results",
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "Longest side",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size",
+     "d": "Set the width or leave blank for automatic sizing."
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size",
+     "d": "Set the height or leave blank for automatic sizing."
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "background",
+     "l": "Background for transparent areas",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Output format = JPEG or Same as original"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
      "k": "text",
-     "from": "guide",
-     "view": 1,
-     "d": "Match processed filenames, dimensions or sizes."
+     "i": ""
     }
    ],
    "in": [
@@ -4361,73 +6721,45 @@
    "src": "read from src/features/pdf/pdf-page.tsx (PdfPage)",
    "f": [
     {
-     "key": "import",
-     "l": "Import — \"Import PDFs or images\" dialog, multiple",
-     "k": "button"
-    },
-    {
      "key": "dpi",
      "l": "Image resolution",
      "k": "choice",
      "i": "150 DPI",
      "c": [
       "72 DPI",
+      "100 DPI",
       "150 DPI",
+      "200 DPI",
       "300 DPI"
      ],
-     "when": "at least one page selected",
-     "g": "Panel settings",
      "d": "72, 150 or 300 DPI for PNG and JPG. Large pages are scaled to fit the rendering limit."
     },
     {
+     "key": "format",
+     "l": "Output format",
+     "k": "choice",
+     "i": "PNG",
+     "c": [
+      "PNG",
+      "JPEG",
+      "WebP"
+     ]
+    },
+    {
+     "key": "quality",
+     "l": "Quality",
+     "k": "number",
+     "i": 90,
+     "min": 1,
+     "max": 100,
+     "u": "%",
+     "when": "Output format = JPEG or WebP"
+    },
+    {
      "key": "pages",
-     "l": "Page list",
-     "k": "list",
-     "i": "all pages of the added files"
-    },
-    {
-     "key": "selected",
-     "l": "Include page N",
-     "k": "switch",
-     "i": true,
-     "g": "Page row"
-    },
-    {
-     "key": "focus",
-     "l": "Row name button",
-     "k": "button",
-     "g": "Page row"
-    },
-    {
-     "key": "up",
-     "l": "Move page N up",
-     "k": "button",
-     "g": "Page row"
-    },
-    {
-     "key": "down",
-     "l": "Move page N down",
-     "k": "button",
-     "g": "Page row"
-    },
-    {
-     "key": "rotate",
-     "l": "Rotate page N",
-     "k": "button",
-     "g": "Page row"
-    },
-    {
-     "key": "remove",
-     "l": "Remove page N",
-     "k": "button",
-     "g": "Page row"
-    },
-    {
-     "key": "include-page",
-     "l": "Include page",
-     "k": "switch",
-     "from": "guide",
-     "d": "A checked page is included in the export."
+     "l": "Pages",
+     "k": "text",
+     "i": ""
     }
    ],
    "in": [
@@ -4448,25 +6780,6 @@
    "n": "PDF to Images",
    "src": "read from src/features/pdf/pdf-page.tsx (PdfPage)",
    "f": [
-    {
-     "key": "import",
-     "l": "Import — \"Import PDFs or images\" dialog, multiple",
-     "k": "button"
-    },
-    {
-     "key": "dpi",
-     "l": "Image resolution",
-     "k": "choice",
-     "i": "150 DPI",
-     "c": [
-      "72 DPI",
-      "150 DPI",
-      "300 DPI"
-     ],
-     "when": "at least one page selected",
-     "g": "Panel settings",
-     "d": "72, 150 or 300 DPI for PNG and JPG. Large pages are scaled to fit the rendering limit."
-    },
     {
      "key": "pages",
      "l": "Page list",
@@ -4535,15 +6848,7 @@
   "extract-pdf-images": {
    "n": "Extract PDF Images",
    "src": "imageFields (the page’s own setting list)",
-   "f": [
-    {
-     "key": "pdf-password",
-     "l": "PDF password",
-     "k": "password",
-     "from": "guide",
-     "d": "Enter the open password if the PDF is encrypted."
-    }
-   ]
+   "f": []
   },
   "svg-to-png": {
    "n": "SVG to PNG",
@@ -4551,27 +6856,29 @@
    "f": [
     {
      "key": "source",
-     "l": "SVG source",
+     "l": "SVG code",
      "k": "multiline",
      "i": "",
      "d": "Paste or type the source in the editor."
     },
     {
      "key": "width",
-     "l": "Output width",
+     "l": "Width",
      "k": "number",
      "i": 1024,
      "min": 1,
      "max": 8192,
+     "u": "px",
      "d": "Set a value from 1 to 8192."
     },
     {
      "key": "height",
-     "l": "Output height",
+     "l": "Height",
      "k": "number",
-     "i": 1024,
-     "min": 1,
+     "i": 0,
+     "min": 0,
      "max": 8192,
+     "u": "px",
      "d": "Set a value from 1 to 8192."
     },
     {
@@ -4584,6 +6891,19 @@
       "stretch"
      ],
      "d": "Choose contain, stretch."
+    },
+    {
+     "key": "transparent",
+     "l": "Transparent background",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "background",
+     "l": "Background",
+     "k": "color",
+     "i": "#ffffff",
+     "when": "Transparent background is Off"
     }
    ]
   },
@@ -4627,6 +6947,7 @@
      "l": "Start color",
      "k": "color",
      "i": "#6366f1",
+     "when": "Background style = mesh, gradient or pattern",
      "d": "Enter a color value or use the browser color picker."
     },
     {
@@ -4634,6 +6955,7 @@
      "l": "End color",
      "k": "color",
      "i": "#22c55e",
+     "when": "Background style = mesh or gradient",
      "d": "Enter a color value or use the browser color picker."
     },
     {
@@ -4641,6 +6963,7 @@
      "l": "Accent color",
      "k": "color",
      "i": "#f472b6",
+     "when": "Background style = mesh or gradient",
      "d": "Enter a color value or use the browser color picker."
     },
     {
@@ -4650,6 +6973,7 @@
      "i": 120,
      "min": 0,
      "max": 360,
+     "when": "Background style = gradient or pattern",
      "d": "Set a value from 0 to 360."
     },
     {
@@ -4665,6 +6989,7 @@
       "checks",
       "diamonds"
      ],
+     "when": "Background style = pattern",
      "d": "Choose dots, grid, stripes, waves, checks, diamonds."
     },
     {
@@ -4674,6 +6999,7 @@
      "i": 41,
      "min": 0,
      "max": 100000,
+     "when": "Background style = noise",
      "d": "Set a value from 0 to 100000."
     },
     {
@@ -4683,6 +7009,7 @@
      "i": 25,
      "min": 0,
      "max": 100,
+     "when": "Background style = noise",
      "d": "Set a value from 0 to 100."
     },
     {
@@ -4692,6 +7019,7 @@
      "i": 65,
      "min": 1,
      "max": 100,
+     "when": "Background style = noise",
      "d": "Set a value from 1 to 100."
     },
     {
@@ -4699,6 +7027,7 @@
      "l": "Background",
      "k": "color",
      "i": "#ffffff",
+     "when": "Background style = mesh, pattern or noise",
      "d": "Enter a color value or use the browser color picker."
     }
    ]
@@ -4812,7 +7141,7 @@
     },
     {
      "key": "foreground",
-     "l": "Text color",
+     "l": "Pattern color",
      "k": "color",
      "i": "#0f172a",
      "d": "Enter a color value or use the browser color picker."
@@ -4840,6 +7169,7 @@
      "i": 2,
      "min": 1,
      "max": 12,
+     "when": "Pattern = dots, grid, stripes or waves",
      "d": "Set a value from 1 to 12."
     },
     {
@@ -4849,6 +7179,7 @@
      "i": 120,
      "min": 0,
      "max": 360,
+     "when": "Pattern = stripes",
      "d": "Set a value from 0 to 360."
     }
    ]
@@ -4932,7 +7263,7 @@
     },
     {
      "key": "foreground",
-     "l": "Text color",
+     "l": "Pattern color",
      "k": "color",
      "i": "#0f172a",
      "d": "Enter a color value or use the browser color picker."
@@ -4960,6 +7291,7 @@
      "i": 2,
      "min": 1,
      "max": 12,
+     "when": "Pattern = dots, grid, stripes or waves",
      "d": "Set a value from 1 to 12."
     },
     {
@@ -4969,6 +7301,7 @@
      "i": 120,
      "min": 0,
      "max": 360,
+     "when": "Pattern = stripes",
      "d": "Set a value from 0 to 360."
     }
    ]
@@ -5009,20 +7342,13 @@
    "src": "read from src/features/image/image-edit.tsx (ImageEditor, via image-page.tsx)",
    "f": [
     {
-     "key": "import",
-     "l": "Import",
-     "k": "button"
-    },
-    {
      "key": "x",
      "l": "Left",
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": "image width",
-     "u": "px",
-     "when": "after an image is open",
-     "g": "Crop (panel settings row)"
+     "max": 16384,
+     "u": "px"
     },
     {
      "key": "y",
@@ -5030,79 +7356,57 @@
      "k": "number",
      "i": 0,
      "min": 0,
-     "max": "image height",
-     "u": "px",
-     "when": "after an image is open",
-     "g": "Crop (panel settings row)"
+     "max": 16384,
+     "u": "px"
     },
     {
      "key": "width",
-     "l": "Crop width",
+     "l": "Width",
      "k": "number",
-     "i": "image width",
-     "min": 1,
-     "max": "image width",
-     "u": "px",
-     "when": "after an image is open",
-     "g": "Crop (panel settings row)"
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px"
     },
     {
      "key": "height",
-     "l": "Crop height",
+     "l": "Height",
      "k": "number",
-     "i": "image height",
-     "min": 1,
-     "max": "image height",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
      "u": "px",
-     "when": "after an image is open",
-     "g": "Crop (panel settings row)",
      "d": "The crop rectangle in original image pixels."
     },
     {
-     "key": "rotate",
-     "l": "Rotate 90°",
-     "k": "button",
-     "when": "after an image is open",
-     "g": "Transform"
+     "key": "turn",
+     "l": "Rotate",
+     "k": "choice",
+     "i": "0°",
+     "c": [
+      "0°",
+      "90°",
+      "180°",
+      "270°"
+     ]
     },
     {
      "key": "flipX",
-     "l": "Flip horizontal",
+     "l": "Mirror horizontally",
      "k": "switch",
-     "i": false,
-     "when": "after an image is open",
-     "g": "Transform"
+     "i": false
     },
     {
      "key": "flipY",
-     "l": "Flip vertical",
+     "l": "Mirror vertically",
      "k": "switch",
      "i": false,
-     "when": "after an image is open",
-     "g": "Transform",
      "d": "Apply the transform after cropping."
     },
     {
-     "key": "reset",
-     "l": "Reset",
-     "k": "button",
-     "when": "after an image is open",
-     "g": "Transform"
-    },
-    {
-     "key": "type",
-     "l": "Format",
-     "k": "choice",
-     "i": "PNG",
-     "c": [
-      "PNG",
-      "JPEG",
-      "WebP",
-      "AVIF"
-     ],
-     "when": "after an image is open",
-     "g": "Transform",
-     "d": "The default format for the Download button."
+     "key": "regions",
+     "l": "Open Choose area and mark the part to keep",
+     "k": "canvas"
     }
    ],
    "in": [
@@ -5154,13 +7458,6 @@
      "d": "Choose what to place on the current page."
     },
     {
-     "key": "placement-controls",
-     "l": "Placement controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Use percentage coordinates and Apply area to place a mark without dragging."
-    },
-    {
      "key": "fill-form-fields",
      "l": "Fill form fields",
      "k": "switch",
@@ -5173,189 +7470,6 @@
      "k": "switch",
      "from": "guide",
      "d": "Mark the portion of the current page to keep."
-    }
-   ],
-   "tl": [
-    {
-     "name": "Text",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar",
-       "d": "Set the color used for the current mark."
-      }
-     ]
-    },
-    {
-     "name": "Image",
-     "f": [
-      {
-       "key": "image",
-       "l": "Choose image",
-       "k": "button",
-       "when": "opens 'Import overlay image' dialog (.png/.jpg/.jpeg/.webp, max 20 MB); then 'Ready to place · <name>' line",
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Signature",
-     "f": [
-      {
-       "key": "text",
-       "l": "Type signature",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "signaturePad",
-       "l": "Draw a signature",
-       "k": "file",
-       "g": "Signature pad (480×136 canvas, drawn with pointer)"
-      },
-      {
-       "key": "clearSignature",
-       "l": "Clear signature",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "useDrawing",
-       "l": "Use drawing",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Highlight",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "when": "choosing Highlight resets color to #facc15",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Underline",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Rectangle",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Comment",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Pen",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Watermark",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Redact",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
     }
    ],
    "in": [
@@ -5418,13 +7532,6 @@
      "d": "Choose what to place on the current page."
     },
     {
-     "key": "placement-controls",
-     "l": "Placement controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Use percentage coordinates and Apply area to place a mark without dragging."
-    },
-    {
      "key": "fill-form-fields",
      "l": "Fill form fields",
      "k": "switch",
@@ -5437,189 +7544,6 @@
      "k": "switch",
      "from": "guide",
      "d": "Mark the portion of the current page to keep."
-    }
-   ],
-   "tl": [
-    {
-     "name": "Text",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar",
-       "d": "Set the color used for the current mark."
-      }
-     ]
-    },
-    {
-     "name": "Image",
-     "f": [
-      {
-       "key": "image",
-       "l": "Choose image",
-       "k": "button",
-       "when": "opens 'Import overlay image' dialog (.png/.jpg/.jpeg/.webp, max 20 MB); then 'Ready to place · <name>' line",
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Signature",
-     "f": [
-      {
-       "key": "text",
-       "l": "Type signature",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "signaturePad",
-       "l": "Draw a signature",
-       "k": "file",
-       "g": "Signature pad (480×136 canvas, drawn with pointer)"
-      },
-      {
-       "key": "clearSignature",
-       "l": "Clear signature",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "useDrawing",
-       "l": "Use drawing",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Highlight",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "when": "choosing Highlight resets color to #facc15",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Underline",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Rectangle",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Comment",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Pen",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Watermark",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Redact",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar"
-      }
-     ]
     }
    ],
    "in": [
@@ -5661,26 +7585,12 @@
      "d": "Enter the open password if the source is protected."
     },
     {
-     "key": "previous",
-     "l": "Previous",
-     "k": "button",
-     "when": "after opening",
-     "g": "Panel settings bar"
-    },
-    {
      "key": "page",
      "l": "Page of N",
      "k": "number",
      "i": 1,
      "min": 1,
      "when": "after opening (label is \"Page of <total>\")",
-     "g": "Panel settings bar"
-    },
-    {
-     "key": "next",
-     "l": "Next",
-     "k": "button",
-     "when": "after opening",
      "g": "Panel settings bar"
     },
     {
@@ -5706,13 +7616,6 @@
      "when": "after opening",
      "g": "Find bar (below settings)",
      "d": "Find matching pages in the selectable text layer."
-    },
-    {
-     "key": "find",
-     "l": "Find",
-     "k": "button",
-     "when": "enabled with text",
-     "g": "Find bar"
     }
    ],
    "in": [
@@ -5923,10 +7826,11 @@
     },
     {
      "key": "range",
-     "l": "Pages",
+     "l": "Page ranges",
      "k": "text",
      "i": "",
-     "d": "Enter comma-separated page numbers and ranges. Numbering starts at 1. An empty range covers all pages when a selection is optional."
+     "d": "Enter comma-separated page numbers and ranges. Numbering starts at 1. An empty range covers all pages when a selection is optional.",
+     "when": "Split by = Ranges"
     },
     {
      "key": "step",
@@ -6065,84 +7969,6 @@
      "when": "after the PDF is opened",
      "g": "Mark bar (above the page)",
      "d": "Choose what to place on the current page."
-    },
-    {
-     "key": "placement-controls",
-     "l": "Placement controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Use percentage coordinates and Apply area to place a mark without dragging."
-    }
-   ],
-   "tl": [
-    {
-     "name": "Highlight",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "g": "Mark bar",
-       "d": "Set the color used for the current mark."
-      }
-     ]
-    },
-    {
-     "name": "Underline",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Comment",
-     "f": [
-      {
-       "key": "text",
-       "l": "Mark text",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Pen",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "g": "Mark bar"
-      }
-     ]
-    },
-    {
-     "name": "Rectangle",
-     "f": [
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#facc15",
-       "g": "Mark bar"
-      }
-     ]
     }
    ],
    "in": [
@@ -6188,56 +8014,6 @@
      ],
      "when": "after the PDF is opened",
      "g": "Mark bar (above the page)"
-    },
-    {
-     "key": "placement-controls",
-     "l": "Placement controls",
-     "k": "canvas",
-     "from": "guide",
-     "d": "Use percentage coordinates and Apply area to place a mark without dragging."
-    }
-   ],
-   "tl": [
-    {
-     "name": "Signature",
-     "f": [
-      {
-       "key": "text",
-       "l": "Type signature",
-       "k": "text",
-       "i": "",
-       "max": 500,
-       "g": "Mark bar"
-      },
-      {
-       "key": "signaturePad",
-       "l": "Draw a signature",
-       "k": "file",
-       "g": "Signature pad (480×136 canvas, drawn with pointer)"
-      },
-      {
-       "key": "clearSignature",
-       "l": "Clear signature",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "useDrawing",
-       "l": "Use drawing",
-       "k": "button",
-       "when": "enabled after drawing",
-       "g": "Signature pad"
-      },
-      {
-       "key": "color",
-       "l": "Mark color",
-       "k": "color",
-       "i": "#172033",
-       "g": "Mark bar",
-       "d": "Set the color used for the current mark."
-      }
-     ]
     }
    ],
    "in": [
@@ -6266,16 +8042,7 @@
   "pdf-to-text": {
    "n": "PDF to Text",
    "src": "read from src/features/text-files/file-text-page.tsx (FileTextPage, pdf mode)",
-   "f": [
-    {
-     "key": "readScans",
-     "l": "Read scanned pages",
-     "k": "button",
-     "when": "when some pages have no text layer; label adds \"(N MB download)\" until the OCR model is cached",
-     "g": "Scan notice above the text",
-     "d": "Shown when pages are images of text. Reads them with the on-device document reader, OCRia-nano-1.5 (a 52 MB download the first time), and adds their text in page order."
-    }
-   ],
+   "f": [],
    "in": [
     "one PDF (up to 100 MB)"
    ],
@@ -6490,13 +8257,6 @@
      "k": "password",
      "from": "guide",
      "d": "Enter the open password if the source is protected."
-    },
-    {
-     "key": "choose-image",
-     "l": "Choose image",
-     "k": "text",
-     "from": "guide",
-     "d": "Shown when Watermark is Image. Pick a PNG, JPEG, WebP or other image from this device."
     }
    ]
   },
@@ -6581,26 +8341,12 @@
      "d": "Enter the open password if the source is protected."
     },
     {
-     "key": "previous",
-     "l": "Previous",
-     "k": "button",
-     "when": "after opening",
-     "g": "Panel settings bar"
-    },
-    {
      "key": "page",
      "l": "Page of N",
      "k": "number",
      "i": 1,
      "min": 1,
      "when": "after opening (label is \"Page of <total>\")",
-     "g": "Panel settings bar"
-    },
-    {
-     "key": "next",
-     "l": "Next",
-     "k": "button",
-     "when": "after opening",
      "g": "Panel settings bar"
     },
     {
@@ -6614,13 +8360,6 @@
      "when": "after opening",
      "g": "Panel settings bar",
      "d": "Set the output image resolution."
-    },
-    {
-     "key": "capture",
-     "l": "Capture page / capture area",
-     "k": "button",
-     "when": "after opening; reads \"Capture area\" once a region is drawn",
-     "g": "Panel settings bar"
     }
    ],
    "in": [
@@ -6676,26 +8415,12 @@
      "d": "Enter the open password if the source is protected."
     },
     {
-     "key": "previous",
-     "l": "Previous",
-     "k": "button",
-     "when": "after opening",
-     "g": "Panel settings bar"
-    },
-    {
      "key": "page",
      "l": "Page of N",
      "k": "number",
      "i": 1,
      "min": 1,
      "when": "after opening (label is \"Page of <total>\")",
-     "g": "Panel settings bar"
-    },
-    {
-     "key": "next",
-     "l": "Next",
-     "k": "button",
-     "when": "after opening",
      "g": "Panel settings bar"
     },
     {
@@ -6750,83 +8475,7 @@
   "redact-pdf": {
    "n": "Redact PDF (secure)",
    "src": "read from src/features/security/components/redact-file-page.tsx (RedactFilePage, pdf mode) + local-file-page.tsx (LocalFileInput)",
-   "f": [
-    {
-     "key": "password",
-     "l": "PDF password",
-     "k": "password",
-     "i": "",
-     "when": "file chosen, before opening",
-     "g": "Options above the preview",
-     "d": "Enter it before opening an encrypted PDF."
-    },
-    {
-     "key": "open",
-     "l": "Open PDF",
-     "k": "button",
-     "when": "file chosen, before opening",
-     "g": "Options above the preview"
-    },
-    {
-     "key": "query",
-     "l": "Find text",
-     "k": "text",
-     "i": "",
-     "max": 250,
-     "when": "after opening",
-     "g": "Options above the preview",
-     "d": "Find text runs that contain the phrase across the PDF. Inspect the marks or draw them yourself."
-    },
-    {
-     "key": "find",
-     "l": "Find",
-     "k": "button",
-     "when": "after opening; enabled with text",
-     "g": "Options above the preview"
-    },
-    {
-     "key": "clearSearch",
-     "l": "Clear search marks",
-     "k": "button",
-     "when": "after a search",
-     "g": "Options above the preview",
-     "d": "Remove all rectangles generated by the last text search."
-    },
-    {
-     "key": "findFaces",
-     "l": "Find faces",
-     "k": "button",
-     "when": "after opening; label adds \"(N MB download)\" until the model is cached; while running \"Looking at page X of Y…\"",
-     "g": "Face finder",
-     "d": "Mark the faces on every page. The first time, it downloads a 16 MB face model that runs on this device; manage it in Settings."
-    },
-    {
-     "key": "clearFaces",
-     "l": "Clear face marks",
-     "k": "button",
-     "when": "after a face search",
-     "g": "Face finder",
-     "d": "Remove the rectangles Find faces added."
-    },
-    {
-     "key": "page",
-     "l": "Page",
-     "k": "number",
-     "i": 1,
-     "min": 1,
-     "when": "after opening (max = page count)",
-     "g": "Preview bar",
-     "d": "Change which page you are marking."
-    },
-    {
-     "key": "undo",
-     "l": "Undo mark",
-     "k": "button",
-     "when": "after opening; enabled when the page has manual marks",
-     "g": "Preview bar (actions)",
-     "d": "Remove the last manual rectangle on this page."
-    }
-   ],
+   "f": [],
    "in": [
     "one PDF (up to 50 MB, at most 100 pages)"
    ],
@@ -6903,7 +8552,7 @@
    "f": [
     {
      "key": "date",
-     "l": "Date",
+     "l": "Date (empty for today)",
      "k": "text",
      "i": "",
      "d": "Enter a date in YYYY-MM-DD format or leave it empty to use today."
@@ -7574,26 +9223,12 @@
      "d": "Enter the open password if the source is protected."
     },
     {
-     "key": "previous",
-     "l": "Previous",
-     "k": "button",
-     "when": "after opening",
-     "g": "Panel settings bar"
-    },
-    {
      "key": "page",
      "l": "Page of N",
      "k": "number",
      "i": 1,
      "min": 1,
      "when": "after opening (label is \"Page of <total>\")",
-     "g": "Panel settings bar"
-    },
-    {
-     "key": "next",
-     "l": "Next",
-     "k": "button",
-     "when": "after opening",
      "g": "Panel settings bar"
     },
     {
@@ -8070,6 +9705,13 @@
      "k": "password",
      "from": "guide",
      "d": "Enter the open password if the source is protected."
+    },
+    {
+     "key": "border",
+     "l": "Border around pages",
+     "k": "switch",
+     "i": false,
+     "d": "Draw a thin line around each page."
     }
    ]
   },
@@ -8117,6 +9759,13 @@
      "k": "password",
      "from": "guide",
      "d": "Enter the open password if the source is protected."
+    },
+    {
+     "key": "border",
+     "l": "Border around pages",
+     "k": "switch",
+     "i": false,
+     "d": "Draw a thin line around each page."
     }
    ]
   },
@@ -20284,6 +21933,566 @@
     }
    ]
   },
+  "email-signature-generator": {
+   "n": "Email Signature Generator",
+   "src": "src/data/tool-settings.json in devtools-next",
+   "f": [
+    {
+     "key": "template",
+     "l": "Template",
+     "k": "choice",
+     "i": "Photo left",
+     "c": [
+      "Accent rule",
+      "Banner",
+      "Business card",
+      "Card",
+      "Centered",
+      "Centered icons",
+      "Centered minimal",
+      "Classic",
+      "Compact",
+      "Corporate",
+      "Double rule",
+      "Elegant",
+      "Footer strip",
+      "Header photo",
+      "Headline",
+      "Icon card",
+      "Icon row",
+      "Icon strip",
+      "Inline",
+      "Letterpress",
+      "Minimal",
+      "Monogram",
+      "Name on top",
+      "Outline card",
+      "Photo left",
+      "Photo panel",
+      "Photo right",
+      "Plain",
+      "Postcard",
+      "Ribbon",
+      "Side divider",
+      "Signature",
+      "Split",
+      "Spotlight",
+      "Stacked",
+      "Three columns",
+      "Two-column contacts"
+     ]
+    },
+    {
+     "key": "color",
+     "l": "Theme color",
+     "k": "color",
+     "i": "#2563eb"
+    },
+    {
+     "key": "font",
+     "l": "Font",
+     "k": "choice",
+     "i": "Arial",
+     "c": [
+      "Arial",
+      "Helvetica",
+      "Verdana",
+      "Tahoma",
+      "Trebuchet MS",
+      "Georgia",
+      "Times New Roman",
+      "Courier New"
+     ]
+    },
+    {
+     "key": "fontSize",
+     "l": "Text size",
+     "k": "choice",
+     "i": "Medium",
+     "c": [
+      "Small",
+      "Medium",
+      "Large"
+     ]
+    },
+    {
+     "key": "first",
+     "l": "First name",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "last",
+     "l": "Last name",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "title",
+     "l": "Job title",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "dept",
+     "l": "Department",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "company",
+     "l": "Company",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "companyUrl",
+     "l": "Company website",
+     "k": "text",
+     "i": "",
+     "when": "Company is set"
+    },
+    {
+     "key": "pronouns",
+     "l": "Pronouns",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "slogan",
+     "l": "Slogan",
+     "k": "text",
+     "i": "",
+     "max": 120
+    },
+    {
+     "key": "office",
+     "l": "Office phone",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "mobile",
+     "l": "Mobile phone",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "email",
+     "l": "Email",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "web",
+     "l": "Website",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "address",
+     "l": "Address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "linkedin",
+     "l": "LinkedIn",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "github",
+     "l": "GitHub",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "x",
+     "l": "X (Twitter)",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "facebook",
+     "l": "Facebook",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "instagram",
+     "l": "Instagram",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "youtube",
+     "l": "YouTube",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "whatsapp",
+     "l": "WhatsApp",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "photo",
+     "l": "Photo web address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "shape",
+     "l": "Photo shape",
+     "k": "choice",
+     "i": "Circle",
+     "c": [
+      "Circle",
+      "Rounded",
+      "Square"
+     ],
+     "when": "Photo web address is set or Template = Monogram, Split"
+    },
+    {
+     "key": "photoSize",
+     "l": "Photo size",
+     "k": "choice",
+     "i": "Medium",
+     "c": [
+      "Small",
+      "Medium",
+      "Large"
+     ],
+     "when": "Photo web address is set"
+    },
+    {
+     "key": "photoBorder",
+     "l": "Photo border",
+     "k": "choice",
+     "i": "Thin",
+     "c": [
+      "None",
+      "Thin",
+      "Regular",
+      "Bold"
+     ],
+     "when": "Photo web address is set"
+    },
+    {
+     "key": "ctaText",
+     "l": "Button text",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "ctaUrl",
+     "l": "Button link",
+     "k": "text",
+     "i": "",
+     "when": "Button text is set"
+    },
+    {
+     "key": "textColor",
+     "l": "Text color",
+     "k": "color",
+     "i": "#1f2937"
+    },
+    {
+     "key": "linkColor",
+     "l": "Link color",
+     "k": "color",
+     "i": "#1f2937"
+    },
+    {
+     "key": "showIcons",
+     "l": "Contact icons",
+     "k": "switch",
+     "i": true
+    },
+    {
+     "key": "contactIconStyle",
+     "l": "Contact icon style",
+     "k": "choice",
+     "i": "Soft circle",
+     "c": [
+      "Soft circle",
+      "Solid circle",
+      "Outline"
+     ],
+     "when": "Contact icons is On"
+    },
+    {
+     "key": "socialIconStyle",
+     "l": "Social icon style",
+     "k": "choice",
+     "i": "Solid circle",
+     "c": [
+      "Solid circle",
+      "Soft circle",
+      "Outline",
+      "Brand colors"
+     ]
+    },
+    {
+     "key": "sloganPosition",
+     "l": "Slogan position",
+     "k": "choice",
+     "i": "Footer",
+     "c": [
+      "Footer",
+      "Under name"
+     ],
+     "when": "Slogan is set"
+    },
+    {
+     "key": "sloganStyle",
+     "l": "Slogan style",
+     "k": "choice",
+     "i": "Italic",
+     "c": [
+      "Italic",
+      "Plain",
+      "Accent"
+     ],
+     "when": "Slogan is set"
+    },
+    {
+     "key": "icon-phone",
+     "l": "Office phone icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-mobile",
+     "l": "Mobile phone icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-email",
+     "l": "Email icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-web",
+     "l": "Website icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-location",
+     "l": "Address icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-linkedin",
+     "l": "LinkedIn icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-github",
+     "l": "GitHub icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-x",
+     "l": "X icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-facebook",
+     "l": "Facebook icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-instagram",
+     "l": "Instagram icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-youtube",
+     "l": "YouTube icon address",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "icon-whatsapp",
+     "l": "WhatsApp icon address",
+     "k": "text",
+     "i": ""
+    }
+   ],
+   "out": [
+    "Web page (.html)",
+    "Plain text (.txt)"
+   ]
+  },
+  "email-templates": {
+   "n": "Email Templates",
+   "src": "src/data/tool-settings.json in devtools-next",
+   "f": [
+    {
+     "key": "template",
+     "l": "Email",
+     "k": "choice",
+     "i": "Applying for a role",
+     "c": [
+      "Applying for a role",
+      "Replying to a recruiter",
+      "Following up on an application",
+      "Thank you after an interview",
+      "Asking for a referral",
+      "Declining an offer",
+      "Replying to a project inquiry",
+      "Requesting a meeting"
+     ]
+    },
+    {
+     "key": "recipient",
+     "l": "Recipient",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "your-name",
+     "l": "Your name",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "company",
+     "l": "Company",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "role",
+     "l": "Role",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "experience",
+     "l": "Your experience",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "result-1",
+     "l": "First result",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "result-2",
+     "l": "Second result",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "website",
+     "l": "Your website",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "application-date",
+     "l": "Application date",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "interest",
+     "l": "What interests you",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "discussed",
+     "l": "Topic you discussed",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "challenge",
+     "l": "Challenge they mentioned",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "similar",
+     "l": "Similar work you did",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "job-link",
+     "l": "Job link",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "project",
+     "l": "Project name",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "need",
+     "l": "What they need",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "topic",
+     "l": "Topic",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "first-day",
+     "l": "First day",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "first-time",
+     "l": "First time",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "second-day",
+     "l": "Second day",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "second-time",
+     "l": "Second time",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "zone",
+     "l": "Time zone",
+     "k": "text",
+     "i": ""
+    }
+   ],
+   "out": [
+    "Text (.txt)"
+   ]
+  },
   "invoice-generator": {
    "n": "Invoice Generator",
    "src": "the page’s settings as its REST API takes them",
@@ -26002,6 +28211,151 @@
     "cleaned video in its own format (name from cleanVideoName)"
    ],
    "no": "FILE_WORKSPACE, one Panel 'Metadata'. After choosing: a one-row file list (name + size), then results: warnings, 'N removable metadata entries targeted', 'Before cleaning'/'Inspection' and 'After cleaning' sections, each a list of expandable findings (label + source, raw detail). Checkboxes are native inputs. Empty after choose: 'Files ready'. WorkSkeleton 'Inspecting metadata' / 'Cleaning and res"
+  },
+  "image-watermark-remover": {
+   "n": "Image Watermark Remover",
+   "src": "the page’s own setting list",
+   "f": [
+    {
+     "key": "brush",
+     "l": "Brush size",
+     "k": "number",
+     "i": 6,
+     "min": 1,
+     "max": 25,
+     "u": "%"
+    },
+    {
+     "key": "erase",
+     "l": "Erase painted areas",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "strokes",
+     "l": "Paint over the mark",
+     "k": "canvas"
+    }
+   ]
+  },
+  "heic-to-jpg": {
+   "n": "HEIC to JPG",
+   "src": "the page’s own setting list",
+   "f": [
+    {
+     "key": "quality",
+     "l": "Quality",
+     "k": "number",
+     "i": 85,
+     "min": 1,
+     "max": 100,
+     "u": "%"
+    },
+    {
+     "key": "resize",
+     "l": "Resize",
+     "k": "choice",
+     "i": "None",
+     "c": [
+      "None",
+      "Longest side",
+      "Percent",
+      "Exact size"
+     ]
+    },
+    {
+     "key": "longest",
+     "l": "Longest side",
+     "k": "number",
+     "i": 1920,
+     "min": 16,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Longest side"
+    },
+    {
+     "key": "percent",
+     "l": "Percent",
+     "k": "number",
+     "i": 50,
+     "min": 1,
+     "max": 400,
+     "u": "%",
+     "when": "Resize = Percent"
+    },
+    {
+     "key": "width",
+     "l": "Width",
+     "k": "number",
+     "i": 1200,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "height",
+     "l": "Height",
+     "k": "number",
+     "i": 0,
+     "min": 0,
+     "max": 16384,
+     "u": "px",
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "lock",
+     "l": "Keep the shape",
+     "k": "switch",
+     "i": true,
+     "when": "Resize = Exact size"
+    },
+    {
+     "key": "suffix",
+     "l": "File name ending",
+     "k": "text",
+     "i": ""
+    }
+   ]
+  },
+  "rotate-pdf-pages": {
+   "n": "Rotate PDF Pages",
+   "src": "the page’s own setting list",
+   "f": [
+    {
+     "key": "turn",
+     "l": "Turn",
+     "k": "choice",
+     "i": "90° right",
+     "c": [
+      "90° right",
+      "Upside down",
+      "90° left"
+     ]
+    },
+    {
+     "key": "range",
+     "l": "Pages",
+     "k": "text"
+    }
+   ]
+  },
+  "remove-pdf-watermark": {
+   "n": "Remove PDF Watermark",
+   "src": "the page’s own setting list",
+   "f": []
+  },
+  "ipv6-calculator": {
+   "n": "IPv6 Calculator",
+   "src": "the page’s settings as its REST API takes them",
+   "f": [
+    {
+     "key": "address",
+     "l": "IPv6 address or network",
+     "k": "text",
+     "i": "2001:db8::1/64"
+    }
+   ]
   }
  }
 }

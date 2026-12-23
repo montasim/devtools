@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 575 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 609 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -56,10 +56,13 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Read and tools
 
-| Name on screen       | Address       | Today         | Why it differs from the name                     |
-| -------------------- | ------------- | ------------- | ------------------------------------------------ |
-| Scanned PDF to text  | `pdf-to-text` | `pdf-to-text` | Shown as "Scanned PDF to text" and "PDF to text" |
-| Cover faces in a PDF | `redact-pdf`  | `pdf-redact`  | Shown as "Cover faces in a PDF" and "Redact PDF" |
+| Name on screen       | Address         | Today         | Why it differs from the name                     |
+| -------------------- | --------------- | ------------- | ------------------------------------------------ |
+| Scanned PDF to text  | `pdf-to-text`   | `pdf-to-text` | Shown as "Scanned PDF to text" and "PDF to text" |
+| Edit PDF text        | `edit-pdf-text` | New           |                                                  |
+| OCR PDF              | `ocr-pdf`       | New           |                                                  |
+| Repair PDF           | `repair-pdf`    | New           |                                                  |
+| Cover faces in a PDF | `redact-pdf`    | `pdf-redact`  | Shown as "Cover faces in a PDF" and "Redact PDF" |
 
 ### Audio
 
@@ -84,6 +87,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Image dimensions              | `image-dimensions`          | `image-workflow-dimensions`        |                                                                                            |
 | Image compare                 | `image-compare`             | `image-workflow-compare`           |                                                                                            |
 | Image watermark               | `image-watermark`           | `image-workflow-watermark`         |                                                                                            |
+| Image watermark remover       | `image-watermark-remover`   | New                                |                                                                                            |
 | Image filters                 | `image-filters`             | `image-workflow-filters`           |                                                                                            |
 | Image effects                 | `image-effects`             | `image-workflow-effects`           |                                                                                            |
 | Grayscale image               | `grayscale-image`           | `image-workflow-grayscale`         |                                                                                            |
@@ -150,6 +154,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | WebP to PNG                   | `webp-to-png`                | `image-workflow-webp-to-png`       |                                                    |
 | AVIF to JPG                   | `avif-to-jpg`                | `image-workflow-avif-to-jpg`       |                                                    |
 | AVIF to PNG                   | `avif-to-png`                | `image-workflow-avif-to-png`       |                                                    |
+| HEIC to JPG                   | `heic-to-jpg`                | New                                |                                                    |
 | BMP to PNG                    | `bmp-to-png`                 | `image-workflow-bmp-to-png`        |                                                    |
 | GIF to PNG                    | `gif-to-png`                 | `image-workflow-gif-to-png`        |                                                    |
 | GIF maker                     | `gif-maker`                  | `image-workflow-gif-maker`         | Shown as "GIF maker" and "Images to GIF"           |
@@ -209,6 +214,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Remove PDF metadata         | `remove-pdf-metadata`       | `pdf-metadata`               |                                                      |
 | PDF size analyzer           | `pdf-size-analyzer`         | `pdf-workflow-size-analyzer` |                                                      |
 | Add watermark               | `add-watermark`             | `pdf-workflow-watermark`     |                                                      |
+| Remove PDF watermark        | `remove-pdf-watermark`      | New                          |                                                      |
 | Add page numbers            | `add-page-numbers`          | `pdf-workflow-page-numbers`  |                                                      |
 | PDF screenshot              | `pdf-screenshot`            | `pdf-workflow-screenshot`    |                                                      |
 | PDF header & footer         | `pdf-header-and-footer`     | `pdf-workflow-header-footer` |                                                      |
@@ -244,9 +250,18 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Extract pages              | `extract-pages`              | `pdf-workflow-extract-pages`     |                              |
 | Delete pages               | `delete-pages`               | `pdf-workflow-delete-pages`      |                              |
 | Duplicate pages            | `duplicate-pages`            | `pdf-workflow-duplicate-pages`   |                              |
+| Rotate PDF pages           | `rotate-pdf-pages`           | New                              |                              |
 | Reverse pages              | `reverse-pages`              | `pdf-workflow-reverse-pages`     |                              |
 | Remove pages by range      | `remove-pages-by-range`      | `pdf-workflow-remove-range`      |                              |
 | Word to PDF                | `word-to-pdf`                | `pdf-workflow-word-to-pdf`       |                              |
+| File to PDF                | `file-to-pdf`                | New                              |                              |
+| EPUB to PDF                | `epub-to-pdf`                | New                              |                              |
+| PDF to Word                | `pdf-to-word`                | New                              |                              |
+| PDF to Excel               | `pdf-to-excel`               | New                              |                              |
+| PDF to PowerPoint          | `pdf-to-powerpoint`          | New                              |                              |
+| PDF to EPUB                | `pdf-to-epub`                | New                              |                              |
+| PDF to PDF/A               | `pdf-to-pdfa`                | New                              |                              |
+| File to images             | `file-to-images`             | New                              |                              |
 | Excel to PDF               | `excel-to-pdf`               | `pdf-workflow-excel-to-pdf`      |                              |
 | PowerPoint to PDF          | `powerpoint-to-pdf`          | `pdf-workflow-powerpoint-to-pdf` |                              |
 | HTML to PDF                | `html-to-pdf`                | `pdf-workflow-html-to-pdf`       |                              |
@@ -364,7 +379,8 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 | Name on screen               | Address                    | Today                      | Why it differs from the name                                                          |
 | ---------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| JWT decoder                  | `jwt-decoder`              | `jwt-decode`               | Shown as "JWT decoder" and "Token inspector"                                          |
+| JWT decoder                  | `jwt-decoder`              | `jwt-decode`               |                                                                                       |
+| Token inspector              | `token-inspector`          | New                        | Listed in Security                                                                    |
 | Base64 encoder               | `base64-encoder`           | `b64-encode`               |                                                                                       |
 | Base64 decoder               | `base64-decoder`           | `b64-decode`               |                                                                                       |
 | URL encoder                  | `url-encoder`              | `url-encode`               |                                                                                       |
@@ -465,12 +481,13 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 | Name on screen           | Address                   | Today                     | Why it differs from the name                                         |
 | ------------------------ | ------------------------- | ------------------------- | -------------------------------------------------------------------- |
-| Timestamp converter      | `timestamp-converter`     | `timestamp-convert`       | Shown as "Timestamp converter" and "Unix timestamp"                  |
+| Timestamp converter      | `timestamp-converter`     | `timestamp-convert`       |                                                                      |
 | SemVer calculator        | `semver-calculator`       | `semver-check`            |                                                                      |
 | Subnet / CIDR calculator | `subnet-calculator`       | `ip-cidr`                 | The slash in "Subnet / CIDR"; "subnet calculator" is the search term |
 | Subnet splitter          | `subnet-splitter`         | `developer-split-subnet`  |                                                                      |
 | IP range to CIDR         | `ip-range-to-cidr`        | `developer-range-to-cidr` |                                                                      |
 | IP address converter     | `ip-address-converter`    | `developer-convert`       |                                                                      |
+| IPv6 calculator          | `ipv6-calculator`         |                           | New                                                                  |
 | chmod calculator         | `chmod-calculator`        | `chmod-calc`              |                                                                      |
 | px ⇄ rem / em converter  | `px-to-rem`               | `css-unit-convert`        | The ⇄ and slash; "px to rem" is the search term                      |
 | 8px grid calculator      | `8px-grid-calculator`     | `design-grid`             |                                                                      |
@@ -712,7 +729,11 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 | Name on screen                  | Address                     | Today                      | Why it differs from the name           |
 | ------------------------------- | --------------------------- | -------------------------- | -------------------------------------- |
-| Scientific calculator Pro       | `scientific-calculator`     | `utility-scientific`       | "Pro" adds nothing to remember         |
+| Scientific calculator           | `scientific-calculator`     | `utility-scientific`       |                                        |
+| Scientific calculator Pro       | `scientific-calculator-pro` | New                        |                                        |
+| Unix timestamp                  | `unix-timestamp`            | New                        |                                        |
+| ISO 8601 formatter              | `iso-8601-formatter`        | New                        |                                        |
+| Viewport unit calculator        | `viewport-unit-calculator`  | New                        |                                        |
 | Unit converter                  | `unit-converter`            | `utility-measure`          |                                        |
 | Length converter                | `length-converter`          | `utility-length`           |                                        |
 | Weight converter                | `weight-converter`          | `utility-weight`           |                                        |
@@ -774,13 +795,14 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Timer
 
-| Name on screen | Address          | Today                      | Why it differs from the name |
-| -------------- | ---------------- | -------------------------- | ---------------------------- |
-| World clock    | `world-clock`    | `tz-world-clock`           |                              |
-| Countdown      | `countdown`      | `utility-countdown`        |                              |
-| Stopwatch      | `stopwatch`      | `time-stopwatch`           |                              |
-| Pomodoro timer | `pomodoro-timer` | `utility-pomodoro`         |                              |
-| Metronome      | `metronome`      | `media-workflow-metronome` |                              |
+| Name on screen  | Address           | Today                      | Why it differs from the name |
+| --------------- | ----------------- | -------------------------- | ---------------------------- |
+| World clock     | `world-clock`     | `tz-world-clock`           |                              |
+| Countdown       | `countdown`       | `utility-countdown`        |                              |
+| Stopwatch       | `stopwatch`       | `time-stopwatch`           |                              |
+| Countdown timer | `countdown-timer` | New                        |                              |
+| Pomodoro timer  | `pomodoro-timer`  | `utility-pomodoro`         |                              |
+| Metronome       | `metronome`       | `media-workflow-metronome` |                              |
 
 ### Generator
 
@@ -792,6 +814,8 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Random picker           | `random-picker`           | `utility-random-picker` |                                     |
 | Dice roller & coin flip | `dice-roller`             | `utility-dice`          | Shorter; the page also flips a coin |
 | QR code generator       | `qr-code-generator`       | `qr-create`             |                                     |
+| Wi-Fi QR code           | `wifi-qr-code`            | New                     | "wifi" is what people type          |
+| Contact QR code         | `contact-qr-code`         | New                     |                                     |
 | Barcode generator       | `barcode-generator`       | `utility-barcode`       |                                     |
 | EAN-13 barcode          | `ean-13-barcode`          | `utility-ean-13`        |                                     |
 | UPC-A barcode           | `upc-a-barcode`           | `utility-upc-a`         |                                     |
@@ -813,18 +837,20 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Document
 
-| Name on screen             | Address                    | Today                | Why it differs from the name    |
-| -------------------------- | -------------------------- | -------------------- | ------------------------------- |
-| Invoice generator          | `invoice-generator`        | `business-invoice`   |                                 |
-| Receipt generator          | `receipt-generator`        | `business-receipt`   |                                 |
-| Quote / estimate generator | `quote-generator`          | `business-quote`     | The slash in "Quote / estimate" |
-| Simple bill generator      | `simple-bill-generator`    | `business-bill`      |                                 |
-| Expense report             | `expense-report`           | `business-expense`   |                                 |
-| Packing slip               | `packing-slip`             | `business-packing`   |                                 |
-| Timesheet to invoice       | `timesheet-to-invoice`     | `business-timesheet` |                                 |
-| Purchase order generator   | `purchase-order-generator` | `business-purchase`  |                                 |
-| Proforma invoice           | `proforma-invoice`         | `business-proforma`  |                                 |
-| Credit note                | `credit-note`              | `business-credit`    |                                 |
+| Name on screen             | Address                     | Today                | Why it differs from the name    |
+| -------------------------- | --------------------------- | -------------------- | ------------------------------- |
+| Invoice generator          | `invoice-generator`         | `business-invoice`   |                                 |
+| Receipt generator          | `receipt-generator`         | `business-receipt`   |                                 |
+| Quote / estimate generator | `quote-generator`           | `business-quote`     | The slash in "Quote / estimate" |
+| Simple bill generator      | `simple-bill-generator`     | `business-bill`      |                                 |
+| Expense report             | `expense-report`            | `business-expense`   |                                 |
+| Packing slip               | `packing-slip`              | `business-packing`   |                                 |
+| Timesheet to invoice       | `timesheet-to-invoice`      | `business-timesheet` |                                 |
+| Purchase order generator   | `purchase-order-generator`  | `business-purchase`  |                                 |
+| Proforma invoice           | `proforma-invoice`          | `business-proforma`  |                                 |
+| Credit note                | `credit-note`               | `business-credit`    |                                 |
+| Email signature generator  | `email-signature-generator` | new                  |                                 |
+| Email templates            | `email-templates`           | new                  |                                 |
 
 ### Calculator
 
@@ -877,12 +903,13 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Generator
 
-| Name on screen       | Address                | Today                 | Why it differs from the name |
-| -------------------- | ---------------------- | --------------------- | ---------------------------- |
-| Password generator   | `password-generator`   | `password-generate`   |                              |
-| Passphrase generator | `passphrase-generator` | `passphrase-generate` |                              |
-| Random hex generator | `random-hex-generator` | `random-hex`          |                              |
-| PIN generator        | `pin-generator`        | `random-pin`          |                              |
+| Name on screen          | Address                   | Today                 | Why it differs from the name |
+| ----------------------- | ------------------------- | --------------------- | ---------------------------- |
+| Password generator      | `password-generator`      | `password-generate`   |                              |
+| Passphrase generator    | `passphrase-generator`    | `passphrase-generate` |                              |
+| Random hex generator    | `random-hex-generator`    | `random-hex`          |                              |
+| Random Base64 generator | `random-base64-generator` | New                   |                              |
+| PIN generator           | `pin-generator`           | `random-pin`          |                              |
 
 ### Transform
 
