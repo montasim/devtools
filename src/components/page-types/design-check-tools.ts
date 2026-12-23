@@ -1,21 +1,86 @@
-export const SAMPLE_SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#21804f"/><path d="M38 62l15 15 30-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+import { nearestPassing } from '@/lib/contrast';
+import { cssFile } from '@/lib/css-file';
+import type { SvgFacts } from '@/lib/svg-facts';
 
-export function svgElements(svg: string) {
-    const counts = new Map<string, number>();
-    for (const match of svg.matchAll(/<([a-zA-Z][\w:-]*)/g)) {
-        counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
-    }
-    return [...counts].map(([tag, count]) => [tag, String(count)]);
+type Values = Record<string, unknown>;
+
+const FALLBACKS: Record<string, string> = {
+    Georgia: 'serif',
+    'Times New Roman': 'serif',
+    'Courier New': 'monospace',
+};
+const family = (font: unknown) => {
+    const name = String(font);
+    if (['system-ui', 'monospace', 'serif'].includes(name)) return name;
+    return `${name.includes(' ') ? `"${name}"` : name}, ${FALLBACKS[name] ?? 'sans-serif'}`;
+};
+
+export function fontCss(id: string, values: Values) {
+    if (id === 'font-pairing')
+        return [
+            cssFile('heading', [
+                `font-family: ${family(values.heading)};`,
+                `font-size: ${Number(values.headingSize)}px;`,
+            ]),
+            cssFile('body', [
+                `font-family: ${family(values.body)};`,
+                `font-size: ${Number(values.bodySize)}px;`,
+            ]),
+        ].join('\n');
+    return cssFile('text', [
+        `font-size: ${Number(values.size)}px;`,
+        `color: ${String(values.foreground)};`,
+        `background: ${String(values.background)};`,
+    ]);
 }
 
-export function svgSize(svg: string) {
-    const box = /viewBox="([^"]+)"/.exec(svg)?.[1].split(/[\s,]+/);
-    return box?.length === 4 ? `${box[2]} × ${box[3]}` : 'No viewBox';
+export const svgReport = (facts: SvgFacts) =>
+    [
+        `Size: ${facts.size}`,
+        `viewBox: ${facts.viewBox}`,
+        `File: ${facts.bytes.toLocaleString('en')} bytes`,
+        `Colours: ${facts.colors.join(', ') || 'none set'}`,
+        '',
+        'Elements',
+        ...facts.elements.map(([tag, count]) => `${tag}: ${count}`),
+        ...(facts.warnings.length ? ['', 'Worth knowing', ...facts.warnings] : []),
+        '',
+    ].join('\n');
+
+export const LEVELS = [
+    { label: 'AA text', needs: 4.5 },
+    { label: 'AAA text', needs: 7 },
+    { label: 'AA large text', needs: 3 },
+    { label: 'AAA large text', needs: 4.5 },
+    { label: 'UI', needs: 3 },
+];
+
+export const shownRatio = (ratio: number) => (Math.floor(ratio * 100) / 100).toFixed(2);
+
+export function contrastAdvice(text: string, background: string, ratio: number) {
+    if (ratio >= 7) return { note: 'Passes AAA for body text.' };
+    const needs = ratio >= 4.5 ? 7 : 4.5;
+    const color = nearestPassing(text, background, needs);
+    return {
+        note: `${ratio >= 4.5 ? 'Passes AA' : 'Fails AA'} for body text. ${needs === 7 ? 'AAA' : 'AA'} needs ${needs} : 1.`,
+        color,
+    };
 }
 
+export const contrastReport = (text: string, background: string, ratio: number) =>
+    [
+        `Text: ${text}`,
+        `Background: ${background}`,
+        `Contrast: ${shownRatio(ratio)} : 1`,
+        '',
+        ...LEVELS.map(
+            ({ label, needs }) => `${label} (${needs} : 1): ${ratio >= needs ? 'passes' : 'fails'}`,
+        ),
+        '',
+    ].join('\n');
+
+console.assert(shownRatio(4.499) === '4.49', 'a ratio is never rounded up to a pass');
 console.assert(
-    svgElements(SAMPLE_SVG).join('|') === 'svg,1|circle,1|path,1',
-    'counts each element',
+    contrastAdvice('#777777', '#ffffff', 4.47).color !== undefined,
+    'a failing pair gets a colour that passes',
 );
-console.assert(svgSize(SAMPLE_SVG) === '120 × 120', 'reads the viewBox size');

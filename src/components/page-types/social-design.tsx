@@ -9,6 +9,7 @@ import { SocialCanvas, SocialStage } from '@/components/ui/social';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { BarSpacer, Canvas } from '@/components/ui/workspace';
 import { useChosenFiles } from '@/stores/chosen-files';
+import { useChatResult } from '@/hooks/use-chat-result';
 import { useDesignPhoto } from '@/hooks/use-design-photo';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { downloadBlob } from '@/lib/download';
@@ -112,8 +113,17 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
         },
         [kind, options, photo],
     );
-    if (!setup) return null;
+    const drawable = Boolean(drawn.width && photo && !problem && !reading);
     const name = title ?? id;
+    useChatResult(
+        drawable
+            ? async () => {
+                  const blob = await exportDesign(kind, options, photo, 'PNG');
+                  return [new File([blob], fileNameFor(name, 'png'), { type: blob.type })];
+              }
+            : undefined,
+    );
+    if (!setup) return null;
     const preset = presetNamed(options.preset);
     const size = drawn.width ? drawn : designSize(kind, options, photo);
     const pixels = `${size.width.toLocaleString()} × ${size.height.toLocaleString()}`;
@@ -180,7 +190,6 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
         <ToolWorkspace
             history={[{ label: `${preset.name} ${pixels}`, kind: 'setting', minutesAgo: 1 }]}
             guide={setup.guide}
-            keepSettings
             secrets={{ photo: file?.name ?? '' }}
             state={shownState}
             states={states}

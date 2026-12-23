@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 
+import { readStops, stopsText } from '@/lib/gradient-stops';
+
 export type DesignLook = {
     frame?: CSSProperties;
     box: CSSProperties;
@@ -96,24 +98,6 @@ function noise(frequency: number, opacity: number, seed = 0) {
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-function pattern(kind: string, ink: string, cell: number, weight: number, angle: number) {
-    if (kind === 'stripes') {
-        return {
-            backgroundImage: `repeating-linear-gradient(${angle}deg, ${ink} 0 ${weight}px, transparent ${weight}px ${cell / 2}px)`,
-        };
-    }
-    if (kind === 'grid') {
-        return {
-            backgroundImage: `linear-gradient(${ink} ${weight}px, transparent ${weight}px), linear-gradient(90deg, ${ink} ${weight}px, transparent ${weight}px)`,
-            backgroundSize: `${cell}px ${cell}px`,
-        };
-    }
-    return {
-        backgroundImage: `radial-gradient(${ink} ${weight}px, transparent ${weight + 0.5}px)`,
-        backgroundSize: `${cell}px ${cell}px`,
-    };
-}
-
 function parseColor(value: string): [number, number, number] | undefined {
     const v = value.trim().toLowerCase();
     const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
@@ -187,7 +171,6 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
     const wide: CSSProperties = { width: 420, aspectRatio: ratio, borderRadius: 12 };
     const primary = text('primary', '#6366f1');
     const secondary = text('secondary', '#22c55e');
-    const middle = text('middle', '#f472b6');
     const fluid = (fallback: string) => {
         const small = num('small', 16);
         const large = num('large', 32);
@@ -210,70 +193,6 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
         };
     };
     switch (id) {
-        case 'letter-emoji-favicon':
-            return {
-                box: {
-                    width: 160,
-                    height: 160,
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: text('background', '#ffffff'),
-                    color: text('foreground', '#0f172a'),
-                    borderRadius: `${num('radius', 30)}%`,
-                    fontSize: (160 * num('size', 55)) / 100,
-                    fontWeight: 700,
-                    boxShadow: '0 1px 4px rgb(0 0 0 / 0.15)',
-                },
-                text: text('label', 'DT'),
-            };
-        case 'placeholder-image':
-            return {
-                box: {
-                    ...wide,
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: text('background', '#ffffff'),
-                    color: text('foreground', '#0f172a'),
-                    fontSize: num('size', 32) / 2,
-                    border: '1px solid #e2e8f0',
-                },
-                text: text('label', `${num('width', 1200)} × ${num('height', 630)}`),
-            };
-        case 'mesh-gradient-generator':
-        case 'background-generator':
-            if (id === 'background-generator' && text('style', 'mesh') === 'pattern') {
-                return {
-                    box: {
-                        ...wide,
-                        backgroundColor: text('background', '#ffffff'),
-                        ...pattern(text('pattern', 'dots'), primary, 32, 2, num('angle', 120)),
-                    },
-                };
-            }
-            return {
-                box: {
-                    ...wide,
-                    backgroundColor: primary,
-                    backgroundImage: `radial-gradient(at 15% 20%, ${middle} 0, transparent 55%), radial-gradient(at 85% 25%, ${secondary} 0, transparent 55%), radial-gradient(at 70% 90%, ${text('fourth', primary)} 0, transparent 60%)`,
-                },
-            };
-        case 'pattern-generator':
-        case 'css-pattern-generator':
-            return {
-                box: {
-                    ...wide,
-                    backgroundColor: text('background', '#ffffff'),
-                    border: '1px solid #e2e8f0',
-                    ...pattern(
-                        text('pattern', 'dots'),
-                        text('foreground', '#0f172a'),
-                        num('cell', 32),
-                        num('weight', 2),
-                        num('angle', 120),
-                    ),
-                },
-            };
-        case 'noise-texture-generator':
         case 'css-noise-generator': {
             const box: CSSProperties = {
                 ...wide,
@@ -283,10 +202,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
             return {
                 box,
-                css:
-                    id === 'css-noise-generator'
-                        ? cssLines(box, ['backgroundColor', 'backgroundImage'])
-                        : undefined,
+                css: cssLines(box, ['backgroundColor', 'backgroundImage']),
             };
         }
         case 'code-to-image': {
@@ -343,7 +259,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
         }
         case 'gradient-generator': {
-            const stops = `${primary}, ${text('middle', '#8b5cf6')} ${num('midpoint', 50)}%, ${secondary}`;
+            const stops = stopsText(readStops(text('stops', '')));
             const box: CSSProperties = {
                 ...wide,
                 backgroundImage:
@@ -603,10 +519,6 @@ const sample = designLook('gradient-generator', (key) => ({ angle: 90, kind: 'li
 console.assert(
     String(sample?.box.backgroundImage).startsWith('linear-gradient(90deg, #6366f1'),
     'gradient reads the angle and the default colours',
-);
-console.assert(
-    designLook('letter-emoji-favicon', () => undefined)?.text === 'DT',
-    'favicon falls back to its default label',
 );
 console.assert(
     designLook('qr-code-generator', () => undefined) === undefined,

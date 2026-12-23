@@ -45,6 +45,10 @@
     ["svg-optimizer", "make this svg smaller"],
     ["mermaid-renderer", "render a mermaid diagram"],
     ["mermaid-renderer", "draw a flowchart from text"],
+    ["email-signature-generator", "make an email signature"],
+    ["email-signature-generator", "gmail signature with my photo"],
+    ["email-templates", "write a job application email"],
+    ["email-templates", "thank you email after an interview"],
     ["invoice-generator", "create an invoice for a client"],
     ["invoice-generator", "make an invoice with tax and discount"],
     ["receipt-generator", "write a receipt for a payment"],
@@ -110,9 +114,5 @@
     ["hashtag-formatter", "turn these words into hashtags"],
     ["hashtag-formatter", "generate hashtags from keywords"],
     ["thread-splitter", "split this into a twitter thread"],
-    ["thread-splitter", "break a long post into numbered posts"],
-    ["share-text", "share a note with a link that expires"],
-    ["share-text", "share text with a password"],
-    ["url-shortener", "shorten this link"],
-    ["url-shortener", "make a short link"]
+    ["thread-splitter", "break a long post into numbered posts"]
 ]

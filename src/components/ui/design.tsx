@@ -2,7 +2,7 @@ import type { DesignLook } from '@/lib/design-look';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
-import { useZoomScale } from '@/hooks/use-zoom';
+import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
 
 type Children = { children: ReactNode };
@@ -117,69 +117,12 @@ function ContrastSample({
 }
 
 const chipRowVariants = cva('flex flex-wrap', {
-    variants: { align: { center: 'justify-center gap-2.5', start: 'gap-1.5' } },
+    variants: { align: { center: 'justify-center gap-2.5', start: 'gap-1.5', buttons: 'gap-2' } },
     defaultVariants: { align: 'center' },
 });
 
 function ChipRow({ align, children }: VariantProps<typeof chipRowVariants> & Children) {
     return <div className={chipRowVariants({ align })}>{children}</div>;
-}
-
-function DiagramCanvas({
-    theme,
-    vertical,
-    children,
-}: { theme?: 'light' | 'dark'; vertical?: boolean } & Children) {
-    const scale = useZoomScale();
-    return (
-        <div
-            className={cn(
-                theme === 'dark' && 'scheme-dark',
-                theme === 'light' && 'scheme-light',
-                'flex min-h-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(var(--border-strong)_1px,transparent_1px)] bg-size-[16px_16px] p-5',
-            )}
-        >
-            <div
-                className={cn(
-                    'flex flex-1 content-stretch items-center justify-center gap-2.5 transition-[scale] duration-200',
-                    vertical ? 'flex-col' : 'flex-wrap',
-                )}
-                style={{ scale: scale === 1 ? undefined : String(scale) }}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-const nodeVariants = cva(
-    'rounded-lg border-[1.5px] bg-card px-3 py-2 font-semibold whitespace-nowrap text-foreground',
-    {
-        variants: {
-            tone: {
-                step: 'border-[#378add]',
-                decision: 'border-[#ef9f27]',
-                error: 'border-[#e24b4a]',
-            },
-        },
-        defaultVariants: { tone: 'step' },
-    },
-);
-
-function DiagramNode({ tone, children }: VariantProps<typeof nodeVariants> & Children) {
-    return <span className={nodeVariants({ tone })}>{children}</span>;
-}
-
-function DiagramArrow({ vertical }: { vertical?: boolean }) {
-    return (
-        <span aria-hidden className="text-muted-foreground">
-            {vertical ? '↓' : '→'}
-        </span>
-    );
-}
-
-function DiagramBranch({ vertical, children }: { vertical?: boolean } & Children) {
-    return <span className={cn('grid gap-2.5', vertical && 'grid-flow-col')}>{children}</span>;
 }
 
 function TypeSample({
@@ -248,6 +191,39 @@ function SvgStage({ svg, background }: { svg: string } & VariantProps<typeof svg
     );
 }
 
+function DiagramStage({
+    svg,
+    width,
+    height,
+    dark,
+}: {
+    svg: string;
+    width: number;
+    height: number;
+    dark?: boolean;
+}) {
+    const zoom = useZoom()?.zoom ?? 'fit';
+    return (
+        <div
+            className={cn(
+                'grid size-full min-h-0 overflow-auto p-5',
+                dark ? 'bg-[#1f2020]' : 'bg-white',
+            )}
+        >
+            <img
+                alt="Diagram"
+                className={cn('m-auto', zoom === 'fit' && 'max-h-full max-w-full')}
+                style={
+                    zoom === 'fit' ? undefined : { width: (width * zoom) / 100, maxWidth: 'none' }
+                }
+                width={width}
+                height={zoom === 'fit' ? height : undefined}
+                src={`data:image/svg+xml,${encodeURIComponent(svg)}`}
+            />
+        </div>
+    );
+}
+
 function DesignPreview({ look }: { look: DesignLook }) {
     const box = (
         <div role="img" aria-label="Design preview" style={look.box}>
@@ -275,15 +251,12 @@ function DesignPreview({ look }: { look: DesignLook }) {
 }
 
 export {
+    DiagramStage,
     DesignPreview,
     ChipRow,
     ColorField,
     ColorValue,
     ContrastSample,
-    DiagramArrow,
-    DiagramBranch,
-    DiagramCanvas,
-    DiagramNode,
     ShadowSample,
     SvgStage,
     TypeSample,

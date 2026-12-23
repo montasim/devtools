@@ -184,6 +184,25 @@
         "diagram from text",
         "render diagram"
     ],
+    "email-signature-generator": [
+        "email signature",
+        "gmail signature",
+        "signature for my emails",
+        "outlook signature",
+        "email footer",
+        "mail signature template"
+    ],
+    "email-templates": [
+        "email template",
+        "job application email",
+        "reply to a recruiter",
+        "interview thank you email",
+        "thank you email",
+        "follow up email",
+        "ask for a referral",
+        "decline a job offer",
+        "meeting request email"
+    ],
     "invoice-generator": [
         "create invoice",
         "make invoice",
@@ -259,7 +278,10 @@
         "credit memo",
         "refund against invoice",
         "invoice correction",
-        "partial refund note"
+        "partial refund note",
+        "partial refund",
+        "refund against",
+        "refund on an invoice"
     ],
     "profit-margin-calculator": [
         "profit margin",
@@ -304,7 +326,10 @@
         "roas",
         "ad spend return",
         "revenue from ads",
-        "ad revenue per dollar"
+        "ad revenue per dollar",
+        "revenue my ads",
+        "ads bring back",
+        "return on ads"
     ],
     "conversion-rate-calculator": [
         "conversion rate",
@@ -471,7 +496,10 @@
         "make a meme",
         "meme that says",
         "meme with",
-        "top and bottom text"
+        "top and bottom text",
+        "funny text",
+        "top and bottom text on a picture",
+        "bottom text"
     ],
     "bold-text-generator": [
         "bold text",

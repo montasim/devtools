@@ -8,6 +8,14 @@ import { useState } from 'react';
 
 import { BanglaFontGallery } from '@/components/page-types/bangla-font-gallery';
 import { BanglaFontStatus } from '@/components/page-types/bangla-font-status';
+import {
+    contrastAdvice,
+    contrastReport,
+    fontCss,
+    LEVELS,
+    shownRatio,
+    svgReport,
+} from '@/components/page-types/design-check-tools';
 import { DesignCheckView } from '@/components/page-types/design-check-view';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
@@ -20,7 +28,12 @@ import { Canvas, InspectorSection, StripField } from '@/components/ui/workspace'
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { BANGLA_FONTS, fontsCss } from '@/lib/bangla-fonts';
 import { contrastRatio } from '@/lib/contrast';
-import { downloadText } from '@/lib/download';
+import { cssFile } from '@/lib/css-file';
+import { downloadBlob, downloadText } from '@/lib/download';
+import { svgFacts } from '@/lib/svg-facts';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useOwnValues } from '@/hooks/use-own-values';
+import { drawSvg } from '@/tools/images/page-engines';
 import { settingsFor } from '@/lib/tool-settings';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -52,12 +65,6 @@ const OWN_STATES: ToolStates = {
     },
 };
 
-const OWN_DOWNLOADS: Record<string, string[]> = {
-    'font-pairing': ['CSS'],
-    'font-preview': ['CSS'],
-    'svg-inspector': ['Report (.txt)'],
-};
-
 const BANGLA_GUIDE = {
     steps: [
         'Type your own Bangla in Preview text, or keep the sample line',
@@ -68,12 +75,6 @@ const BANGLA_GUIDE = {
     ],
     tip: 'Kalpurush, SolaimanLipi and Siyam Rupali preview only when they are installed on this device.',
 };
-
-const RESULTS = [
-    { label: 'AA text', needs: 4.5 },
-    { label: 'AAA text', needs: 7 },
-    { label: 'UI', needs: 3 },
-];
 
 const HISTORY: HistorySeed[] = [
     { label: 'Text #1F2937', kind: 'edit', minutesAgo: 14 },
@@ -91,12 +92,70 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
     const [pinned, setPinned] = useState<string[]>([]);
     const bangla = identity?.id === 'bangla-fonts';
     const ratio = contrastRatio(text, background);
-    const suggestion =
-        ratio >= 7
-            ? 'Passes AAA for body text.'
-            : ratio >= 4.5
-              ? 'Passes AA. AAA needs 7 : 1: move the two colours further apart.'
-              : 'Fails AA for body text, which needs 4.5 : 1. Move the two colours further apart.';
+    const advice = contrastAdvice(text, background, ratio);
+    const id = identity?.id ?? 'contrast-checker';
+    const values = useOwnValues(id);
+    const hydrated = useHydrated();
+    const svg = String((id === 'svg-viewer' ? values.svg : values.source) ?? '');
+    const facts = hydrated && svg.trim() ? svgFacts(svg) : undefined;
+    const good = facts && !('problem' in facts) ? facts : undefined;
+    const ownDownloads = () => {
+        if (example)
+            return [
+                {
+                    label: 'Report (.txt)',
+                    onSelect: () =>
+                        downloadText('contrast.txt', contrastReport(text, background, ratio)),
+                },
+                {
+                    label: 'CSS variables (.css)',
+                    onSelect: () =>
+                        downloadText(
+                            'colors.css',
+                            cssFile('colors', [`--text: ${text};`, `--background: ${background};`]),
+                            'text/css',
+                        ),
+                },
+            ];
+        if (id === 'svg-inspector')
+            return [
+                {
+                    label: 'Report (.txt)',
+                    waiting: !good,
+                    onSelect: good && (() => downloadText('svg-report.txt', svgReport(good))),
+                },
+            ];
+        if (id === 'svg-viewer')
+            return [
+                {
+                    label: 'SVG image (.svg)',
+                    waiting: !good,
+                    onSelect: good && (() => downloadText('image.svg', svg, 'image/svg+xml')),
+                },
+                {
+                    label: 'PNG image, 2× (.png)',
+                    waiting: !good,
+                    onSelect:
+                        good &&
+                        (async () => {
+                            const picture = await drawSvg(
+                                new File([svg], 'image.svg', { type: 'image/svg+xml' }),
+                                (width, height) => {
+                                    const scale = Math.max(2, 512 / width);
+                                    return { width: width * scale, height: height * scale };
+                                },
+                            );
+                            downloadBlob(picture.name, picture.blob);
+                        }),
+                },
+            ];
+        return [
+            {
+                label: 'CSS (.css)',
+                onSelect: () => downloadText(`${id}.css`, fontCss(id, values), 'text/css'),
+            },
+        ];
+    };
     return (
         <ToolWorkspace
             history={
@@ -109,6 +168,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            exactFormats
             guide={bangla ? BANGLA_GUIDE : undefined}
             mainAction={{
                 label: 'Download',
@@ -140,37 +200,36 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                                   'text/css',
                               ),
                       }))
-                    : (example
-                          ? ['Report (.txt)', 'CSS variables']
-                          : (own?.out ?? OWN_DOWNLOADS[identity.id] ?? ['Report (.txt)'])
-                      ).map((label) => ({ label })),
+                    : ownDownloads(),
             }}
             sheetTitle="Suggestions"
             options={
-                <>
-                    <StripField label="Text">
-                        <ColorField label="Text colour" color={text} onChange={setText} />
-                    </StripField>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Swap colours"
-                        onClick={() => {
-                            setText(background);
-                            setBackground(text);
-                        }}
-                    >
-                        <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
-                    </Button>
-                    <StripField label="Background">
-                        <ColorField
-                            label="Background colour"
-                            color={background}
-                            outlined
-                            onChange={setBackground}
-                        />
-                    </StripField>
-                </>
+                example ? (
+                    <>
+                        <StripField label="Text">
+                            <ColorField label="Text colour" color={text} onChange={setText} />
+                        </StripField>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Swap colours"
+                            onClick={() => {
+                                setText(background);
+                                setBackground(text);
+                            }}
+                        >
+                            <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
+                        </Button>
+                        <StripField label="Background">
+                            <ColorField
+                                label="Background colour"
+                                color={background}
+                                outlined
+                                onChange={setBackground}
+                            />
+                        </StripField>
+                    </>
+                ) : undefined
             }
             main={(size) =>
                 example ? (
@@ -183,9 +242,9 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                         <ChipRow>
                             <Badge tone={ratio >= 4.5 ? 'success' : 'danger'} size="lg">
                                 <HugeiconsIcon icon={ratio >= 4.5 ? Tick02Icon : Cancel01Icon} />
-                                {ratio.toFixed(1)} : 1
+                                {shownRatio(ratio)} : 1
                             </Badge>
-                            {RESULTS.map((result) => (
+                            {LEVELS.map((result) => (
                                 <Badge
                                     key={result.label}
                                     tone={ratio >= result.needs ? 'success' : 'danger'}
@@ -202,7 +261,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                 ) : bangla ? (
                     <BanglaFontGallery pinned={pinned} onPinned={setPinned} />
                 ) : (
-                    <DesignCheckView />
+                    <DesignCheckView id={id} values={values} facts={facts} />
                 )
             }
             status={
@@ -216,7 +275,12 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
             inspector={
                 example ? (
                     <InspectorSection title="Suggestions">
-                        <Text size="inherit">{suggestion}</Text>
+                        <Text size="inherit">{advice.note}</Text>
+                        {advice.color ? (
+                            <Button size="sm" onClick={() => setText(advice.color ?? text)}>
+                                Use {advice.color}
+                            </Button>
+                        ) : null}
                     </InspectorSection>
                 ) : undefined
             }

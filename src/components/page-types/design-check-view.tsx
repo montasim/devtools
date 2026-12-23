@@ -1,38 +1,53 @@
-import { SAMPLE_SVG, svgElements, svgSize } from '@/components/page-types/design-check-tools';
-import { settingOf } from '@/components/page-types/pdf-run';
 import { DataTable } from '@/components/ui/data-table';
 import { SvgStage, TypeSample } from '@/components/ui/design';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { Canvas } from '@/components/ui/workspace';
-import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { useToolValues } from '@/hooks/use-tool-values';
+import type { SvgFacts } from '@/lib/svg-facts';
 
-export function DesignCheckView() {
-    const identity = useToolIdentity();
-    const values = useToolValues();
-    const text = (key: string, fallback: string) => {
-        const value = settingOf(values, key);
-        return typeof value === 'string' && value.trim() ? value : fallback;
-    };
-    const number = (key: string, fallback: number) => {
-        const value = Number(settingOf(values, key));
-        return Number.isFinite(value) && value > 0 ? value : fallback;
-    };
-    const id = identity?.id;
-    if (id === 'svg-inspector') {
-        const svg = text('source', SAMPLE_SVG);
-        return (
-            <DataTable
-                columns={['Element', 'Count']}
-                rows={[...svgElements(svg), ['Size', svgSize(svg)]]}
-            />
-        );
-    }
-    if (id === 'svg-viewer') {
-        const background = text('bg', 'Checker');
+export function DesignCheckView({
+    id,
+    values,
+    facts,
+}: {
+    id: string;
+    values: Record<string, unknown>;
+    facts?: SvgFacts | { problem: string };
+}) {
+    const text = (key: string) => String(values[key] ?? '');
+    const number = (key: string) => Number(values[key]) || 16;
+    if (id === 'svg-inspector' || id === 'svg-viewer') {
+        if (!facts)
+            return (
+                <ResultEmpty
+                    title={
+                        id === 'svg-viewer'
+                            ? 'Your SVG will appear here'
+                            : 'What the SVG holds will appear here'
+                    }
+                    hint="Paste the SVG code in the settings"
+                />
+            );
+        if ('problem' in facts)
+            return <ResultEmpty title="This SVG can’t be read" hint={facts.problem} />;
+        if (id === 'svg-inspector')
+            return (
+                <DataTable
+                    columns={['What', 'Value']}
+                    rows={[
+                        ['Size', facts.size],
+                        ['viewBox', facts.viewBox],
+                        ['File', `${facts.bytes.toLocaleString('en')} bytes`],
+                        ['Colours', facts.colors.join(', ') || 'None set'],
+                        ...facts.elements.map(([tag, count]) => [`<${tag}>`, String(count)]),
+                        ...facts.warnings.map((warning) => ['Worth knowing', warning]),
+                    ]}
+                />
+            );
+        const background = text('bg');
         return (
             <Canvas>
                 <SvgStage
-                    svg={text('svg', SAMPLE_SVG)}
+                    svg={text('svg')}
                     background={
                         background === 'Light' || background === 'Dark' ? background : 'Checker'
                     }
@@ -40,25 +55,24 @@ export function DesignCheckView() {
             </Canvas>
         );
     }
-    const sample = text('sample', 'The quick brown fox jumps over the lazy dog.');
     return (
         <Canvas>
             {id === 'font-pairing' ? (
                 <TypeSample
-                    heading={text('headingText', 'A better way to set type')}
-                    headingFont={text('heading', 'Georgia')}
-                    headingSize={number('headingSize', 42)}
-                    body={sample}
-                    bodyFont={text('body', 'system-ui')}
-                    bodySize={number('bodySize', 17)}
+                    heading={text('headingText')}
+                    headingFont={text('heading')}
+                    headingSize={number('headingSize')}
+                    body={text('sample')}
+                    bodyFont={text('body')}
+                    bodySize={number('bodySize')}
                 />
             ) : (
                 <TypeSample
-                    body={sample}
+                    body={text('sample')}
                     bodyFont="system-ui"
-                    bodySize={number('size', 32)}
-                    color={text('foreground', '#0f172a')}
-                    background={text('background', '#ffffff')}
+                    bodySize={number('size')}
+                    color={text('foreground')}
+                    background={text('background')}
                 />
             )}
         </Canvas>

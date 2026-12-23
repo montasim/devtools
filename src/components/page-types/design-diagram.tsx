@@ -1,268 +1,209 @@
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { DbDiagramExport } from '@/components/page-types/db-diagram-export';
-import { DbDiagramSource } from '@/components/page-types/db-diagram-source';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
+import { TextXformMain } from '@/components/page-types/text-xform-main';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
-import {
-    CodeBlock,
-    CodeSurface,
-    Pane,
-    PaneRow,
-    PhoneTabs,
-    Placeholder,
-    StatusNote,
-    Token,
-} from '@/components/ui/code';
-import { DiagramArrow, DiagramBranch, DiagramCanvas, DiagramNode } from '@/components/ui/design';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import {
-    BarSpacer,
-    InspectorField,
-    InspectorSection,
-    KeyValue,
-    StripField,
-    ZoomControl,
-} from '@/components/ui/workspace';
+import { CodeBlock, CodeSurface, StatusNote } from '@/components/ui/code';
+import { DiagramStage } from '@/components/ui/design';
 import { ResultEmpty } from '@/components/ui/result-empty';
-import { useSchemaExport } from '@/hooks/use-schema-export';
+import { BarSpacer, InspectorSection, KeyValue, ZoomControl } from '@/components/ui/workspace';
+import { useDelayed } from '@/hooks/use-delayed';
+import { useOwnValues } from '@/hooks/use-own-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { TABLES } from '@/lib/db-schema';
-import type { HistorySeed } from '@/lib/tool-history';
+import { runMessage, useToolRun } from '@/hooks/use-tool-run';
+import { downloadBlob, downloadText } from '@/lib/download';
+import type { Diagram } from '@/lib/mermaid';
+import { useToolValuesStore } from '@/stores/tool-values';
+import type { SchemaResult } from '@/tools/diagram/index';
+import { toolDefinition } from '@/tools/index';
+import { writeSchema, type Dialect } from '@/tools/diagram/schema';
+import { drawSvg } from '@/tools/images/page-engines';
 
-const STATES: ToolStates = {
-    empty: (
-        <PaneRow>
-            <Pane width="source">
-                <Placeholder>Write Mermaid, or paste a database schema</Placeholder>
-            </Pane>
-            <ResultEmpty
-                tone="canvas"
-                title="The diagram will appear here"
-                hint="Write Mermaid, or paste a database schema"
-            />
-        </PaneRow>
-    ),
-    work: {
-        title: 'Rendering',
+const DB = 'db-diagram';
+const PNG_SIDE = 8192;
+
+const GUIDES = {
+    mermaid: {
         steps: [
-            { label: 'Read the diagram', seconds: 0.8 },
-            { label: 'Lay out the nodes', seconds: 3, total: 120, unit: 'nodes' },
-            { label: 'Draw the diagram', seconds: 1 },
+            'Write or paste Mermaid in Source, or open a .mmd file',
+            'The diagram redraws as you type; an error names the line to fix',
+            'Set Direction for a flowchart and pick a Theme',
+            'Download it as SVG, PNG at 2× or the Mermaid source',
         ],
+        tip: 'every Mermaid kind works: flowchart, sequence, class, state, ER, gantt, pie, mindmap and more.',
     },
-    error: {
-        title: 'Line 3 can’t be read',
-        detail: 'Expected an arrow after B. Mermaid links look like A --> B.',
-        action: 'Show the line',
-    },
-    warning: {
-        title: 'Large diagram',
-        detail: '300 nodes. Layout may take a few seconds; turn off live rendering to type smoothly.',
+    db: {
+        steps: [
+            'Paste DBML, a Mermaid ER diagram or the CREATE TABLE statements of a database in Source',
+            'Source auto tells them apart',
+            'See the tables and references drawn, or set Show to Code to read the converted text',
+            'Pick Output, and SQL dialect for SQL, then download it with the diagram as SVG or PNG',
+        ],
+        tip: 'many-to-many references need a table in between, so they are left out of SQL.',
     },
 };
 
-function source(direction: string, label: string) {
-    return [
-        <>
-            <Token kind="keyword">flowchart</Token> {direction}
-        </>,
-        `  A[Upload] --> B{${label}}`,
-        '  B -- yes --> C[Process]',
-        '  B -- no --> D[Show error]',
-        '  C --> E[Download]',
-    ];
-}
-
-function flowchart(vertical: boolean, theme: string, label: string) {
-    const tone = (wanted: 'decision' | 'error') => (theme === 'neutral' ? 'step' : wanted);
-    return (
-        <DiagramCanvas vertical={vertical} theme={theme === 'dark' ? 'dark' : undefined}>
-            <DiagramNode>Upload</DiagramNode>
-            <DiagramArrow vertical={vertical} />
-            <DiagramNode tone={tone('decision')}>{label}</DiagramNode>
-            <DiagramArrow vertical={vertical} />
-            <DiagramBranch vertical={vertical}>
-                <DiagramNode>Process</DiagramNode>
-                <DiagramNode tone={tone('error')}>Show error</DiagramNode>
-            </DiagramBranch>
-            <DiagramArrow vertical={vertical} />
-            <DiagramNode>Download</DiagramNode>
-        </DiagramCanvas>
-    );
-}
-
-function dbCanvas(selected: string, theme: 'light' | 'dark') {
-    return (
-        <DiagramCanvas theme={theme}>
-            {TABLES.flatMap((table, index) => [
-                ...(index ? [<DiagramArrow key={`${table.name}-link`} />] : []),
-                <DiagramBranch key={table.name}>
-                    <DiagramNode>{table.name === 'orders' ? selected : table.name}</DiagramNode>
-                    <DiagramNode tone="decision">
-                        {table.columns.map((column) => column.name).join(' · ')}
-                    </DiagramNode>
-                </DiagramBranch>,
-            ])}
-        </DiagramCanvas>
-    );
-}
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Open upload-flow.mmd', kind: 'open', minutesAgo: 40 },
-    { label: 'Add the error branch', kind: 'edit', minutesAgo: 22 },
-    { label: 'Layout left to right', kind: 'setting', minutesAgo: 8 },
-    { label: 'Export SVG', kind: 'export', minutesAgo: 1 },
-];
-
 export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: PageTypeProps) {
-    const db = useToolIdentity()?.id === 'db-diagram';
-    const [editing, setEditing] = useState(false);
-    const [direction, setDirection] = useState('LR');
-    const [theme, setTheme] = useState('default');
-    const schema = useSchemaExport();
-    const [label, setLabel] = useState<string>();
-    const [phoneView, setPhoneView] = useState('diagram');
-    const selected = label ?? (db ? 'orders' : 'Valid?');
-    const diagram = db
-        ? dbCanvas(selected, schema.theme)
-        : flowchart(direction === 'TB', theme, selected);
-    const sourcePane = db ? (
-        <DbDiagramSource />
-    ) : (
-        <CodeSurface>
-            <CodeBlock lines={source(direction, selected)} />
-        </CodeSurface>
+    const id = useToolIdentity()?.id ?? 'mermaid-renderer';
+    const db = id === DB;
+    const values = useOwnValues(id);
+    const set = useToolValuesStore((store) => store.set);
+    const [pasted, setPasted] = useState(false);
+    const typed = typeof values.text === 'string' ? values.text : '';
+    const schema = useToolRun(toolDefinition(DB), db ? typed : '', values);
+    const made = (schema.status === 'ready' ? schema.result : schema.previous) as
+        SchemaResult | undefined;
+    const source = db ? (typed && made ? made.mermaid : '') : typed;
+    const look = useMemo(
+        () =>
+            db
+                ? { theme: values.theme === 'dark' ? 'dark' : 'default', direction: 'As written' }
+                : values,
+        [db, values],
     );
+    const drawing = useToolRun(toolDefinition('mermaid-renderer'), source, look);
+    const run = db && schema.status !== 'ready' ? schema : drawing;
+    const diagram = (
+        drawing.status === 'ready' ? drawing.result : source ? drawing.previous : undefined
+    ) as Diagram | undefined;
+    const firstLoad = useDelayed(Boolean(typed) && run.status === 'work' && !diagram);
+    const name = title.toLowerCase().replace(/\s+/g, '-');
+    const code = db ? (made?.output ?? '') : typed;
+    const extension =
+        { sql: 'sql', dbml: 'dbml', json: 'json' }[String(values.output).toLowerCase()] ?? 'mmd';
+    const ready = run.status === 'ready' ? diagram : undefined;
+    const dialect = String(values.dialect ?? 'postgres') as Dialect;
+    const saveAs = (output: string, ending: string) => ({
+        label: `${{ sql: 'SQL', dbml: 'DBML', mermaid: 'Mermaid', json: 'JSON' }[output]} (.${ending})`,
+        waiting: !ready,
+        onSelect: ready
+            ? () =>
+                  downloadText(
+                      `${name}.${ending}`,
+                      `${db && made ? writeSchema(made.schema, output, dialect) : typed}\n`,
+                  )
+            : undefined,
+    });
+    const downloads = [
+        {
+            label: 'SVG (.svg)',
+            waiting: !ready,
+            onSelect: ready
+                ? () => downloadText(`${name}.svg`, ready.svg, 'image/svg+xml')
+                : undefined,
+        },
+        {
+            label: 'PNG, 2× (.png)',
+            waiting: !ready,
+            onSelect: ready
+                ? async () => {
+                      const scale = Math.min(2, PNG_SIDE / Math.max(ready.width, ready.height));
+                      const picture = await drawSvg(
+                          new File([ready.svg], `${name}.svg`, { type: 'image/svg+xml' }),
+                          () => ({ width: ready.width * scale, height: ready.height * scale }),
+                      );
+                      downloadBlob(picture.name, picture.blob);
+                  }
+                : undefined,
+        },
+        ...(db
+            ? [
+                  saveAs('sql', 'sql'),
+                  saveAs('dbml', 'dbml'),
+                  saveAs('mermaid', 'mmd'),
+                  saveAs('json', 'json'),
+              ]
+            : [saveAs('mermaid', 'mmd')]),
+    ];
+    const states: ToolStates = {
+        work: { title: 'Drawing the diagram', steps: [{ label: 'Lay it out', seconds: 0.8 }] },
+        error: runMessage(run),
+        warning: { title: 'Large diagram', detail: 'Laying it out can take a few seconds.' },
+    };
+    const waiting = db
+        ? 'Paste DBML, Mermaid ER or CREATE TABLE statements'
+        : 'Write Mermaid, such as flowchart LR and A --> B on the next line';
+    const showCode = db && values.view === 'Code';
     return (
         <ToolWorkspace
             fitPercent={100}
-            history={
-                db
-                    ? [
-                          { label: 'Open schema.dbml', kind: 'open', minutesAgo: 50 },
-                          { label: 'Link orders → users', kind: 'edit', minutesAgo: 12 },
-                      ]
-                    : HISTORY
+            history={[{ label: 'Edit the source', kind: 'edit', minutesAgo: 3 }]}
+            run={db ? schema : drawing}
+            guide={db ? GUIDES.db : GUIDES.mermaid}
+            state={
+                !state || state === 'ready'
+                    ? run.status === 'error'
+                        ? 'error'
+                        : run.status === 'work'
+                          ? 'work'
+                          : 'ready'
+                    : state
             }
-            state={state}
-            states={STATES}
+            states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
-            mainAction={{
-                label: 'Download',
-                menuLabel: 'Download options',
-                items: (db
-                    ? ['SVG', 'SQL', 'DBML', 'Mermaid']
-                    : ['SVG', 'PNG', 'Mermaid source']
-                ).map((label) => ({ label })),
-            }}
-            sheetTitle="Selected"
-            options={
-                <>
-                    <StripField label="Direction">
-                        <ToggleGroup
-                            type="single"
-                            value={direction}
-                            onValueChange={(next) => {
-                                if (next) setDirection(next);
-                            }}
-                            aria-label="Direction"
-                        >
-                            <ToggleGroupItem value="LR">Left to right</ToggleGroupItem>
-                            <ToggleGroupItem value="TB">Top to bottom</ToggleGroupItem>
-                        </ToggleGroup>
-                    </StripField>
-                    <StripField label="Theme">
-                        <Select value={theme} onValueChange={setTheme}>
-                            <SelectTrigger aria-label="Theme">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="default">Default</SelectItem>
-                                <SelectItem value="neutral">Neutral</SelectItem>
-                                <SelectItem value="dark">Dark</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </StripField>
-                </>
-            }
-            main={(size) =>
-                size === 'phone' ? (
-                    <Pane>
-                        <PhoneTabs>
-                            <ToggleGroup
-                                type="single"
-                                width="full"
-                                value={phoneView}
-                                onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
-                            >
-                                <ToggleGroupItem value="source">Source</ToggleGroupItem>
-                                <ToggleGroupItem value="diagram">Diagram</ToggleGroupItem>
-                            </ToggleGroup>
-                        </PhoneTabs>
-                        {phoneView === 'source' ? sourcePane : diagram}
-                    </Pane>
-                ) : (
-                    <PaneRow>
-                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{sourcePane}</Pane>
-                        {diagram}
-                    </PaneRow>
-                )
-            }
+            exactFormats
+            mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
+            main={(size) => (
+                <TextXformMain
+                    size={size}
+                    tool={{
+                        input: typed.split('\n'),
+                        result: code.split('\n'),
+                        resultTitle: showCode ? `Code · .${extension}` : 'Diagram',
+                        summary: run.summary.join(' · '),
+                        loads: 'Drawing the diagram',
+                    }}
+                    view={{
+                        shown: !typed.trim() ? (
+                            <ResultEmpty title="The diagram will appear here" hint={waiting} />
+                        ) : showCode ? (
+                            <CodeSurface>
+                                <CodeBlock lines={code.split('\n')} />
+                            </CodeSurface>
+                        ) : diagram ? (
+                            <DiagramStage
+                                svg={diagram.svg}
+                                width={diagram.width}
+                                height={diagram.height}
+                                dark={values.theme === 'dark'}
+                            />
+                        ) : null,
+                        copy: code,
+                    }}
+                    skeleton={firstLoad ? 1 : undefined}
+                    fallback={{ input: [], result: [], resultTitle: 'Diagram', summary: '' }}
+                    pasted={pasted}
+                    onPaste={() => setPasted(true)}
+                    editor={{
+                        value: typed,
+                        onChange: (text) => set(id, 'text', text),
+                        waiting: 'The diagram will appear here',
+                    }}
+                />
+            )}
             status={
                 <>
-                    <StatusNote tone="success" icon={CheckmarkCircle02Icon}>
-                        Rendered
+                    <StatusNote>
+                        {(db ? schema.summary : drawing.summary).join(' · ') || waiting}
                     </StatusNote>
-                    <StatusNote>{db ? '3 tables · 2 references' : '5 nodes · 4 links'}</StatusNote>
                     <BarSpacer />
                     <ZoomControl />
                 </>
             }
-            inspectorLabel="Selected"
+            inspectorLabel="Details"
             keepInspector={db}
             inspector={
-                <>
-                    <InspectorSection title={`Selected: ${selected}`}>
-                        <KeyValue label={db ? 'Columns' : 'Shape'}>
-                            {db ? '3' : 'Decision'}
-                        </KeyValue>
-                        <KeyValue label={db ? 'References' : 'Links'}>
-                            {db ? 'users.id' : '2 out'}
-                        </KeyValue>
-                        {editing ? (
-                            <InspectorField label="Label">
-                                <Input
-                                    width="full"
-                                    value={selected}
-                                    onChange={(event) => setLabel(event.target.value)}
-                                    aria-label="Label"
-                                />
-                            </InspectorField>
-                        ) : null}
-                        <Button
-                            size="sm"
-                            aria-pressed={editing}
-                            onClick={() => setEditing(!editing)}
-                        >
-                            {editing ? 'Done' : 'Edit label'}
-                        </Button>
+                db && typed && made ? (
+                    <InspectorSection title="Tables">
+                        {made.schema.tables.map((table) => (
+                            <KeyValue key={table.name} label={table.name}>
+                                {`${table.columns.length} ${table.columns.length === 1 ? 'column' : 'columns'}`}
+                            </KeyValue>
+                        ))}
                     </InspectorSection>
-                    {db ? <DbDiagramExport /> : null}
-                </>
+                ) : undefined
             }
         />
     );
