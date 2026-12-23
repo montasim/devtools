@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { PageNav } from '@/components/ui/page-nav';
 import { Notice } from '@/components/ui/state';
 import { usePdfDocument } from '@/hooks/use-pdf-document';
 import { useZoom, zoomPercent } from '@/hooks/use-zoom';
 import { renderWord, WORD_FRAME_CSS } from '@/lib/docx-view';
-import { drawPdfPage, pdfMessage, type PdfDocument } from '@/lib/pdf-view';
+import { drawPdfPage, pdfMessage, pdfPageSize, type PdfDocument } from '@/lib/pdf-view';
 import { cn } from '@/lib/utils';
 
 const POINTS_TO_PIXELS = 96 / 72;
@@ -268,15 +269,17 @@ function PdfPages({
     page: given,
     onPage: report,
     overlay,
+    layer,
     only,
     short,
     surface = 'canvas',
 }: {
     short?: boolean;
-    file: Blob;
+    file: Blob | undefined;
     page?: number;
     onPage?: (page: number) => void;
     overlay?: (page: number) => ReactNode;
+    layer?: (page: number) => ReactNode;
     only?: number;
     surface?: 'canvas' | 'card';
 }) {
@@ -317,6 +320,7 @@ function PdfPages({
                             aspect={size.height / size.width}
                             root={scrollerRef}
                         />
+                        {layer ? <div className="absolute inset-0">{layer(number)}</div> : null}
                         {overlay ? (
                             <PageOverlay base={base} width={width}>
                                 {overlay(number)}
@@ -331,7 +335,7 @@ function PdfPages({
     );
 }
 
-function PdfThumb({ file, number }: { file: Blob; number: number }) {
+function PdfThumb({ file, number }: { file: Blob | undefined; number: number }) {
     const doc = usePdfDocument(file)?.doc;
     const size = usePageAspect(doc);
     const [measure, box] = useBoxWidth();
@@ -477,4 +481,105 @@ function WordPages({
     );
 }
 
-export { PdfLayers, PdfPages, PdfThumb, WordPages };
+function PdfSlides({
+    file,
+    page,
+    total,
+    onPage,
+    onClose,
+}: {
+    file: Blob;
+    page: number;
+    total: number;
+    onPage: (page: number) => void;
+    onClose: () => void;
+}) {
+    const doc = usePdfDocument(file)?.doc;
+    const stage = useRef<HTMLDivElement>(null);
+    const close = useRef(onClose);
+    const [room, setRoom] = useState({ width: 0, height: 0 });
+    const [slide, setSlide] = useState<{ page: number; width: number; height: number }>();
+    useEffect(() => {
+        close.current = onClose;
+    });
+    useEffect(() => {
+        const node = stage.current;
+        if (!node) return;
+        node.focus();
+        const measure = () => setRoom({ width: node.clientWidth, height: node.clientHeight });
+        const watcher = new ResizeObserver(measure);
+        watcher.observe(node);
+        let full = false;
+        const changed = () => {
+            if (document.fullscreenElement) full = true;
+            else if (full) close.current();
+        };
+        document.addEventListener('fullscreenchange', changed);
+        void node.requestFullscreen?.().catch(() => undefined);
+        return () => {
+            watcher.disconnect();
+            document.removeEventListener('fullscreenchange', changed);
+            if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+        };
+    }, []);
+    useEffect(() => {
+        if (!doc) return;
+        let current = true;
+        void pdfPageSize(doc, page).then((size) => current && setSlide({ page, ...size }));
+        return () => {
+            current = false;
+        };
+    }, [doc, page]);
+    const go = (to: number) => onPage(Math.min(total, Math.max(1, to)));
+    const keys: Record<string, () => void> = {
+        ArrowRight: () => go(page + 1),
+        ArrowDown: () => go(page + 1),
+        PageDown: () => go(page + 1),
+        ' ': () => go(page + 1),
+        ArrowLeft: () => go(page - 1),
+        ArrowUp: () => go(page - 1),
+        PageUp: () => go(page - 1),
+        Home: () => go(1),
+        End: () => go(total),
+        Escape: onClose,
+    };
+    const scale = slide ? Math.min(room.width / slide.width, room.height / slide.height) : 0;
+    return (
+        <div
+            ref={stage}
+            role="dialog"
+            aria-label={`Slide ${page} of ${total}`}
+            tabIndex={-1}
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black outline-none"
+            onKeyDown={(event) => {
+                const run = keys[event.key];
+                if (!run) return;
+                event.preventDefault();
+                event.stopPropagation();
+                run();
+            }}
+            onClick={() => go(page + 1)}
+        >
+            {doc && slide && scale ? (
+                <PdfCanvas
+                    key={page}
+                    doc={doc}
+                    number={page}
+                    width={Math.floor(slide.width * scale)}
+                    aspect={slide.height / slide.width}
+                />
+            ) : null}
+            <div
+                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-card p-0.5 opacity-0 shadow-md transition-opacity focus-within:opacity-100 hover:opacity-100"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <PageNav page={page} total={total} onPage={onPage} />
+                <Button size="sm" variant="ghost" onClick={onClose}>
+                    Stop
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export { PdfLayers, PdfPages, PdfSlides, PdfThumb, WordPages };

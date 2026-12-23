@@ -1,7 +1,7 @@
 import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 import { useZoomScale } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
@@ -24,6 +24,8 @@ const pageThumbVariants = cva(
 
 const thumbWidths = { sm: 'w-[54px]', md: 'w-[66px]', fill: 'w-full' };
 
+const MOVED_PAGE = 'application/x-moved-page';
+
 const THUMB_LINES = ['70%', '100%', '85%', '60%', '100%'];
 
 function PageThumb({
@@ -36,12 +38,18 @@ function PageThumb({
     marked,
     rotation = 0,
     preview,
+    caption,
+    onMove,
+    onKeys,
 }: VariantProps<typeof pageThumbVariants> & {
+    caption?: string;
+    onMove?: { index: number; to: (from: number, to: number) => void };
     preview?: ReactNode;
     rotation?: 0 | 90 | 180 | 270;
     number: number;
     selected?: boolean;
-    onSelect?: () => void;
+    onSelect?: (through: boolean) => void;
+    onKeys?: (event: KeyboardEvent) => void;
     accent?: string;
     lines?: number;
     marked?: boolean;
@@ -50,10 +58,43 @@ function PageThumb({
     return (
         <Tag
             type={onSelect ? 'button' : undefined}
-            aria-label={onSelect ? `Page ${number}` : undefined}
+            aria-label={onSelect ? (caption ?? `Page ${number}`) : undefined}
             aria-pressed={onSelect ? selected : undefined}
-            onClick={onSelect}
-            className="grid w-full justify-items-center gap-1 text-2xs text-muted-foreground"
+            onClick={onSelect ? (event) => onSelect(event.shiftKey) : undefined}
+            onKeyDown={onKeys}
+            draggable={Boolean(onMove)}
+            onDragStart={
+                onMove
+                    ? (event) => {
+                          event.dataTransfer.setData(MOVED_PAGE, String(onMove.index));
+                          event.dataTransfer.effectAllowed = 'move';
+                      }
+                    : undefined
+            }
+            onDragOver={
+                onMove
+                    ? (event) => {
+                          if (!event.dataTransfer.types.includes(MOVED_PAGE)) return;
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = 'move';
+                      }
+                    : undefined
+            }
+            onDrop={
+                onMove
+                    ? (event) => {
+                          const from = event.dataTransfer.getData(MOVED_PAGE);
+                          if (!from) return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          onMove.to(Number(from), onMove.index);
+                      }
+                    : undefined
+            }
+            className={cn(
+                'grid w-full content-start justify-items-center gap-1 text-2xs text-muted-foreground',
+                onMove && 'cursor-grab active:cursor-grabbing',
+            )}
         >
             <div
                 aria-current={selected ? 'true' : undefined}
@@ -69,7 +110,8 @@ function PageThumb({
                 style={{
                     borderTop: accent ? `4px solid ${accent}` : undefined,
                     rotate: rotation ? `${rotation}deg` : undefined,
-                    transition: 'rotate 200ms',
+                    scale: preview && rotation % 180 ? '0.7' : undefined,
+                    transition: 'rotate 200ms, scale 200ms',
                 }}
             >
                 {preview}
@@ -87,7 +129,7 @@ function PageThumb({
                     <i className="absolute top-1 right-1 size-2 rounded-full bg-[#ef4444]" />
                 ) : null}
             </div>
-            {number}
+            {caption ? <span className="max-w-full truncate">{caption}</span> : number}
         </Tag>
     );
 }
@@ -122,12 +164,17 @@ const documentPageVariants = cva(
     },
 );
 
-function DocumentPage({ size, children }: VariantProps<typeof documentPageVariants> & Children) {
+function DocumentPage({
+    size,
+    serif,
+    children,
+}: VariantProps<typeof documentPageVariants> & { serif?: boolean } & Children) {
     const scale = useZoomScale();
     return (
         <div
             className={cn(
                 documentPageVariants({ size }),
+                serif && 'font-serif',
                 'origin-top transition-[scale] duration-200',
             )}
             style={{ scale: scale === 1 ? undefined : String(scale) }}
@@ -151,10 +198,12 @@ function DocumentLine({
     value,
     total,
     ink,
+    multiline,
 }: {
     label: ReactNode;
     value: ReactNode;
     total?: boolean;
+    multiline?: boolean;
     ink?: { size: number; color: string };
 }) {
     return (
@@ -172,8 +221,15 @@ function DocumentLine({
                     : undefined
             }
         >
-            <span>{label}</span>
-            <span>{value}</span>
+            <span className="min-w-0 break-words">{label}</span>
+            <span
+                className={cn(
+                    'min-w-0 text-right break-words',
+                    multiline ? 'whitespace-pre-wrap' : 'flex-none tabular-nums',
+                )}
+            >
+                {value}
+            </span>
         </div>
     );
 }

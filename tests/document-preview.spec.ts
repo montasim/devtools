@@ -87,7 +87,7 @@ test('the PDF viewer shows the real pages and moves between them', async ({ page
     await expect
         .poll(async () => (await sheet.boundingBox())?.width ?? 0)
         .toBeGreaterThan(before + 20);
-    await expect(main(page).getByRole('button', { name: /^Page \d$/ })).toHaveCount(3);
+    await expect(page.getByRole('button', { name: /^Page \d$/ })).toHaveCount(3);
 });
 
 test('a broken PDF says so in words', async ({ page }) => {
@@ -108,7 +108,7 @@ test('PDF to text shows the real page beside the text', async ({ page }) => {
 
 test('the page grid shows one real thumbnail per page', async ({ page }) => {
     await openTool(page, 'extract-pages');
-    await choose(page, 'Choose file', [PDF]);
+    await choose(page, 'Choose PDF', [PDF]);
     const thumbs = main(page).getByRole('button', { name: /^Page \d+$/ });
     await expect(thumbs).toHaveCount(3);
     await expect(thumbs.first().locator('[data-rendered] canvas')).toBeVisible();
@@ -129,9 +129,10 @@ test('Compare PDFs shows both files', async ({ page }) => {
 test('Word files show their real pages', async ({ page }) => {
     const word = await wordFile();
     await openTool(page, 'word-to-pdf');
-    await choose(page, 'Choose file', [word]);
-    await expect(main(page).getByText('Proposal for Ana')).toBeVisible();
-    await expect(pageInput(page)).toHaveValue('1 of 3');
+    await choose(page, 'Choose document', [word]);
+    await expect(rendered(page).first()).toBeVisible({ timeout: 30_000 });
+    expect(await inkedPixels(rendered(page).first())).toBeGreaterThan(50);
+    await expect(pageInput(page)).toHaveValue(/^1 of \d+$/);
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(pageInput(page)).toHaveValue('2 of 3');
     await openTool(page, 'word-to-markdown');

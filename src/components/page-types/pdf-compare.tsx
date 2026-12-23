@@ -4,25 +4,17 @@ import { Pdf01Icon } from '@hugeicons/core-free-icons';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfCompareStatus } from '@/components/page-types/pdf-compare-status';
 import { PdfCompareView } from '@/components/page-types/pdf-compare-view';
-import { usePdfRun } from '@/components/page-types/pdf-run';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Canvas } from '@/components/ui/workspace';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
+import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfDocuments } from '@/hooks/use-pdf-document';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadText } from '@/lib/download';
 import { comparePdfPages, pdfMessage, type PdfDocument } from '@/lib/pdf-view';
-import { COMPARE_PAGES } from '@/lib/pdf-compare';
 import { bytesText } from '@/lib/recording';
-import type { HistorySeed } from '@/lib/tool-history';
 import { useChosenFiles } from '@/stores/chosen-files';
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Open contract-v1.pdf', kind: 'open', minutesAgo: 12 },
-    { label: 'Open contract-v2.pdf', kind: 'open', minutesAgo: 11 },
-    { label: 'Compare 8 pages', kind: 'run', minutesAgo: 10 },
-];
 
 const TOOL = 'compare-pdfs';
 
@@ -47,7 +39,6 @@ function useShares(first?: PdfDocument, second?: PdfDocument) {
 }
 
 export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTypeProps) {
-    const run = usePdfRun(state ?? 'empty');
     const opened = useOpenedFiles(TOOL);
     const docs = usePdfDocuments(opened);
     const [first, second] = docs.map((one) => one?.doc);
@@ -58,7 +49,6 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     const total = first && second ? Math.max(first.numPages, second.numPages) : undefined;
     const openFiles = (files: File[]) => {
         useChosenFiles.getState().choose(TOOL, files);
-        run.open();
     };
     const choose = () =>
         new Promise<boolean>((resolve) =>
@@ -79,7 +69,6 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                   ? [current[0], selected]
                   : [selected];
         useChosenFiles.getState().choose(TOOL, next);
-        run.open();
     };
     const states: ToolStates = {
         drop: {
@@ -89,46 +78,34 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             action: 'Choose PDFs',
             limit: FILE_LIMITS.pdfs,
             onChoose: choose,
+            onFiles: openFiles,
             onUrl: (file) => openFiles([file]),
         },
         work: {
             title: 'Comparing pages',
-            steps: [
-                { label: 'Read both PDFs', seconds: 1 },
-                { label: 'Render the pages', seconds: 4, total: 8, unit: 'pages' },
-                { label: 'Count changed pixels', seconds: 1 },
-            ],
+            steps: [{ label: 'Comparing pages', seconds: 4 }],
         },
         error: broken
             ? { ...pdfMessage(broken), action: 'Choose other PDFs', onAction: choose }
-            : opened.length === 1
-              ? {
-                    title: 'Choose two PDFs',
-                    detail: 'Pick the older and the newer version together, so their pages can be compared.',
-                    action: 'Choose PDFs',
-                    onAction: choose,
-                }
-              : {
-                    title: 'contract-v2.pdf can’t be opened',
-                    detail: 'It may be damaged or need a password. Save it again and add the new copy.',
-                    action: 'Choose another file',
-                },
+            : {
+                  title: 'Choose two PDFs',
+                  detail: 'Pick the older and the newer version together, so their pages can be compared.',
+                  action: 'Choose PDFs',
+                  onAction: choose,
+              },
         warning: {
             title: 'Different page counts',
             detail: 'Pages past the end of the shorter PDF are shown as fully changed.',
         },
     };
-    const shown = broken ? 'error' : opened.length && run.state === 'empty' ? 'ready' : run.state;
+    const shown =
+        state && state !== 'ready' ? state : broken ? 'error' : opened.length ? 'ready' : 'empty';
+    useDroppedFiles(shown !== 'empty', (files) => openFiles([...opened, ...files].slice(-2)));
     const downloadComparison = () => {
-        const values =
-            shares ??
-            Array.from(
-                { length: total ?? COMPARE_PAGES.length },
-                (_, index) => COMPARE_PAGES[index]?.changed ?? 0,
-            );
+        if (!shares) return;
         downloadText(
             'pdf-comparison.csv',
-            ['page,changed_pixels', ...values.map((value, index) => `${index + 1},${value}`)].join(
+            ['page,changed_pixels', ...shares.map((value, index) => `${index + 1},${value}`)].join(
                 '\n',
             ),
             'text/csv',
@@ -136,7 +113,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
-            history={HISTORY}
+            history={[]}
             guide={{
                 steps: [
                     'Choose both PDFs together, or add them one at a time with the older version first.',
@@ -163,19 +140,14 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                               .filter(Boolean)
                               .join(' · '),
                           icon: Pdf01Icon,
-                          onRemove: run.close,
+                          onRemove: () => undefined,
                       }
-                    : {
-                          name: 'contract-v1.pdf + contract-v2.pdf',
-                          detail: '8 + 8 pages',
-                          icon: Pdf01Icon,
-                          onRemove: run.close,
-                      }
+                    : undefined
             }
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                disabled: !pair,
+                disabled: !shares,
                 items: [{ label: 'CSV · changed pixels per page', onSelect: downloadComparison }],
             }}
             main={(size) =>
@@ -184,7 +156,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
                 ) : (
                     <PdfCompareView
                         size={size}
-                        files={opened.length ? [opened[0], opened[1]] : undefined}
+                        files={[opened[0], opened[1]]}
                         total={total}
                         onChoose={chooseSide}
                     />

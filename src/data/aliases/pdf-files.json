@@ -71,6 +71,12 @@
         "watermark every page",
         "watermark across page"
     ],
+    "remove-pdf-watermark": [
+        "remove watermark from pdf",
+        "delete watermark",
+        "erase watermark pdf",
+        "draft stamp"
+    ],
     "add-page-numbers": [
         "number the page",
         "page number",
@@ -240,7 +246,11 @@
         "reduce pdf size",
         "pdf size smaller",
         "make pdf smaller",
-        "small enough to email"
+        "small enough to email",
+        "reduce pdf",
+        "pdf file size",
+        "smaller pdf",
+        "reduce pdf file size"
     ],
     "rasterize-pdf": [
         "rasterize",
@@ -280,7 +290,10 @@
         "pull out page",
         "pull page out",
         "copy page into new pdf",
-        "save some page"
+        "save some page",
+        "keep page",
+        "keep the first",
+        "keep only page"
     ],
     "delete-pages": [
         "delete page",
@@ -295,7 +308,10 @@
         "move page",
         "change page order",
         "sort page",
-        "swap page"
+        "swap page",
+        "page organizer",
+        "organize pdf",
+        "organise pdf pages"
     ],
     "duplicate-pages": [
         "duplicate page",
@@ -303,6 +319,13 @@
         "repeat page",
         "extra copy of page",
         "copy of page"
+    ],
+    "rotate-pdf-pages": [
+        "rotate pdf",
+        "turn pdf pages",
+        "sideways pdf",
+        "upside down pdf",
+        "landscape pdf"
     ],
     "reverse-pages": [
         "reverse page",
@@ -370,7 +393,10 @@
         "pdf as png",
         "pdf page to png",
         "pdf into png",
-        "pdf to image"
+        "pdf to image",
+        "lossless png",
+        "pdf pages to png",
+        "pdf pages into png"
     ],
     "extract-odd-or-even-pages": [
         "odd page",
@@ -544,5 +570,146 @@
         "hash of file",
         "verify download",
         "hash of this file"
+    ],
+    "edit-pdf-text": [
+        "edit text in pdf",
+        "change words in pdf",
+        "change text in pdf",
+        "fix a typo in pdf",
+        "replace text in pdf",
+        "find and replace in pdf",
+        "correct pdf text",
+        "edit existing text",
+        "fix a typo",
+        "every page of a pdf",
+        "change a name in a pdf",
+        "replace a word in my pdf",
+        "find and replace",
+        "replace a name",
+        "replace a word"
+    ],
+    "pdf-to-word": [
+        "pdf to word",
+        "pdf to docx",
+        "pdf to doc",
+        "convert pdf to word",
+        "make a pdf editable in word",
+        "pdf into word document",
+        "pdf as docx",
+        "pdf as word",
+        "word from pdf",
+        "docx from pdf",
+        "editable word",
+        "word version of this pdf"
+    ],
+    "pdf-to-excel": [
+        "pdf to excel",
+        "pdf to xlsx",
+        "pdf table to excel",
+        "extract table from pdf",
+        "pdf to spreadsheet",
+        "pdf to csv",
+        "bank statement pdf",
+        "pdf into spreadsheet",
+        "pdf into excel",
+        "excel from pdf",
+        "spreadsheet from pdf"
+    ],
+    "pdf-to-powerpoint": [
+        "pdf to powerpoint",
+        "pdf to pptx",
+        "pdf to ppt",
+        "pdf to slides",
+        "convert pdf to presentation",
+        "powerpoint from pdf",
+        "slides from pdf",
+        "editable slides",
+        "pdf into powerpoint",
+        "pdf into slides",
+        "pdf pages into slides",
+        "pdf pages into editable slides"
+    ],
+    "epub-to-pdf": [
+        "epub to pdf",
+        "ebook to pdf",
+        "convert epub",
+        "book to pdf",
+        "ebook as pdf",
+        "print an ebook",
+        "ebook into pdf",
+        "epub into pdf"
+    ],
+    "pdf-to-epub": [
+        "pdf to epub",
+        "pdf to ebook",
+        "pdf for kindle",
+        "read pdf on kindle",
+        "convert pdf to epub",
+        "make an ebook",
+        "ebook from pdf",
+        "e reader",
+        "pdf on kindle",
+        "epub from pdf",
+        "read pdf on my e reader",
+        "on my e reader"
+    ],
+    "pdf-to-pdfa": [
+        "pdf to pdf/a",
+        "pdfa",
+        "pdf/a",
+        "archive pdf",
+        "long term pdf",
+        "pdf for court filing"
+    ],
+    "repair-pdf": [
+        "repair pdf",
+        "fix pdf",
+        "corrupt pdf",
+        "damaged pdf",
+        "pdf won’t open",
+        "recover pdf",
+        "broken pdf",
+        "pdf is corrupted",
+        "corrupted pdf",
+        "pdf is damaged",
+        "pdf is broken",
+        "pdf will not open",
+        "pdf cannot be opened"
+    ],
+    "ocr-pdf": [
+        "ocr pdf",
+        "ocr",
+        "searchable pdf",
+        "make scan searchable",
+        "scanned pdf searchable",
+        "recognize text in pdf"
+    ],
+    "file-to-pdf": [
+        "convert to pdf",
+        "file to pdf",
+        "any file to pdf",
+        "rtf to pdf",
+        "several documents to pdf",
+        "csv to pdf",
+        "mix of documents",
+        "different files to pdf",
+        "documents and photos to pdf",
+        "files into one pdf",
+        "documents and photos"
+    ],
+    "file-to-images": [
+        "word to jpg",
+        "word to image",
+        "powerpoint to jpg",
+        "slides to images",
+        "docx to png",
+        "excel to image",
+        "document to image",
+        "word document into jpg",
+        "word document into picture",
+        "slides as png",
+        "slides as images",
+        "document into images",
+        "powerpoint into images"
     ]
 }

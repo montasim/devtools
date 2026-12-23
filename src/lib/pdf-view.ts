@@ -38,7 +38,13 @@ export async function pdfPageSize(doc: PdfDocument, number: number) {
     return { width: viewport.width, height: viewport.height };
 }
 
-export function drawPdfPage(doc: PdfDocument, number: number, width: number, ratio = 1) {
+export function drawPdfPage(
+    doc: PdfDocument,
+    number: number,
+    width: number,
+    ratio = 1,
+    print = false,
+) {
     let cancel: () => unknown = () => undefined;
     const promise = doc.getPage(number).then((page) => {
         const base = page.getViewport({ scale: 1 });
@@ -46,7 +52,7 @@ export function drawPdfPage(doc: PdfDocument, number: number, width: number, rat
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.floor(viewport.width));
         canvas.height = Math.max(1, Math.floor(viewport.height));
-        const task = page.render({ canvas, viewport });
+        const task = page.render({ canvas, viewport, intent: print ? 'print' : 'display' });
         cancel = () => task.cancel();
         return task.promise.then(() => canvas);
     });
