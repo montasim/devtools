@@ -1,39 +1,46 @@
-import type { DevRefTool } from '@/components/page-types/dev-ref-tools';
-import { CodeBlock } from '@/components/ui/code';
+import { CodeBlock, CopyButton } from '@/components/ui/code';
+import { ControlRow } from '@/components/ui/figures';
 import { InspectorSectionSkeleton } from '@/components/ui/reference-skeleton';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
-import { useRefRows } from '@/hooks/use-ref-rows';
+import type { ShownRefs } from '@/hooks/use-ref-list';
+import type { RefPage } from '@/lib/dev-ref';
+import type { RefEntry } from '@/tools/dev-ref/reference';
 
-export function DevRefDetails({ tool, picked }: { tool: DevRefTool; picked: string }) {
-    const { rows, detail: live, loading, skeleton } = useRefRows(tool.rows);
+export function DevRefDetails({
+    refs: { loading, skeleton },
+    page,
+    entry,
+}: {
+    refs: ShownRefs;
+    page: RefPage;
+    entry?: RefEntry;
+}) {
     if (loading) return skeleton ? <InspectorSectionSkeleton /> : null;
-    const row = rows.find((entry) => entry.join('|') === picked) ?? rows[0];
-    if (!row)
+    if (!entry)
         return (
-            <InspectorSection title="Nothing shown">
-                <Text size="inherit">Change the filter to see entries here.</Text>
+            <InspectorSection title="Nothing selected">
+                <Text size="inherit">
+                    Its details show here once the list has {page.noun.many}.
+                </Text>
             </InspectorSection>
         );
-    const detail =
-        live ?? (row.join('|') === tool.rows[tool.selected]?.join('|') ? tool.detail : undefined);
     return (
         <>
-            <InspectorSection title={row[1]}>
-                <Text size="inherit">{detail ? detail.text : row[2]}</Text>
-                {detail ? (
-                    detail.facts.map(([label, value]) => (
-                        <KeyValue key={label} label={label}>
-                            {value}
-                        </KeyValue>
-                    ))
-                ) : (
-                    <KeyValue label="Key">{row[0]}</KeyValue>
-                )}
+            <InspectorSection title={entry.name}>
+                <Text size="inherit">{entry.about ?? entry.detail}</Text>
+                {Object.entries(entry.facts).map(([label, value]) => (
+                    <KeyValue key={label} label={label}>
+                        {value}
+                    </KeyValue>
+                ))}
             </InspectorSection>
-            {detail?.example ? (
-                <InspectorSection title={tool.exampleTitle ?? 'Example'}>
-                    <CodeBlock lines={detail.example} wrap numbered={false} />
+            {entry.example ? (
+                <InspectorSection title={page.exampleTitle ?? 'Example'}>
+                    <CodeBlock lines={entry.example} wrap numbered={false} />
+                    <ControlRow>
+                        <CopyButton label="Copy" text={entry.example.join('\n')} />
+                    </ControlRow>
                 </InspectorSection>
             ) : null}
         </>

@@ -1,30 +1,36 @@
 import { StatusNote } from '@/components/ui/code';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BarSpacer } from '@/components/ui/workspace';
-import { useRefRows } from '@/hooks/use-ref-rows';
+import type { ShownRefs } from '@/hooks/use-ref-list';
+import type { RefPage } from '@/lib/dev-ref';
+import { countOf } from '@/lib/text-tools';
 
 export function DevRefStatus({
-    rows: all,
-    total,
-    noun,
-    filterOverride,
+    refs: { entries, count, total, filter, loading, skeleton },
+    page: { noun },
+    note,
 }: {
-    rows: [string, string, string][];
-    total: number;
-    noun: string;
-    filterOverride?: string;
+    refs: ShownRefs;
+    page: RefPage;
+    note: string;
 }) {
-    const { rows, filter, loading, skeleton } = useRefRows(all);
-    const shownFilter = filterOverride ?? filter;
+    const amount =
+        count === total
+            ? countOf(count, noun.one, noun.many)
+            : `${count.toLocaleString('en')} of ${total.toLocaleString('en')} ${noun.many}`;
     return (
         <>
             <StatusNote>
                 {loading
                     ? skeleton && <Skeleton width={96} />
-                    : `${rows.length.toLocaleString('en')} of ${total.toLocaleString('en')} ${noun}${shownFilter && shownFilter !== 'all' ? ` · ${shownFilter}` : ''}`}
+                    : [
+                          amount,
+                          ...(entries.length < count ? [`first ${entries.length} shown`] : []),
+                          ...(filter ? [filter] : []),
+                      ].join(' · ')}
             </StatusNote>
             <BarSpacer />
-            <StatusNote>Pick an entry to see its details</StatusNote>
+            <StatusNote>{note}</StatusNote>
         </>
     );
 }

@@ -6,62 +6,54 @@ import {
     ReferenceTile,
 } from '@/components/ui/code';
 import { ReferenceGridSkeleton } from '@/components/ui/reference-skeleton';
-import { useRefRows } from '@/hooks/use-ref-rows';
-import { useToolIdentity } from '@/hooks/use-tool-identity';
-
-const LISTED = new Set(['keyboard-inspector']);
-const GLYPHS = new Set(['emoji', 'unicode-lookup']);
+import { ResultEmpty } from '@/components/ui/result-empty';
+import type { ShownRefs } from '@/hooks/use-ref-list';
+import { refKey, type RefPage } from '@/lib/dev-ref';
 
 export function DevRefList({
-    rows: all,
+    refs: { entries, filter, loading, skeleton },
+    page: { noun, glyphs },
+    keyboard,
     picked,
     onPick,
-    noun,
 }: {
-    rows: [string, string, string][];
-    picked: string;
+    refs: ShownRefs;
+    page: RefPage;
+    keyboard: boolean;
+    picked?: string;
     onPick: (key: string) => void;
-    noun: string;
 }) {
-    const { rows, filter, loading, skeleton } = useRefRows(all);
-    const id = useToolIdentity()?.id ?? '';
-    if (loading) return <ReferenceGridSkeleton label={`Loading ${noun}`} shown={skeleton} />;
-    if (!rows.length)
-        return (
+    if (loading) return <ReferenceGridSkeleton label={`Loading ${noun.many}`} shown={skeleton} />;
+    if (!entries.length)
+        return keyboard ? (
+            <ResultEmpty
+                title="Press any key"
+                hint="Each press and release is listed here. Nothing is saved or sent."
+            />
+        ) : (
             <Placeholder tone="muted">
-                No {noun} match {filter ? `“${filter}”` : 'this filter'} · choose All to see every
-                one
+                No {noun.many} match {filter ? `“${filter}”` : 'this filter'} · try a shorter word
+                or choose All
             </Placeholder>
         );
-    if (!LISTED.has(id))
-        return (
-            <ReferenceGrid>
-                {rows.map(([code, name, meaning], index) => (
-                    <ReferenceTile
-                        key={`${code}${name}${meaning}`}
-                        code={code}
-                        title={name}
-                        detail={meaning}
-                        index={index}
-                        glyph={GLYPHS.has(id)}
-                        selected={[code, name, meaning].join('|') === picked}
-                        onClick={() => onPick([code, name, meaning].join('|'))}
-                    />
-                ))}
-            </ReferenceGrid>
-        );
+    const Group = keyboard ? ReferenceList : ReferenceGrid;
     return (
-        <ReferenceList>
-            {rows.map(([code, name, meaning]) => (
-                <ReferenceRow
-                    key={`${code}${name}${meaning}`}
-                    code={code}
-                    title={name}
-                    detail={meaning}
-                    selected={[code, name, meaning].join('|') === picked}
-                    onClick={() => onPick([code, name, meaning].join('|'))}
-                />
-            ))}
-        </ReferenceList>
+        <Group>
+            {entries.map((entry, index) => {
+                const key = refKey(entry);
+                const shared = {
+                    code: entry.value,
+                    title: entry.name,
+                    detail: entry.detail,
+                    selected: key === picked,
+                    onClick: () => onPick(key),
+                };
+                return keyboard ? (
+                    <ReferenceRow key={key} {...shared} />
+                ) : (
+                    <ReferenceTile key={key} {...shared} index={index} glyph={glyphs} />
+                );
+            })}
+        </Group>
     );
 }
