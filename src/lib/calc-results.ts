@@ -1,10 +1,12 @@
-import { displayNumber, evaluate } from '@/lib/calculator';
+import { evaluate, notedNumber, type Notation } from '@/lib/calculator';
 import { DEV_CALCS, type DevCalcResult } from '@/lib/dev-calc';
 import { below, fromPool } from '@/lib/sec-gen';
+import { fieldShown, type SettingField } from '@/lib/tool-settings';
 
 type Value = string | number | boolean;
 type Values = Record<string, Value | undefined>;
-export type CalcResult = DevCalcResult;
+export type CalcTable = { columns: string[]; rows: string[][] };
+export type CalcResult = DevCalcResult & { table?: CalcTable };
 
 const n = (v: Value | undefined) => {
     const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/,/g, ''));
@@ -17,28 +19,88 @@ const money = (x: number) =>
     Number.isFinite(x)
         ? x.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : '—';
-const nums = (v: Value | undefined) =>
-    s(v)
-        .split(/[\s,;]+/)
-        .map(Number)
-        .filter((x) => s(x) !== '' && Number.isFinite(x));
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
-const seconds = (t: string) => {
-    const neg = t.trim().startsWith('-');
-    const iso = /^-?PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i.exec(t.trim());
-    if (iso) return (neg ? -1 : 1) * (+(iso[1] ?? 0) * 3600 + +(iso[2] ?? 0) * 60 + +(iso[3] ?? 0));
-    const unit = /^-?(\d+(?:\.\d+)?)\s*(h|m|s)$/i.exec(t.trim());
-    if (unit)
-        return (
-            (neg ? -1 : 1) *
-            +unit[1] *
-            { h: 3600, m: 60, s: 1 }[unit[2].toLowerCase() as 'h' | 'm' | 's']
-        );
-    const parts = t.replace('-', '').split(':').map(Number);
-    if (parts.some((x) => !Number.isFinite(x))) return NaN;
-    return (neg ? -1 : 1) * parts.reduce((sum, x) => sum * 60 + x, 0);
+const short = (x: number) =>
+    !Number.isFinite(x)
+        ? '—'
+        : x && (Math.abs(x) < 1 || Math.abs(x) >= 1e15)
+          ? Math.abs(x) < 1e-6 || Math.abs(x) >= 1e15
+              ? x
+                    .toPrecision(6)
+                    .replace(/\.?0+(?=e)/, '')
+                    .replace('e', ' × 10^')
+                    .replace('^+', '^')
+              : x.toLocaleString('en-GB', { maximumSignificantDigits: 5 })
+          : fmt(x, 4);
+const plural = (count: number, one: string, many = `${one}s`) =>
+    `${fmt(count)} ${Math.abs(count) === 1 ? one : many}`;
+const ordinal = (x: number) => {
+    const last = Math.abs(x) % 100;
+    const end = last > 10 && last < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][last % 10] ?? 'th');
+    return `${fmt(x)}${end}`;
 };
+const partsOf = (v: Value | undefined) =>
+    s(v)
+        .split(/(?<!\d),|,(?!\d{3}(?!\d))|[\s;]+/)
+        .filter(Boolean);
+const numberOf = (text: string) => Number(text.replace(/,/g, ''));
+const nums = (v: Value | undefined) =>
+    partsOf(v)
+        .map(numberOf)
+        .filter((x) => Number.isFinite(x));
+const left = (v: Value | undefined) => {
+    const bad = partsOf(v).filter((text) => !Number.isFinite(numberOf(text)));
+    return bad.length
+        ? ` · left out ${bad
+              .slice(0, 3)
+              .map((text) => `“${text}”`)
+              .join(', ')}${bad.length > 3 ? ` and ${bad.length - 3} more` : ''}`
+        : '';
+};
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+const ratio = (a: number, b: number) => {
+    let scale = 1;
+    while (scale < 1e6 && ((a * scale) % 1 || (b * scale) % 1)) scale *= 10;
+    const x = Math.round(a * scale);
+    const y = Math.round(b * scale);
+    const g = gcd(x, y);
+    return g ? `${x / g} : ${y / g}` : '—';
+};
+const problem = (detail: string): CalcResult => ({ value: '—', detail });
+const whole = (v: Value | undefined) => {
+    const text = s(v)
+        .trim()
+        .replace(/[,_\s]/g, '');
+    return /^[+-]?\d+$/.test(text) ? BigInt(text) : undefined;
+};
+const bigGcd = (a: bigint, b: bigint): bigint => (b ? bigGcd(b, a % b) : a < 0n ? -a : a);
+const seconds = (text: string) => {
+    const typed = text.trim();
+    const sign = /^[-−]/.test(typed) ? -1 : 1;
+    const t = typed.replace(/^[-−+]\s*/, '');
+    const iso = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i.exec(t);
+    if (iso && iso.slice(1).some(Boolean))
+        return (
+            sign *
+            (+(iso[1] ?? 0) * 86_400 + +(iso[2] ?? 0) * 3600 + +(iso[3] ?? 0) * 60 + +(iso[4] ?? 0))
+        );
+    const units =
+        /^(?:(\d+(?:\.\d+)?)\s*d[a-z]*)?\s*(?:(\d+(?:\.\d+)?)\s*h[a-z]*)?\s*(?:(\d+(?:\.\d+)?)\s*m[a-z]*)?\s*(?:(\d+(?:\.\d+)?)\s*s[a-z]*)?$/i.exec(
+            t,
+        );
+    if (t && units)
+        return (
+            sign *
+            (+(units[1] ?? 0) * 86_400 +
+                +(units[2] ?? 0) * 3600 +
+                +(units[3] ?? 0) * 60 +
+                +(units[4] ?? 0))
+        );
+    if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(t)) return NaN;
+    return sign * t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+};
+const TIME_HINT = 'write a time like 01:30:00, 1h 30m or 90m';
 const clock = (total: number) => {
+    if (!Number.isFinite(total)) return '—';
     const sign = total < 0 ? '−' : '';
     const t = Math.abs(Math.round(total));
     const pad = (x: number) => String(x).padStart(2, '0');
@@ -53,7 +115,39 @@ const zoned = (d: Date, zone: string) => {
     }
 };
 const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/;
-const date = (v: Value | undefined) => new Date(DATE.test(s(v).trim()) ? s(v).trim() : NaN);
+const date = (v: Value | undefined) => {
+    const text = s(v).trim().replace(' ', 'T');
+    if (!DATE.test(text)) return new Date(NaN);
+    const read = new Date(`${text.length > 10 ? text : `${text}T00:00`}Z`);
+    return !Number.isNaN(read.getTime()) && read.toISOString().startsWith(text.slice(0, 10))
+        ? read
+        : new Date(NaN);
+};
+const today = () => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString();
+};
+const orNow = (v: Value | undefined, length: number) => s(v).trim() || today().slice(0, length);
+const weekday = (d: Date) => d.getUTCDay() % 6 !== 0;
+const addMonths = (d: Date, months: number) => {
+    const to = new Date(d);
+    to.setUTCDate(1);
+    to.setUTCMonth(to.getUTCMonth() + months);
+    const last = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 0)).getUTCDate();
+    to.setUTCDate(Math.min(d.getUTCDate(), last));
+    return to;
+};
+const workdays = (from: Date, to: Date, off: Set<string>) => {
+    let working = 0;
+    let skipped = 0;
+    for (let at = Math.floor(from.getTime() / day) * day; at < to.getTime(); at += day) {
+        const d = new Date(at);
+        if (!weekday(d)) continue;
+        if (off.has(isoDay(d))) skipped++;
+        else working++;
+    }
+    return { working, skipped };
+};
 const dateList = (v: Value | undefined) => {
     const raw = s(v).trim();
     let list: unknown = undefined;
@@ -78,16 +172,186 @@ const checkDates = (v: Values, labels: Record<string, string>, holidays?: string
         ? { value: '—', detail: `Check ${bad.join(', ')}: use a date like 2026-01-31` }
         : undefined;
 };
-const isoDay = (d: Date) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const dateText = (d: Date) =>
     Number.isNaN(d.getTime())
         ? '—'
-        : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        : d.toLocaleDateString('en-GB', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+          });
+const zoneOffset = (zone: string, at: number) => {
+    const part = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: zone,
+            hourCycle: 'h23',
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+        })
+            .formatToParts(at)
+            .map(({ type, value }) => [type, Number(value)]),
+    );
+    return (
+        Date.UTC(
+            part.year ?? 0,
+            (part.month ?? 1) - 1,
+            part.day,
+            part.hour,
+            part.minute,
+            part.second,
+        ) - at
+    );
+};
+const zoneOk = (zone: string) => {
+    try {
+        new Intl.DateTimeFormat('en', { timeZone: zone });
+        return true;
+    } catch {
+        return false;
+    }
+};
+const instantIn = (zone: string, wall: number) =>
+    wall - zoneOffset(zone, wall - zoneOffset(zone, wall));
+const pad = (x: number, length = 2) => String(x).padStart(length, '0');
+const weekOf = (d: Date) => {
+    const t = new Date(d);
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    const year = t.getUTCFullYear();
+    const start = new Date(0).setUTCFullYear(year, 0, 1);
+    const week = Math.floor((t.getTime() - start) / day / 7) + 1;
+    return { week, text: `${pad(year, 4)}-W${pad(week)}-${d.getUTCDay() || 7}` };
+};
+const dayOfYear = (d: Date) =>
+    Math.floor((d.getTime() - new Date(0).setUTCFullYear(d.getUTCFullYear(), 0, 1)) / day) + 1;
+const isoTime = (d: Date) => d.toISOString().replace('.000', '');
+const isoIn = (d: Date, zone: string) => {
+    const offset = Math.round(zoneOffset(zone, d.getTime()) / 60_000);
+    const size = Math.abs(offset);
+    const wall = isoTime(new Date(d.getTime() + offset * 60_000)).slice(0, -1);
+    return `${wall}${offset < 0 ? '-' : '+'}${pad(Math.floor(size / 60))}:${pad(size % 60)}`;
+};
+const readStamp = (typed: string, unitName: string) => {
+    const input = typed.trim();
+    const numericText = /^[+-]?\d+(?:\.\d+)?$/.test(input);
+    const size = Math.abs(n(input));
+    const read =
+        unitName !== 'Auto'
+            ? unitName
+            : size < 1e11
+              ? 'Seconds'
+              : size < 1e14
+                ? 'Milliseconds'
+                : size < 1e17
+                  ? 'Microseconds'
+                  : 'Nanoseconds';
+    const scale =
+        { Seconds: 1000, Milliseconds: 1, Microseconds: 1e-3, Nanoseconds: 1e-6 }[read] ?? 1000;
+    const d = new Date(numericText ? n(input) * scale : input ? Date.parse(input) : NaN);
+    return { d, read: numericText ? read : undefined };
+};
+const CITIES = [
+    ['New York', 'America/New_York'],
+    ['London', 'Europe/London'],
+    ['Dhaka', 'Asia/Dhaka'],
+    ['Tokyo', 'Asia/Tokyo'],
+] as const;
+const scientific = (v: Values): CalcResult => {
+    const outcome = evaluate(s(v.expression), {
+        degrees: !['Radians', 'Gradians'].includes(s(v.angle)),
+        gradians: s(v.angle) === 'Gradians',
+        ans: n(v.answer) || 0,
+        mem: n(v.memory) || 0,
+    });
+    if (!outcome) return { value: '—', detail: 'Type an expression or use the keypad' };
+    return outcome.error === undefined
+        ? {
+              value: notedNumber(
+                  outcome.value,
+                  (s(v.notation) || 'Normal') as Notation,
+                  n(v.digits ?? 4),
+              ),
+              detail: s(v.expression),
+          }
+        : { value: '—', detail: outcome.error };
+};
 const payment = (principal: number, yearly: number, months: number) => {
     const r = yearly / 1200;
     return r ? (principal * r) / (1 - (1 + r) ** -months) : principal / months;
 };
+
+const PERIODS = { month: 'Month', year: 'Year' };
+function payoff(principal: number, yearly: number, months: number, extra: number) {
+    const due = payment(principal, yearly, months) + extra;
+    let balance = principal;
+    let interest = 0;
+    let month = 0;
+    while (balance > 0.005 && month < 1200) {
+        const charge = (balance * yearly) / 1200;
+        interest += charge;
+        balance += charge - due;
+        month++;
+    }
+    return { months: month, interest };
+}
+function loanDetail(principal: number, yearly: number, months: number, extra: number) {
+    const usual = payment(principal, yearly, months) * months - principal;
+    const early = payoff(principal, yearly, months, extra);
+    return `Paid off in ${plural(early.months, 'month')} instead of ${plural(months, 'month')} · ${money(early.interest)} interest, ${money(Math.max(0, usual - early.interest))} less`;
+}
+function loanTable(
+    principal: number,
+    yearly: number,
+    term: number,
+    extra = 0,
+): CalcTable | undefined {
+    const months = extra > 0 ? payoff(principal, yearly, term, extra).months : term;
+    const count = Math.ceil(months);
+    if (!(principal > 0) || !(count > 0) || count > 1200) return undefined;
+    const due = payment(principal, yearly, term) + extra;
+    const by = count <= 24 ? 1 : 12;
+    const rows: string[][] = [];
+    let balance = principal;
+    let paid = 0;
+    let interest = 0;
+    for (let month = 1; month <= count; month++) {
+        const charge = (balance * yearly) / 1200;
+        const part = month === count ? balance : Math.min(due - charge, balance);
+        balance -= part;
+        paid += part;
+        interest += charge;
+        if (month % by && month !== count) continue;
+        rows.push([
+            String(Math.ceil(month / by)),
+            money(paid),
+            money(interest),
+            money(Math.abs(balance)),
+        ]);
+        paid = 0;
+        interest = 0;
+    }
+    return {
+        columns: [by === 1 ? PERIODS.month : PERIODS.year, 'Principal', 'Interest', 'Balance'],
+        rows,
+    };
+}
+function growthTable(years: number, at: (years: number) => [paid: number, total: number]) {
+    if (!(years > 0) || years > 100) return undefined;
+    return {
+        columns: [PERIODS.year, 'Paid in', 'Growth', 'Total'],
+        rows: Array.from({ length: Math.ceil(years) }, (_, index) => {
+            const when = Math.min(index + 1, years);
+            const [paid, total] = at(when);
+            return [fmt(when), money(paid), money(total - paid), money(total)];
+        }),
+    };
+}
 
 const LENGTH: Record<string, number> = {
     Millimetres: 0.001,
@@ -140,6 +404,31 @@ const VOLUME: Record<string, number> = {
     'Imperial gallons': 4.54609,
     'US tablespoons': 0.0147868,
 };
+const PRESSURE: Record<string, number> = {
+    Pascals: 1,
+    Kilopascals: 1000,
+    Bar: 100_000,
+    'Pounds per square inch': 6894.757293168,
+    Atmospheres: 101_325,
+    'Millimetres of mercury': 133.322387415,
+};
+const ENERGY: Record<string, number> = {
+    Joules: 1,
+    Kilojoules: 1000,
+    Calories: 4.184,
+    Kilocalories: 4184,
+    'Watt-hours': 3600,
+    'Kilowatt-hours': 3_600_000,
+    'British thermal units': 1055.05585262,
+};
+const ANGLE: Record<string, number> = {
+    Degrees: Math.PI / 180,
+    Radians: 1,
+    Gradians: Math.PI / 200,
+    Turns: 2 * Math.PI,
+    Arcminutes: Math.PI / 10_800,
+    Arcseconds: Math.PI / 648_000,
+};
 const UNIT_PRICE: Record<string, number> = {
     Pieces: 1,
     Grams: 1,
@@ -158,6 +447,9 @@ const QUANTITY: Record<string, Record<string, number>> = {
     Volume: VOLUME,
     Time: { Seconds: 1, Minutes: 60, Hours: 3600, Days: 86_400, Weeks: 604_800 },
     Data: { Bytes: 1, Kilobytes: 1e3, Megabytes: 1e6, Gigabytes: 1e9, Terabytes: 1e12 },
+    Pressure: PRESSURE,
+    Energy: ENERGY,
+    Angle: ANGLE,
 };
 const UNIT_KIND: Record<string, string> = {
     Pieces: 'pieces',
@@ -185,18 +477,51 @@ const fromKelvin: Record<string, (x: number) => number> = {
     Kelvin: (x) => x,
 };
 
+const DEGREE: Record<string, string> = { Celsius: '°C', Fahrenheit: '°F', Kelvin: 'K' };
+const ONE: Record<string, string> = {
+    feet: 'foot',
+    inches: 'inch',
+    'square feet': 'square foot',
+    'square inches': 'square inch',
+    'metres per second': 'metre per second',
+    'kilometres per hour': 'kilometre per hour',
+    'miles per hour': 'mile per hour',
+    'feet per second': 'foot per second',
+    hertz: 'hertz',
+    bar: 'bar',
+    'pounds per square inch': 'pound per square inch',
+    'millimetres of mercury': 'millimetre of mercury',
+    stone: 'stone',
+};
+const unitText = (amount: number, name: string) => {
+    const many = name.replace(/^(?!British)[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
+    return `${short(amount)} ${Math.abs(amount) === 1 ? (ONE[many] ?? many.replace(/s$/, '')) : many}`;
+};
 const convert = (v: Values, table: Record<string, number>): CalcResult => {
-    const from = table[s(v.from)];
-    const to = table[s(v.to)];
-    const out = (n(v.value) * from) / to;
+    const from = table[s(v.from)] ?? NaN;
+    const to = table[s(v.to)] ?? NaN;
     return {
-        value: `${fmt(out, 4)} ${s(v.to).toLowerCase()}`,
-        detail: `${fmt(n(v.value), 4)} ${s(v.from).toLowerCase()}`,
+        value: unitText((n(v.value) * from) / to, s(v.to)),
+        detail: unitText(n(v.value), s(v.from)),
+        rows: Object.entries(table)
+            .filter(([name]) => name !== s(v.from) && name !== s(v.to))
+            .map(([name, size]) => [name, short((n(v.value) * from) / size)]),
     };
 };
-const fraction = (t: string) => {
-    const [a, b = '1'] = t.split('/');
-    return [n(a), n(b)] as const;
+const fraction = (text: string): [bigint, bigint] | undefined => {
+    const m =
+        /^\s*([-−+]?)\s*(?:(\d+)\s+)?(\d+)(?:\.(\d+))?(?:\s*\/\s*([-−]?)(\d+)(?:\.(\d+))?)?\s*$/.exec(
+            text.replace(/,(?=\d{3})/g, ''),
+        );
+    if (!m || (m[2] !== undefined && (m[6] === undefined || m[4] || m[7]))) return undefined;
+    const read = (digits: string, part = '') =>
+        [BigInt(digits + part), 10n ** BigInt(part.length)] as const;
+    const [a, b] = read(m[3] ?? '0', m[4]);
+    const [c, d] = read(m[6] ?? '1', m[7]);
+    const bottom = b * c;
+    if (!bottom) return undefined;
+    const top = a * d + BigInt(m[2] ?? 0) * bottom;
+    return [Boolean(m[1] && m[1] !== '+') !== Boolean(m[5]) ? -top : top, bottom];
 };
 const ROMAN: [number, string][] = [
     [1000, 'M'],
@@ -237,25 +562,44 @@ const ONES = [
 ];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const words = (x: number): string => {
-    if (x < 20) return ONES[x];
-    if (x < 100) return TENS[Math.floor(x / 10)] + (x % 10 ? `-${ONES[x % 10]}` : '');
-    if (x < 1000)
-        return `${ONES[Math.floor(x / 100)]} hundred${x % 100 ? ` and ${words(x % 100)}` : ''}`;
-    for (const [size, name] of [
-        [1e9, 'billion'],
-        [1e6, 'million'],
-        [1e3, 'thousand'],
-    ] as const)
-        if (x >= size)
-            return `${words(Math.floor(x / size))} ${name}${x % size ? `${x % size < 100 ? ' and' : ''} ${words(x % size)}` : ''}`;
-    return String(x);
+    if (x < 20) return ONES[x] ?? '';
+    if (x < 100) return (TENS[Math.floor(x / 10)] ?? '') + (x % 10 ? `-${ONES[x % 10]}` : '');
+    return `${ONES[Math.floor(x / 100)]} hundred${x % 100 ? ` and ${words(x % 100)}` : ''}`;
 };
-const CURRENCY: Record<string, [string, string]> = {
-    USD: ['dollars', 'cents'],
-    EUR: ['euros', 'cents'],
-    GBP: ['pounds', 'pence'],
-    BDT: ['taka', 'poisha'],
-    INR: ['rupees', 'paise'],
+const SCALES = [
+    '',
+    'thousand',
+    'million',
+    'billion',
+    'trillion',
+    'quadrillion',
+    'quintillion',
+    'sextillion',
+];
+const bigWords = (digits: string) => {
+    const groups = (digits.replace(/^0+/, '') || '0')
+        .replace(/\B(?=(\d{3})+$)/g, ' ')
+        .split(' ')
+        .map(Number);
+    if (groups.length === 1) return words(groups[0] ?? 0);
+    const said = groups
+        .map((group, at) => {
+            if (!group) return '';
+            const scale = SCALES[groups.length - 1 - at];
+            return `${at === groups.length - 1 && group < 100 ? 'and ' : ''}${words(group)}${scale ? ` ${scale}` : ''}`;
+        })
+        .filter(Boolean);
+    return said.join(' ');
+};
+const plainNumber = (v: Value | undefined) =>
+    /^([-−]?)(\d{1,24}|\d{1,3}(?:,\d{3}){1,7})(?:\.(\d{1,24}))?$/.exec(s(v).trim());
+const NUMBER_HINT = 'Type a number of up to 24 digits, such as 1234.56';
+const CURRENCY: Record<string, [string, string, string, string]> = {
+    USD: ['dollar', 'dollars', 'cent', 'cents'],
+    EUR: ['euro', 'euros', 'cent', 'cents'],
+    GBP: ['pound', 'pounds', 'penny', 'pence'],
+    BDT: ['taka', 'taka', 'poisha', 'poisha'],
+    INR: ['rupee', 'rupees', 'paisa', 'paise'],
 };
 const ACTIVITY: Record<string, number> = {
     Sedentary: 1.2,
@@ -264,6 +608,25 @@ const ACTIVITY: Record<string, number> = {
     'Very active': 1.725,
     'Extra active': 1.9,
 };
+
+const rankAt = (list: number[], percent: number) => {
+    const rank = (percent / 100) * (list.length - 1);
+    const low = list[Math.floor(rank)] ?? NaN;
+    return low + ((list[Math.ceil(rank)] ?? NaN) - low) * (rank - Math.floor(rank));
+};
+const middle = (list: number[]): [string, string][] => {
+    const count = new Map<number, number>();
+    for (const x of list) count.set(x, (count.get(x) ?? 0) + 1);
+    const most = Math.max(...count.values());
+    const modes = [...count].filter(([, times]) => times === most).map(([x]) => short(x));
+    return [
+        ['Median', short(rankAt(list, 50))],
+        ['Mode', most > 1 ? `${modes.slice(0, 5).join(', ')} (${most} times)` : 'none repeat'],
+        ['Range', short((list.at(-1) ?? NaN) - (list[0] ?? NaN))],
+    ];
+};
+
+const GOLDEN = (1 + Math.sqrt(5)) / 2;
 
 const CALCS: Record<string, (v: Values) => CalcResult> = {
     'profit-margin-calculator': (v) => {
@@ -326,52 +689,113 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         detail: `${money(n(v.spend))} over ${fmt(n(v.clicks), 0)} clicks`,
     }),
     'timestamp-converter': (v) => {
-        const input = s(v.value).trim();
-        const numericText = /^[+-]?\d+(?:\.\d+)?$/.test(input);
-        const numeric = numericText ? n(input) : NaN;
-        const parsed = input && !numericText ? Date.parse(input) : NaN;
-        const raw = Number.isNaN(numeric) ? parsed : numeric;
-        const d = new Date(raw > 1e11 ? raw : raw * 1000);
-        return Number.isNaN(d.getTime())
-            ? { value: '—', detail: 'Enter Unix seconds, milliseconds or an ISO date' }
-            : {
-                  value:
-                      s(v.output) === 'RFC 2822'
-                          ? d.toUTCString()
-                          : s(v.output) === 'Unix seconds'
-                            ? String(Math.floor(d.getTime() / 1000))
-                            : s(v.output) === 'Unix milliseconds'
-                              ? String(d.getTime())
-                              : d.toISOString().replace('.000', ''),
-                  detail: zoned(d, s(v.zone).trim() || 'UTC'),
-              };
+        const { d, read } = readStamp(s(v.value), s(v.unit).trim() || 'Auto');
+        if (Number.isNaN(d.getTime()))
+            return {
+                value: '—',
+                detail: 'Enter a Unix timestamp or a date such as 2026-12-15T09:00Z',
+            };
+        const seconds = Math.floor(d.getTime() / 1000);
+        const forms: [string, string][] = [
+            ['ISO 8601', d.toISOString().replace('.000', '')],
+            ['RFC 2822', d.toUTCString().replace('GMT', '+0000')],
+            ['Unix seconds', String(seconds)],
+            ['Unix milliseconds', String(d.getTime())],
+        ];
+        const wanted = s(v.output).trim() || 'ISO 8601';
+        return {
+            value: forms.find(([name]) => name === wanted)?.[1] ?? forms[0]?.[1] ?? '',
+            detail: zoned(d, s(v.zone).trim() || 'UTC'),
+            rows: [
+                ...forms.filter(([name]) => name !== wanted),
+                ...(read ? [['Read as', read.toLowerCase()] as [string, string]] : []),
+            ],
+        };
     },
     'aspect-ratio-calculator': (v) => {
-        const w = n(v.width),
-            h = n(v.height),
-            g = gcd(w, h);
+        const w = n(v.width);
+        const h = n(v.height);
         const other =
             s(v.axis) === 'width'
                 ? Math.round((n(v.target) * h) / w)
                 : Math.round((n(v.target) * w) / h);
         return {
-            value: `${w / g} : ${h / g}`,
+            value: ratio(w, h),
             detail:
                 s(v.axis) === 'width'
                     ? `${fmt(n(v.target))} × ${other}`
                     : `${other} × ${fmt(n(v.target))}`,
         };
     },
-    'scientific-calculator': (v) => {
-        const outcome = evaluate(s(v.expression), {
-            degrees: s(v.angle) !== 'Radians',
-            ans: n(v.answer) || 0,
-            mem: n(v.memory) || 0,
-        });
-        if (!outcome) return { value: '—', detail: 'Type an expression or use the keypad' };
-        return outcome.error === undefined
-            ? { value: displayNumber(outcome.value), detail: s(v.expression) }
-            : { value: '—', detail: outcome.error };
+    'scientific-calculator': scientific,
+    'scientific-calculator-pro': scientific,
+    'unix-timestamp': (v) => {
+        const typed = s(v.value).trim();
+        const zone = s(v.zone).trim() || 'UTC';
+        if (!zoneOk(zone)) return problem(`“${zone}” isn’t a time zone`);
+        const { d, read } = typed
+            ? readStamp(typed, s(v.unit).trim() || 'Auto')
+            : { d: new Date(), read: undefined };
+        if (Number.isNaN(d.getTime()))
+            return problem('Enter a Unix timestamp or a date such as 2026-12-15T09:00Z');
+        const ms = d.getTime();
+        const seconds = String(Math.floor(ms / 1000));
+        return {
+            value: read ? isoTime(d) : seconds,
+            detail: typed ? zoned(d, zone) : `Now · ${zoned(d, zone)}`,
+            rows: [
+                ...(read
+                    ? ([['Read as', read.toLowerCase()]] as [string, string][])
+                    : ([['ISO 8601', isoTime(d)]] as [string, string][])),
+                ['Seconds', seconds],
+                ['Milliseconds', String(ms)],
+                ['Microseconds', String(BigInt(ms) * 1000n)],
+                ['Nanoseconds', String(BigInt(ms) * 1_000_000n)],
+                ['RFC 2822', d.toUTCString().replace('GMT', '+0000')],
+                ['Day of the year', String(dayOfYear(d))],
+                ['ISO week', weekOf(d).text],
+                ...CITIES.map(([city, name]): [string, string] => [
+                    city,
+                    isoIn(new Date(Math.floor(ms / 1000) * 1000), name),
+                ]),
+            ],
+        };
+    },
+    'iso-8601-formatter': (v) => {
+        const zone = s(v.zone).trim() || 'UTC';
+        if (!zoneOk(zone)) return problem(`“${zone}” isn’t a time zone`);
+        const typed = s(v.date).trim();
+        const written = date(typed).getTime();
+        const wallTime = Number.isNaN(written) ? NaN : instantIn(zone, written);
+        const fixed = /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(typed);
+        const d = new Date(fixed ? Date.parse(typed) : wallTime);
+        if (Number.isNaN(d.getTime()))
+            return problem(
+                'Use a date and time like 2026-01-31T09:00, with Z or +02:00 if you like',
+            );
+        const local = isoIn(d, zone);
+        const wall = new Date(`${local.replace(/[+-]\d{2}:\d{2}$/, '')}Z`);
+        const forms: [string, string][] = [
+            ['UTC', isoTime(d)],
+            ['With offset', local],
+            ['With milliseconds', d.toISOString()],
+            ['Basic', isoTime(d).replace(/[-:]/g, '')],
+            ['Date only', local.slice(0, 10)],
+            ['Week date', weekOf(wall).text],
+            ['Ordinal date', `${local.slice(0, 4)}-${pad(dayOfYear(wall), 3)}`],
+        ];
+        const wanted = s(v.format) || 'UTC';
+        return {
+            value: forms.find(([name]) => name === wanted)?.[1] ?? isoTime(d),
+            detail: zoned(d, zone),
+            rows: [
+                ...forms.filter(([name]) => name !== wanted),
+                ['RFC 2822', d.toUTCString().replace('GMT', '+0000')],
+                ['HTTP date', d.toUTCString()],
+                ['Unix seconds', String(Math.floor(d.getTime() / 1000))],
+                ['Unix milliseconds', String(d.getTime())],
+            ],
+        };
     },
     'unit-converter': (v) => {
         const quantity = s(v.category) || 'Length';
@@ -379,18 +803,15 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             const units = Object.keys(toKelvin);
             const from = units.includes(s(v.from)) ? s(v.from) : 'Celsius';
             const to = units.includes(s(v.to)) ? s(v.to) : 'Fahrenheit';
-            return {
-                value: `${fmt(fromKelvin[to](toKelvin[from](n(v.value))), 2)} ° ${to}`,
-                detail:
-                    from === s(v.from) && to === s(v.to)
-                        ? `${fmt(n(v.value))} ° ${from}`
-                        : `${fmt(n(v.value))} ° ${from} · pick temperature units in From and To`,
-            };
+            const out = calcResult('temperature-converter', { ...v, from, to }) ?? problem('');
+            return from === s(v.from) && to === s(v.to)
+                ? out
+                : { ...out, detail: `${out.detail} · pick temperature units in From and To` };
         }
         const table = QUANTITY[quantity] ?? LENGTH;
         const units = Object.keys(table);
-        const from = units.includes(s(v.from)) ? s(v.from) : units[0];
-        const to = units.includes(s(v.to)) ? s(v.to) : units[1];
+        const from = units.includes(s(v.from)) ? s(v.from) : (units[0] ?? '');
+        const to = units.includes(s(v.to)) ? s(v.to) : (units[1] ?? '');
         const out = convert({ ...v, from, to }, table);
         return from === s(v.from) && to === s(v.to)
             ? out
@@ -405,10 +826,16 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     'area-converter': (v) => convert(v, AREA),
     'volume-converter': (v) => convert(v, VOLUME),
     'temperature-converter': (v) => {
-        const out = fromKelvin[s(v.to)](toKelvin[s(v.from)](n(v.value)));
+        const kelvin = toKelvin[s(v.from)]?.(n(v.value)) ?? NaN;
+        if (kelvin < -1e-9) return problem('Nothing is colder than absolute zero, −273.15 °C');
+        const show = (unit: string) =>
+            `${short(fromKelvin[unit]?.(kelvin) ?? NaN)} ${DEGREE[unit] ?? unit}`;
         return {
-            value: `${fmt(out, 2)} ° ${s(v.to)}`,
-            detail: `${fmt(n(v.value))} ° ${s(v.from)}`,
+            value: show(s(v.to)),
+            detail: `${short(n(v.value))} ${DEGREE[s(v.from)] ?? s(v.from)}`,
+            rows: Object.keys(toKelvin)
+                .filter((unit) => unit !== s(v.to) && unit !== s(v.from))
+                .map((unit) => [unit, show(unit)]),
         };
     },
     'bytes-converter': (v) => {
@@ -417,9 +844,15 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const binary = unit.includes('i') || s(v.system) === 'binary';
         const power = units.indexOf(unit.replace('i', ''));
         const bytes = n(v.value) * (binary ? 1024 : 1000) ** power;
+        const sizes = (base: number, names: string[]): [string, string][] =>
+            names.map((name, at) => [name, short(bytes / base ** (at + 1))]);
         return {
-            value: `${fmt(bytes, 0)} bytes`,
-            detail: `${fmt(bytes / 1024 ** 3, 3)} GiB · ${fmt(bytes / 1e9, 3)} GB`,
+            value: unitText(bytes, 'bytes'),
+            detail: `${short(n(v.value))} ${unit === 'b' ? 'B' : `${unit[0]?.toUpperCase()}${unit.includes('i') || binary ? 'i' : ''}B`} · ${short(bytes * 8)} bits`,
+            rows: [
+                ...sizes(1000, ['KB', 'MB', 'GB', 'TB', 'PB', 'EB']),
+                ...sizes(1024, ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB']),
+            ],
         };
     },
     'percentage-calculator': (v) => {
@@ -432,36 +865,45 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 detail: `${fmt(a)} is this share of ${fmt(b)}`,
             };
         if (mode === 'Percent change')
-            return { value: `${fmt(((b - a) / a) * 100)}%`, detail: `From ${fmt(a)} to ${fmt(b)}` };
+            return {
+                value: `${fmt(((b - a) / Math.abs(a)) * 100)}%`,
+                detail: `From ${fmt(a)} to ${fmt(b)}`,
+            };
         if (mode === 'Percent difference')
             return {
-                value: `${fmt((Math.abs(a - b) / ((a + b) / 2)) * 100)}%`,
+                value: `${fmt((Math.abs(a - b) / (Math.abs(a + b) / 2)) * 100)}%`,
                 detail: 'Relative to the average',
             };
-        return { value: fmt((a / 100) * b), detail: `${fmt(a)}% of ${fmt(b)}` };
+        return { value: short((a / 100) * b), detail: `${fmt(a)}% of ${fmt(b)}` };
     },
     'percentage-change': (v) => ({
-        value: `${fmt(((n(v.b) - n(v.a)) / n(v.a)) * 100)}%`,
+        value: `${fmt(((n(v.b) - n(v.a)) / Math.abs(n(v.a))) * 100)}%`,
         detail: `${fmt(n(v.a))} → ${fmt(n(v.b))} · ${fmt(n(v.b) - n(v.a))} difference`,
     }),
     'ratio-calculator': (v) => ({
-        value: fmt((n(v.b) * n(v.c)) / n(v.a), 4),
+        value: short((n(v.b) * n(v.c)) / n(v.a)),
         detail: `${s(v.a)} : ${s(v.b)} = ${s(v.c)} : x`,
     }),
     'proportion-calculator': (v) => ({
-        value: fmt((n(v.b) * n(v.c)) / n(v.a), 4),
+        value: short((n(v.b) * n(v.c)) / n(v.a)),
         detail: `${s(v.a)} / ${s(v.b)} = ${s(v.c)} / x`,
     }),
     'compound-interest': (v) => {
         const per = { Monthly: 12, Quarterly: 4, Annually: 1, Daily: 365 }[s(v.frequency)] ?? 12;
-        const r = n(v.rate) / 100 / per,
-            k = per * n(v.years);
-        const fromDeposits = r ? (n(v.deposit) * ((1 + r) ** k - 1)) / r : n(v.deposit) * k;
-        const total = n(v.principal) * (1 + r) ** k + fromDeposits * (per === 12 ? 1 : 12 / per);
-        const paid = n(v.principal) + n(v.deposit) * 12 * n(v.years);
+        const monthly = (1 + n(v.rate) / 100 / per) ** (per / 12) - 1;
+        const at = (years: number): [number, number] => {
+            const months = years * 12;
+            const grown = (1 + monthly) ** months;
+            return [
+                n(v.principal) + n(v.deposit) * months,
+                n(v.principal) * grown + n(v.deposit) * (monthly ? (grown - 1) / monthly : months),
+            ];
+        };
+        const [paid, total] = at(n(v.years));
         return {
             value: money(total),
             detail: `${money(paid)} paid in · ${money(total - paid)} interest`,
+            table: growthTable(n(v.years), at),
         };
     },
     'simple-interest': (v) => {
@@ -470,7 +912,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     },
     'cagr-calculator': (v) => ({
         value: `${fmt(((n(v.end) / n(v.principal)) ** (1 / n(v.years)) - 1) * 100)}% a year`,
-        detail: `${fmt(n(v.principal))} → ${fmt(n(v.end))} in ${fmt(n(v.years))} years`,
+        detail: `${fmt(n(v.principal))} → ${fmt(n(v.end))} in ${plural(n(v.years), 'year')}`,
     }),
     'roi-calculator': (v) => ({
         value: `${fmt(((n(v.end) - n(v.principal)) / n(v.principal)) * 100)}%`,
@@ -478,31 +920,53 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     }),
     'loan-calculator': (v) => {
         const m = payment(n(v.principal), n(v.rate), n(v.months));
+        const extra = n(v.extra) || 0;
+        if (extra > 0)
+            return {
+                value: `${money(m + extra)} a month`,
+                detail: loanDetail(n(v.principal), n(v.rate), n(v.months), extra),
+                table: loanTable(n(v.principal), n(v.rate), n(v.months), extra),
+            };
         return {
             value: `${money(m)} a month`,
             detail: `${money(m * n(v.months))} in total · ${money(m * n(v.months) - n(v.principal))} interest`,
+            table: loanTable(n(v.principal), n(v.rate), n(v.months)),
         };
     },
     'emi-calculator': (v) => {
         const m = payment(n(v.principal), n(v.rate), n(v.months));
+        const extra = n(v.extra) || 0;
+        if (extra > 0)
+            return {
+                value: `${money(m)} EMI + ${money(extra)}`,
+                detail: loanDetail(n(v.principal), n(v.rate), n(v.months), extra),
+                table: loanTable(n(v.principal), n(v.rate), n(v.months), extra),
+            };
         return {
             value: `${money(m)} EMI`,
-            detail: `${money(m * n(v.months) - n(v.principal))} interest over ${fmt(n(v.months))} months`,
+            detail: `${money(m * n(v.months) - n(v.principal))} interest over ${plural(n(v.months), 'month')}`,
+            table: loanTable(n(v.principal), n(v.rate), n(v.months)),
         };
     },
     'mortgage-calculator': (v) => {
         const loan = n(v.price) - n(v.down);
-        const m = payment(loan, n(v.rate), n(v.years) * 12) + (n(v.tax) + n(v.insurance)) / 12;
+        if (loan <= 0)
+            return problem('The down payment covers the whole price, so there is no loan');
+        const months = n(v.years) * 12;
+        const due = payment(loan, n(v.rate), months);
+        const extra = (n(v.tax) + n(v.insurance)) / 12;
         return {
-            value: `${money(m)} a month`,
-            detail: `Loan ${money(loan)} · ${fmt(n(v.years))} years`,
+            value: `${money(due + extra)} a month`,
+            detail: `Loan ${money(loan)} over ${plural(n(v.years), 'year')} · ${money(due * months - loan)} interest${extra ? ` · ${money(extra)} a month is tax and insurance` : ''}`,
+            table: loanTable(loan, n(v.rate), months),
         };
     },
     'discount-calculator': (v) => {
         const out = n(v.price) * (1 - n(v.discount) / 100) * (1 - n(v.second) / 100);
+        const tax = (out * (n(v.tax) || 0)) / 100;
         return {
-            value: money(out),
-            detail: `You save ${money(n(v.price) - out)} · ${fmt((1 - out / n(v.price)) * 100)}% off`,
+            value: money(out + tax),
+            detail: `You save ${money(n(v.price) - out)} · ${fmt((1 - out / n(v.price)) * 100)}% off${tax ? ` · ${money(out)} + ${money(tax)} tax` : ''}`,
         };
     },
     'tip-calculator': (v) => {
@@ -516,48 +980,48 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const total = n(v.price) * (1 + n(v.tip) / 100);
         return {
             value: `${money(total / n(v.people))} each`,
-            detail: `${money(total)} split ${fmt(n(v.people))} ways`,
+            detail: `${money(total)} split ${plural(n(v.people), 'way')}`,
         };
     },
     'time-calculator': (v) => {
         const sign = s(v.mode) === 'Subtract' ? -1 : 1;
+        const bad = [s(v.first), s(v.second)].filter((text) => Number.isNaN(seconds(text)));
+        if (bad.length) return problem(`“${bad.join('”, “')}” isn’t a duration: ${TIME_HINT}`);
+        const total = seconds(s(v.first)) + sign * seconds(s(v.second));
         return {
-            value: clock(seconds(s(v.first)) + sign * seconds(s(v.second))),
-            detail: `${s(v.first)} ${sign > 0 ? '+' : '−'} ${s(v.second)}`,
+            value: clock(total),
+            detail: `${s(v.first)} ${sign > 0 ? '+' : '−'} ${s(v.second)} · ${fmt(total / 3600, 4)} hours`,
         };
     },
     'date-difference': (v) => {
         const wrong = checkDates(v, { start: 'Start', end: 'End' }, 'holidays');
         if (wrong) return wrong;
-        const { days: off } = dateList(v.holidays);
-        let working = 0,
-            skipped = 0;
-        for (
-            let d = new Date(date(v.start).toDateString());
-            d < date(v.end) || (v.includeEnd === true && isoDay(d) === isoDay(date(v.end)));
-            d.setDate(d.getDate() + 1)
-        )
-            if (d.getDay() % 6) {
-                if (off.has(isoDay(d))) skipped++;
-                else working++;
-            }
-        const ms =
-            date(v.end).getTime() - date(v.start).getTime() + (v.includeEnd === true ? day : 0);
+        const back = date(v.end) < date(v.start);
+        const [start, end] = back ? [date(v.end), date(v.start)] : [date(v.start), date(v.end)];
+        const last = new Date(end.getTime() + (v.includeEnd === true ? day : 0));
+        const { working, skipped } = workdays(start, last, dateList(v.holidays).days);
+        const ms = last.getTime() - start.getTime();
         const days = Math.floor(ms / day);
+        let months = 0;
+        while (addMonths(start, months + 1) <= last) months++;
+        const rest = Math.floor((last.getTime() - addMonths(start, months).getTime()) / day);
+        const spans = [
+            months >= 12 ? plural(Math.floor(months / 12), 'year') : '',
+            months % 12 ? plural(months % 12, 'month') : '',
+            rest || !months ? plural(rest, 'day') : '',
+        ].filter(Boolean);
         return {
-            value: `${fmt(days, 0)} days`,
-            detail: `${fmt(ms / 3_600_000, 1)} hours · ${fmt(days / 7, 1)} weeks · ${working} working days${skipped ? ` (${skipped} holidays left out)` : ''}`,
+            value: plural(days, 'day'),
+            detail: `${back ? 'End is before Start · ' : ''}${plural(working, 'working day')}${skipped ? ` (${plural(skipped, 'holiday')} left out)` : ''}`,
+            rows: [
+                ['Calendar', spans.join(', ')],
+                ['Weeks', fmt(ms / day / 7, 1)],
+                ['Hours', fmt(ms / 3_600_000, 1)],
+                ['Minutes', fmt(ms / 60_000, 0)],
+            ],
         };
     },
     'time-zone-converter': (v) => {
-        const zoneOk = (zone: string) => {
-            try {
-                new Intl.DateTimeFormat('en', { timeZone: zone });
-                return true;
-            } catch {
-                return false;
-            }
-        };
         const problems = [
             Number.isNaN(date(v.time).getTime()) ? 'Date and time: use 2026-03-15T09:00' : '',
             ...[s(v.from), s(v.to)]
@@ -565,39 +1029,44 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 .map((zone) => `“${zone}” isn’t a time zone`),
         ].filter(Boolean);
         if (problems.length) return { value: '—', detail: problems.join(' · ') };
-        const wall = new Date(`${s(v.time).trim()}Z`);
-        const offset = (zone: string) => {
-            const inZone = new Date(wall.toLocaleString('en-US', { timeZone: zone }));
-            const inUtc = new Date(wall.toLocaleString('en-US', { timeZone: 'UTC' }));
-            return inZone.getTime() - inUtc.getTime();
-        };
-        const d = new Date(wall.getTime() - offset(s(v.from)));
+        const d = new Date(instantIn(s(v.from), date(v.time).getTime()));
         const fmtIn = (zone: string) =>
-            d.toLocaleString('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' });
+            d.toLocaleString('en-GB', {
+                timeZone: zone,
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            });
         return { value: fmtIn(s(v.to)), detail: `${fmtIn(s(v.from))} in ${s(v.from)}` };
     },
     'add-subtract-days': (v) => {
         const wrong = checkDates(v, { start: 'Start' }, 'holidays');
         if (wrong) return wrong;
         const { days: off } = dateList(v.holidays);
-        const d = date(v.start);
-        const amount = n(v.amount);
+        let d = date(v.start);
+        const amount = Math.trunc(n(v.amount));
         const unit = s(v.unit);
-        if (unit === 'weeks') d.setDate(d.getDate() + amount * 7);
-        else if (unit === 'months') d.setMonth(d.getMonth() + amount);
-        else if (unit === 'years') d.setFullYear(d.getFullYear() + amount);
+        if (unit === 'months' || unit === 'years')
+            d = addMonths(d, amount * (unit === 'years' ? 12 : 1));
         else if (unit === 'business days')
-            for (let left = amount; left > 0;) {
-                d.setDate(d.getDate() + 1);
-                if (d.getDay() % 6 && !off.has(isoDay(d))) left--;
+            for (let togo = Math.abs(amount); togo > 0;) {
+                d = new Date(d.getTime() + Math.sign(amount) * day);
+                if (weekday(d) && !off.has(isoDay(d))) togo--;
             }
-        else d.setDate(d.getDate() + amount);
-        const note = off.size
-            ? unit === 'business days'
-                ? ` · skips ${off.size} ${off.size === 1 ? 'holiday' : 'holidays'}`
-                : ' · holidays count only for business days'
-            : '';
-        return { value: dateText(d), detail: `${s(v.start)} + ${fmt(amount)} ${unit}${note}` };
+        else d = new Date(d.getTime() + amount * day * (unit === 'weeks' ? 7 : 1));
+        const note =
+            off.size && unit === 'business days'
+                ? ' · holidays skipped'
+                : off.size
+                  ? ' · holidays count only for business days'
+                  : '';
+        return {
+            value: dateText(d),
+            detail: `${s(v.start)} ${amount < 0 ? '−' : '+'} ${plural(Math.abs(amount), unit.replace(/s$/, ''))}${note}`,
+        };
     },
     'dpi-and-print-size': (v) => {
         const inch = s(v.unit) === 'cm' ? 2.54 : 1;
@@ -623,26 +1092,32 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     },
     'resolution-calculator': (v) => {
         const ppi = Math.hypot(n(v.width), n(v.height)) / n(v.diagonal);
-        const g = gcd(n(v.width), n(v.height));
         return {
             value: `${fmt(ppi, 1)} PPI`,
-            detail: `${n(v.width) / g} : ${n(v.height) / g} · ${fmt((n(v.width) * n(v.height)) / 1e6, 2)} MP`,
+            detail: `${ratio(n(v.width), n(v.height))} · ${fmt((n(v.width) * n(v.height)) / 1e6, 2)} MP`,
         };
     },
     'sip-calculator': (v) => {
-        const r = n(v.rate) / 1200,
-            k = n(v.years) * 12;
-        const total =
-            (r ? (n(v.deposit) * ((1 + r) ** k - 1)) / r : n(v.deposit) * k) *
-            (s(v.when).startsWith('Start') ? 1 + r : 1);
+        const r = n(v.rate) / 1200;
+        const at = (years: number): [number, number] => {
+            const months = years * 12;
+            return [
+                n(v.deposit) * months,
+                n(v.deposit) *
+                    (r ? ((1 + r) ** months - 1) / r : months) *
+                    (s(v.when).startsWith('Start') ? 1 + r : 1),
+            ];
+        };
+        const [paid, total] = at(n(v.years));
         return {
             value: money(total),
-            detail: `${money(n(v.deposit) * k)} invested · ${money(total - n(v.deposit) * k)} gain`,
+            detail: `${money(paid)} invested · ${money(total - paid)} gain`,
+            table: growthTable(n(v.years), at),
         };
     },
     'inflation-calculator': (v) => ({
         value: money(n(v.price) * (1 + n(v.rate) / 100) ** n(v.years)),
-        detail: `What ${money(n(v.price))} costs in ${fmt(n(v.years))} years`,
+        detail: `What ${money(n(v.price))} costs in ${plural(n(v.years), 'year')}`,
     }),
     'savings-goal-calculator': (v) => {
         const r = n(v.rate) / 1200,
@@ -652,7 +1127,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             (r ? (n(v.deposit) * ((1 + r) ** k - 1)) / r : n(v.deposit) * k);
         return {
             value: total >= n(v.target) ? 'Goal reached' : `${money(n(v.target) - total)} short`,
-            detail: `${money(total)} saved in ${fmt(n(v.years))} years`,
+            detail: `${money(total)} saved in ${plural(n(v.years), 'year')}`,
         };
     },
     'rule-of-72': (v) => ({
@@ -681,214 +1156,326 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         return { value: money(add ? total : net), detail: `Tax ${money(total - net)}` };
     },
     'average-calculator': (v) => {
-        const list = nums(v.list);
+        const list = nums(v.list).sort((a, b) => a - b);
+        if (!list.length) return problem('Type numbers separated by commas, spaces or lines');
+        const sum = list.reduce((a, b) => a + b, 0);
         return {
-            value: fmt(list.reduce((a, b) => a + b, 0) / list.length, 4),
-            detail: `${list.length} numbers · sum ${fmt(list.reduce((a, b) => a + b, 0))}`,
+            value: short(sum / list.length),
+            detail: `${plural(list.length, 'number')} · sum ${short(sum)}${left(v.list)}`,
+            rows: middle(list),
         };
     },
     'weighted-average': (v) => {
-        const pairs = s(v.pairs)
+        const lines = s(v.pairs)
             .split('\n')
-            .map((line) => line.split(',').map(Number))
-            .filter((p) => p.length === 2 && p.every(Number.isFinite));
+            .filter((line) => line.trim());
+        const pairs = lines
+            .map((line) =>
+                line
+                    .trim()
+                    .split(/\s*[,;\t]\s*|\s+/)
+                    .map(Number),
+            )
+            .filter((p) => p.length === 2 && p.every(Number.isFinite)) as [number, number][];
         const weight = pairs.reduce((sum, [, w]) => sum + w, 0);
+        if (!pairs.length)
+            return problem('Write one value and its weight on each line, such as 70, 1');
+        if (!weight) return problem('The weights add up to 0');
+        const skipped = lines.length - pairs.length;
         return {
-            value: fmt(pairs.reduce((sum, [x, w]) => sum + x * w, 0) / weight, 4),
-            detail: `${pairs.length} values · total weight ${fmt(weight)}`,
+            value: short(pairs.reduce((sum, [x, w]) => sum + x * w, 0) / weight),
+            detail: `${plural(pairs.length, 'value')} · total weight ${short(weight)}${skipped ? ` · ${plural(skipped, 'line')} left out: each needs a value and a weight` : ''}`,
         };
     },
     'prime-number-checker': (v) => {
-        const x = Math.floor(n(v.value));
-        let f = 2;
-        while (f * f <= x && x % f) f++;
-        const prime = x > 1 && f * f > x;
-        return {
-            value: prime ? 'Prime' : 'Not prime',
-            detail: prime
-                ? `${fmt(x, 0)} has no divisors but 1 and itself`
-                : x > 1
-                  ? `Divisible by ${f}`
-                  : 'Primes start at 2',
-        };
+        const x = n(v.value);
+        if (!Number.isInteger(x) || x < 0) return problem('Type a whole number, 0 or more');
+        if (x > Number.MAX_SAFE_INTEGER)
+            return problem('Type a number up to 9,007,199,254,740,991');
+        if (x < 2) return { value: 'Not prime', detail: 'Primes start at 2' };
+        const factors: [number, number][] = [];
+        let rest = x;
+        for (let f = 2; f * f <= rest; f += f === 2 ? 1 : 2) {
+            let times = 0;
+            for (; rest % f === 0; rest /= f) times++;
+            if (times) factors.push([f, times]);
+        }
+        if (rest > 1) factors.push([rest, 1]);
+        return factors.length === 1 && factors[0]?.[1] === 1
+            ? { value: 'Prime', detail: `${fmt(x, 0)} has no divisors but 1 and itself` }
+            : {
+                  value: 'Not prime',
+                  detail: `${fmt(x, 0)} = ${factors.map(([f, times]) => (times > 1 ? `${fmt(f, 0)}^${times}` : fmt(f, 0))).join(' × ')}`,
+              };
     },
     'gcd-and-lcm-calculator': (v) => {
-        const g = gcd(n(v.a), n(v.b));
+        const a = whole(v.a);
+        const b = whole(v.b);
+        if (a === undefined || b === undefined) return problem('Type two whole numbers');
+        const g = bigGcd(a, b);
+        const product = a * b;
         return {
-            value: `GCD ${fmt(g, 0)}`,
-            detail: `LCM ${fmt(Math.abs(n(v.a) * n(v.b)) / g, 0)}`,
+            value: `GCD ${g.toLocaleString('en-GB')}`,
+            detail: `LCM ${(g ? (product < 0n ? -product : product) / g : 0n).toLocaleString('en-GB')}`,
         };
     },
     'factorial-calculator': (v) => {
-        const x = Math.floor(n(v.value));
+        const x = n(v.value);
+        if (!Number.isInteger(x) || x < 0)
+            return problem('Factorials need a whole number, 0 or more');
+        if (x > 5000) return problem('Type a number up to 5,000');
         let out = 1n;
-        for (let i = 2n; i <= BigInt(Math.max(0, Math.min(x, 500))); i++) out *= i;
+        for (let i = 2n; i <= BigInt(x); i++) out *= i;
         const text = out.toString();
         return {
             value:
-                text.length > 24
-                    ? `${text.slice(0, 1)}.${text.slice(1, 6)} × 10^${text.length - 1}`
-                    : Number(text).toLocaleString('en-GB'),
-            detail: `${x}! · ${text.length} digits`,
+                text.length > 27
+                    ? `${text[0]}.${text.slice(1, 7)} × 10^${text.length - 1}`
+                    : out.toLocaleString('en-GB'),
+            detail: `${fmt(x)}! · ${plural(text.length, 'digit')}`,
+            rows: text.length > 27 && text.length <= 1200 ? [['Exact', text]] : undefined,
         };
     },
     'exponent-calculator': (v) => {
+        const a = n(v.a);
+        const b = n(v.b);
         const root = s(v.mode) === 'Root';
+        const odd = root && a < 0 && Number.isInteger(b) && Math.abs(b % 2) === 1;
+        const out = !root ? a ** b : odd ? -((-a) ** (1 / b)) : a ** (1 / b);
+        const near = Math.round(out);
+        const exact = root && near ** b === a ? near : out;
+        if (root && !Number.isFinite(exact))
+            return problem(
+                a < 0
+                    ? 'An even root of a negative number isn’t a real number'
+                    : 'There is no 0th root',
+            );
+        if (!Number.isFinite(exact))
+            return problem(
+                Number.isNaN(exact)
+                    ? 'This power isn’t a real number'
+                    : 'The result is too large to show',
+            );
         return {
-            value: fmt(root ? n(v.a) ** (1 / n(v.b)) : n(v.a) ** n(v.b), 6),
-            detail: root
-                ? `${fmt(n(v.b))}th root of ${fmt(n(v.a))}`
-                : `${fmt(n(v.a))} to the power ${fmt(n(v.b))}`,
+            value: Math.abs(exact) < 1e15 && Math.abs(exact) >= 1 ? fmt(exact, 6) : short(exact),
+            detail: root ? `${ordinal(b)} root of ${fmt(a)}` : `${fmt(a)} to the power ${fmt(b)}`,
         };
     },
-    'logarithm-calculator': (v) => ({
-        value: fmt(Math.log(n(v.a)) / Math.log(n(v.b)), 6),
-        detail: `log base ${fmt(n(v.b))} of ${fmt(n(v.a))}`,
-    }),
+    'logarithm-calculator': (v) => {
+        const a = n(v.a);
+        const b = n(v.b);
+        if (a <= 0) return problem('A logarithm needs a number above 0');
+        if (b <= 0 || b === 1) return problem('The base must be above 0 and not 1');
+        const out = b === 10 ? Math.log10(a) : b === 2 ? Math.log2(a) : Math.log(a) / Math.log(b);
+        return { value: fmt(out, 6), detail: `log base ${fmt(b, 6)} of ${short(a)}` };
+    },
     'modulo-calculator': (v) => {
-        const a = n(v.a),
-            b = n(v.b);
+        const a = n(v.a);
+        const b = n(v.b);
+        if (!b) return problem('Nothing can be divided by 0');
+        const places = Math.max(...[v.a, v.b].map((x) => /\.(\d+)/.exec(s(x))?.[1]?.length ?? 0));
+        const scale = 10 ** Math.min(places, 9);
+        const leftOver = Math.round(a * scale) % Math.round(b * scale);
+        const rest = leftOver / scale;
+        const tidy = (x: number) => fmt(Number(x.toPrecision(12)) + 0, 10);
         return {
-            value: fmt(((a % b) + b) % b, 0),
-            detail: `Remainder ${fmt(a % b, 0)} · quotient ${fmt(Math.floor(a / b), 0)}`,
+            value: tidy(rest && rest < 0 !== b < 0 ? rest + b : rest),
+            detail: `${fmt(a, 10)} mod ${fmt(b, 10)}`,
+            rows: [
+                [
+                    'Quotient, rounded down',
+                    tidy(Math.round((a - rest) / b) - (rest && rest < 0 !== b < 0 ? 1 : 0)),
+                ],
+                ['Remainder with the sign of the first number', tidy(rest)],
+                ['Its quotient, rounded toward 0', tidy(Math.round((a - rest) / b))],
+            ],
         };
     },
     'quadratic-equation-solver': (v) => {
-        const a = n(v.a),
-            b = n(v.b),
-            c = n(v.c),
-            disc = b * b - 4 * a * c;
-        if (disc < 0) return { value: 'No real roots', detail: `Discriminant ${fmt(disc)}` };
-        const r1 = (-b + Math.sqrt(disc)) / (2 * a),
-            r2 = (-b - Math.sqrt(disc)) / (2 * a);
+        const a = n(v.a);
+        const b = n(v.b);
+        const c = n(v.c);
+        if (!a)
+            return b
+                ? {
+                      value: `x = ${short(-c / b + 0)}`,
+                      detail: 'With a = 0 this is a linear equation',
+                  }
+                : problem('With a = 0 and b = 0 there is no x to solve for');
+        const disc = b * b - 4 * a * c;
+        const note = `Discriminant ${short(disc)}`;
+        if (disc < 0)
+            return {
+                value: `x = ${short(-b / (2 * a) + 0)} ± ${short(Math.sqrt(-disc) / Math.abs(2 * a))}i`,
+                detail: `${note} · no real roots, two complex ones`,
+            };
+        const big = -(b + (b < 0 ? -1 : 1) * Math.sqrt(disc)) / 2;
+        const roots = (big ? [big / a, c / big] : [0]).map((x) => x + 0).sort((p, q) => q - p);
         return {
-            value: disc ? `x = ${fmt(r1, 4)}, x = ${fmt(r2, 4)}` : `x = ${fmt(r1, 4)}`,
-            detail: `Discriminant ${fmt(disc)}`,
+            value: disc
+                ? roots.map((x) => `x = ${short(x)}`).join(', ')
+                : `x = ${short(-b / (2 * a) + 0)}`,
+            detail: note,
         };
     },
     'fraction-calculator': (v) => {
-        const bad = [s(v.a), s(v.b)].filter(
-            (x) => !/^\s*-?\d+(\.\d+)?\s*(\/\s*-?\d+(\.\d+)?)?\s*$/.test(x),
-        );
-        if (bad.length)
-            return { value: '—', detail: `“${bad.join('”, “')}” isn’t a fraction: use 3/4 or 2` };
-        const [a, b] = fraction(s(v.a)),
-            [c, d] = fraction(s(v.b));
+        const a = fraction(s(v.a));
+        const b = fraction(s(v.b));
+        const bad = [a ? '' : s(v.a), b ? '' : s(v.b)].filter(Boolean);
+        if (!a || !b)
+            return problem(`“${bad.join('”, “')}” isn’t a fraction: write 3/4, 1 1/2, 0.75 or 2`);
         const [p, q] = {
-            Add: [a * d + c * b, b * d],
-            Subtract: [a * d - c * b, b * d],
-            Multiply: [a * c, b * d],
-            Divide: [a * d, b * c],
-        }[s(v.mode)] ?? [NaN, 1];
-        const g = gcd(p, q) || 1;
+            Add: [a[0] * b[1] + b[0] * a[1], a[1] * b[1]],
+            Subtract: [a[0] * b[1] - b[0] * a[1], a[1] * b[1]],
+            Multiply: [a[0] * b[0], a[1] * b[1]],
+            Divide: [a[0] * b[1], a[1] * b[0]],
+        }[s(v.mode)] ?? [0n, 0n];
+        if (!q) return problem('Nothing can be divided by 0');
+        const g = (bigGcd(p, q) || 1n) * (q < 0n ? -1n : 1n);
+        const top = p / g;
+        const bottom = q / g;
+        const size = top < 0n ? -top : top;
         return {
-            value: q / g === 1 ? fmt(p / g, 0) : `${p / g}/${q / g}`,
-            detail: `${fmt(p / q, 6)} as a decimal`,
+            value: bottom === 1n ? String(top) : `${top}/${bottom}`,
+            detail: `${fmt(Number(top) / Number(bottom), 6)} as a decimal${bottom > 1n && size > bottom ? ` · ${top < 0n ? '-' : ''}${size / bottom} ${size % bottom}/${bottom} as a mixed number` : ''}`,
         };
     },
     'week-number': (v) => {
         const wrong = checkDates(v, { date: 'Date' });
         if (wrong) return wrong;
         const d = date(v.date);
-        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-        t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-        const week = Math.ceil(((t.getTime() - Date.UTC(t.getUTCFullYear(), 0, 1)) / day + 1) / 7);
+        const { week, text } = weekOf(d);
         return {
             value: `Week ${week}`,
-            detail: `ISO ${t.getUTCFullYear()}-W${String(week).padStart(2, '0')}`,
+            detail: `ISO ${text} · ${dateText(d)} · day ${dayOfYear(d)} of the year`,
         };
     },
     'relative-time': (v) => {
-        const wrong = checkDates(v, { date: 'Date and time', reference: 'Reference time' });
+        const typed: Values = { ...v, reference: orNow(v.reference, 16) };
+        const wrong = checkDates(typed, { date: 'Date and time', reference: 'Reference time' });
         if (wrong) return wrong;
-        const ms = date(v.date).getTime() - date(v.reference).getTime();
+        const ms = date(typed.date).getTime() - date(typed.reference).getTime();
         const style = s(v.style).toLowerCase() as 'long' | 'short' | 'narrow';
         const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style });
-        const [amount, unit] =
-            Math.abs(ms) >= 7 * day
-                ? [ms / (7 * day), 'week']
-                : Math.abs(ms) >= day
-                  ? [ms / day, 'day']
-                  : [ms / 3_600_000, 'hour'];
+        const size = Math.abs(ms);
+        const [length, unit] = (
+            [
+                [365.2425 * day, 'year'],
+                [30.436875 * day, 'month'],
+                [7 * day, 'week'],
+                [day, 'day'],
+                [3_600_000, 'hour'],
+                [60_000, 'minute'],
+            ] as const
+        ).find(([each]) => size >= each) ?? [1000, 'second' as const];
         return {
-            value: rtf.format(Math.round(amount), unit as Intl.RelativeTimeFormatUnit),
-            detail: `${fmt(ms / day, 1)} days`,
+            value: rtf.format(Math.round(ms / length), unit),
+            detail: `${size < day ? plural(Number((ms / 3_600_000).toFixed(2)), 'hour') : plural(Number((ms / day).toFixed(1)), 'day')}${s(v.reference).trim() ? '' : ' from now'}`,
         };
     },
     'duration-calculator': (v) => {
-        const list = s(v.durations).split('\n').filter(Boolean).map(seconds);
+        const lines = s(v.durations)
+            .split(/[\n,;]+/)
+            .filter((line) => line.trim());
+        const list = lines.map(seconds);
+        const bad = lines.filter((_, index) => Number.isNaN(list[index]));
+        if (bad.length)
+            return problem(
+                `“${bad
+                    .slice(0, 3)
+                    .map((line) => line.trim())
+                    .join('”, “')}” isn’t a duration: ${TIME_HINT}`,
+            );
+        const total = list.reduce((a, b) => a + b, 0);
         return {
-            value: clock(list.reduce((a, b) => a + b, 0)),
-            detail: `${list.length} durations`,
+            value: clock(total),
+            detail: `${plural(list.length, 'duration')} · average ${clock(total / list.length)} · ${fmt(total / 3600, 4)} hours`,
         };
     },
     'working-days-calculator': (v) => {
         const wrong = checkDates(v, { start: 'Start date', end: 'End date' }, 'holidays');
         if (wrong) return wrong;
-        const start = date(v.start),
-            end = date(v.end);
-        const holidays = dateList(v.holidays).days;
-        let count = 0;
-        for (
-            let d = new Date(start);
-            d < end || (d.getTime() === end.getTime() && s(v.inclusive) === 'Include both');
-            d.setDate(d.getDate() + 1)
-        )
-            if (d.getDay() % 6 && !holidays.has(isoDay(d))) count++;
-        return { value: `${count} working days`, detail: `${dateText(start)} – ${dateText(end)}` };
+        const start = date(v.start);
+        const end = date(v.end);
+        if (end < start) return problem('The end date is before the start date');
+        const last = new Date(end.getTime() + (s(v.inclusive) === 'Include both' ? day : 0));
+        const { working, skipped } = workdays(start, last, dateList(v.holidays).days);
+        return {
+            value: plural(working, 'working day'),
+            detail: `${dateText(start)} – ${dateText(end)}${skipped ? ` · ${plural(skipped, 'holiday')} left out` : ''}`,
+        };
     },
     'roman-numeral-converter': (v) => {
         const raw = s(v.number).trim().toUpperCase();
-        if (/^\d+$/.test(raw)) {
-            let x = +raw,
-                out = '';
-            for (const [size, letter] of ROMAN)
-                while (x >= size) {
-                    out += letter;
-                    x -= size;
-                }
-            return { value: out, detail: `${raw} in Roman numerals` };
-        }
-        let total = 0;
-        for (let i = 0; i < raw.length; i++) {
-            const here = ROMAN.find(([, l]) => l === raw[i])?.[0] ?? NaN;
-            const next = ROMAN.find(([, l]) => l === raw[i + 1])?.[0] ?? 0;
-            total += here < next ? -here : here;
-        }
-        return { value: fmt(total, 0), detail: `${raw} as a number` };
+        const write = (x: number) => {
+            let rest = x;
+            let out = '';
+            for (const [size, letter] of ROMAN) for (; rest >= size; rest -= size) out += letter;
+            return out;
+        };
+        if (/^\d+$/.test(raw))
+            return +raw > 0 && +raw < 4000
+                ? { value: write(+raw), detail: `${raw} in Roman numerals` }
+                : problem('Roman numerals go from 1 to 3999');
+        const sizes = [...raw].map((letter) => ROMAN.find(([, l]) => l === letter)?.[0] ?? NaN);
+        const total = sizes.reduce(
+            (sum, here, i) => sum + (here < (sizes[i + 1] ?? 0) ? -here : here),
+            0,
+        );
+        return write(total) === raw && raw
+            ? { value: fmt(total, 0), detail: `${raw} as a number` }
+            : problem(
+                  `“${s(v.number).trim()}” isn’t a Roman numeral or a whole number${total > 0 && total < 4000 ? `. ${total} is written ${write(total)}` : ''}`,
+              );
     },
     'number-to-words': (v) => {
-        const [whole, part = ''] = s(v.number).split('.');
-        const text = words(Math.floor(n(whole)));
+        const read = plainNumber(v.number);
+        if (!read) return problem(NUMBER_HINT);
+        const [, minus, digits = '0', part] = read;
+        const text = bigWords(digits.replaceAll(',', ''));
         return {
-            value: part ? `${text} point ${[...part].map((d) => ONES[+d]).join(' ')}` : text,
-            detail: s(v.number),
+            value: `${minus ? 'minus ' : ''}${text}${part ? ` point ${[...part].map((d) => ONES[+d]).join(' ')}` : ''}`,
+            detail: s(v.number).trim(),
         };
     },
     'amount-in-words': (v) => {
-        const [major, minor] = CURRENCY[s(v.currency)] ?? ['units', 'hundredths'];
-        const x = n(v.number);
-        const cents = Math.round((x % 1) * 100);
+        const read = plainNumber(v.number);
+        if (!read) return problem(NUMBER_HINT);
+        const [, minus, digits = '0', part = ''] = read;
+        const [one, many, small, smalls] = CURRENCY[s(v.currency)] ?? [
+            'unit',
+            'units',
+            'hundredth',
+            'hundredths',
+        ];
+        const hundredths =
+            BigInt(digits.replaceAll(',', '')) * 100n +
+            BigInt(part.padEnd(2, '0').slice(0, 2)) +
+            (Number(part[2] ?? 0) >= 5 ? 1n : 0n);
+        const major = hundredths / 100n;
+        const minor = Number(hundredths % 100n);
         return {
-            value: `${words(Math.floor(x))} ${major}${cents ? ` and ${words(cents)} ${minor}` : ''}`,
-            detail: `${s(v.currency)} ${money(x)}`,
+            value: `${minus ? 'minus ' : ''}${bigWords(String(major))} ${major === 1n ? one : many}${minor ? ` and ${words(minor)} ${minor === 1 ? small : smalls}` : ''}`,
+            detail: `${s(v.currency)} ${minus ? '−' : ''}${major.toLocaleString('en-GB')}.${String(minor).padStart(2, '0')}${part.length > 2 ? ' · rounded to 2 decimals' : ''}`,
         };
     },
     'age-calculator': (v) => {
-        const wrong = checkDates(v, { birth: 'Birth date', asOf: 'As of' });
+        const typed: Values = { ...v, asOf: orNow(v.asOf, 10) };
+        const wrong = checkDates(typed, { birth: 'Birth date', asOf: 'As of' });
         if (wrong) return wrong;
-        const b = date(v.birth),
-            a = date(v.asOf);
-        let years = a.getFullYear() - b.getFullYear(),
-            months = a.getMonth() - b.getMonth();
-        if (a.getDate() < b.getDate()) months--;
-        if (months < 0) {
-            years--;
-            months += 12;
-        }
+        const birth = date(typed.birth);
+        const asOf = date(typed.asOf);
+        if (asOf < birth) return problem('The birth date is after the As of date');
+        let months =
+            (asOf.getUTCFullYear() - birth.getUTCFullYear()) * 12 +
+            asOf.getUTCMonth() -
+            birth.getUTCMonth();
+        if (addMonths(birth, months) > asOf) months--;
+        const rest = Math.round((asOf.getTime() - addMonths(birth, months).getTime()) / day);
+        const next = addMonths(birth, (Math.floor(months / 12) + 1) * 12);
         return {
-            value: `${years} years, ${months} months`,
-            detail: `${fmt((a.getTime() - b.getTime()) / day, 0)} days`,
+            value: `${plural(Math.floor(months / 12), 'year')}, ${plural(months % 12, 'month')}, ${plural(rest, 'day')}`,
+            detail: `${plural(Math.round((asOf.getTime() - birth.getTime()) / day), 'day')} · born on a ${birth.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} · next birthday in ${plural(Math.round((next.getTime() - asOf.getTime()) / day), 'day')}`,
         };
     },
     'bmi-calculator': (v) => {
@@ -934,21 +1521,27 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 ? (km * n(v.economy)) / 100
                 : unit === 'km/L'
                   ? km / n(v.economy)
-                  : (km / 1.609344 / n(v.economy)) * 3.785411784;
-        const cost = litres * n(v.price);
+                  : (km / 1.609344 / n(v.economy)) * (unit === 'mpg (UK)' ? 4.54609 : 3.785411784);
+        const gallons = unit === 'mpg (US)';
+        const cost = (gallons ? litres / 3.785411784 : litres) * n(v.price);
         return {
             value: money(cost),
-            detail: `${fmt(litres, 1)} L · ${money(cost / n(v.people))} each`,
+            detail: `${gallons ? `${fmt(litres / 3.785411784, 1)} US gallons` : `${fmt(litres, 1)} L`}${n(v.people) > 1 ? ` · ${money(cost / n(v.people))} each` : ''}`,
         };
     },
     'electricity-cost': (v) => {
         const kwh = (n(v.watts) * n(v.hours) * n(v.count) * n(v.days)) / 1000;
         return {
             value: money(kwh * n(v.price)),
-            detail: `${fmt(kwh, 1)} kWh over ${fmt(n(v.days))} days`,
+            detail: `${fmt(kwh, 1)} kWh over ${plural(n(v.days), 'day')} · ${money((kwh * n(v.price) * 365) / n(v.days))} a year`,
         };
     },
     'running-pace-calculator': (v) => {
+        const bad = [
+            s(v.mode) === 'Elapsed time' ? '' : s(v.time),
+            s(v.mode) === 'Pace' ? '' : s(v.pace),
+        ].filter((text) => text && Number.isNaN(seconds(text)));
+        if (bad.length) return problem(`“${bad.join('”, “')}” isn’t a time: ${TIME_HINT}`);
         const unit = s(v.units) === 'Miles' ? 'mi' : 'km';
         const mode = s(v.mode);
         if (mode === 'Elapsed time')
@@ -969,14 +1562,28 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     },
     'statistics-calculator': (v) => {
         const list = nums(v.numbers).sort((a, b) => a - b);
-        if (!list.length) return { value: '—', detail: 'Enter some numbers' };
-        const mean = list.reduce((a, b) => a + b, 0) / list.length;
-        const mid = list.length / 2;
-        const median = list.length % 2 ? list[Math.floor(mid)] : (list[mid - 1] + list[mid]) / 2;
-        const sd = Math.sqrt(list.reduce((sum, x) => sum + (x - mean) ** 2, 0) / list.length);
+        if (!list.length) return problem('Type numbers separated by commas, spaces or lines');
+        const sum = list.reduce((a, b) => a + b, 0);
+        const mean = sum / list.length;
+        const squares = list.reduce((total, x) => total + (x - mean) ** 2, 0);
         return {
-            value: `Mean ${fmt(mean, 3)}`,
-            detail: `Median ${fmt(median)} · SD ${fmt(sd, 3)} · range ${fmt(list[0])}–${fmt(list[list.length - 1])}`,
+            value: `Mean ${short(mean)}`,
+            detail: `${plural(list.length, 'number')}${left(v.numbers)}`,
+            rows: [
+                ...middle(list),
+                ['Sum', short(sum)],
+                ['Smallest', short(list[0] ?? NaN)],
+                ['Largest', short(list.at(-1) ?? NaN)],
+                ['Lower quartile', short(rankAt(list, 25))],
+                ['Upper quartile', short(rankAt(list, 75))],
+                [
+                    'Standard deviation, sample',
+                    list.length > 1
+                        ? short(Math.sqrt(squares / (list.length - 1)))
+                        : 'needs 2 numbers',
+                ],
+                ['Standard deviation, population', short(Math.sqrt(squares / list.length))],
+            ],
         };
     },
     'standard-deviation': (v) => {
@@ -994,7 +1601,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const variance = squares / divisor;
         return {
             value: `SD ${fmt(Math.sqrt(variance), 4)}`,
-            detail: `${sample ? 'Sample' : 'Population'} · variance ${fmt(variance, 4)} · mean ${fmt(mean, 3)} · n ${list.length}`,
+            detail: `${sample ? 'Sample' : 'Population'} · variance ${fmt(variance, 4)} · mean ${fmt(mean, 3)} · n ${list.length}${left(v.numbers)}`,
         };
     },
     'percentile-calculator': (v) => {
@@ -1002,13 +1609,10 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const p = Math.min(100, Math.max(0, n(v.percentile)));
         if (!list.length || !Number.isFinite(p))
             return { value: '—', detail: `Enter numbers to find the ${fmt(p)}th percentile` };
-        const rank = (p / 100) * (list.length - 1);
-        const low = list[Math.floor(rank)];
-        const high = list[Math.ceil(rank)];
-        const value = low + (high - low) * (rank - Math.floor(rank));
+        const value = rankAt(list, p);
         return {
             value: `P${fmt(p)} = ${fmt(value, 3)}`,
-            detail: `${list.filter((x) => x <= value).length} of ${list.length} values at or below · linear interpolation`,
+            detail: `${list.filter((x) => x <= value).length} of ${list.length} values at or below · linear interpolation${left(v.numbers)}`,
         };
     },
     '8px-grid-calculator': (v) => {
@@ -1016,18 +1620,20 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const down = Math.floor(n(v.value) / base) * base;
         return {
             value: `${fmt(Math.round(n(v.value) / base) * base)}px`,
-            detail: `Steps: ${Array.from({ length: n(v.steps) }, (_, i) =>
-                fmt(down - base * 2 + base * i),
+            detail: `Steps: ${Array.from(
+                { length: Math.min(50, Math.max(0, Math.round(n(v.steps)) || 0)) },
+                (_, i) => fmt(down - base * 2 + base * i),
             )
                 .filter((x) => n(x) > 0)
                 .join(', ')}`,
         };
     },
     'golden-ratio-calculator': (v) => ({
-        value: `${fmt(n(v.base) * 1.618, 2)}px`,
-        detail: Array.from({ length: n(v.steps) }, (_, i) => fmt(n(v.base) * 1.618 ** i, 1)).join(
-            ' · ',
-        ),
+        value: `${fmt(n(v.base) * GOLDEN, 2)}px`,
+        detail: Array.from(
+            { length: Math.min(50, Math.max(0, Math.round(n(v.steps)) || 0)) },
+            (_, i) => fmt(n(v.base) * GOLDEN ** i, 1),
+        ).join(' · '),
     }),
     'salary-converter': (v) => {
         const yearly =
@@ -1052,19 +1658,36 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     },
 };
 
+export const missingFields = (fields: SettingField[], values: Values) =>
+    fields
+        .filter(
+            (field) =>
+                ['text', 'number', 'multiline'].includes(field.k) &&
+                !field.opt &&
+                !field.view &&
+                fieldShown(field, fields, values as Record<string, string | number | boolean>) &&
+                s(values[field.key] ?? field.i).trim() === '',
+        )
+        .map((field) => field.l);
+
 export function calcResult(id: string, values: Values): CalcResult | undefined {
     const run = DEV_CALCS[id] ?? CALCS[id];
     if (!run) return undefined;
     try {
-        return run(values);
+        const result = run(values);
+        return /—|NaN|∞|undefined/.test(result.value) && result.value !== '—'
+            ? problem(
+                  'These values don’t give an answer. Check for a 0 or a value that is too large.',
+              )
+            : result;
     } catch {
-        return { value: '—', detail: 'Check the inputs' };
+        return problem('Check the inputs');
     }
 }
 
 console.assert(
     calcResult('temperature-converter', { value: 100, from: 'Celsius', to: 'Fahrenheit' })
-        ?.value === '212 ° Fahrenheit',
+        ?.value === '212 °F',
     '100 °C is 212 °F',
 );
 console.assert(
@@ -1104,6 +1727,26 @@ console.assert(
     'epoch in Dhaka is 06:00',
 );
 console.assert(calcResult('prime-number-checker', { value: 97 })?.value === 'Prime', '97 is prime');
+console.assert(
+    calcResult('unix-timestamp', { value: '1767225600000', zone: 'UTC' })
+        ?.rows?.map(([, text]) => text)
+        .slice(1, 9)
+        .join(' ') ===
+        '1767225600 1767225600000 1767225600000000 1767225600000000000 Thu, 01 Jan 2026 00:00:00 +0000 1 2026-W01-4 2025-12-31T19:00:00-05:00',
+    'a millisecond timestamp in every form',
+);
+console.assert(
+    calcResult('iso-8601-formatter', {
+        date: '2027-01-01T03:30',
+        zone: 'Asia/Dhaka',
+        format: 'UTC',
+    })
+        ?.rows?.map(([, text]) => text)
+        .slice(0, 6)
+        .join(' ') ===
+        '2027-01-01T03:30:00+06:00 2026-12-31T21:30:00.000Z 20261231T213000Z 2027-01-01 2026-W53-5 2027-001',
+    'ISO forms follow the wall clock of the zone',
+);
 
 export function randomNumbers(values: Values, pool: Uint8Array) {
     const min = Math.ceil(n(values.min ?? 1));
@@ -1140,3 +1783,28 @@ console.assert(
             'P50 = 3',
     'deviation and percentile',
 );
+
+const KNOWN: [string, Values, string][] = [
+    ['average-calculator', { list: '4, 8, 12\n' }, '8'],
+    ['date-difference', { start: '2026-01-01', end: '2026-07-01' }, '181 days'],
+    ['add-subtract-days', { start: '2026-01-31', amount: 1, unit: 'months' }, 'Sat, 28 Feb 2026'],
+    [
+        'time-zone-converter',
+        { time: '2026-03-08T03:30', from: 'America/New_York', to: 'UTC' },
+        'Sun, 8 Mar 2026, 07:30',
+    ],
+    ['factorial-calculator', { value: 22 }, '1,124,000,727,777,607,680,000'],
+    ['modulo-calculator', { a: '0.3', b: '0.1' }, '0'],
+    ['modulo-calculator', { a: '-17', b: '5' }, '3'],
+    ['modulo-calculator', { a: '5.5', b: '-2' }, '-0.5'],
+    ['amount-in-words', { number: '0.999', currency: 'GBP' }, 'one pound'],
+    ['exponent-calculator', { a: 2, b: -30, mode: 'Power' }, '9.31323 × 10^-10'],
+    ['roman-numeral-converter', { number: 'IIII' }, '—'],
+    [
+        'mortgage-calculator',
+        { price: 300000, down: 60000, rate: 6, years: 30, tax: 0, insurance: 0 },
+        '1,438.92 a month',
+    ],
+];
+for (const [id, values, answer] of KNOWN)
+    console.assert(calcResult(id, values)?.value === answer, `${id} gives ${answer}`);

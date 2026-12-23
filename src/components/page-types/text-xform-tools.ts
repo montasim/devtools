@@ -172,23 +172,6 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         resultTitle: 'Result',
         summary: '3 sentences',
     },
-    'spam-words': {
-        input: [
-            'Subject: ACT NOW – 100% FREE gift inside!!!',
-            'Dear friend, you have been selected. Click here to claim your prize.',
-        ],
-        result: [
-            'Score 7.5 / 10 · likely spam',
-            'ACT NOW            urgency',
-            '100% FREE          money',
-            '!!!                punctuation',
-            'Dear friend        greeting',
-            'Click here         call to action',
-            'claim your prize   money',
-        ],
-        resultTitle: 'Spam words',
-        summary: '6 trigger phrases · 3 categories',
-    },
     'group-lines-by-meaning': {
         input: FEEDBACK,
         result: [

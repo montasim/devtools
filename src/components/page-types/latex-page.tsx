@@ -87,6 +87,7 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
+                disabled: !source.trim(),
                 items: (TEXT_DOC_TOOLS[ID]?.downloads ?? ['PDF', 'ZIP']).map((label) => ({
                     label,
                     onSelect: () => void save(label),
@@ -128,7 +129,12 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
                 </>
             }
             inspectorLabel="Outline"
-            inspector={<TextDocOutline headings={latexHeadings(source)} />}
+            inspector={
+                <TextDocOutline
+                    headings={latexHeadings(source)}
+                    empty={'Add \\section{Title} to list one'}
+                />
+            }
         />
     );
 }

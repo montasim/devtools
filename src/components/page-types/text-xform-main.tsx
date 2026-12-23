@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
 import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
 import {
@@ -32,6 +32,7 @@ export function TextXformMain({
     group = 'all',
     skeleton,
     problem,
+    view,
 }: {
     size: WorkspaceSize;
     tool?: TextXformTool;
@@ -49,6 +50,7 @@ export function TextXformMain({
     group?: string;
     skeleton?: number;
     problem?: { title: string; detail: string };
+    view?: { shown: ReactNode; copy: string };
 }) {
     const shown = useTextXform(tool, fallback);
     const [side, setSide] = useState(editor ? 'input' : 'result');
@@ -83,6 +85,8 @@ export function TextXformMain({
                 />
             ))}
         </StyleGrid>
+    ) : view ? (
+        view.shown
     ) : skeleton ? (
         <CodeSurface>
             <SkeletonRegion label={tool?.loads ?? 'Working'}>
@@ -110,7 +114,7 @@ export function TextXformMain({
             }
         />
     ) : (
-        <CopyButton />
+        <CopyButton text={view?.copy} />
     );
     const source = (bare: boolean) =>
         editor ? (

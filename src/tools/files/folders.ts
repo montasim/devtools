@@ -109,7 +109,7 @@ export const zipCreator = defineTool<typeof zipOptions, PathFile[], ZipCreated>(
             status: [
                 `${fileName} · ${sizeOf(blob.size)}`,
                 options.compress
-                    ? `${percentText(Math.max(0, total - blob.size), total)} smaller${stored ? ` · ${countText(stored, 'file')} stored as is (compressing wouldn’t make them smaller)` : ''}`
+                    ? `${percentText(Math.max(0, total - blob.size), total)} smaller${stored ? ` · ${countText(stored, 'file')} stored as is (already as small as it gets)` : ''}`
                     : 'Stored without compression',
             ],
             sections: [

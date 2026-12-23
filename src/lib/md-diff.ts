@@ -1,29 +1,3 @@
-import type { Get } from '@/lib/csv-table';
-import type { DiffLine, JsonChange } from '@/lib/json-diff';
-
-const LEFT = [
-    '# Setup',
-    '',
-    'Install the CLI with `npm i -g notes-cli`.',
-    '',
-    '## Options',
-    '- `--watch` rebuilds on change',
-    '- `--quiet` hides the logs',
-    '',
-    'Questions? Read the FAQ.',
-];
-const RIGHT = [
-    '# Setup',
-    '',
-    'Install the CLI with  `npm i -g notes-cli`.',
-    '',
-    '## options',
-    '- `--watch` rebuilds on change',
-    '- `--port` sets the port',
-    '',
-    'Questions? Read the FAQ.',
-];
-
 type Op = { kind: 'same' | 'added' | 'removed'; text: string; before?: string };
 
 export function lineDiff(left: string[], right: string[], key: (line: string) => string) {
@@ -250,58 +224,6 @@ export function pairLines(removed: string[], added: string[]): LinePair[] {
     return out;
 }
 
-export function mdDiff(get: Get) {
-    const space = get('ignoreSpace') === true;
-    const fold = get('ignoreCase') === true;
-    const key = (line: string) => {
-        const spaced = space ? line.replace(/\s+/g, ' ').trim() : line;
-        return fold ? spaced.toLowerCase() : spaced;
-    };
-    const ops = lineDiff(LEFT, RIGHT, key);
-    const changes: JsonChange[] = [];
-    for (let at = 0; at < ops.length;) {
-        const removed: Op[] = [];
-        const added: Op[] = [];
-        while (ops[at]?.kind === 'removed') removed.push(ops[at++] as Op);
-        while (ops[at]?.kind === 'added') added.push(ops[at++] as Op);
-        if (!removed.length && !added.length) {
-            at++;
-            continue;
-        }
-        const pairs = Math.min(removed.length, added.length);
-        removed.forEach((op, index) =>
-            changes.push({ path: op.text, kind: index < pairs ? 'changed' : 'removed' }),
-        );
-        added.slice(pairs).forEach((op) => changes.push({ path: op.text, kind: 'added' }));
-    }
-    const list: DiffLine[] = ops.some((op) => op.kind !== 'same')
-        ? ops.map((op) =>
-              op.kind === 'same'
-                  ? { text: `  ${op.text}` }
-                  : op.kind === 'added'
-                    ? { text: `+ ${op.text}`, tone: 'added' }
-                    : { text: `− ${op.text}`, tone: 'removed' },
-          )
-        : [{ text: 'No differences' }];
-    return {
-        left: ops
-            .filter((op) => op.kind !== 'added')
-            .map((op): DiffLine => ({
-                text: op.before ?? op.text,
-                tone: op.kind === 'removed' ? 'removed' : undefined,
-            })),
-        right: ops
-            .filter((op) => op.kind !== 'removed')
-            .map((op): DiffLine => ({
-                text: op.text,
-                tone: op.kind === 'added' ? 'added' : undefined,
-            })),
-        list,
-        changes,
-    };
-}
-
-console.assert(mdDiff(() => undefined).changes.length === 3, 'three changed lines');
 console.assert(
     JSON.stringify(
         pairLines(
@@ -316,12 +238,4 @@ console.assert(
         .map((op) => op.kind[0] + op.text + (op.before ?? ''))
         .join(' ') === 'saa rb ax scc sdd ae',
     'trims the shared start and end',
-);
-console.assert(
-    mdDiff((key) => (key === 'ignoreSpace' ? true : undefined)).changes.length === 2,
-    'spacing ignored',
-);
-console.assert(
-    mdDiff((key) => ({ ignoreSpace: true, ignoreCase: true })[key]).changes.length === 1,
-    'spacing and case ignored',
 );

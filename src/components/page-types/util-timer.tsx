@@ -5,7 +5,10 @@ import { TimerFace } from '@/components/page-types/timer-face';
 import { TimerStatus } from '@/components/page-types/timer-status';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { useTimerClock } from '@/hooks/use-timer-view';
+import { useOwnValues } from '@/hooks/use-own-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { downloadBlob } from '@/lib/download';
+import { timerFile } from '@/lib/timer-downloads';
 import { EXAMPLE_TOOLS, ownFields } from '@/lib/tool-settings';
 import { SettingControl } from '@/components/ui/tool-settings';
 
@@ -27,6 +30,7 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
     const id = identity?.id ?? 'pomodoro-timer';
     const own = UTIL_TIMER_TOOLS[id];
     const clock = useTimerClock(id);
+    const file = timerFile(id, useOwnValues(id), clock.stored);
     const fields = id === EXAMPLE_TOOLS['util-timer'] ? ownFields(id) : undefined;
     return (
         <ToolWorkspace
@@ -38,11 +42,17 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            exactFormats
             optionsRight
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: (own?.downloads ?? ['Session log (.csv)']).map((label) => ({ label })),
+                items: file
+                    ? [{ label: file.label, onSelect: () => downloadBlob(file.name, file.make()) }]
+                    : (own?.downloads ?? []).map((label) => ({
+                          label,
+                          waiting: id !== 'world-clock',
+                      })),
             }}
             sheetTitle="Settings"
             fields={fields}

@@ -46,6 +46,19 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
             tip: `words come from the EFF large word list (7,772 common words, CC BY 3.0), so each word adds about 12.9 bits: 6 words give about 78. ${VALUE_TIP}`,
         },
     },
+    'nano-id-generator': {
+        kind: 'value',
+        work: 'Generating',
+        guide: {
+            steps: [
+                'Set Length to the characters in each ID: 21 is as safe from repeats as a UUID',
+                'Pick the Alphabet: no look-alikes leaves out characters that are easy to mix up',
+                'Set Count for how many IDs to make',
+                'Press New for a fresh set, then Copy',
+            ],
+            tip: 'shorter IDs repeat sooner: the status shows how many bits of randomness each has. Made on this device with a secure random source.',
+        },
+    },
     'random-string-generator': {
         kind: 'value',
         work: 'Generating',
@@ -53,6 +66,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
             steps: [
                 'Set Length to the number of characters',
                 'Type the Characters to pick from; repeats count once, and emoji work',
+                'Set Count to make several at once',
                 'Press New for another string',
             ],
             tip: VALUE_TIP,
@@ -65,6 +79,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
             steps: [
                 'Set Length in bytes: 32 bytes is right for HMAC-SHA256 and AES-256',
                 'Pick the Encoding your code expects: hex, Base64 or URL-safe Base64',
+                'Set Count to make several at once',
                 'Press New for another key, then Copy it into your secret store',
             ],
             tip: VALUE_TIP,
@@ -76,6 +91,21 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
         guide: {
             steps: [
                 'Set Length to the number of random bytes; each byte is two hex digits',
+                'Set Count to make several at once',
+                'Press New for another value',
+            ],
+            tip: VALUE_TIP,
+        },
+    },
+    'random-base64-generator': {
+        kind: 'value',
+        work: 'Generating',
+        guide: {
+            steps: [
+                'Set Length to the number of random bytes: 32 bytes make a 256-bit key',
+                'Turn on URL-safe for links, cookies and file names',
+                'Turn off Padding when your code doesn’t want the = at the end',
+                'Set Count to make several at once',
                 'Press New for another value',
             ],
             tip: VALUE_TIP,
@@ -85,7 +115,11 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
         kind: 'value',
         work: 'Generating',
         guide: {
-            steps: ['Set Length to the number of digits', 'Press New for another PIN'],
+            steps: [
+                'Set Length to the number of digits',
+                'Set Count to make several at once',
+                'Press New for another PIN',
+            ],
             tip: `every digit is equally likely, leading zeros included. Short PINs are only safe where wrong guesses are limited. ${VALUE_TIP}`,
         },
     },

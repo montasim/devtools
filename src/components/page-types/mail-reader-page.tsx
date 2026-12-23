@@ -13,15 +13,16 @@ import {
     KeyValue,
 } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { parseMsg } from '@/lib/msg';
-import { parseEml, safeHtml, SAMPLE_EML, type Mail } from '@/lib/eml';
+import { parseEml, safeHtml, type Mail } from '@/lib/eml';
 import { uniqueNames, zip } from '@/lib/file-formats';
 import { bytesText } from '@/lib/recording';
 import { fileNameFor } from '@/lib/shown-result';
-import type { HistorySeed } from '@/lib/tool-history';
+import { useChosenFiles } from '@/stores/chosen-files';
 
 const STATES: ToolStates = {
     drop: {
@@ -49,25 +50,13 @@ const STATES: ToolStates = {
     },
 };
 
-const OUTLOOK: ToolStates = {
-    ...STATES,
-    error: {
-        title: 'This Outlook message can’t be read',
-        detail: 'The .msg file is damaged or not an Outlook message. Save it again from Outlook and try once more.',
-        action: 'Choose another',
-    },
+const OUTLOOK_ERROR = {
+    title: 'This Outlook message can’t be read',
+    detail: 'The .msg file is damaged or not an Outlook message. Save it again from Outlook and try once more.',
+    action: 'Choose another',
 };
 
-const SAMPLE = parseEml(SAMPLE_EML) as Mail;
-const SAMPLE_NAME = 'invoice-1042.eml';
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Open invoice-1042.eml', kind: 'open', minutesAgo: 9 },
-    { label: 'Show headers', kind: 'setting', minutesAgo: 6 },
-    { label: 'Save invoice-1042.csv', kind: 'export', minutesAgo: 2 },
-];
-
-type Read = { file: File | undefined; mail: Mail | null; outlook: boolean };
+type Read = { file: File; mail: Mail | null; outlook: boolean };
 
 function check(headers: string[], name: string) {
     const line = headers.find((header) => /^authentication-results:/i.test(header)) ?? '';
@@ -77,7 +66,7 @@ function check(headers: string[], name: string) {
 export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTypeProps) {
     const id = useToolIdentity()?.id ?? 'email-reader';
     const file = useOpenedFiles(id)[0];
-    const [read, setRead] = useState<Read>({ file: undefined, mail: SAMPLE, outlook: false });
+    const [read, setRead] = useState<Read>();
     useEffect(() => {
         if (!file) return;
         let current = true;
@@ -94,10 +83,9 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
             current = false;
         };
     }, [file]);
-    const opened =
-        file && read.file === file ? read : { file: undefined, mail: SAMPLE, outlook: false };
-    const mail = opened.mail;
-    const name = opened.file?.name ?? SAMPLE_NAME;
+    const opened = file && read?.file === file ? read : undefined;
+    const mail = opened?.mail;
+    const name = file?.name ?? 'email.eml';
     const base = fileNameFor(name, 'x').slice(0, -2);
     const parts = mail?.attachments ?? [];
     const spf = mail ? check(mail.headers, 'spf') : undefined;
@@ -113,17 +101,36 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
-            history={HISTORY}
-            state={mail ? state : 'error'}
-            states={opened.outlook ? OUTLOOK : STATES}
+            history={[]}
+            state={
+                state && state !== 'ready'
+                    ? state
+                    : !file
+                      ? 'empty'
+                      : !opened
+                        ? 'work'
+                        : mail
+                          ? 'ready'
+                          : 'error'
+            }
+            idle={!mail}
+            states={{
+                ...STATES,
+                error: {
+                    ...(opened?.outlook ? OUTLOOK_ERROR : STATES.error),
+                    onAction: () => pickFile((files) => useChosenFiles.getState().hand(id, files)),
+                },
+            }}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            file={{
-                name,
-                detail: bytesText(opened.file?.size ?? SAMPLE_EML.length),
-                icon: Mail01Icon,
-                onRemove: () => undefined,
-            }}
+            file={
+                file && {
+                    name,
+                    detail: bytesText(file.size),
+                    icon: Mail01Icon,
+                    onRemove: () => setRead(undefined),
+                }
+            }
             canUndo
             mainAction={{
                 label: 'Download',
@@ -160,25 +167,31 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
                                 ]
                               : []),
                       ]
-                    : [{ label: 'Plain text (.txt)' }],
+                    : [{ label: 'Plain text (.txt)', waiting: true }],
             }}
             main={mail ? <MailMessage mail={mail} /> : null}
             status={
-                <>
-                    <StatusNote>
-                        {parts.length === 1 ? '1 attachment' : `${parts.length} attachments`}
-                    </StatusNote>
-                    <BarSpacer />
-                    {spf || dkim ? (
+                mail ? (
+                    <>
                         <StatusNote>
-                            {[spf && `SPF ${spf}`, dkim && `DKIM ${dkim}`]
-                                .filter(Boolean)
-                                .join(' · ')}
+                            {parts.length === 1 ? '1 attachment' : `${parts.length} attachments`}
                         </StatusNote>
-                    ) : null}
-                </>
+                        <BarSpacer />
+                        {spf || dkim ? (
+                            <StatusNote>
+                                {[spf && `SPF ${spf}`, dkim && `DKIM ${dkim}`]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                            </StatusNote>
+                        ) : null}
+                    </>
+                ) : undefined
             }
-            inspectorLabel="Attachments"
+            inspectorLabel="View and attachments"
+            sheetTitle="View and attachments"
+            settingsFirst
+            keepInspector
+            optionsRight
             inspector={
                 mail ? (
                     <>

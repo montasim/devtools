@@ -25,6 +25,7 @@ import { sourcePrompt } from '@/lib/text-import';
 import { extensionFor, fileNameFor } from '@/lib/shown-result';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { LANGUAGES } from '@/lib/translate';
 import { toolDefinition } from '@/tools/index';
 
 const STATES: ToolStates = {
@@ -76,7 +77,9 @@ const NO_VALUES: Record<string, ToolValue> = {};
 const inSentence = (title: string) => (/^\p{Lu}{2}/u.test(title) ? title : title.toLowerCase());
 
 const waitingFor = (title: string) =>
-    `The ${inSentence(title)}${/(ed|^Visible)$/.test(title) ? ' text' : ''} will appear here`;
+    title in LANGUAGES
+        ? `The ${title} text will appear here`
+        : `The ${inSentence(title)}${/(ed|^Visible)$/.test(title) ? ' text' : ''} will appear here`;
 
 console.assert(
     inSentence('URLs') === 'URLs' && inSentence('Sorted') === 'sorted',

@@ -94,12 +94,24 @@ export function momentText(date: Date) {
 }
 
 const PRESETS: Record<string, number> = {
+    '1 min': 1,
+    '3 min': 3,
     '5 min': 5,
     '10 min': 10,
     '15 min': 15,
     '20 min': 20,
     '25 min': 25,
     '30 min': 30,
+    '45 min': 45,
+    '60 min': 60,
+};
+
+export type Run = {
+    sig: string;
+    startedAt: number | null;
+    carried: number;
+    laps: number[];
+    skip: number;
 };
 
 export function timerLength(values: Record<string, Value>) {

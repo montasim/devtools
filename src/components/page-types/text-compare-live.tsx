@@ -9,6 +9,7 @@ import { TextSource } from '@/components/ui/text-source';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { useCompareView } from '@/hooks/use-compare-view';
+import { jsonDiffView } from '@/lib/json-diff';
 import { compareLines } from '@/lib/text-compare';
 import { canonicalJson } from '@/lib/text-diff';
 
@@ -22,6 +23,7 @@ export function TextCompareLive({
     ignore,
     wrap,
     json = false,
+    tree = false,
 }: {
     phone: boolean;
     a: string;
@@ -29,9 +31,10 @@ export function TextCompareLive({
     onA: (text: string) => void;
     onB: (text: string) => void;
     what: string;
-    ignore: { space: boolean; fold: boolean };
+    ignore: { space: boolean; fold: boolean; order: boolean };
     wrap: boolean;
     json?: boolean;
+    tree?: boolean;
 }) {
     const [tab, setTab] = useState('a');
     const view = useCompareView();
@@ -74,11 +77,22 @@ export function TextCompareLive({
     const shownB = useDeferredValue(b);
     const left = useMemo(() => (json ? canonicalJson(shownA) : shownA), [json, shownA]);
     const right = useMemo(() => (json ? canonicalJson(shownB) : shownB), [json, shownB]);
-    const { space, fold } = ignore;
-    const diff = useMemo(
-        () => compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), { space, fold }),
-        [left, right, space, fold],
-    );
+    const { space, fold, order } = ignore;
+    const diff = useMemo(() => {
+        if (!tree) {
+            const found = compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), {
+                space,
+                fold,
+            });
+            return { ...found, count: found.added + found.removed };
+        }
+        if (!left?.trim() || !right?.trim()) return undefined;
+        try {
+            return jsonDiffView(left, right, { order, fold });
+        } catch {
+            return undefined;
+        }
+    }, [tree, left, right, space, fold, order]);
     const changes =
         a.trim() && b.trim() && (left === undefined || right === undefined) ? (
             <ResultEmpty
@@ -94,7 +108,9 @@ export function TextCompareLive({
                         : `Paste the original and the changed ${what}`
                 }
             />
-        ) : diff.added + diff.removed === 0 ? (
+        ) : !diff ? (
+            <ResultEmpty title="The changes will appear here" hint="Fix the JSON first" />
+        ) : diff.count === 0 ? (
             <Placeholder tone="muted">No differences</Placeholder>
         ) : (
             <DiffView

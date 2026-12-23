@@ -1,23 +1,12 @@
-import { AlertCircleIcon, Invoice01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
-import { BizDocStatus } from '@/components/page-types/biz-doc-status';
-import { BizInvoiceForm } from '@/components/page-types/biz-invoice-form';
-import { BIZ_DOC_NUMBERS } from '@/components/page-types/biz-doc-tools';
+import { BizForm } from '@/components/page-types/biz-form';
+import { BizPreview } from '@/components/page-types/biz-preview';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Badge } from '@/components/ui/badge';
-import { Pane, PaneRow, PhoneTabs, StatusNote } from '@/components/ui/code';
+import { Pane, PhoneTabs, StatusNote } from '@/components/ui/code';
 import { FormPanel } from '@/components/ui/figures';
-import { FormHeading } from '@/components/ui/form-fields';
-import {
-    DocumentLine,
-    DocumentLines,
-    DocumentPage,
-    DocumentTitle,
-    MissingMark,
-} from '@/components/ui/pages';
+import { FormField } from '@/components/ui/form-fields';
 import {
     Select,
     SelectContent,
@@ -25,258 +14,173 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Text } from '@/components/ui/typography';
-import { BarSpacer, Canvas, InspectorSettings, StripField } from '@/components/ui/workspace';
+import { BarSpacer, InspectorSettings } from '@/components/ui/workspace';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import {
-    INVOICE_DRAFT,
-    invoiceMissing,
-    invoiceMoney,
-    invoiceTotals,
-    type InvoiceDraft,
-} from '@/lib/invoice-draft';
-import type { HistorySeed } from '@/lib/tool-history';
-import { settingsFor } from '@/lib/tool-settings';
+    bizHtml,
+    bizPaper,
+    bizPdf,
+    CURRENCIES,
+    fitsPdfFont,
+    PAPERS,
+    readDraft,
+    TEMPLATES,
+} from '@/lib/biz-paper';
+import { downloadBlob, downloadText, printDocument } from '@/lib/download';
+import { ownFields } from '@/lib/tool-settings';
+import { useShellStore } from '@/stores/shell';
+import { useToolValuesStore } from '@/stores/tool-values';
 
 const STATES: ToolStates = {
-    empty: (
-        <PaneRow>
-            <Pane width="source">
-                <FormPanel pad="note">
-                    <FormHeading title="Needed" detail="" size="inherit" />
-                    <Text size="inherit" tone="muted">
-                        Five things make a document: its number, the date, who it is from, who it is
-                        for and one item. The number, date and your details fill in for you.
-                    </Text>
-                </FormPanel>
-            </Pane>
-            <Canvas>
-                <DocumentPage size="blank">Your document will appear here</DocumentPage>
-            </Canvas>
-        </PaneRow>
-    ),
-    work: {
-        title: 'Making the PDF',
-        steps: [
-            { label: 'Lay out the pages', seconds: 1.5 },
-            { label: 'Embed the fonts', seconds: 2, total: 1.8, unit: 'MB' },
-            { label: 'Write the PDF', seconds: 1 },
-        ],
-    },
+    work: { title: 'Making the PDF', steps: [{ label: 'Lay out the pages', seconds: 1 }] },
     error: {
-        title: 'Bill to is needed',
-        detail: 'Add who the invoice is for. Download took you to the field; nothing else is missing.',
-        action: 'Go to Bill to',
+        title: 'The document isn’t finished',
+        detail: 'Fill in what the status bar lists, then download again.',
     },
     warning: {
         title: 'Script not in the PDF font',
-        detail: 'The customer name uses Bengali script. The PDF switches to print with system fonts.',
+        detail: 'PDF opens the print dialog instead, which uses your system’s fonts. Choose “Save as PDF” there.',
     },
 };
 
-const SETTINGS = [
-    { label: 'Template', value: 'clean', items: ['Clean', 'Classic', 'Bold'] },
-    { label: 'Currency', value: 'usd', items: ['USD', 'EUR', 'GBP'] },
-    { label: 'Paper', value: 'a4', items: ['A4', 'Letter'] },
-];
+const PAPER_TITLES: Record<string, string> = {
+    'simple-bill-generator': 'Bill',
+    'timesheet-to-invoice': 'Invoice',
+};
+const MENU_CLOSES = 250;
 
-const PAPER: Record<string, string> = { a4: 'A4 · 210 × 297 mm', letter: 'Letter · 8.5 × 11 in' };
-
-type Chosen = Record<string, string>;
-
-function paper(size: 'sheet' | 'sheet-sm', draft: InvoiceDraft, chosen: Chosen) {
-    const { lines, rate, tax, total } = invoiceTotals(draft);
-    const template = chosen.Template;
-    const extra = (field: string) => draft.extras[field]?.trim() ?? '';
-    const details = [
-        extra('Due date') && `Due ${extra('Due date')}`,
-        extra('Reference / PO') && `Ref ${extra('Reference / PO')}`,
-    ].filter(Boolean);
-    return (
-        <Canvas align="sheet">
-            <DocumentPage size={size}>
-                {extra('Logo') ? <DocumentTitle size="md">{extra('Logo')}</DocumentTitle> : null}
-                <DocumentLine
-                    label={
-                        <DocumentTitle size={template === 'classic' ? 'md' : 'lg'}>
-                            Invoice
-                        </DocumentTitle>
-                    }
-                    value={[draft.number, draft.date].filter((part) => part.trim()).join(' · ')}
-                />
-                {details.length ? (
-                    <Text size="inherit" tone="inherit">
-                        {details.join(' · ')}
-                    </Text>
-                ) : null}
-                <Text size="inherit" tone="inherit">
-                    From: {draft.from}
-                </Text>
-                {draft.to.trim() ? (
-                    <Text size="inherit" tone="inherit">
-                        Bill to: {draft.to}
-                    </Text>
-                ) : (
-                    <MissingMark>Bill to: needed</MissingMark>
-                )}
-                <DocumentLines>
-                    {lines.map((line) => (
-                        <DocumentLine
-                            key={line.id}
-                            label={line.label}
-                            value={invoiceMoney(line.amount)}
-                        />
-                    ))}
-                    {draft.tax ? (
-                        <DocumentLine
-                            label={`Tax ${rate}%${draft.taxMode === 'inclusive' ? ' included' : ''}`}
-                            value={invoiceMoney(tax)}
-                        />
-                    ) : null}
-                    <DocumentLine
-                        label="Total"
-                        value={`${chosen.Currency?.toUpperCase()} ${invoiceMoney(total)}`}
-                        total
-                        ink={template === 'bold' ? { size: 16, color: '#534ab7' } : undefined}
-                    />
-                </DocumentLines>
-                {extra('Notes') ? (
-                    <Text size="inherit" tone="inherit">
-                        Notes: {extra('Notes')}
-                    </Text>
-                ) : null}
-                <Text size="inherit" tone="muted">
-                    {PAPER[chosen.Paper ?? 'a4']}
-                </Text>
-            </DocumentPage>
-        </Canvas>
-    );
-}
-
-const HISTORY: HistorySeed[] = [
-    { label: 'New invoice INV-0042', kind: 'open', minutesAgo: 2900 },
-    { label: 'Bill to Acme Ltd', kind: 'edit', minutesAgo: 2895 },
-    { label: 'Add 3 items', kind: 'edit', minutesAgo: 30 },
-    { label: 'Tax 20%', kind: 'setting', minutesAgo: 12 },
-    { label: 'Download PDF', kind: 'export', minutesAgo: 4 },
-];
+const today = () => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
 
 export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const number = identity ? BIZ_DOC_NUMBERS[identity.id] : undefined;
-    const own = identity && number ? settingsFor(identity.id, identity.pageType) : undefined;
-    const label = (key: string) => own?.f.find((field) => field.key === key)?.l ?? key;
-    const itemsAt = own ? own.f.findIndex((field) => field.key === 'items') : -1;
-    const columns = (own?.f ?? [])
-        .slice(itemsAt + 1)
-        .filter((field) => !field.view)
-        .map((field) => field.l);
-    const docName = own?.n.replace(/ (Generator|Maker|Builder)$/, '') ?? title;
-    const [draft, setDraft] = useState(INVOICE_DRAFT);
-    const [chosen, setChosen] = useState<Chosen>(
-        Object.fromEntries(SETTINGS.map((setting) => [setting.label, setting.value])),
-    );
+    const id = identity?.id ?? 'invoice-generator';
+    const hydrated = useHydrated();
+    const saved = useToolValuesStore((store) => store.tools[id]?.draft);
+    const template = useToolValuesStore((store) => store.tools[id]?.template);
+    const size = useToolValuesStore((store) => store.tools[id]?.paper);
+    const set = useToolValuesStore((store) => store.set);
     const [phoneView, setPhoneView] = useState('edit');
-    const missing = invoiceMissing(draft);
-    const needed = `${missing.length} thing${missing.length === 1 ? '' : 's'} needed`;
-    const totalText = `${chosen.Currency?.toUpperCase()} ${invoiceMoney(invoiceTotals(draft).total)}`;
-    const form = <BizInvoiceForm draft={draft} onChange={setDraft} />;
+    const fields = ownFields(id);
+    const draft = readDraft(hydrated ? saved : undefined, hydrated ? today() : '');
+    const paper = bizPaper(
+        id,
+        PAPER_TITLES[id] ?? title.replace(/ generator$/i, ''),
+        fields,
+        draft,
+    );
+    const look = {
+        template: typeof template === 'string' ? template : 'Clean',
+        paper: typeof size === 'string' ? size : 'A4',
+    };
+    const change = (next: typeof draft) => set(id, 'draft', JSON.stringify(next));
+    const issue = paper.missing.length
+        ? `Needed: ${paper.missing.map((one) => one.label).join(', ')}`
+        : paper.problems[0];
+    const finished = (save: () => void | Promise<void>) => () => {
+        if (!issue) return save();
+        setPhoneView('edit');
+        const shell = useShellStore.getState();
+        if (shell.hiddenPanels.includes(id)) shell.togglePanel(id);
+        const first = paper.missing[0]?.key;
+        setTimeout(() => document.getElementById(`biz-${first}`)?.focus(), MENU_CLOSES);
+        return Promise.reject(new Error(issue));
+    };
+    const choices = [
+        {
+            label: 'Template',
+            value: look.template,
+            items: TEMPLATES,
+            pick: (value: string) => set(id, 'template', value),
+        },
+        ...(fields.some((field) => field.key === 'currency')
+            ? [
+                  {
+                      label: 'Currency',
+                      value: draft.values.currency ?? 'USD',
+                      items: CURRENCIES,
+                      pick: (value: string) =>
+                          change({ ...draft, values: { ...draft.values, currency: value } }),
+                  },
+              ]
+            : []),
+        {
+            label: 'Paper',
+            value: look.paper,
+            items: PAPERS,
+            pick: (value: string) => set(id, 'paper', value),
+        },
+    ];
+    const form = (inline: boolean) => (
+        <BizForm
+            id={id}
+            fields={fields}
+            draft={draft}
+            paper={paper}
+            inline={inline}
+            onChange={change}
+        />
+    );
     return (
         <ToolWorkspace
-            history={
-                own
-                    ? [{ label: `New ${docName.toLowerCase()}`, kind: 'open', minutesAgo: 3 }]
-                    : HISTORY
-            }
+            history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
             state={state}
-            states={
-                own
-                    ? {
-                          ...STATES,
-                          error: {
-                              title: `${label('to')} is needed`,
-                              detail: `Add ${label('to').toLowerCase()}. Download took you to the field.`,
-                              action: `Go to ${label('to')}`,
-                          },
-                          warning: {
-                              title: 'Script not in the PDF font',
-                              detail: 'A name uses a script the PDF font lacks. The PDF switches to print with system fonts.',
-                          },
-                      }
-                    : STATES
-            }
-            guide={
-                own
-                    ? {
-                          steps: [
-                              `Fill in ${['number', 'date', 'from', 'to'].map(label).join(', ')}`,
-                              `Add items, one per line: ${columns.join(' | ')}`,
-                              'Add tax, discount, shipping or notes only if you need them',
-                              'Download the PDF',
-                          ],
-                          tip: 'The preview and totals update as you type.',
-                      }
-                    : undefined
-            }
+            states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            settingsRight
-            inspector={
-                !own
-                    ? (size) =>
-                          size === 'phone' ? undefined : (
-                              <InspectorSettings>
-                                  <BizInvoiceForm draft={draft} onChange={setDraft} sidebar />
-                              </InspectorSettings>
-                          )
-                    : undefined
-            }
-            file={{
-                name: number ?? 'INV-0042',
-                icon: Invoice01Icon,
-                onRemove: () => undefined,
-            }}
             canUndo
+            exactFormats
             mainAction={{
-                label: 'PDF',
+                label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'PDF' }, { label: 'Print' }, { label: 'HTML' }],
+                items: [
+                    {
+                        label: 'PDF (.pdf)',
+                        onSelect: finished(async () =>
+                            fitsPdfFont(paper)
+                                ? downloadBlob(`${paper.filename}.pdf`, await bizPdf(paper, look))
+                                : printDocument(bizHtml(paper, look)),
+                        ),
+                    },
+                    {
+                        label: 'Print',
+                        onSelect: finished(() => printDocument(bizHtml(paper, look))),
+                    },
+                    {
+                        label: 'Web page (.html)',
+                        onSelect: finished(() =>
+                            downloadText(
+                                `${paper.filename}.html`,
+                                bizHtml(paper, look),
+                                'text/html',
+                            ),
+                        ),
+                    },
+                ],
             }}
-            options={
-                <>
-                    {SETTINGS.map((setting) => (
-                        <StripField key={setting.label} label={setting.label}>
-                            <Select
-                                value={chosen[setting.label]}
-                                onValueChange={(value) =>
-                                    setChosen({ ...chosen, [setting.label]: value })
-                                }
-                            >
-                                <SelectTrigger aria-label={setting.label}>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {setting.items.map((item) => (
-                                        <SelectItem key={item} value={item.toLowerCase()}>
-                                            {item}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </StripField>
-                    ))}
-                    <BarSpacer />
-                    {missing.length ? (
-                        <Badge tone="warning">
-                            <HugeiconsIcon icon={AlertCircleIcon} />
-                            {needed}
-                        </Badge>
-                    ) : null}
-                </>
-            }
-            main={(size) =>
-                size === 'phone' ? (
+            options={choices.map((choice) => (
+                <FormField key={choice.label} label={choice.label} inline>
+                    <Select value={choice.value} onValueChange={choice.pick}>
+                        <SelectTrigger aria-label={choice.label}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {choice.items.map((item) => (
+                                <SelectItem key={item} value={item}>
+                                    {item}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </FormField>
+            ))}
+            main={(at) =>
+                at === 'phone' ? (
                     <Pane>
                         <PhoneTabs>
                             <ToggleGroup
@@ -287,36 +191,45 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                                 aria-label="Show"
                             >
                                 <ToggleGroupItem value="edit">
-                                    {missing.length ? `Edit · ${missing.length} needed` : 'Edit'}
+                                    {paper.missing.length
+                                        ? `Edit · ${paper.missing.length} needed`
+                                        : 'Edit'}
                                 </ToggleGroupItem>
                                 <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        {phoneView === 'preview' ? paper('sheet-sm', draft, chosen) : form}
+                        {phoneView === 'preview' ? (
+                            <BizPreview paper={paper} template={look.template} small />
+                        ) : (
+                            <FormPanel pad="document">{form(false)}</FormPanel>
+                        )}
                     </Pane>
                 ) : (
-                    <PaneRow>
-                        {own ? (
-                            <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{form}</Pane>
-                        ) : null}
-                        {paper(size === 'tablet' ? 'sheet-sm' : 'sheet', draft, chosen)}
-                    </PaneRow>
+                    <BizPreview paper={paper} template={look.template} small={at === 'tablet'} />
+                )
+            }
+            settingsFirst
+            optionsRight
+            inspectorLabel="Settings"
+            inspector={(at) =>
+                at === 'phone' ? undefined : (
+                    <>
+                        <Separator />
+                        <InspectorSettings>{form(true)}</InspectorSettings>
+                    </>
                 )
             }
             status={
-                number ? (
-                    <BizDocStatus fallbackName={number} />
-                ) : (
-                    <>
-                        <StatusNote tone={missing.length ? 'warning' : undefined}>
-                            {missing.length
-                                ? `${needed} before the PDF: ${missing.join(', ')}`
-                                : `Ready: ${draft.number.replace(/[^\w.-]+/g, '-')}.pdf`}
-                        </StatusNote>
-                        <BarSpacer />
-                        <StatusNote>Draft kept in this browser · Total {totalText}</StatusNote>
-                    </>
-                )
+                <>
+                    <StatusNote tone={issue ? 'warning' : undefined}>
+                        {issue ??
+                            (fitsPdfFont(paper)
+                                ? `Ready: ${paper.filename}.pdf`
+                                : 'PDF opens the print dialog: this script needs system fonts')}
+                    </StatusNote>
+                    <BarSpacer />
+                    <StatusNote>Draft kept in this browser</StatusNote>
+                </>
             }
         />
     );

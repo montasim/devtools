@@ -12,6 +12,15 @@ export const TEXT_FILE_TYPES = [
     '.yml',
     '.log',
     '.tex',
+    '.toml',
+    '.ini',
+    '.env',
+    '.sql',
+    '.svg',
+    '.css',
+    '.js',
+    '.ts',
+    '.ndjson',
 ];
 
 export const TEXT_FILE_ACCEPT = [...TEXT_FILE_TYPES, 'text/plain'].join(',');
@@ -33,10 +42,26 @@ export function textFileProblem(file: { name: string; size: number; type: string
     return undefined;
 }
 
+export function decodeText(bytes: Uint8Array) {
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+    try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+        return new TextDecoder('windows-1252').decode(bytes);
+    }
+}
+
+console.assert(
+    decodeText(new Uint8Array([0xff, 0xfe, 0x61, 0])) === 'a' &&
+        decodeText(new Uint8Array([0x63, 0xe9])) === 'cé',
+    'spreadsheet exports in UTF-16 and Windows-1252 are read',
+);
+
 export async function readTextFile(file: File) {
     const problem = textFileProblem(file);
     if (problem) throw new Error(problem);
-    const text = await file.text();
+    const text = decodeText(new Uint8Array(await file.arrayBuffer()));
     if (text.includes('\u0000'))
         throw new Error(`“${file.name}” isn’t plain text. Open a text file instead.`);
     return text;

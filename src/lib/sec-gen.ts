@@ -82,9 +82,9 @@ export function generate(id: string, v: Values, pool: Uint8Array): Generated | u
             .filter(Boolean);
         if (!entries.length)
             return {
-                lines: ['—'],
-                label: 'Add entries, one per line',
-                detail: 'Nothing to pick from',
+                lines: [],
+                label: 'Your pick will appear here',
+                detail: 'Add the entries, one per line',
             };
         const shuffled = [...entries];
         for (let i = shuffled.length - 1; i > 0; i--) {

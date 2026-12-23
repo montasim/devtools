@@ -396,7 +396,7 @@ export const fileCompare = defineTool<typeof noOptions, PathFile[], FilesReport>
             rows: [],
             paneTitle: diff.identical
                 ? 'Identical'
-                : `${countText(diff.ranges.length, 'range')}${diff.rangesCapped ? '+' : ''} differ`,
+                : `${countText(diff.ranges.length, 'range')}${diff.rangesCapped ? '+' : ''} ${diff.ranges.length === 1 ? 'differs' : 'differ'}`,
             lines: diff.identical
                 ? [
                       `The two files are the same, byte for byte (${first.file.size.toLocaleString('en-US')} bytes).`,
@@ -410,7 +410,7 @@ export const fileCompare = defineTool<typeof noOptions, PathFile[], FilesReport>
             status: diff.identical
                 ? ['Identical', `${first.file.size.toLocaleString('en-US')} bytes each`]
                 : [
-                      `${countText(diff.differentBytes, 'byte')} differ, first at ${hex(diff.firstDifference ?? 0)}`,
+                      `${countText(diff.differentBytes, 'byte')} ${diff.differentBytes === 1 ? 'differs' : 'differ'}, first at ${hex(diff.firstDifference ?? 0)}`,
                       first.file.size === second.file.size
                           ? 'Same size'
                           : `Sizes differ by ${countText(Math.abs(first.file.size - second.file.size), 'byte')}`,

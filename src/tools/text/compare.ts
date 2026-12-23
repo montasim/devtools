@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { jsonDiffReport } from '@/lib/json-diff';
+import { JsonProblem } from '@/lib/json-tree';
 import { canonicalJson, compareTexts, type TextComparison } from '@/lib/text-diff';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, idleContext, ToolError } from '@/tools/define';
@@ -132,6 +134,87 @@ export const markdownDiff = defineTool<typeof options, ComparePair, TextComparis
         },
     ],
 });
+
+const jsonOptions = z.object({
+    ignoreOrder: z
+        .boolean()
+        .default(true)
+        .describe('Lists with the same items in another order are equal'),
+    ignoreCase: z
+        .boolean()
+        .default(false)
+        .describe('Treat upper and lower case in values as the same'),
+});
+
+export type JsonComparison = ReturnType<typeof jsonDiffReport>;
+
+const checked = (text: string, side: string) => {
+    if (!text.trim())
+        throw new ToolError(`The ${side} is empty`, 'Paste JSON on both sides to compare them.');
+    try {
+        jsonDiffReport(text, text, { order: false, fold: false });
+    } catch (error) {
+        throw new ToolError(
+            `The ${side} isn’t valid JSON`,
+            error instanceof JsonProblem ? error.message : 'Check it with the JSON validator.',
+        );
+    }
+};
+
+export const jsonDiff = defineTool<typeof jsonOptions, ComparePair, JsonComparison>({
+    ...shared,
+    options: jsonOptions,
+    id: 'json-diff',
+    description:
+        'Compare two JSON documents by their data (a is the original, b the changed one): every added, removed and changed value with its path, and a JSON Patch (RFC 6902) that turns a into b.',
+    run: (input, ignoring) => {
+        if (!isPair(input))
+            throw new ToolError(
+                'Two documents needed',
+                'Send "input" as an object with "a" (the original) and "b" (the changed one), each as JSON text.',
+            );
+        checked(input.a, 'original');
+        checked(input.b, 'changed JSON');
+        return jsonDiffReport(input.a, input.b, {
+            order: ignoring.ignoreOrder,
+            fold: ignoring.ignoreCase,
+        });
+    },
+    summary: (result) => summary(result as TextComparison),
+    downloads: ['JSON Patch', 'HTML report'],
+    emailText: (result) => result.diff || 'The two documents hold the same data.',
+    api: { group: 'json', slug: 'compare' },
+    examples: [
+        {
+            input: {
+                a: '{"total":120,"items":["pen","cup"]}',
+                b: '{"total":135,"items":["cup","pen"],"coupon":"WINTER"}',
+            },
+            options: {},
+            result: {
+                identical: false,
+                count: 2,
+                changes: [
+                    { kind: 'changed', path: '$.total', from: 120, to: 135 },
+                    { kind: 'added', path: '$.coupon', to: 'WINTER' },
+                ],
+                diff: '~ $.total: 120 → 135\n+ $.coupon: "WINTER"',
+                patch: '[\n  {"op":"replace","path":"/total","value":135},\n  {"op":"add","path":"/coupon","value":"WINTER"}\n]',
+            },
+        },
+    ],
+});
+
+console.assert(
+    JSON.stringify(
+        jsonDiff.run(
+            jsonDiff.examples[0]?.input as ComparePair,
+            jsonOptions.parse({}),
+            idleContext(),
+        ),
+    ) === JSON.stringify(jsonDiff.examples[0]?.result),
+    'json-diff example',
+);
 
 for (const tool of [textDiff, markdownDiff])
     for (const example of tool.examples)

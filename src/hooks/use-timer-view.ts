@@ -14,6 +14,7 @@ import {
     spanText,
     timerLength,
     zoneRows,
+    type Run,
 } from '@/lib/timers';
 
 type Value = string | number | boolean | undefined;
@@ -33,13 +34,6 @@ export type TimerView = {
     section: { title: string; facts: [string, string][] };
 };
 
-export type Run = {
-    sig: string;
-    startedAt: number | null;
-    carried: number;
-    laps: number[];
-    skip: number;
-};
 const fresh = (sig: string): Run => ({ sig, startedAt: null, carried: 0, laps: [], skip: 0 });
 
 function useNow(every: number) {
@@ -57,6 +51,7 @@ function useNow(every: number) {
 }
 
 const SIG_KEYS: Record<string, string[]> = {
+    'countdown-timer': ['preset', 'minutes', 'seconds'],
     stopwatch: ['mode', 'preset', 'minutes', 'seconds'],
     'pomodoro-timer': ['focus', 'short', 'long', 'rounds'],
     metronome: ['bpm', 'beats'],
@@ -116,8 +111,10 @@ export function useTimerView(
     const pomodoro = id === 'pomodoro-timer' ? pomodoroAt(values, elapsed + run.skip) : undefined;
     const phaseStep = audible && running && pomodoro ? pomodoro.step : -1;
     const timerLeft = timerLength(values) - elapsed;
-    const timesUp = id === 'stopwatch' && values.mode === 'Timer' && running && timerLeft <= 0;
-    const ring = phaseStep > 0 || (audible && timesUp);
+    const timer = id === 'countdown-timer' || (id === 'stopwatch' && values.mode === 'Timer');
+    const silent = values.sound === false;
+    const timesUp = timer && running && timerLeft <= 0;
+    const ring = phaseStep > 0 || (audible && timesUp && !silent);
     useEffect(() => {
         if (ring) chime();
     }, [phaseStep, ring]);
@@ -196,8 +193,8 @@ export function useTimerView(
         };
     }
 
-    if (id === 'stopwatch') {
-        if (values.mode === 'Timer') {
+    if (timer || id === 'stopwatch') {
+        if (timer) {
             const length = timerLength(values);
             const left = Math.max(0, length - elapsed);
             return {
@@ -214,7 +211,14 @@ export function useTimerView(
                     toggle(['Pause', elapsed ? 'Resume' : 'Start']),
                     ...(elapsed ? [restart] : []),
                 ],
-                status: [length ? 'Chimes at zero' : 'Select a duration, then select Start.', ''],
+                status: [
+                    length
+                        ? silent
+                            ? 'Silent at zero'
+                            : 'Chimes at zero'
+                        : 'Select a duration, then select Start.',
+                    '',
+                ],
                 section: {
                     title: 'Timer',
                     facts: [

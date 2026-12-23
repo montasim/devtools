@@ -189,6 +189,10 @@ export const charactersOf = (charset: string) => [
     ...new Set([...graphemes.segment(charset)].map(({ segment }) => segment)),
 ];
 
+const times = (count: number) => (count > 1 ? `${count} × ` : '');
+const manyOf = (count: number, make: () => string) =>
+    Array.from({ length: count }, make).join('\n');
+
 const randomStringOptions = z.object({
     size: z.number().int().min(1).max(1024).default(16).describe('Characters in the string'),
     charset: z
@@ -196,6 +200,7 @@ const randomStringOptions = z.object({
         .max(2000)
         .default(UPPER + LOWER + DIGITS)
         .describe('The characters to pick from; repeats count once'),
+    count: z.number().int().min(1).max(100).default(1).describe('How many strings to make'),
 });
 
 export const randomStringGenerator = defineTool<typeof randomStringOptions, unknown, string>({
@@ -212,13 +217,13 @@ export const randomStringGenerator = defineTool<typeof randomStringOptions, unkn
                 'No characters to use',
                 'Type the characters to pick from in Charset.',
             );
-        return randomPicks(characters, settings.size);
+        return manyOf(settings.count, () => randomPicks(characters, settings.size));
     },
     summary: (_, settings) => {
         const choices = charactersOf(settings.charset).length;
         const bits = settings.size * Math.log2(Math.max(1, choices));
         return [
-            `${countOf(settings.size, 'character')} from ${choices.toLocaleString('en')}`,
+            `${times(settings.count)}${countOf(settings.size, 'character')} from ${choices.toLocaleString('en')}`,
             `${bitsText(bits)} · ${strengthOf(bits)}`,
         ];
     },
@@ -243,6 +248,7 @@ const secretKeyOptions = z.object({
         .enum(['hex', 'base64', 'base64url'])
         .default('base64url')
         .describe('How the bytes are written: hex, Base64 or URL-safe Base64'),
+    count: z.number().int().min(1).max(100).default(1).describe('How many keys to make'),
 });
 
 export const secretKeyGenerator = defineTool<typeof secretKeyOptions, unknown, string>({
@@ -253,13 +259,15 @@ export const secretKeyGenerator = defineTool<typeof secretKeyOptions, unknown, s
     output: 'text',
     options: secretKeyOptions,
     run: (_, settings) => {
-        const bytes = randomBytes(settings.size);
-        return settings.encoding === 'hex'
-            ? hexOf(bytes)
-            : base64Of(bytes, settings.encoding === 'base64url');
+        return manyOf(settings.count, () => {
+            const bytes = randomBytes(settings.size);
+            return settings.encoding === 'hex'
+                ? hexOf(bytes)
+                : base64Of(bytes, settings.encoding === 'base64url');
+        });
     },
     summary: (_, settings) => [
-        `${countOf(settings.size, 'byte')} · ${settings.encoding === 'hex' ? 'hex' : settings.encoding === 'base64' ? 'Base64' : 'URL-safe Base64'}`,
+        `${times(settings.count)}${countOf(settings.size, 'byte')} · ${settings.encoding === 'hex' ? 'hex' : settings.encoding === 'base64' ? 'Base64' : 'URL-safe Base64'}`,
         `${bitsText(settings.size * 8)} · ${strengthOf(settings.size * 8)}`,
     ],
     downloads: ['Text'],
@@ -279,6 +287,7 @@ const hexOptions = z.object({
         .max(1024)
         .default(16)
         .describe('Random bytes: each is two hex digits'),
+    count: z.number().int().min(1).max(100).default(1).describe('How many values to make'),
 });
 
 export const randomHexGenerator = defineTool<typeof hexOptions, unknown, string>({
@@ -288,9 +297,9 @@ export const randomHexGenerator = defineTool<typeof hexOptions, unknown, string>
     input: 'none',
     output: 'text',
     options: hexOptions,
-    run: (_, settings) => hexOf(randomBytes(settings.size)),
+    run: (_, settings) => manyOf(settings.count, () => hexOf(randomBytes(settings.size))),
     summary: (_, settings) => [
-        `${countOf(settings.size, 'byte')} · ${countOf(settings.size * 2, 'hex digit')}`,
+        `${times(settings.count)}${countOf(settings.size, 'byte')} · ${countOf(settings.size * 2, 'hex digit')}`,
         `${bitsText(settings.size * 8)} · ${strengthOf(settings.size * 8)}`,
     ],
     downloads: ['Text'],
@@ -302,8 +311,50 @@ export const randomHexGenerator = defineTool<typeof hexOptions, unknown, string>
     examples: [{ input: null, options: { size: 8 }, result: 'x' }],
 });
 
+const base64Options = z.object({
+    size: z
+        .number()
+        .int()
+        .min(1)
+        .max(1024)
+        .default(32)
+        .describe('Random bytes: three bytes become four characters'),
+    urlSafe: z
+        .boolean()
+        .default(false)
+        .describe('Use - and _ instead of + and /, for links and file names'),
+    padding: z.boolean().default(true).describe('Keep the = signs at the end'),
+    count: z.number().int().min(1).max(100).default(1).describe('How many values to make'),
+});
+
+export const randomBase64Generator = defineTool<typeof base64Options, unknown, string>({
+    id: 'random-base64-generator',
+    description:
+        'Random bytes written as Base64 or URL-safe Base64, with or without padding, for keys and tokens. Made on this device; never saved, shared or kept.',
+    input: 'none',
+    output: 'text',
+    options: base64Options,
+    run: (_, settings) =>
+        manyOf(settings.count, () => {
+            const text = base64Of(randomBytes(settings.size), settings.urlSafe).replace(/=+$/, '');
+            return settings.padding ? text.padEnd(Math.ceil(text.length / 4) * 4, '=') : text;
+        }),
+    summary: (result, settings) => [
+        `${times(settings.count)}${countOf(settings.size, 'byte')} · ${countOf(result.split('\n')[0]?.length ?? 0, 'character')}`,
+        `${bitsText(settings.size * 8)} · ${strengthOf(settings.size * 8)}`,
+    ],
+    downloads: ['Text'],
+    emailText: (text) => text,
+    effects: 'secret',
+    runsIn: 'page',
+    varies: true,
+    api: { group: 'random-values', slug: 'base64' },
+    examples: [{ input: null, options: { size: 24 }, result: 'x' }],
+});
+
 const pinOptions = z.object({
     size: z.number().int().min(4).max(64).default(6).describe('Digits in the PIN'),
+    count: z.number().int().min(1).max(100).default(1).describe('How many PINs to make'),
 });
 
 export const pinGenerator = defineTool<typeof pinOptions, unknown, string>({
@@ -313,10 +364,13 @@ export const pinGenerator = defineTool<typeof pinOptions, unknown, string>({
     input: 'none',
     output: 'text',
     options: pinOptions,
-    run: (_, settings) => randomPicks([...DIGITS], settings.size),
+    run: (_, settings) => manyOf(settings.count, () => randomPicks([...DIGITS], settings.size)),
     summary: (_, settings) => {
         const bits = settings.size * Math.log2(10);
-        return [`${settings.size}-digit PIN`, `${bitsText(bits)} · ${strengthOf(bits)}`];
+        return [
+            `${times(settings.count)}${settings.size}-digit PIN${settings.count > 1 ? 's' : ''}`,
+            `${bitsText(bits)} · ${strengthOf(bits)}`,
+        ];
     },
     downloads: ['Text'],
     emailText: (text) => text,

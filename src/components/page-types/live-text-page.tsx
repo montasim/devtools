@@ -1,16 +1,21 @@
 import { useMemo, useState } from 'react';
 
+import { DataResult } from '@/components/page-types/data-result';
+import { DataResultDetails } from '@/components/page-types/data-result-details';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextXformMain } from '@/components/page-types/text-xform-main';
 import { UnicodeDetails } from '@/components/page-types/unicode-details';
 import { UnicodeMain } from '@/components/page-types/unicode-main';
+import { useDataView } from '@/hooks/use-data-view';
 import { useDelayed } from '@/hooks/use-delayed';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
-import { downloadText } from '@/lib/download';
-import { fileNameFor } from '@/lib/shown-result';
+import { downloadResult } from '@/lib/result-downloads';
+import { saveView } from '@/lib/data-saves';
+import { dataDownloads } from '@/lib/data-views';
+import { DEV_LIVE_PAGES } from '@/lib/dev-guides';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { isPrivateKey } from '@/lib/private-key';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
@@ -41,6 +46,7 @@ export type LiveTextSetup = {
 };
 
 export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
+    ...DEV_LIVE_PAGES,
     checksum: {
         toolId: 'checksum',
         resultTitle: 'Checksum',
@@ -203,6 +209,7 @@ export function LiveTextPage({
         Boolean(typed) && run.status === 'work' && run.previous === undefined,
     );
     const result = shown === undefined ? '' : setup.show ? setup.show(shown) : String(shown);
+    const data = useDataView(setup.toolId, values, result);
     const summary = run.summary.join(' · ') || setup.hint;
     const states: ToolStates = {
         work: { title: setup.work, steps: [{ label: setup.work, seconds: 0.5 }] },
@@ -235,20 +242,22 @@ export function LiveTextPage({
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: (tool?.downloads ?? ['Text']).map((label) => ({
-                    label,
-                    onSelect: () =>
-                        !result
-                            ? undefined
-                            : label === 'JSON'
-                              ? downloadText(
-                                    fileNameFor(title ?? setup.toolId, 'json'),
-                                    JSON.stringify(run.result, null, 2),
-                                    'application/json',
-                                )
-                              : downloadText(fileNameFor(title ?? setup.toolId, 'txt'), result),
-                })),
+                items: dataDownloads(setup.toolId, values, tool?.downloads ?? ['Text'], result).map(
+                    (label) => ({
+                        label,
+                        onSelect: () => {
+                            const name = title ?? setup.toolId;
+                            if (
+                                result &&
+                                run.status === 'ready' &&
+                                !saveView(setup.toolId, data.kind, label, name, result, values)
+                            )
+                                downloadResult(name, label, run.result, result);
+                        },
+                    }),
+                ),
             }}
+            keepInspector={data.kind === 'table' || data.kind === 'tree'}
             inspectorLabel={setup.characters ? 'Details' : undefined}
             inspector={
                 setup.characters ? (
@@ -259,6 +268,8 @@ export function LiveTextPage({
                                 : undefined
                         }
                     />
+                ) : data.kind === 'table' || data.kind === 'tree' ? (
+                    <DataResultDetails view={data} />
                 ) : undefined
             }
             main={(size) =>
@@ -285,6 +296,19 @@ export function LiveTextPage({
                             summary,
                             loads: setup.work,
                         }}
+                        view={
+                            data.kind && {
+                                shown: (
+                                    <DataResult
+                                        view={data}
+                                        result={result}
+                                        wrap={values['wrap-lines'] === true}
+                                        before={values.view === 'Before' ? typed : undefined}
+                                    />
+                                ),
+                                copy: result,
+                            }
+                        }
                         skeleton={firstLoad ? 1 : undefined}
                         fallback={{
                             input: [],

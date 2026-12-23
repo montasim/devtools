@@ -116,5 +116,9 @@
     ["asn-1-inspector", "decode asn.1"],
     ["asn-1-inspector", "decode der structure"],
     ["certificate-decoder", "decode this ssl certificate"],
-    ["certificate-decoder", "read a pem certificate"]
+    ["certificate-decoder", "read a pem certificate"],
+    ["random-base64-generator", "generate a random base64 key"],
+    ["random-base64-generator", "32 random bytes in base64"],
+    ["token-inspector", "is this token expired"],
+    ["token-inspector", "check what is risky about this access token"]
 ]

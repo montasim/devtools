@@ -115,16 +115,22 @@ function CalcKey({
     span,
     label,
     title,
+    pressed,
     onPress,
 }: VariantProps<typeof calcKeyVariants> & {
     label: ReactNode;
     title?: string;
+    pressed?: boolean;
     onPress: () => void;
 }) {
     return (
         <Button
             variant={KEY_BUTTON[tone ?? 'digit']}
-            className={calcKeyVariants({ tone, span })}
+            className={cn(
+                calcKeyVariants({ tone, span }),
+                pressed && 'border-primary bg-primary-soft text-primary-text',
+            )}
+            aria-pressed={pressed}
             aria-label={title}
             title={title}
             onClick={onPress}

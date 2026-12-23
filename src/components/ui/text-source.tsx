@@ -37,6 +37,7 @@ import {
     TEXT_LIMIT,
 } from '@/lib/text-import';
 import { ART_HUES } from '@/lib/tool-art';
+import type { TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
 
 const FILE_LABELS: Record<string, string> = { Markdown: 'MD', HTML: 'HTML' };
@@ -159,6 +160,7 @@ function TextSource({
     limit = TEXT_LIMIT,
     onFile,
     file,
+    marks,
 }: {
     title?: string;
     label?: string;
@@ -175,6 +177,7 @@ function TextSource({
     limit?: string;
     onFile?: (file: File) => void;
     file?: { name: string; size: number; onClose: () => void };
+    marks?: TextMark[];
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const depth = useRef(0);
@@ -240,6 +243,7 @@ function TextSource({
                     onChange={take}
                     jumpTo={jumpTo}
                     short={compact}
+                    marks={marks}
                 />
             </CodeSurface>
             {file && !value ? (

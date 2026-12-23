@@ -5,20 +5,23 @@ import { inputFields, main, openTool, stubBrowser } from './support';
 const ORIGINAL = 'alpha\nbeta gamma\ncommon\nold line\nend';
 const CHANGED = 'alpha\nbeta delta\ncommon\nnew line\nextra\nend';
 
-const TOOLS = [
-    { id: 'text-diff', inputs: true },
-    { id: 'markdown-diff', inputs: true },
-    { id: 'json-diff', inputs: false },
-    { id: 'file-compare', inputs: false },
+const JSON_PAIR = [
+    '{"name":"Ana","age":30,"city":"Oslo","end":true}',
+    '{"name":"Ben","age":30,"city":"Rome","end":true,"extra":1}',
+];
+
+type Tool = { id: string; texts: string[] };
+
+const TOOLS: Tool[] = [
+    { id: 'text-diff', texts: [ORIGINAL, CHANGED] },
+    { id: 'markdown-diff', texts: [ORIGINAL, CHANGED] },
+    { id: 'json-diff', texts: JSON_PAIR },
 ];
 
 const view = (page: Page) => main(page).locator('[data-slot=diff-view]');
 
-async function open(page: Page, id: string, inputs: boolean) {
-    await stubBrowser(page);
-    await openTool(page, id);
-    if (!inputs) return;
-    for (const [at, text] of [ORIGINAL, CHANGED].entries()) {
+async function fill(page: Page, { texts }: Tool) {
+    for (const [at, text] of texts.entries()) {
         const field = inputFields(page).nth(at);
         await field.click();
         await page.keyboard.press('Control+A');
@@ -26,6 +29,12 @@ async function open(page: Page, id: string, inputs: boolean) {
         await page.keyboard.insertText(text);
     }
     await expect(view(page)).toBeVisible();
+}
+
+async function open(page: Page, tool: Tool) {
+    await stubBrowser(page);
+    await openTool(page, tool.id);
+    await fill(page, tool);
 }
 
 async function sideBySide(page: Page) {
@@ -38,7 +47,7 @@ for (const tool of TOOLS)
         test('side by side keeps removed lines left, added lines right, rows aligned', async ({
             page,
         }) => {
-            await open(page, tool.id, tool.inputs);
+            await open(page, tool);
             await sideBySide(page);
             const side = view(page).locator('[data-layout=side]');
             await expect(side.locator('[data-side=left][data-kind=added]')).toHaveCount(0);
@@ -58,7 +67,7 @@ for (const tool of TOOLS)
             const right = await pair.locator('[data-side=right]').boundingBox();
             expect(left && right && Math.abs(left.y - right.y)).toBe(0);
             expect(left && right && right.x > left.x).toBe(true);
-            if (tool.inputs) {
+            if (tool.id !== 'json-diff') {
                 const extra = side.locator('[data-row]', { hasText: 'extra' });
                 await expect(extra.locator('[data-side=left]')).toHaveAttribute(
                     'data-kind',
@@ -72,7 +81,7 @@ for (const tool of TOOLS)
         });
 
         test('next and previous change move through the changes', async ({ page }) => {
-            await open(page, tool.id, tool.inputs);
+            await open(page, tool);
             const next = view(page).getByRole('button', { name: 'Next change' });
             await next.click();
             await expect(view(page)).toContainText(/Change 1 of \d+/);
@@ -84,7 +93,7 @@ for (const tool of TOOLS)
         });
 
         test('full screen fills the window and Esc closes it', async ({ page }) => {
-            await open(page, tool.id, tool.inputs);
+            await open(page, tool);
             const button = view(page).getByRole('button', { name: 'Full screen' });
             await button.click();
             const overlay = page.locator('[data-slot=diff-full-screen]');
@@ -108,7 +117,7 @@ for (const tool of TOOLS)
         });
 
         test('the layout survives a reload', async ({ page }) => {
-            await open(page, tool.id, tool.inputs);
+            await open(page, tool);
             await sideBySide(page);
             await page.reload();
             await expect(view(page).locator('[data-layout=side]')).toBeVisible();
@@ -119,7 +128,7 @@ for (const tool of TOOLS)
         });
 
         test('only Full screen enlarges the changes', async ({ page }) => {
-            await open(page, tool.id, tool.inputs);
+            await open(page, tool);
             await expect(view(page).getByRole('button', { name: /inputs$/ })).toHaveCount(0);
             await expect(view(page).getByRole('button', { name: 'Full screen' })).toBeVisible();
         });

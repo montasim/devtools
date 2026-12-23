@@ -120,14 +120,14 @@ function checksFor(tool: Tool): [string, Check][] {
         [
             'downloads every format',
             async (page, example) => {
-                await taskButton(page, 'Download').click();
+                await taskButton(page, 'Download options').click();
                 const labels = (await menuItems(page)).map((label) =>
                     label.replace(/\s+/g, ' ').trim(),
                 );
                 await page.keyboard.press('Escape');
                 expect(labels.length, 'the Download menu offers formats').toBeGreaterThan(0);
                 for (const label of labels) {
-                    await taskButton(page, 'Download').click();
+                    await taskButton(page, 'Download options').click();
                     if (/^print/i.test(label)) {
                         const before = (await recorded(page)).printed;
                         await chooseMenuItem(page, label);

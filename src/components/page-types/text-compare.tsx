@@ -1,26 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { JsonDiffMain } from '@/components/page-types/json-diff-main';
-import { JsonDiffStatus } from '@/components/page-types/json-diff-status';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfComparePage } from '@/components/page-types/pdf-compare';
 import { TextCompareLive } from '@/components/page-types/text-compare-live';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Checkbox } from '@/components/ui/checkbox';
 import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
-import { DiffView, type DiffLayout } from '@/components/ui/diff-view';
-import { Label } from '@/components/ui/label';
-import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
-import { compareLines } from '@/lib/text-compare';
 import type { TextComparison } from '@/lib/text-diff';
-import type { HistorySeed } from '@/lib/tool-history';
-import { settingsFor } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import type { JsonComparison } from '@/tools/text/compare';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -35,7 +27,7 @@ const htmlReport = (title: string, result: TextComparison) =>
         .split('\n')
         .map(
             (line) =>
-                `<pre class="${line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : line.startsWith('@@') ? 'hunk' : ''}">${escapeHtml(line) || ' '}</pre>`,
+                `<pre class="${line.startsWith('+') ? 'add' : /^[-−]/.test(line) ? 'del' : line.startsWith('@@') ? 'hunk' : ''}">${escapeHtml(line) || ' '}</pre>`,
         )
         .join('')}</body></html>`;
 
@@ -72,15 +64,7 @@ const STATES: ToolStates = {
     },
 };
 
-const ORIGINAL = ['Shipping takes 3 days.', 'Returns within 14 days.', 'Support by email.'];
-const CHANGED = [
-    'Shipping takes 3 Days.',
-    'Returns within 30 days.',
-    'Support by  email.',
-    'Live chat on weekdays.',
-];
-
-const DOWNLOADS: Record<string, string[]> = { compare: ['JSON Patch', 'HTML report'] };
+const DOWNLOADS: Record<string, string[]> = { 'json-diff': ['JSON Patch', 'HTML report'] };
 
 const MOVE_AND_FOCUS = [
     'Previous change and Next change jump from one change to the next and show where you are, like Change 3 of 7. N and Shift+N, or Alt+Down and Alt+Up, do the same',
@@ -108,20 +92,8 @@ const guideFor = (json: boolean, what: string) =>
               tip: 'The ignore options hide spacing and case differences. Unified or Side by side is remembered for next time; Full screen gives Changes the whole window.',
           };
 
-const HISTORY: HistorySeed[] = [
-    { label: 'Paste the original', kind: 'open', minutesAgo: 27 },
-    { label: 'Paste the changed text', kind: 'open', minutesAgo: 26 },
-    { label: 'Ignore whitespace', kind: 'setting', minutesAgo: 13 },
-    { label: 'Side by side', kind: 'setting', minutesAgo: 5 },
-];
-
 export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const [space, setSpace] = useState(true);
-    const [fold, setFold] = useState(false);
-    const diff = compareLines(ORIGINAL, CHANGED, { space, fold });
-    const total = diff.removed + diff.added;
-    const [view, setView] = useState<DiffLayout>('unified');
     const json = identity?.id === 'json-diff';
     const markdown = identity?.id === 'markdown-diff';
     const definition = toolDefinition(identity?.id);
@@ -133,45 +105,24 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
     const b = typeof values.b === 'string' ? values.b : '';
     const pair = useMemo(() => (a.trim() && b.trim() ? { a, b } : undefined), [a, b]);
     const run = useToolRun(definition, pair, values);
-    const typing = Boolean(definition);
-    const live = !typing && (json || markdown);
-    const result = run.status === 'ready' ? (run.result as TextComparison) : undefined;
+    const result =
+        run.status === 'ready'
+            ? (run.result as TextComparison & Partial<JsonComparison>)
+            : undefined;
     const ignore = {
         space: run.options.ignoreSpace === true,
         fold: run.options.ignoreCase === true,
+        order: run.options.ignoreOrder === true,
     };
-    const catalogue = identity ? settingsFor(identity.id, identity.pageType) : undefined;
-    const shownSpace = typing ? ignore.space : space;
-    const shownFold = typing ? ignore.fold : fold;
     if (identity?.id === 'compare-pdfs')
         return <PdfComparePage title={title} tasks={tasks} state={state} />;
     return (
         <ToolWorkspace
-            history={
-                live
-                    ? [
-                          {
-                              label: `Paste the original ${json ? 'JSON' : 'Markdown'}`,
-                              kind: 'open',
-                              minutesAgo: 8,
-                          },
-                          {
-                              label: `Paste the changed ${json ? 'JSON' : 'Markdown'}`,
-                              kind: 'open',
-                              minutesAgo: 7,
-                          },
-                      ]
-                    : HISTORY
-            }
-            run={typing ? run : undefined}
+            run={run}
             state={
-                typing && (!state || state === 'ready')
-                    ? run.status === 'error'
-                        ? 'error'
-                        : 'ready'
-                    : state
+                !state || state === 'ready' ? (run.status === 'error' ? 'error' : 'ready') : state
             }
-            states={typing && run.error ? { ...STATES, error: runMessage(run) } : STATES}
+            states={run.error ? { ...STATES, error: runMessage(run) } : STATES}
             title={title}
             guide={guideFor(json, markdown ? 'Markdown' : 'text')}
             tasks={tasks ?? [{ label: title }]}
@@ -183,115 +134,47 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                     (identity && DOWNLOADS[identity.id]) ?? ['Patch (.diff)', 'HTML report']
                 ).map((label) => ({
                     label,
-                    onSelect:
-                        typing && result
-                            ? () =>
-                                  label.startsWith('Patch')
-                                      ? downloadText(
-                                            fileNameFor(title, 'diff'),
-                                            result.diff || '',
-                                            'text/x-diff',
-                                        )
-                                      : downloadText(
-                                            fileNameFor(title, 'html'),
-                                            htmlReport(title, result),
-                                            'text/html',
-                                        )
-                            : undefined,
+                    onSelect: result
+                        ? () =>
+                              label === 'JSON Patch'
+                                  ? downloadText(
+                                        fileNameFor(title, 'json'),
+                                        result.patch ?? '[]',
+                                        'application/json',
+                                    )
+                                  : label.startsWith('Patch')
+                                    ? downloadText(
+                                          fileNameFor(title, 'diff'),
+                                          result.diff || '',
+                                          'text/x-diff',
+                                      )
+                                    : downloadText(
+                                          fileNameFor(title, 'html'),
+                                          htmlReport(title, result),
+                                          'text/html',
+                                      )
+                        : undefined,
                 })),
             }}
-            options={
-                <>
-                    <Label kind="inline">
-                        <Checkbox
-                            checked={shownSpace}
-                            onCheckedChange={(next) =>
-                                typing && definition
-                                    ? remember(definition.id, 'ignoreSpace', next === true)
-                                    : setSpace(next === true)
-                            }
-                        />
-                        Ignore whitespace
-                    </Label>
-                    <Label kind="inline">
-                        <Checkbox
-                            checked={shownFold}
-                            onCheckedChange={(next) =>
-                                typing && definition
-                                    ? remember(definition.id, 'ignoreCase', next === true)
-                                    : setFold(next === true)
-                            }
-                        />
-                        Ignore case
-                    </Label>
-                    {typing && definition ? (
-                        <Label kind="inline">
-                            <Checkbox
-                                checked={values['wrap-lines'] === true}
-                                onCheckedChange={(next) =>
-                                    remember(definition.id, 'wrap-lines', next === true)
-                                }
-                            />
-                            Wrap lines
-                        </Label>
-                    ) : null}
-                    {typing && definition?.id === 'text-diff' ? (
-                        <Label kind="inline">
-                            <Checkbox
-                                checked={run.options.json === true}
-                                onCheckedChange={(next) =>
-                                    remember(definition.id, 'json', next === true)
-                                }
-                            />
-                            Compare as JSON
-                        </Label>
-                    ) : null}
-                </>
-            }
-            main={(size) =>
-                typing && definition ? (
-                    <TextCompareLive
-                        phone={size === 'phone'}
-                        a={a}
-                        b={b}
-                        onA={(text) => remember(definition.id, 'a', text)}
-                        onB={(text) => remember(definition.id, 'b', text)}
-                        what={markdown ? 'Markdown' : 'text'}
-                        ignore={ignore}
-                        json={run.options.json === true}
-                        wrap={catalogue ? values['wrap-lines'] === true : false}
-                    />
-                ) : live ? (
-                    <JsonDiffMain ignore={{ space, fold }} />
-                ) : (
-                    <DiffView
-                        layout={view}
-                        onLayout={setView}
-                        rows={diff.rows}
-                        unified={diff.unified}
-                    />
-                )
-            }
+            main={(size) => (
+                <TextCompareLive
+                    phone={size === 'phone'}
+                    a={a}
+                    b={b}
+                    onA={(text) => definition && remember(definition.id, 'a', text)}
+                    onB={(text) => definition && remember(definition.id, 'b', text)}
+                    what={json ? 'JSON' : markdown ? 'Markdown' : 'text'}
+                    ignore={ignore}
+                    json={run.options.json === true}
+                    tree={json}
+                    wrap={values['wrap-lines'] === true}
+                />
+            )}
             status={
-                typing ? (
-                    <StatusNote>
-                        {run.summary.join(' · ') ||
-                            `Paste the original and the changed ${markdown ? 'Markdown' : 'text'}`}
-                    </StatusNote>
-                ) : live ? (
-                    <JsonDiffStatus ignore={{ space, fold }} />
-                ) : (
-                    <>
-                        <StatusNote tone="danger">{diff.removed} removed</StatusNote>
-                        <StatusNote tone="success">{diff.added} added</StatusNote>
-                        <BarSpacer />
-                        <StatusNote>
-                            {total
-                                ? `${total} ${total === 1 ? 'change' : 'changes'}`
-                                : 'No differences'}
-                        </StatusNote>
-                    </>
-                )
+                <StatusNote>
+                    {run.summary.join(' · ') ||
+                        `Paste the original and the changed ${json ? 'JSON' : markdown ? 'Markdown' : 'text'}`}
+                </StatusNote>
             }
         />
     );

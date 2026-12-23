@@ -1,7 +1,7 @@
 import { withTone } from '@/lib/emoji-tone';
-import dataByGroup from 'unicode-emoji-json/data-by-group.json';
+import dataByGroup from 'unicode-emoji-json/data-by-group.json' with { type: 'json' };
 import emojilib from 'emojilib';
-import components from 'unicode-emoji-json/data-emoji-components.json';
+import components from 'unicode-emoji-json/data-emoji-components.json' with { type: 'json' };
 export interface EmojiEntry {
     emoji: string;
     name: string;
