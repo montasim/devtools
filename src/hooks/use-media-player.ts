@@ -22,6 +22,7 @@ export function useMediaPlayer(file: File | undefined) {
     const [shape, setShape] = useState<{ file: File; peaks: number[] | null } | null>(null);
     const [volume, setVolumeShown] = useState(100);
     const optionsRef = useRef<PlayOptions>({});
+    const wanted = useRef(false);
 
     const attach = useCallback((node: HTMLMediaElement | null) => {
         media.current = node;
@@ -40,6 +41,7 @@ export function useMediaPlayer(file: File | undefined) {
     }, [file]);
 
     useEffect(() => {
+        if (!file) wanted.current = false;
         const node = media.current;
         if (!node || !element || !file) return;
         let fixing = false;
@@ -48,7 +50,10 @@ export function useMediaPlayer(file: File | undefined) {
             const range = optionsRef.current.range;
             if (range && !node.paused && node.currentTime >= range[1]) {
                 if (optionsRef.current.loop) node.currentTime = range[0];
-                else node.pause();
+                else {
+                    wanted.current = false;
+                    node.pause();
+                }
             }
             const video = node instanceof HTMLVideoElement ? node : null;
             setClock({
@@ -80,6 +85,10 @@ export function useMediaPlayer(file: File | undefined) {
             }
             read();
         };
+        const ended = () => {
+            wanted.current = false;
+            read();
+        };
         const fail = () => setFailed(file);
         const listeners: [string, () => void][] = [
             ['loadedmetadata', meta],
@@ -87,13 +96,14 @@ export function useMediaPlayer(file: File | undefined) {
             ['timeupdate', read],
             ['seeked', read],
             ['pause', read],
-            ['ended', read],
+            ['ended', ended],
             ['play', play],
             ['error', fail],
         ];
         for (const [name, listener] of listeners) node.addEventListener(name, listener);
         if (node.error) queueMicrotask(fail);
         else if (node.readyState >= 1) queueMicrotask(meta);
+        if (wanted.current && node.paused) void node.play().catch(() => undefined);
         return () => {
             cancelAnimationFrame(frame);
             for (const [name, listener] of listeners) node.removeEventListener(name, listener);
@@ -115,6 +125,7 @@ export function useMediaPlayer(file: File | undefined) {
         toggle: () => {
             const node = media.current;
             if (!node) return;
+            wanted.current = node.paused;
             if (!node.paused) return node.pause();
             const range = optionsRef.current.range;
             if (range && (node.currentTime < range[0] || node.currentTime >= range[1] - 0.05))

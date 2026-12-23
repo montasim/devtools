@@ -15,7 +15,9 @@ import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import type { HistorySeed } from '@/lib/tool-history';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
 import { downloadBlob } from '@/lib/download';
-import { uniqueNames, zip } from '@/lib/file-formats';
+import { uniqueNames, wav, zip } from '@/lib/file-formats';
+import { signalAudio, signalStereo } from '@/lib/signal';
+import { useOwnValues } from '@/hooks/use-own-values';
 import type { CaptureKind } from '@/lib/recording';
 import { useRecordings, type Take } from '@/stores/recordings';
 import { MediaRecordStage } from '@/components/page-types/media-record-stage';
@@ -261,6 +263,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
     const identity = useToolIdentity();
     const id = identity?.id ?? SCREEN;
     const signal = SIGNALS[id];
+    const values = useOwnValues(id);
     const capture = CAPTURES[id] ?? SCREEN_CAPTURE;
     const example = !identity || !settingsFor(identity.id, identity.pageType);
     const fields = example ? ownFields(id) : undefined;
@@ -299,10 +302,26 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            exactFormats
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: signal ? [{ label: 'WAV' }] : downloads,
+                items: signal
+                    ? [
+                          {
+                              label: 'WAV (.wav)',
+                              onSelect: () =>
+                                  downloadBlob(
+                                      `${id}.wav`,
+                                      wav(
+                                          signalAudio(signal, values),
+                                          48_000,
+                                          signalStereo(signal, values),
+                                      ),
+                                  ),
+                          },
+                      ]
+                    : downloads,
             }}
             fields={fields}
             guide={signal ? SIGNAL_GUIDE : capture.guide}

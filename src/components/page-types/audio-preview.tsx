@@ -11,7 +11,6 @@ import {
     Playhead,
     Scrubber,
     SelectionRange,
-    Spectrogram,
     Timecode,
     TimeScale,
     Track,
@@ -20,78 +19,52 @@ import {
 } from '@/components/ui/media';
 import { BarSpacer, Canvas } from '@/components/ui/workspace';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
-import { useMediaResult } from '@/hooks/use-media-result';
 import type { MediaPlayer } from '@/hooks/use-media-player';
-import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { clock } from '@/lib/media-edit';
-import { barsOf, fileFacts } from '@/lib/media-peaks';
+import { barsOf } from '@/lib/media-peaks';
 
 export function AudioPreview({
     size,
     file,
     player,
+    range,
 }: {
     size: WorkspaceSize;
-    file?: File;
+    file: File;
     player: MediaPlayer;
+    range?: [number, number];
 }) {
-    const result = useMediaResult('audio', fileFacts(file, player));
-    const pitch = useToolIdentity()?.id === 'change-audio-speed';
     const [looping, setLooping] = useState(false);
     const bars = size === 'phone' ? 70 : 180;
-    const levels = Array.from({ length: bars }, (_, i) => result.levels(i / bars));
-    const whole = file ? player.duration : result.length;
-    const at = file ? (whole ? player.time / whole : 0) : result.at;
-    const range: [number, number] | undefined =
-        result.range && whole
-            ? [Math.min(result.range[0], whole), Math.min(result.range[1], whole)]
-            : undefined;
+    const whole = player.duration;
+    const at = whole ? player.time / whole : 0;
     useEffect(() => {
-        player.configure({
-            range,
-            rate: result.rate,
-            muted: result.muted,
-            loop: looping,
-            pitch,
-        });
+        player.configure({ range, loop: looping });
     });
     const shown = player.peaks ? barsOf(player.peaks, bars) : undefined;
     return (
-        <MediaStack onSpace={file ? player.toggle : undefined}>
-            {file ? <FileMedia file={file} onElement={player.attach} /> : null}
+        <MediaStack onSpace={player.toggle}>
+            <FileMedia file={file} onElement={player.attach} />
             <Canvas align="stack">
                 <Track kind={size === 'phone' ? 'audio-phone' : 'audio'}>
-                    {result.spectrum ? (
-                        <Spectrogram cells={result.spectrum} />
-                    ) : file && player.peaks === undefined ? (
+                    {player.peaks === undefined ? (
                         <WaveSkeleton />
                     ) : (
-                        <Waveform
-                            bars={bars}
-                            seed={2}
-                            levels={levels}
-                            peaks={file ? (shown ?? []) : undefined}
-                            played={file ? at : undefined}
-                            density={result.density}
-                            tint={result.tint}
-                            ground={result.ground}
-                        />
+                        <Waveform bars={bars} seed={2} peaks={shown ?? []} played={at} />
                     )}
-                    {range ? (
+                    {range && whole ? (
                         <SelectionRange
                             start={(range[0] / whole) * 100}
                             end={(range[1] / whole) * 100}
                         />
                     ) : null}
                     <Playhead at={Math.min(99.5, at * 100)} />
-                    {file ? (
-                        <Scrubber
-                            value={at}
-                            label="Seek"
-                            valueText={`${clock(player.time, 1)} of ${clock(whole, 1)}`}
-                            onSeek={player.seek}
-                        />
-                    ) : null}
+                    <Scrubber
+                        value={at}
+                        label="Seek"
+                        valueText={`${clock(player.time, 1)} of ${clock(whole, 1)}`}
+                        onSeek={player.seek}
+                    />
                 </Track>
                 <TimeScale labels={[0, 1, 2, 3].map((part) => clock((whole * part) / 3, 1))} />
             </Canvas>
@@ -99,7 +72,6 @@ export function AudioPreview({
                 <Button
                     size="icon-sm"
                     aria-label={player.playing ? 'Pause' : 'Play'}
-                    disabled={!file}
                     onClick={player.toggle}
                 >
                     <HugeiconsIcon icon={player.playing ? PauseIcon : PlayIcon} />
@@ -107,7 +79,7 @@ export function AudioPreview({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={result.range ? 'Loop the selection' : 'Loop'}
+                    aria-label={range ? 'Loop the selection' : 'Loop'}
                     aria-pressed={looping}
                     onClick={() => setLooping(!looping)}
                 >

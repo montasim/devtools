@@ -8,19 +8,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import {
-    useCallback,
-    useEffect,
-    useId,
-    useRef,
-    useState,
-    type PointerEvent,
-    type ReactNode,
-} from 'react';
-import { useToolValues } from '@/hooks/use-tool-values';
-import { useZoomScale } from '@/hooks/use-zoom';
-import { scene, type PhotoSvg, type SceneBlock } from '@/lib/photo-effects';
-import { photoLook, type PhotoLook, type PhotoText } from '@/lib/photo-look';
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import type { VideoLook } from '@/lib/media-edit';
 
 import { Button } from '@/components/ui/button';
@@ -172,7 +160,6 @@ function VideoFrame({
 }) {
     const aspect = look?.aspect ?? 16 / 9;
     const tall = aspect < 16 / 9 - 0.01;
-    const sheet = look?.sheet;
     const crop = look?.crop;
     return (
         <div
@@ -182,35 +169,20 @@ function VideoFrame({
                 ...(tall ? { width: 'auto', height: PORTRAIT_HEIGHT[size ?? 'desktop'] } : {}),
             }}
         >
-            {sheet ? (
-                <div
-                    className="grid size-full gap-0.5 p-1"
-                    style={{ gridTemplateColumns: `repeat(${sheet.columns}, minmax(0, 1fr))` }}
-                >
-                    {Array.from({ length: Math.max(sheet.count, 1) }, (_, index) => (
-                        <span
-                            key={index}
-                            className="flex min-h-0 items-end overflow-hidden rounded-sm bg-white/15 px-1 text-2xs opacity-90"
-                        >
-                            {sheet.stamps[index] ?? ''}
-                        </span>
-                    ))}
-                    {children ? <span className="hidden">{children}</span> : null}
-                </div>
-            ) : (
-                <span
-                    className="relative flex size-full items-center justify-center transition-[transform,filter] duration-200"
-                    style={{
-                        transform: `rotate(${look?.rotate ?? 0}deg) scale(${look?.flipX ? -1 : 1}, ${look?.flipY ? -1 : 1})`,
-                        filter: look?.soft ? `blur(${look.soft}px)` : undefined,
-                    }}
-                >
-                    {children ?? <HugeiconsIcon icon={PlayIcon} className="size-[17px]" />}
-                    {look?.rotate || look?.flipX || look?.flipY ? (
-                        <span className="absolute top-2 left-2.5 size-2 rounded-full bg-[#f59e0b]" />
-                    ) : null}
-                </span>
-            )}
+            <span
+                className="relative flex size-full flex-none items-center justify-center transition-transform duration-200"
+                style={{
+                    ...((look?.rotate ?? 0) % 180
+                        ? { width: `${100 / aspect}%`, height: `${100 * aspect}%` }
+                        : {}),
+                    transform: `rotate(${look?.rotate ?? 0}deg) scale(${look?.flipX ? -1 : 1}, ${look?.flipY ? -1 : 1})`,
+                }}
+            >
+                {children ?? <HugeiconsIcon icon={PlayIcon} className="size-[17px]" />}
+                {look?.rotate || look?.flipX || look?.flipY ? (
+                    <span className="absolute top-2 left-2.5 size-2 rounded-full bg-[#f59e0b]" />
+                ) : null}
+            </span>
             {crop ? (
                 <span
                     className="absolute border-2 border-[#f59e0b] shadow-[0_0_0_999px_rgb(0_0_0/0.5)] transition-all duration-200"
@@ -233,443 +205,6 @@ function VideoFrame({
                 <span className="absolute right-2.5 bottom-2 text-2xs opacity-80">
                     {look.label}
                 </span>
-            ) : null}
-        </div>
-    );
-}
-
-const photoPreviewVariants = cva(
-    'relative shrink-0 transition-[padding,background-color,scale] duration-200',
-    {
-        variants: {
-            size: {
-                phone: 'h-[300px] w-[190px]',
-                tablet: 'h-[400px] w-[250px]',
-                desktop: 'h-[460px] w-[290px]',
-            },
-        },
-        defaultVariants: { size: 'desktop' },
-    },
-);
-
-const MARK_SPOTS = [
-    'top-[8%] left-[6%]',
-    'top-[82%] left-[60%]',
-    'top-[8%] left-[62%]',
-    'top-[82%] left-[6%]',
-    'top-[20%] left-[34%]',
-    'top-[70%] left-[34%]',
-];
-
-const CROP_INSETS: Record<string, string> = {
-    '1:1': 'inset-x-[3%] inset-y-[23%]',
-    '4:5': 'inset-x-[3%] inset-y-[18%]',
-    '16:9': 'inset-x-[3%] inset-y-[37%]',
-    '9:16': 'inset-x-[14%] inset-y-[6%]',
-    '3:2': 'inset-x-[3%] inset-y-[31%]',
-    '4:3': 'inset-x-[3%] inset-y-[28%]',
-};
-
-function PhotoFilter({ id, svg }: { id: string; svg: PhotoSvg }) {
-    const funcs = svg.table
-        ? (['R', 'G', 'B'] as const).map((channel) => {
-              const props = {
-                  type: svg.table?.type,
-                  tableValues: svg.table?.values?.join(' '),
-                  exponent: svg.table?.exponent,
-                  amplitude: svg.table?.type === 'gamma' ? 1 : undefined,
-                  offset: svg.table?.type === 'gamma' ? 0 : undefined,
-              };
-              if (channel === 'R') return <feFuncR key={channel} {...props} />;
-              if (channel === 'G') return <feFuncG key={channel} {...props} />;
-              return <feFuncB key={channel} {...props} />;
-          })
-        : null;
-    const block = svg.mosaic ?? 0;
-    return (
-        <svg aria-hidden className="absolute size-0">
-            <filter id={id} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-                {svg.matrix ? <feColorMatrix type="matrix" values={svg.matrix.join(' ')} /> : null}
-                {svg.kernel ? (
-                    <feConvolveMatrix
-                        order="3"
-                        kernelMatrix={svg.kernel.map((value) => value.toFixed(3)).join(' ')}
-                        bias={svg.bias ?? 0}
-                        divisor="1"
-                        preserveAlpha="true"
-                    />
-                ) : null}
-                {funcs ? <feComponentTransfer>{funcs}</feComponentTransfer> : null}
-                {block ? (
-                    <>
-                        <feFlood x={block / 2} y={block / 2} width="1" height="1" result="dot" />
-                        <feComposite in="dot" width={block} height={block} result="cell" />
-                        <feTile in="cell" result="grid" />
-                        <feComposite in="SourceGraphic" in2="grid" operator="in" />
-                        <feMorphology operator="dilate" radius={block / 2} />
-                    </>
-                ) : null}
-                {svg.noise ? (
-                    <>
-                        <feTurbulence
-                            type="fractalNoise"
-                            baseFrequency="0.85"
-                            numOctaves="2"
-                            seed={svg.noise.seed}
-                            result="noise"
-                        />
-                        <feColorMatrix
-                            in="noise"
-                            type="matrix"
-                            values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1"
-                            result="grey"
-                        />
-                        <feComposite
-                            in="SourceGraphic"
-                            in2="grey"
-                            operator="arithmetic"
-                            k1="0"
-                            k2="1"
-                            k3={svg.noise.amount}
-                            k4={-svg.noise.amount / 2}
-                            result="grain"
-                        />
-                        <feComposite in="grain" in2="SourceGraphic" operator="in" />
-                    </>
-                ) : null}
-            </filter>
-        </svg>
-    );
-}
-
-const SCENE_SPOTS: Record<SceneBlock, string> = {
-    backdrop: 'inset-0',
-    left: 'inset-y-0 left-0 w-[22%]',
-    right: 'inset-y-0 right-0 w-[40%]',
-    body: 'top-[47%] left-[41%] h-[30%] w-[22%] rounded-t-full',
-    face: 'top-[36%] left-[44%] h-[13%] w-[16%] rounded-full',
-    laptop: 'top-[43%] left-[41%] h-[16%] w-[24%] rounded-[4px]',
-};
-
-const FONTS: Record<string, string> = {
-    serif: 'Georgia, serif',
-    monospace: 'ui-monospace, monospace',
-};
-
-function PhotoWords({ text }: { text: PhotoText }) {
-    const style = {
-        fontFamily: FONTS[text.font] ?? 'system-ui, sans-serif',
-        fontSize: Math.min(Math.max(text.size / 2, 6), 96),
-        color: text.color,
-        opacity: text.placeholder ? text.opacity * 0.6 : text.opacity,
-        WebkitTextStroke: text.outlineWidth
-            ? `${Math.min(text.outlineWidth / 2, 6)}px ${text.outline}`
-            : undefined,
-    };
-    if (text.repeat)
-        return (
-            <div className="absolute inset-[-20%] flex -rotate-[24deg] flex-wrap content-around justify-around gap-6 overflow-hidden">
-                {Array.from({ length: 12 }, (_, index) => (
-                    <span key={index} className="font-bold whitespace-nowrap" style={style}>
-                        {text.text}
-                    </span>
-                ))}
-            </div>
-        );
-    return (
-        <span
-            className={cn(
-                'absolute max-w-[90%] -translate-x-1/2 -translate-y-1/2 truncate font-bold whitespace-nowrap',
-                text.placeholder && 'rounded-sm border border-dashed border-white/70 px-1',
-            )}
-            style={{ ...style, left: `${text.x}%`, top: `${text.y}%` }}
-        >
-            {text.text}
-        </span>
-    );
-}
-
-function PhotoChrome({ chrome }: { chrome: NonNullable<PhotoLook['chrome']> }) {
-    return (
-        <div
-            className={cn(
-                'flex h-7 flex-none items-center gap-1.5 px-2 text-[10px]',
-                chrome.style === 'Windows'
-                    ? 'bg-[#f3f3f3] text-[#1b1b1b]'
-                    : 'bg-[#e8e8ec] text-[#3c3c43]',
-            )}
-        >
-            {chrome.style === 'Windows' ? null : (
-                <span className="flex gap-1">
-                    <i className="size-2 rounded-full bg-[#ff5f57]" />
-                    <i className="size-2 rounded-full bg-[#febc2e]" />
-                    <i className="size-2 rounded-full bg-[#28c840]" />
-                </span>
-            )}
-            {chrome.address !== undefined ? (
-                <>
-                    <span className="max-w-[30%] truncate rounded-t bg-white px-1.5 py-0.5">
-                        {chrome.title}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate rounded bg-white px-1.5 py-0.5 text-[#6e6e73]">
-                        {chrome.address}
-                    </span>
-                </>
-            ) : (
-                <span
-                    className={cn(
-                        'min-w-0 flex-1 truncate',
-                        chrome.style === 'macOS' && 'text-center',
-                    )}
-                >
-                    {chrome.title}
-                </span>
-            )}
-            {chrome.style === 'Windows' ? <span className="tracking-[6px]">–□×</span> : null}
-        </div>
-    );
-}
-
-function FileImage({ file, size }: VariantProps<typeof photoPreviewVariants> & { file: File }) {
-    const attach = useCallback(
-        (node: HTMLImageElement | null) => {
-            if (!node) return;
-            const url = URL.createObjectURL(file);
-            node.src = url;
-            return () => URL.revokeObjectURL(url);
-        },
-        [file],
-    );
-    return (
-        <div className={photoPreviewVariants({ size })}>
-            <img ref={attach} alt={file.name} className="h-full w-full object-contain" />
-        </div>
-    );
-}
-
-function PhotoPreview({
-    size,
-    look: given,
-    kind,
-}: VariantProps<typeof photoPreviewVariants> & { look?: PhotoLook; kind?: string }) {
-    const ctx = useToolValues();
-    const zoom = useZoomScale();
-    const filterId = `photo-filter-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-    const look = given ?? (ctx ? photoLook(ctx.fields, ctx.values, kind) : {});
-    const scale = look.scale ?? zoom;
-    const crop = look.cropBox
-        ? undefined
-        : look.crop
-          ? (CROP_INSETS[look.crop] ?? 'inset-[3%]')
-          : undefined;
-    const parts = look.scene ?? scene();
-    const device = look.device;
-    const edge = device
-        ? { width: device.kind === 'phone' ? 9 : 7, color: device.color }
-        : look.frame
-          ? { width: look.frame, color: look.frameColor }
-          : undefined;
-    return (
-        <div
-            role="img"
-            aria-label={crop || look.cropBox ? 'Photo with a crop frame' : 'Photo preview'}
-            className={photoPreviewVariants({ size })}
-            style={{
-                padding: look.pad,
-                backgroundColor: look.pad ? look.padColor : undefined,
-                scale: scale === 1 ? undefined : String(scale),
-            }}
-        >
-            {look.svg ? <PhotoFilter id={filterId} svg={look.svg} /> : null}
-            <div
-                className={cn(
-                    'relative flex h-full w-full flex-col overflow-hidden shadow-[0_2px_12px_rgb(0_0_0/0.2)] transition-[transform,filter,opacity,border-radius] duration-200',
-                    device?.kind === 'laptop' && 'h-[62%]',
-                )}
-                style={{
-                    transform: look.transform,
-                    opacity: look.opacity,
-                    borderRadius: device?.kind === 'phone' ? 28 : look.radius,
-                    boxShadow: look.shadow
-                        ? `0 ${look.shadow / 3}px ${look.shadow}px rgb(0 0 0 / 0.35)`
-                        : undefined,
-                }}
-            >
-                {look.chrome ? <PhotoChrome chrome={look.chrome} /> : null}
-                <div className="relative min-h-0 flex-1 overflow-hidden bg-[repeating-conic-gradient(#e2e8f0_0_25%,#fff_0_50%)] bg-size-[16px_16px]">
-                    <div
-                        className="absolute inset-0"
-                        style={{
-                            filter:
-                                [look.filter, look.svg ? `url(#${filterId})` : '']
-                                    .filter(Boolean)
-                                    .join(' ') || undefined,
-                        }}
-                    >
-                        {(Object.keys(SCENE_SPOTS) as SceneBlock[]).map((block) =>
-                            block === 'laptop' ? (
-                                <div
-                                    key={block}
-                                    className={cn(
-                                        'absolute',
-                                        SCENE_SPOTS[block],
-                                        !look.scene &&
-                                            'bg-[repeating-linear-gradient(45deg,#b4b2a9_0_4px,#d3d1c7_4px_8px)]',
-                                    )}
-                                    style={{
-                                        backgroundColor: look.scene
-                                            ? parts[block].color
-                                            : undefined,
-                                        opacity: parts[block].alpha,
-                                    }}
-                                />
-                            ) : look.ai === 'Remove background' &&
-                              ['backdrop', 'left', 'right'].includes(block) ? null : (
-                                <div
-                                    key={block}
-                                    className={cn('absolute', SCENE_SPOTS[block])}
-                                    style={{
-                                        backgroundColor: parts[block].color,
-                                        opacity: parts[block].alpha,
-                                    }}
-                                />
-                            ),
-                        )}
-                    </div>
-                    {look.tints?.map((tint) => (
-                        <div
-                            key={tint.blend}
-                            className="absolute inset-0"
-                            style={{
-                                backgroundColor: tint.color,
-                                mixBlendMode: tint.blend,
-                                opacity: tint.alpha,
-                            }}
-                        />
-                    ))}
-                    {look.dots ? (
-                        <div
-                            className="absolute inset-0 mix-blend-multiply"
-                            style={{
-                                backgroundImage: `radial-gradient(circle, ${look.dots.ink} 0 35%, transparent 38%)`,
-                                backgroundSize: `${look.dots.size}px ${look.dots.size}px`,
-                            }}
-                        />
-                    ) : null}
-                    {look.vignette ? (
-                        <div
-                            className="absolute inset-0"
-                            style={{
-                                background: `radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / ${look.vignette}) 100%)`,
-                            }}
-                        />
-                    ) : null}
-                    {look.compare ? (
-                        look.compare.mode === 'Difference' ? (
-                            <div className="absolute inset-0 bg-black/85">
-                                <div className="absolute top-[36%] left-[44%] h-[13%] w-[16%] rounded-full bg-[#f0f]/70" />
-                            </div>
-                        ) : (
-                            <>
-                                <div
-                                    className="absolute inset-y-0 right-0 backdrop-hue-rotate-60 backdrop-saturate-150"
-                                    style={{ left: `${look.compare.at}%` }}
-                                />
-                                <div
-                                    className="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_4px_rgb(0_0_0/0.5)]"
-                                    style={{ left: `${look.compare.at}%` }}
-                                />
-                            </>
-                        )
-                    ) : null}
-                    {look.depth ? (
-                        <div
-                            className="absolute inset-0 transition-[backdrop-filter,mask-image] duration-200"
-                            style={{
-                                backdropFilter: `blur(${look.depth.blur}px)`,
-                                maskImage: `radial-gradient(ellipse 60% 45% at 52% 56%, transparent ${look.depth.focus * 0.9}%, black ${look.depth.focus * 0.9 + 15}%)`,
-                            }}
-                        />
-                    ) : null}
-                    {look.redact ? (
-                        <div
-                            className={
-                                look.redact === 'Pixelate faces'
-                                    ? 'absolute top-[35%] left-[43%] h-[15%] w-[18%] rounded-sm bg-[repeating-conic-gradient(#c08a64_0_25%,#e0b28e_0_50%)] bg-size-[10px_10px]'
-                                    : look.redact === 'Solid black'
-                                      ? 'absolute top-[35%] left-[43%] h-[15%] w-[18%] bg-black'
-                                      : 'absolute top-[34%] left-[42%] h-[17%] w-[20%] rounded-full backdrop-blur-md'
-                            }
-                            style={
-                                look.block
-                                    ? { backgroundSize: `${look.block / 2}px ${look.block / 2}px` }
-                                    : undefined
-                            }
-                        />
-                    ) : null}
-                    {MARK_SPOTS.slice(0, look.marks ?? 0).map((spot) => (
-                        <div
-                            key={spot}
-                            className={cn(
-                                'absolute h-[8%] w-[30%]',
-                                spot,
-                                look.redact === 'Solid black'
-                                    ? 'bg-black'
-                                    : 'bg-white/10 backdrop-blur-md',
-                            )}
-                        />
-                    ))}
-                    {look.marker ? (
-                        <div
-                            className="absolute top-[33%] left-[38%] h-[20%] w-[30%] rounded-full border-solid"
-                            style={{
-                                borderWidth: Math.min(Math.max(look.marker.size, 1), 16),
-                                borderColor: look.marker.color,
-                            }}
-                        />
-                    ) : null}
-                    {look.caption ? (
-                        <span className="absolute inset-x-3 bottom-4 truncate text-center text-[18px] font-bold text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.6)]">
-                            {look.caption}
-                        </span>
-                    ) : null}
-                </div>
-                {look.text ? <PhotoWords text={look.text} /> : null}
-                {edge ? (
-                    <div
-                        className="pointer-events-none absolute inset-0 rounded-[inherit] border-solid"
-                        style={{ borderWidth: edge.width, borderColor: edge.color }}
-                    />
-                ) : null}
-            </div>
-            {device?.kind === 'laptop' ? (
-                <div
-                    className="mx-[-8%] h-3 rounded-b-lg"
-                    style={{ backgroundColor: device.color }}
-                />
-            ) : null}
-            {crop ? (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div
-                        className={`absolute ${crop} border-2 border-white outline-[999px] outline-black/45 transition-all duration-200 outline-solid`}
-                    />
-                </div>
-            ) : null}
-            {look.cropBox ? (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div
-                        className={cn(
-                            'absolute border-2 border-white outline-[999px] outline-black/45 transition-all duration-200 outline-solid',
-                            look.round && 'rounded-full',
-                        )}
-                        style={{
-                            left: `${look.cropBox.left}%`,
-                            top: `${look.cropBox.top}%`,
-                            width: `${look.cropBox.width}%`,
-                            height: `${look.cropBox.height}%`,
-                        }}
-                    />
-                </div>
             ) : null}
         </div>
     );
@@ -764,20 +299,6 @@ function Waveform({
                         height: `${Math.min(100, Math.max(2, Math.round(shape(index) * (levels?.[index] ?? 1))))}%`,
                     }}
                 />
-            ))}
-        </div>
-    );
-}
-
-function Spectrogram({ cells }: { cells: number[][] }) {
-    return (
-        <div className="flex h-full flex-col bg-[#0b1020] p-1" role="img" aria-label="Spectrogram">
-            {cells.map((row, r) => (
-                <div key={r} className="flex min-h-0 flex-1">
-                    {row.map((value, c) => (
-                        <i key={c} className="flex-1 bg-[#f59e0b]" style={{ opacity: value }} />
-                    ))}
-                </div>
             ))}
         </div>
     );
@@ -1003,8 +524,6 @@ export {
     FileMedia,
     Scrubber,
     WaveSkeleton,
-    PhotoPreview,
-    FileImage,
     IconSlider,
     LevelMeter,
     MediaStack,
@@ -1014,7 +533,6 @@ export {
     RecorderControls,
     ScreenPreview,
     SelectionRange,
-    Spectrogram,
     TakeItem,
     TakeList,
     Timecode,

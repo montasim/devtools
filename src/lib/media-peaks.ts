@@ -33,20 +33,6 @@ export function barsOf(values: number[], bars: number) {
     return peaks([values], bars);
 }
 
-export function fileFacts(
-    file: File | undefined,
-    clock: { duration: number; width: number; height: number },
-) {
-    if (!file) return undefined;
-    return {
-        name: file.name.replace(/\.[^.]+$/, '') || file.name,
-        seconds: clock.duration,
-        width: clock.width,
-        height: clock.height,
-        mb: file.size / 1e6,
-    };
-}
-
 export function extensionOf(file: File) {
     return /\.([^.]+)$/.exec(file.name)?.[1]?.toLowerCase() ?? '';
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { StatusNote } from '@/components/ui/code';
-import { LevelMeter, RecorderControls, Timecode } from '@/components/ui/media';
+import { RecorderControls, Timecode } from '@/components/ui/media';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { playSamples } from '@/lib/beep';
@@ -36,7 +36,6 @@ export function SignalPlayer({
                 ))}
             </InspectorSection>
         );
-    const volume = Math.min(100, Math.max(1, Number(values.volume) || 30));
     const play = () => {
         stop.current?.();
         if (playing) {
@@ -54,11 +53,6 @@ export function SignalPlayer({
                 {playing ? 'Stop' : 'Play'}
             </Button>
             <Timecode size="lg">{`00:${facts.seconds.toFixed(1).padStart(4, '0')}`}</Timecode>
-            <LevelMeter
-                levels={[0.3, 0.5, 0.8, 1, 0.8, 0.5, 0.3].map((x) =>
-                    Math.max(2, Math.round(x * volume * 0.24)),
-                )}
-            />
         </RecorderControls>
     );
 }

@@ -35,7 +35,7 @@ export function noiseSamples(color: string, seed: number, volume: number, count 
                   : white;
         return last;
     });
-    const peak = Math.max(...raw.map(Math.abs)) || 1;
+    const peak = raw.reduce((most, x) => Math.max(most, Math.abs(x)), 0) || 1;
     return raw.map((x) => (x / peak) * amp);
 }
 
@@ -298,6 +298,22 @@ export function signalAudio(kind: string, values: SignalValues) {
     });
 }
 
+export function clickTrack(values: SignalValues) {
+    const bpm = Math.min(260, Math.max(30, num(values, 'bpm', 120)));
+    const beats = Math.min(12, Math.max(1, Math.round(num(values, 'beats', 4))));
+    const bars = Math.min(4, Math.max(1, Math.round(num(values, 'bars', 2))));
+    const amp = Math.min(100, Math.max(1, num(values, 'volume', 30))) / 100;
+    const accent = values.accent !== 'Off' && values.accent !== false;
+    const step = (60 / bpm) * RATE;
+    return Float32Array.from({ length: Math.round(step * beats * bars) }, (_, i) => {
+        const beat = Math.floor(i / step);
+        const t = (i - beat * step) / RATE;
+        const hz = accent && beat % beats === 0 ? 1500 : 1000;
+        return t < 0.06 ? Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 80) * amp : 0;
+    });
+}
+
+console.assert(clickTrack({ bpm: 120, beats: 4, bars: 2 }).length === 192_000, 'two bars are 4 s');
 console.assert(noteName(440) === 'A4' && noteName(261.63) === 'C4', 'note names');
 console.assert(signalAudio('tone', { duration: 0.5 }).length === 24_000, 'half a second at 48 kHz');
 console.assert(dtmfPair('5')?.join() === '770,1336', 'key 5 is 770 and 1336 Hz');

@@ -35,6 +35,15 @@ async function choose(
 }
 
 async function recordWebm(page: Page) {
+    let made = '';
+    await expect(async () => {
+        made = await recordOnce(page);
+        expect(made.length).toBeGreaterThan(1000);
+    }).toPass();
+    return made;
+}
+
+async function recordOnce(page: Page) {
     return page.evaluate(async () => {
         const canvas = document.createElement('canvas');
         canvas.width = 160;
@@ -118,7 +127,9 @@ test('a file the browser cannot play says so in plain words', async ({ page }) =
         mimeType: 'audio/flac',
         buffer: Buffer.from('not really audio at all'),
     });
-    await expect(main(page)).toContainText('This browser can’t play .flac files');
+    await expect(main(page)).toContainText(
+        'isn’t audio or video this page knows, or it is damaged',
+    );
 });
 
 test('the video trimmer plays the real video with its length', async ({ page }) => {
@@ -187,6 +198,7 @@ for (const id of AUDIO_TOOLS)
             mimeType: 'audio/wav',
             buffer: wav(2),
         });
+        if (id === 'speech-to-text') await page.getByRole('button', { name: 'Not now' }).click();
         await expect(timecode(page)).toHaveText('0:00.0 / 0:02.0');
         await main(page).getByRole('button', { name: 'Play' }).click();
         await expect.poll(async () => timecode(page).textContent()).not.toMatch(/^0:00\.0 /);

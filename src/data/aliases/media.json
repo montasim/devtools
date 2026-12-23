@@ -1,340 +1,346 @@
 {
-  "video-metadata": [
-    "video info",
-    "video details",
-    "how long is video",
-    "video length",
-    "video duration",
-    "video resolution",
-    "video tags"
-  ],
-  "video-frame-extractor": [
-    "frame from video",
-    "still from video",
-    "screenshot from video",
-    "grab frame",
-    "save frame",
-    "export frame",
-    "video still",
-    "frame as png"
-  ],
-  "video-thumbnails": [
-    "thumbnail grid",
-    "video storyboard",
-    "grid of frames",
-    "frame grid",
-    "video preview sheet",
-    "storyboard"
-  ],
-  "video-to-gif": [
-    "gif from video",
-    "video into gif",
-    "video into animated gif",
-    "clip to gif",
-    "mp4 to gif",
-    "turn video into gif",
-    "video as gif",
-    "mp4 into gif"
-  ],
-  "extract-audio-from-video": [
-    "audio from video",
-    "sound from video",
-    "soundtrack from video",
-    "music from video",
-    "mp4 to wav",
-    "video to audio",
-    "rip audio",
-    "get audio out"
-  ],
-  "trim-video": [
-    "cut video",
-    "shorten video",
-    "clip video",
-    "cut part of video",
-    "trim clip",
-    "video shorter",
-    "cut beginning of video"
-  ],
-  "crop-video": [
-    "video square",
-    "vertical video",
-    "video for instagram",
-    "video for tiktok",
-    "9 16 video",
-    "reframe video",
-    "crop clip"
-  ],
-  "compress-video": [
-    "video smaller",
-    "shrink video",
-    "reduce video size",
-    "video file size",
-    "smaller video",
-    "video too big",
-    "lower video bitrate",
-    "compress clip",
-    "video is too big"
-  ],
-  "resize-video": [
-    "video resolution",
-    "change video size",
-    "scale video",
-    "downscale video",
-    "video to 720p",
-    "video to 1080p",
-    "video dimension"
-  ],
-  "remove-audio-from-video": [
-    "mute video",
-    "silent video",
-    "video without sound",
-    "remove sound from video",
-    "strip audio",
-    "no sound",
-    "remove soundtrack"
-  ],
-  "rotate-video": [
-    "rotate video",
-    "flip video",
-    "mirror video",
-    "video sideways",
-    "turn video",
-    "video upside down",
-    "rotate clip",
-    "video is sideways",
-    "sideways"
-  ],
-  "change-video-speed": [
-    "speed up video",
-    "slow down video",
-    "slow motion",
-    "video faster",
-    "video slower",
-    "timelapse",
-    "fast forward video"
-  ],
-  "video-converter": [
-    "webm to mp4",
-    "mp4 to webm",
-    "convert video",
-    "video format",
-    "change video format",
-    "re-encode video",
-    "mov to mp4"
-  ],
-  "video-metadata-cleaner": [
-    "remove metadata from video",
-    "strip video metadata",
-    "video privacy",
-    "remove video date",
-    "clean video",
-    "delete video metadata",
-    "wipe video metadata"
-  ],
-  "audio-inspector": [
-    "audio info",
-    "audio details",
-    "song length",
-    "audio duration",
-    "audio file format",
-    "sample rate",
-    "how long is audio",
-    "mp3 tags"
-  ],
-  "waveform-viewer": [
-    "waveform image",
-    "draw waveform",
-    "waveform picture",
-    "sound wave image",
-    "audio wave",
-    "waveform png",
-    "visualize audio"
-  ],
-  "audio-trimmer": [
-    "trim audio",
-    "cut audio",
-    "cut song",
-    "trim mp3",
-    "shorten audio",
-    "cut part of song",
-    "clip audio",
-    "trim song",
-    "section out of audio",
-    "part out of song"
-  ],
-  "audio-spectrogram": [
-    "frequency over time",
-    "audio frequency",
-    "frequency analysis",
-    "spectrum analyzer",
-    "dominant frequency",
-    "spectrogram"
-  ],
-  "change-audio-volume": [
-    "louder",
-    "quieter",
-    "turn up volume",
-    "boost volume",
-    "lower volume",
-    "audio too quiet",
-    "audio too loud",
-    "increase volume",
-    "too quiet",
-    "too loud"
-  ],
-  "audio-fade": [
-    "fade in",
-    "fade out",
-    "fade audio",
-    "fade song",
-    "fade music"
-  ],
-  "change-audio-speed": [
-    "speed up audio",
-    "slow down audio",
-    "audio faster",
-    "audio slower",
-    "chipmunk",
-    "speed up song",
-    "slow down song",
-    "playback speed"
-  ],
-  "change-tempo": [
-    "keep pitch",
-    "same pitch",
-    "without changing pitch",
-    "bpm",
-    "time stretch",
-    "without chipmunk"
-  ],
-  "pitch-shifter": [
-    "pitch",
-    "semitone",
-    "change key",
-    "higher pitch",
-    "lower pitch",
-    "deeper voice",
-    "transpose",
-    "pitch up",
-    "voice deeper",
-    "deeper"
-  ],
-  "reverse-audio": [
-    "reverse audio",
-    "play backwards",
-    "audio backwards",
-    "song backwards",
-    "reverse song",
-    "reverse sound",
-    "backwards sound",
-    "sound backward",
-    "audio backward"
-  ],
-  "normalize-audio": [
-    "peak level",
-    "even out volume",
-    "consistent volume",
-    "loudness",
-    "max volume without clipping",
-    "normalize volume",
-    "normalise volume"
-  ],
-  "remove-silence": [
-    "silent part",
-    "silence",
-    "cut pause",
-    "remove pause",
-    "dead air",
-    "trim silence",
-    "gap in audio"
-  ],
-  "stereo-to-mono": [
-    "mono",
-    "stereo",
-    "left channel",
-    "right channel",
-    "swap channel",
-    "single channel",
-    "one channel"
-  ],
-  "audio-to-wav-converter": [
-    "mp3 to wav",
-    "to wav",
-    "wav file",
-    "audio as wav",
-    "convert audio",
-    "m4a to wav",
-    "ogg to wav",
-    "bit depth"
-  ],
-  "audio-joiner": [
-    "join audio",
-    "merge audio",
-    "combine audio",
-    "merge song",
-    "combine song",
-    "join mp3",
-    "crossfade",
-    "audio together"
-  ],
-  "screen-recorder": [
-    "record screen",
-    "screen recording",
-    "screen capture video",
-    "capture screen",
-    "record desktop",
-    "record tab",
-    "record window",
-    "screencast",
-    "record browser tab"
-  ],
-  "webcam-recorder": [
-    "record webcam",
-    "record camera",
-    "record myself",
-    "camera video",
-    "webcam video",
-    "record video camera",
-    "video selfie",
-    "from webcam",
-    "video of myself",
-    "with camera"
-  ],
-  "voice-recorder": [
-    "record voice",
-    "record audio",
-    "record microphone",
-    "record mic",
-    "voice memo",
-    "voice note",
-    "audio recording",
-    "record sound"
-  ],
-  "frequency-sweep": [
-    "sweep",
-    "chirp",
-    "tone glide",
-    "glide tone",
-    "sweep tone",
-    "speaker test",
-    "frequency range test"
-  ],
-  "binaural-beats": [
-    "binaural",
-    "focus sound",
-    "meditation sound",
-    "sleep sound",
-    "brainwave",
-    "beat in each ear",
-    "different tone each ear"
-  ],
-  "dtmf-tone-generator": [
-    "dtmf",
-    "phone keypad",
-    "dial tone",
-    "touch tone",
-    "phone tone",
-    "keypad sound",
-    "dialing sound"
-  ]
+    "video-metadata": [
+        "video info",
+        "video details",
+        "how long is video",
+        "video length",
+        "video duration",
+        "video resolution",
+        "video tags"
+    ],
+    "video-frame-extractor": [
+        "frame from video",
+        "still from video",
+        "screenshot from video",
+        "grab frame",
+        "save frame",
+        "export frame",
+        "video still",
+        "frame as png"
+    ],
+    "video-thumbnails": [
+        "thumbnail grid",
+        "video storyboard",
+        "grid of frames",
+        "frame grid",
+        "video preview sheet",
+        "storyboard"
+    ],
+    "video-to-gif": [
+        "gif from video",
+        "video into gif",
+        "video into animated gif",
+        "clip to gif",
+        "mp4 to gif",
+        "turn video into gif",
+        "video as gif",
+        "mp4 into gif"
+    ],
+    "extract-audio-from-video": [
+        "audio from video",
+        "sound from video",
+        "soundtrack from video",
+        "music from video",
+        "mp4 to wav",
+        "video to audio",
+        "rip audio",
+        "get audio out"
+    ],
+    "trim-video": [
+        "cut video",
+        "shorten video",
+        "clip video",
+        "cut part of video",
+        "trim clip",
+        "video shorter",
+        "cut beginning of video"
+    ],
+    "crop-video": [
+        "video square",
+        "vertical video",
+        "video for instagram",
+        "video for tiktok",
+        "9 16 video",
+        "reframe video",
+        "crop clip"
+    ],
+    "compress-video": [
+        "video smaller",
+        "shrink video",
+        "reduce video size",
+        "video file size",
+        "smaller video",
+        "video too big",
+        "lower video bitrate",
+        "compress clip",
+        "video is too big"
+    ],
+    "resize-video": [
+        "video resolution",
+        "change video size",
+        "scale video",
+        "downscale video",
+        "video to 720p",
+        "video to 1080p",
+        "video dimension"
+    ],
+    "remove-audio-from-video": [
+        "mute video",
+        "silent video",
+        "video without sound",
+        "remove sound from video",
+        "strip audio",
+        "no sound",
+        "remove soundtrack",
+        "mute",
+        "mute clip"
+    ],
+    "rotate-video": [
+        "rotate video",
+        "flip video",
+        "mirror video",
+        "video sideways",
+        "turn video",
+        "video upside down",
+        "rotate clip",
+        "video is sideways",
+        "sideways"
+    ],
+    "change-video-speed": [
+        "speed up video",
+        "slow down video",
+        "slow motion",
+        "video faster",
+        "video slower",
+        "timelapse",
+        "fast forward video"
+    ],
+    "video-converter": [
+        "webm to mp4",
+        "mp4 to webm",
+        "convert video",
+        "video format",
+        "change video format",
+        "re-encode video",
+        "mov to mp4"
+    ],
+    "video-metadata-cleaner": [
+        "remove metadata from video",
+        "strip video metadata",
+        "video privacy",
+        "remove video date",
+        "clean video",
+        "delete video metadata",
+        "wipe video metadata"
+    ],
+    "audio-inspector": [
+        "audio info",
+        "audio details",
+        "song length",
+        "audio duration",
+        "audio file format",
+        "sample rate",
+        "how long is audio",
+        "mp3 tags"
+    ],
+    "waveform-viewer": [
+        "waveform image",
+        "draw waveform",
+        "waveform picture",
+        "sound wave image",
+        "audio wave",
+        "waveform png",
+        "visualize audio"
+    ],
+    "audio-trimmer": [
+        "trim audio",
+        "cut audio",
+        "cut song",
+        "trim mp3",
+        "shorten audio",
+        "cut part of song",
+        "clip audio",
+        "trim song",
+        "section out of audio",
+        "part out of song"
+    ],
+    "audio-spectrogram": [
+        "frequency over time",
+        "audio frequency",
+        "frequency analysis",
+        "spectrum analyzer",
+        "dominant frequency",
+        "spectrogram"
+    ],
+    "change-audio-volume": [
+        "louder",
+        "quieter",
+        "turn up volume",
+        "boost volume",
+        "lower volume",
+        "audio too quiet",
+        "audio too loud",
+        "increase volume",
+        "too quiet",
+        "too loud"
+    ],
+    "audio-fade": [
+        "fade in",
+        "fade out",
+        "fade audio",
+        "fade song",
+        "fade music"
+    ],
+    "change-audio-speed": [
+        "speed up audio",
+        "slow down audio",
+        "audio faster",
+        "audio slower",
+        "chipmunk",
+        "speed up song",
+        "slow down song",
+        "playback speed"
+    ],
+    "change-tempo": [
+        "keep pitch",
+        "same pitch",
+        "without changing pitch",
+        "bpm",
+        "time stretch",
+        "without chipmunk"
+    ],
+    "pitch-shifter": [
+        "pitch",
+        "semitone",
+        "change key",
+        "higher pitch",
+        "lower pitch",
+        "deeper voice",
+        "transpose",
+        "pitch up",
+        "voice deeper",
+        "deeper"
+    ],
+    "reverse-audio": [
+        "reverse audio",
+        "play backwards",
+        "audio backwards",
+        "song backwards",
+        "reverse song",
+        "reverse sound",
+        "backwards sound",
+        "sound backward",
+        "audio backward"
+    ],
+    "normalize-audio": [
+        "peak level",
+        "even out volume",
+        "consistent volume",
+        "loudness",
+        "max volume without clipping",
+        "normalize volume",
+        "normalise volume"
+    ],
+    "remove-silence": [
+        "silent part",
+        "silence",
+        "cut pause",
+        "remove pause",
+        "dead air",
+        "trim silence",
+        "gap in audio"
+    ],
+    "stereo-to-mono": [
+        "mono",
+        "stereo",
+        "left channel",
+        "right channel",
+        "swap channel",
+        "single channel",
+        "one channel"
+    ],
+    "audio-to-wav-converter": [
+        "mp3 to wav",
+        "to wav",
+        "wav file",
+        "audio as wav",
+        "convert audio",
+        "m4a to wav",
+        "ogg to wav",
+        "bit depth",
+        "to mp3",
+        "to m4a",
+        "wav to mp3",
+        "audio as mp3"
+    ],
+    "audio-joiner": [
+        "join audio",
+        "merge audio",
+        "combine audio",
+        "merge song",
+        "combine song",
+        "join mp3",
+        "crossfade",
+        "audio together"
+    ],
+    "screen-recorder": [
+        "record screen",
+        "screen recording",
+        "screen capture video",
+        "capture screen",
+        "record desktop",
+        "record tab",
+        "record window",
+        "screencast",
+        "record browser tab"
+    ],
+    "webcam-recorder": [
+        "record webcam",
+        "record camera",
+        "record myself",
+        "camera video",
+        "webcam video",
+        "record video camera",
+        "video selfie",
+        "from webcam",
+        "video of myself",
+        "with camera"
+    ],
+    "voice-recorder": [
+        "record voice",
+        "record audio",
+        "record microphone",
+        "record mic",
+        "voice memo",
+        "voice note",
+        "audio recording",
+        "record sound"
+    ],
+    "frequency-sweep": [
+        "sweep",
+        "chirp",
+        "tone glide",
+        "glide tone",
+        "sweep tone",
+        "speaker test",
+        "frequency range test"
+    ],
+    "binaural-beats": [
+        "binaural",
+        "focus sound",
+        "meditation sound",
+        "sleep sound",
+        "brainwave",
+        "beat in each ear",
+        "different tone each ear"
+    ],
+    "dtmf-tone-generator": [
+        "dtmf",
+        "phone keypad",
+        "dial tone",
+        "touch tone",
+        "phone tone",
+        "keypad sound",
+        "dialing sound"
+    ]
 }
