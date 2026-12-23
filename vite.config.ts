@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
                 },
             ],
         },
+        optimizeDeps: { exclude: ['@jsquash/avif'] },
+        worker: { format: 'es' as const },
         ssr: { noExternal: ['@hugeicons/react'] },
         plugins: [motionIcons, tailwindcss(), tanstackStart(), viteReact()],
     };
