@@ -25,6 +25,8 @@
     ["ip-range-to-cidr", "fewest cidr blocks for a start and end ip"],
     ["ip-address-converter", "convert ip to decimal integer"],
     ["ip-address-converter", "convert an ip address to binary and hex"],
+    ["ipv6-calculator", "expand an ipv6 address"],
+    ["ipv6-calculator", "compress 2001:0db8:0000::1 ipv6"],
     ["chmod-calculator", "what does chmod 755 mean"],
     ["chmod-calculator", "convert rwx file permissions to octal"],
     ["px-to-rem", "convert 24px to rem"],

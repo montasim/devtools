@@ -9,7 +9,7 @@ export type SvgCleanup = {
     doctype: boolean;
 };
 
-export const SAMPLE_EXPORT = [
+const SAMPLE_EXPORT = [
     '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
     '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">',
     '<!-- Created with Inkscape (http://www.inkscape.org/) -->',
@@ -41,6 +41,12 @@ function pretty(svg: string) {
         });
 }
 
+const rounded = (value: string, digits: number) =>
+    value.replace(/(-?\d*\.\d+(?:e[-+]?\d+)?)(?=(\.)?)/gi, (number, _all, dot?: string) => {
+        const text = String(Number(Number(number).toFixed(digits)));
+        return dot && !text.includes('.') ? `${text} ` : text;
+    });
+
 export function optimizeSvg(svg: string, options: SvgCleanup) {
     let out = svg;
     if (options.xmlDeclaration) out = out.replace(/<\?xml[\s\S]*?\?>/g, '');
@@ -67,12 +73,17 @@ export function optimizeSvg(svg: string, options: SvgCleanup) {
         .replace(/<[^?!][^>]*>/g, (tag) =>
             tag.replace(/="([^"]*)"/g, (whole, value: string) =>
                 /^[\d\s.,eE+-]*$|^[MmLlHhVvCcSsQqTtAaZz]/.test(value)
-                    ? `="${value.replace(/-?\d*\.\d+/g, (number) => String(Number(Number(number).toFixed(digits))))}"`
+                    ? `="${rounded(value, digits)}"`
                     : whole,
             ),
         )
-        .replace(/>\s+</g, '><')
         .trim();
+    out = /<(text|style|script|foreignObject)\b/.test(out)
+        ? out.replace(
+              /(<(text|style|script|foreignObject)\b[\s\S]*?<\/\2>)|>\s+</g,
+              (_, kept?: string) => kept ?? '><',
+          )
+        : out.replace(/>\s+</g, '><');
     return options.beautify ? pretty(out) : [out];
 }
 
@@ -106,4 +117,11 @@ console.assert(
         '<?xml version="1.0"',
     ),
     'the XML declaration keeps its version',
+);
+console.assert(
+    optimizeSvg(
+        '<svg><path d="M1.004.5"/><text>a <tspan>b</tspan> <tspan>c</tspan></text></svg>',
+        ALL,
+    )[0] === '<svg><path d="M1 0.5"/><text>a <tspan>b</tspan> <tspan>c</tspan></text></svg>',
+    'numbers stay apart and spaces between words stay',
 );

@@ -20,6 +20,7 @@ import {
     vimKey,
     type Edit,
 } from '@/lib/editor-keys';
+import { markedLines, type TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
@@ -70,6 +71,9 @@ export function CodeEditor({
     placeholder,
     onChange,
     short,
+    marks,
+    wrap: ownWrap,
+    numbers: ownNumbers,
 }: {
     ref: Ref<HTMLTextAreaElement>;
     label: string;
@@ -77,6 +81,9 @@ export function CodeEditor({
     placeholder?: string;
     onChange: (value: string) => void;
     short?: boolean;
+    marks?: TextMark[];
+    wrap?: boolean;
+    numbers?: boolean;
 }) {
     const hydrated = useHydrated();
     const changes = useSettingsStore((state) => state.changes);
@@ -88,8 +95,10 @@ export function CodeEditor({
     const ligatures = setting<boolean>('Ligatures', false);
     const tabSize = Number(setting<string>('Tab size', '2')) || 2;
     const tabs = setting<string>('Indent with', 'Spaces') === 'Tabs';
-    const wrap = setting<boolean>('Word wrap', true);
-    const numbers = setting<boolean>('Line numbers', true);
+    const wrapped = setting<boolean>('Word wrap', true);
+    const numbered = setting<boolean>('Line numbers', true);
+    const wrap = ownWrap ?? wrapped;
+    const numbers = ownNumbers ?? numbered;
     const highlight = setting<boolean>('Highlight the current line', true);
     const whitespace = setting<string>('Show whitespace', 'Trailing');
     const pairs = setting<boolean>('Close brackets and quotes', true);
@@ -103,8 +112,16 @@ export function CodeEditor({
     const [caretLine, setCaretLine] = useState(-1);
     const unit = indentUnit(tabSize, tabs);
     const lines = useMemo(() => value.split('\n'), [value]);
+    const marked = useMemo(
+        () =>
+            marks?.length && lines.length <= MAX_DECORATED_LINES
+                ? markedLines(lines, marks)
+                : undefined,
+        [lines, marks],
+    );
     const decorated =
-        lines.length <= MAX_DECORATED_LINES && (numbers || highlight || whitespace !== 'None');
+        lines.length <= MAX_DECORATED_LINES &&
+        (numbers || highlight || whitespace !== 'None' || Boolean(marked));
     const gutter = decorated && numbers ? `calc(${String(lines.length).length}ch + 1rem)` : '0px';
     const vimOn = bindings === 'Vim';
     const look: CSSProperties = {
@@ -209,7 +226,8 @@ export function CodeEditor({
                 >
                     <div className={cn('pb-8', !wrap && 'w-max min-w-full')}>
                         {lines.map((line, index) => {
-                            const marked =
+                            const parts = marked?.[index];
+                            const plain =
                                 whitespace === 'All'
                                     ? 0
                                     : whitespace === 'Trailing'
@@ -233,25 +251,44 @@ export function CodeEditor({
                                         </span>
                                     ) : null}
                                     <span className="min-w-0 flex-1 text-transparent">
-                                        {line.slice(0, marked) ||
-                                            (marked === line.length ? '\u200b' : '')}
-                                        {[...line.slice(marked)].map((char, at) =>
-                                            char === ' ' || char === '\t' ? (
-                                                <span
-                                                    key={at}
-                                                    data-ws={char === ' ' ? 'space' : 'tab'}
-                                                    className={cn(
-                                                        'relative before:absolute before:left-0 before:text-muted-foreground before:opacity-70',
-                                                        char === ' '
-                                                            ? "before:content-['·']"
-                                                            : "before:content-['→']",
-                                                    )}
-                                                >
-                                                    {char}
-                                                </span>
-                                            ) : (
-                                                char
-                                            ),
+                                        {parts?.length
+                                            ? parts.map((part, at) =>
+                                                  part.mark === undefined ? (
+                                                      part.text
+                                                  ) : (
+                                                      <mark
+                                                          key={at}
+                                                          className={cn(
+                                                              'rounded-[3px] text-transparent',
+                                                              part.mark % 2
+                                                                  ? 'bg-primary/35'
+                                                                  : 'bg-primary/20',
+                                                          )}
+                                                      >
+                                                          {part.text}
+                                                      </mark>
+                                                  ),
+                                              )
+                                            : line.slice(0, plain) ||
+                                              (plain === line.length ? '\u200b' : '')}
+                                        {[...(parts?.length ? '' : line.slice(plain))].map(
+                                            (char, at) =>
+                                                char === ' ' || char === '\t' ? (
+                                                    <span
+                                                        key={at}
+                                                        data-ws={char === ' ' ? 'space' : 'tab'}
+                                                        className={cn(
+                                                            'relative before:absolute before:left-0 before:text-muted-foreground before:opacity-70',
+                                                            char === ' '
+                                                                ? "before:content-['·']"
+                                                                : "before:content-['→']",
+                                                        )}
+                                                    >
+                                                        {char}
+                                                    </span>
+                                                ) : (
+                                                    char
+                                                ),
                                         )}
                                     </span>
                                 </div>

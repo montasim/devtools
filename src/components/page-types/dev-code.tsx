@@ -1,395 +1,199 @@
-import {
-    CheckmarkCircle02Icon,
-    Delete02Icon,
-    Files01Icon,
-    LayoutTwoColumnIcon,
-    PlayIcon,
-    RefreshIcon,
-    Search01Icon,
-    SlidersHorizontalIcon,
-    SmartphoneIcon,
-} from '@hugeicons/core-free-icons';
+import { LayoutTwoColumnIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState, type ReactNode } from 'react';
-import { PanelRightIcon, SquareGridIcon } from '@/lib/icons';
+import { useEffect, useState } from 'react';
 
-import { RunModeNote } from '@/components/page-types/run-mode-note';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
+import { PlaygroundEditor } from '@/components/page-types/playground-editor';
+import { PlaygroundOutput } from '@/components/page-types/playground-output';
+import { PlaygroundPanel } from '@/components/page-types/playground-panel';
+import { PlaygroundPreview } from '@/components/page-types/playground-preview';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    CodeBlock,
-    Pane,
-    PaneRow,
-    PhoneTabs,
-    Placeholder,
-    StatusNote,
-    Token,
-} from '@/components/ui/code';
-import {
-    AddressBar,
-    Completion,
-    Completions,
-    ConsoleLine,
-    EditorBody,
-    EditorColumn,
-    EditorPath,
-    EditorTab,
-    EditorTabs,
-    EditorText,
-    Explorer,
-    ExplorerFile,
-    ExplorerHeading,
-    ExplorerItem,
-    LivePreview,
-    Minimap,
-    OutputPanel,
-    OutputTab,
-    SampleButton,
-    ToolbarIcon,
-} from '@/components/ui/ide';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Pane, PaneRow, PhoneTabs, StatusNote } from '@/components/ui/code';
+import { EditorColumn } from '@/components/ui/ide';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { BarSpacer } from '@/components/ui/workspace';
+import { SettingControl } from '@/components/ui/tool-settings';
+import { BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
+import { useAppShortcut } from '@/hooks/use-app-shortcut';
+import { usePlayground } from '@/hooks/use-playground';
+import { useSandbox } from '@/hooks/use-sandbox';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { nodeText } from '@/lib/text-find';
-import type { HistorySeed } from '@/lib/tool-history';
+import { downloadBlob, downloadText } from '@/lib/download';
+import { zip } from '@/lib/file-formats';
+import { SquareGridIcon } from '@/lib/icons';
+import { exportedPage } from '@/lib/playground/page';
+import type { FileKey } from '@/lib/playground/files';
+import { resultActions } from '@/lib/result-actions';
+import { fileNameFor } from '@/lib/shown-result';
+import { DEV_REF_GUIDES } from '@/lib/dev-guides';
+import { ownFields } from '@/lib/tool-settings';
 
-const RAIL = [
-    { label: 'Explorer', icon: Files01Icon },
-    { label: 'Search', icon: Search01Icon },
-    { label: 'Run', icon: PlayIcon },
-    { label: 'Editor settings', icon: SlidersHorizontalIcon },
-];
+const TYPING_MS = 700;
 
 const STATES: ToolStates = {
-    work: {
-        title: 'Running',
-        steps: [
-            { label: 'Start the sandbox', seconds: 1 },
-            { label: 'Run script.js', seconds: 3 },
-            { label: 'Collect the output', seconds: 0.6 },
-        ],
-    },
-    error: {
-        title: 'Uncaught ReferenceError',
-        detail: 'count is not defined (script.js, line 5). The line is underlined in the editor and listed under Problems.',
-        action: 'Go to line 5',
-    },
-    warning: {
-        title: 'Script stopped',
-        detail: 'It ran for 5 seconds without finishing, probably a loop that never ends.',
-    },
+    work: { title: 'Running', steps: [{ label: 'Run the code', seconds: 1 }] },
+    error: { title: 'The page didn’t load', detail: 'Reload and try again.' },
+    warning: { title: 'Script stopped', detail: 'It ran too long without finishing.' },
 };
 
-const FILES = [
-    { name: 'index.html', color: '#e34c26' },
-    { name: 'style.css', color: '#2965f1' },
-    { name: 'script.js', color: '#d4a72c' },
-];
-
-const SCRIPT = [
-    <>
-        <Token kind="keyword">let</Token> count = <Token kind="number">0</Token>;
-    </>,
-    <>
-        <Token kind="keyword">const</Token> btn = document.querySelector(
-        <Token kind="string">"button"</Token>);
-    </>,
-    '',
-    <>
-        btn.addEventListener(<Token kind="string">"click"</Token>, () =&gt; {'{'}
-    </>,
-    '  count++;',
-    <>
-        {'  btn.textContent = '}
-        <Token kind="string">"Clicked "</Token> + count;
-    </>,
-    '  console.log(count);',
-    '});',
-];
-
-type Variant = {
-    files: { name: string; color: string }[];
-    path: string;
-    lines: ReactNode[];
-    preview: boolean;
-    console: string[];
-    language: string;
-};
-
-const VARIANTS: Record<string, Variant> = {
-    'javascript-playground': {
-        files: [{ name: 'script.js', color: '#d4a72c' }],
-        path: 'script.js › total',
-        lines: [
-            <>
-                <Token kind="keyword">const</Token> prices = [<Token kind="number">12</Token>,{' '}
-                <Token kind="number">8.5</Token>, <Token kind="number">20</Token>];
-            </>,
-            <>
-                <Token kind="keyword">const</Token> total = prices.reduce((sum, p) =&gt; sum + p,{' '}
-                <Token kind="number">0</Token>);
-            </>,
-            <>
-                console.log(<Token kind="string">"Total:"</Token>, total);
-            </>,
-            'console.table(prices);',
-        ],
-        preview: false,
-        console: ['Total: 40.5', '┌ (index) │ Values ┐', '│ 0 │ 12 │ 1 │ 8.5 │ 2 │ 20 │'],
-        language: 'JavaScript',
-    },
-    'code-playground': {
-        files: [{ name: 'index.html', color: '#e34c26' }],
-        path: 'index.html › body › button',
-        lines: [
-            <>
-                &lt;<Token kind="keyword">style</Token>&gt;button {'{'} padding:{' '}
-                <Token kind="number">8px 14px</Token>; {'}'}&lt;/<Token kind="keyword">style</Token>
-                &gt;
-            </>,
-            <>
-                &lt;<Token kind="keyword">button</Token>&gt;Clicked <Token kind="number">0</Token>
-                &lt;/<Token kind="keyword">button</Token>&gt;
-            </>,
-            <>
-                &lt;<Token kind="keyword">script</Token>&gt;
-            </>,
-            '  let n = 0;',
-            <>
-                {'  '}document.querySelector(<Token kind="string">"button"</Token>).onclick = (e)
-                =&gt;
-            </>,
-            <>
-                {'    '}e.target.textContent = <Token kind="string">"Clicked "</Token> + ++n;
-            </>,
-            <>
-                &lt;/<Token kind="keyword">script</Token>&gt;
-            </>,
-        ],
-        preview: true,
-        console: [],
-        language: 'HTML',
-    },
-};
-
-const OTHER_FILES: Record<string, string> = {
-    'index.html': '<button>Clicked 0</button>\n<script src="script.js"></script>',
-    'style.css': 'button { padding: 8px 14px; }',
-};
-
-function matchCount(lines: ReactNode[] | undefined, file: string, query: string) {
-    const word = query.trim().toLowerCase();
-    if (!word) return 0;
-    const text = (lines ? lines.map(nodeText).join('\n') : (OTHER_FILES[file] ?? '')).toLowerCase();
-    return text.split(word).length - 1;
-}
-
-console.assert(matchCount(SCRIPT, 'script.js', 'count') === 4, 'search counts script matches');
-console.assert(matchCount(undefined, 'index.html', 'count') === 0, 'search counts other files');
-
-type EditorView = { wrap: boolean; minimap: boolean; numbers: boolean };
-
-function editor(
-    view: EditorView,
-    variant: Variant | undefined,
-    current: string,
-    choose: (name: string) => void,
-) {
-    return (
-        <Pane>
-            <EditorTabs>
-                {variant ? (
-                    <EditorTab active>{current}</EditorTab>
-                ) : (
-                    <>
-                        {FILES.map((file) => (
-                            <EditorTab
-                                key={file.name}
-                                active={file.name === current}
-                                onClick={() => choose(file.name)}
-                            >
-                                {file.name === 'script.js' ? 'script.js ●' : file.name}
-                            </EditorTab>
-                        ))}
-                    </>
-                )}
-            </EditorTabs>
-            <EditorPath>{variant?.path ?? 'script.js › btn.addEventListener'}</EditorPath>
-            <EditorBody>
-                <EditorText>
-                    <CodeBlock
-                        lines={variant?.lines ?? SCRIPT}
-                        wrap={view.wrap}
-                        numbered={view.numbers}
-                    />
-                    {variant ? null : (
-                        <Completions>
-                            <Completion detail="string" active>
-                                textContent
-                            </Completion>
-                            <Completion>toggleAttribute</Completion>
-                            <Completion>title</Completion>
-                        </Completions>
-                    )}
-                </EditorText>
-                {view.minimap ? <Minimap /> : null}
-            </EditorBody>
-        </Pane>
-    );
-}
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Open script.js', kind: 'open', minutesAgo: 1500 },
-    { label: 'Add count()', kind: 'edit', minutesAgo: 30 },
-    { label: 'Run', kind: 'run', minutesAgo: 28 },
-    { label: 'Fix line 5', kind: 'edit', minutesAgo: 11 },
-    { label: 'Run', kind: 'run', minutesAgo: 10 },
-];
+const bytes = (text: string) => new TextEncoder().encode(text);
 
 export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state }: PageTypeProps) {
-    const identity = useToolIdentity();
-    const [panel, setPanel] = useState('Explorer');
-    const [open, setOpen] = useState('');
-    const [runs, setRuns] = useState(0);
-    const variant = identity ? VARIANTS[identity.id] : undefined;
-    const files = variant?.files ?? FILES;
-    const current = open || (variant?.files[0]?.name ?? 'script.js');
-    const consoleLines = variant ? variant.console : ['1', '2', '3'];
+    const id = useToolIdentity()?.id ?? 'html-css-js-playground';
+    const playground = usePlayground(id);
+    const sandbox = useSandbox();
     const [layout, setLayout] = useState('split');
     const [phoneView, setPhoneView] = useState('code');
-    const [search, setSearch] = useState('count');
-    const [live, setLive] = useState(true);
-    const [format, setFormat] = useState(true);
-    const [settings, setSettings] = useState<Record<string, boolean>>({
-        'Word wrap': false,
-        Minimap: true,
-        'Line numbers': true,
+    const [jump, setJump] = useState<{ line: number; at: number }>();
+    const { files, code, libraries, auto, empty, preview } = playground;
+    const { start, reset, run } = sandbox;
+    const { html, css, js } = code;
+    const linked = libraries.join('\n');
+    const runNow = () => {
+        if (!empty) void start(code, libraries);
+    };
+
+    useEffect(() => {
+        if (empty) {
+            reset();
+            return;
+        }
+        if (!auto) return;
+        const timer = window.setTimeout(
+            () => void start({ html, css, js }, linked.split('\n').filter(Boolean)),
+            TYPING_MS,
+        );
+        return () => window.clearTimeout(timer);
+    }, [auto, empty, html, css, js, linked, start, reset]);
+
+    useEffect(() => {
+        const handle = (event: KeyboardEvent) => {
+            if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.repeat) return;
+            event.preventDefault();
+            event.stopPropagation();
+            runNow();
+        };
+        window.addEventListener('keydown', handle, true);
+        return () => window.removeEventListener('keydown', handle, true);
     });
-    const view = (minimap: boolean): EditorView => ({
-        wrap: settings['Word wrap'] === true,
-        minimap: minimap && settings.Minimap === true,
-        numbers: settings['Line numbers'] === true,
+
+    const save = async () => {
+        if (playground.format) await playground.formatAll();
+        requestAnimationFrame(() => resultActions()?.save?.());
+    };
+    useAppShortcut('Save to Library', () => void save(), {
+        enabled: playground.format,
+        first: true,
     });
-    const hasPreview = !variant || variant.preview;
-    const preview = (width: 'desktop' | 'tablet' | 'phone') => (
-        <LivePreview
-            width={width}
-            toolbar={
-                <>
-                    <ToolbarIcon icon={RefreshIcon} label="Reload preview" />
-                    <AddressBar>{live ? 'preview' : 'preview · paused until Run'}</AddressBar>
-                    <ToolbarIcon icon={SmartphoneIcon} label="Phone size" />
-                </>
-            }
-        >
-            <SampleButton>{runs ? `Run ${runs + 1} · clicked 0` : 'Clicked 3'}</SampleButton>
-        </LivePreview>
+
+    const jumpTo = (key: FileKey, line: number) => {
+        playground.open(key);
+        setPhoneView('code');
+        setJump({ line: line - 1, at: Date.now() });
+    };
+    const jumpToName = (name: string, line: number) => {
+        const file = files.find((one) => one.name === name);
+        if (file) jumpTo(file.key, line);
+    };
+    const file = (extension: string) => fileNameFor(title, extension);
+    const page = () => exportedPage(code, libraries, true);
+    const consoleText = (run?.lines ?? []).map(({ text }) => text).join('\n');
+    const downloads: Record<string, (() => void) | undefined> = !preview
+        ? {
+              'JavaScript file': () => downloadText(file('js'), js, 'text/javascript'),
+              'Console output': consoleText
+                  ? () => downloadText(file('txt'), consoleText)
+                  : undefined,
+          }
+        : {
+              ...(files.length > 1
+                  ? {
+                        'Project as ZIP': () =>
+                            downloadBlob(
+                                file('zip'),
+                                zip(
+                                    files
+                                        .filter(({ key }) => key === 'html' || code[key])
+                                        .map(({ key, name }) => ({
+                                            name,
+                                            data: bytes(
+                                                key === 'html'
+                                                    ? exportedPage(code, libraries, false)
+                                                    : code[key],
+                                            ),
+                                        })),
+                                ),
+                            ),
+                    }
+                  : {}),
+              'Single HTML file': () => downloadText(file('html'), page(), 'text/html'),
+          };
+    const problems = (run?.lines ?? []).filter(({ level }) => level === 'error').length;
+    const editor = <PlaygroundEditor playground={playground} jump={jump} />;
+    const panel = (
+        <PlaygroundPanel playground={playground} sandbox={sandbox} onRun={runNow} onJump={jumpTo} />
     );
-    const output = (
-        <OutputPanel
-            tabs={
-                <>
-                    <OutputTab active>CONSOLE · {consoleLines.length}</OutputTab>
-                    <OutputTab>PROBLEMS · 0</OutputTab>
-                </>
-            }
-            actions={<ToolbarIcon icon={Delete02Icon} label="Clear console" />}
-        >
-            {consoleLines.map((line) => (
-                <ConsoleLine key={line} source={variant ? 'script.js:3' : 'script.js:7'}>
-                    {line}
-                </ConsoleLine>
-            ))}
-        </OutputPanel>
-    );
+    const layoutChoice = preview ? (
+        <InspectorSection>
+            <InspectorField label="Layout" inline>
+                <ToggleGroup
+                    type="single"
+                    value={layout}
+                    onValueChange={(next) => next && setLayout(next)}
+                    aria-label="Layout"
+                >
+                    <ToggleGroupItem value="split" aria-label="Side by side">
+                        <HugeiconsIcon icon={LayoutTwoColumnIcon} />
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="grid" aria-label="Stacked">
+                        <HugeiconsIcon icon={SquareGridIcon} />
+                    </ToggleGroupItem>
+                </ToggleGroup>
+            </InspectorField>
+        </InspectorSection>
+    ) : null;
     return (
         <ToolWorkspace
-            history={
-                variant
-                    ? [
-                          { label: `Open ${current}`, kind: 'open', minutesAgo: 12 },
-                          { label: 'Run', kind: 'run', minutesAgo: 2 },
-                      ]
-                    : HISTORY
-            }
+            history={[]}
+            guide={DEV_REF_GUIDES[id]}
             state={state}
-            states={
-                variant
-                    ? {
-                          work: {
-                              title: 'Running',
-                              steps: [
-                                  { label: 'Start the sandbox', seconds: 1 },
-                                  { label: `Run ${current}`, seconds: 2 },
-                              ],
-                          },
-                          error: {
-                              title: 'Script error',
-                              detail: `${current} threw an error. The line is underlined in the editor and listed under Problems.`,
-                          },
-                          warning: STATES.warning,
-                      }
-                    : STATES
-            }
+            states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            rail={RAIL.map((item) => ({
-                ...item,
-                active: item.label === panel,
-                onClick: () => setPanel(item.label),
-            }))}
-            railLabel="Playground tools"
-            canUndo
+            onSave={() => void save()}
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'Project as ZIP' }, { label: 'Single HTML file' }],
+                items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
-            options={
-                <>
-                    <Button size="sm" onClick={() => setRuns(runs + 1)}>
-                        <HugeiconsIcon icon={PlayIcon} />
-                        Run
-                    </Button>
-                    <Label kind="inline">
-                        <Checkbox
-                            checked={live}
-                            onCheckedChange={(next) => setLive(next === true)}
-                        />
-                        Run as I type
-                    </Label>
-                    <Label kind="inline">
-                        <Checkbox
-                            checked={format}
-                            onCheckedChange={(next) => setFormat(next === true)}
-                        />
-                        Format on save
-                    </Label>
-                    <BarSpacer />
-                    <ToggleGroup
-                        type="single"
-                        value={layout}
-                        onValueChange={(next) => next && setLayout(next)}
-                        aria-label="Layout"
-                    >
-                        <ToggleGroupItem value="split" aria-label="Side by side">
-                            <HugeiconsIcon icon={LayoutTwoColumnIcon} />
-                        </ToggleGroupItem>
-                        <ToggleGroupItem value="right" aria-label="Preview on the right">
-                            <HugeiconsIcon icon={PanelRightIcon} />
-                        </ToggleGroupItem>
-                        <ToggleGroupItem value="grid" aria-label="Grid">
-                            <HugeiconsIcon icon={SquareGridIcon} />
-                        </ToggleGroupItem>
-                    </ToggleGroup>
-                </>
-            }
-            main={(size) =>
-                size === 'phone' ? (
+            exactFormats
+            idle={empty}
+            sheetTitle="Run, files and settings"
+            settingsFirst
+            keepInspector
+            optionsRight
+            options={ownFields(id).map((field) => (
+                <SettingControl key={field.key} field={field} place="panel" />
+            ))}
+            main={(size) => {
+                const phone = size === 'phone';
+                const shownPreview = preview ? (
+                    <PlaygroundPreview
+                        sandbox={sandbox}
+                        width={phone || layout === 'grid' ? 'phone' : size}
+                        hidden={phone && phoneView !== 'preview'}
+                        onRun={runNow}
+                    />
+                ) : null;
+                const output = (
+                    <PlaygroundOutput
+                        sandbox={sandbox}
+                        unseen={!preview}
+                        fill={phone}
+                        hidden={phone && phoneView !== 'console'}
+                        onJump={jumpToName}
+                    />
+                );
+                return phone ? (
                     <Pane>
                         <PhoneTabs>
                             <ToggleGroup
@@ -400,152 +204,58 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                                 aria-label="Show"
                             >
                                 <ToggleGroupItem value="code">Code</ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                {preview ? (
+                                    <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                ) : null}
                                 <ToggleGroupItem value="console">
-                                    Console · {consoleLines.length}
+                                    Console · {run?.lines.length ?? 0}
                                 </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        {phoneView === 'console' ? (
-                            output
-                        ) : phoneView === 'preview' ? (
-                            hasPreview ? (
-                                preview('phone')
-                            ) : (
-                                <Placeholder>
-                                    This script has no page to preview. Its output is under Console.
-                                </Placeholder>
-                            )
-                        ) : (
-                            editor(view(false), variant, current, setOpen)
-                        )}
+                        {phoneView === 'code' ? editor : null}
+                        {shownPreview}
+                        {output}
                     </Pane>
                 ) : (
-                    <PaneRow>
-                        {layout === 'right' ? null : (
-                            <Explorer size={size === 'tablet' ? 'sm' : 'md'}>
-                                {panel === 'Search' ? (
-                                    <>
-                                        <ExplorerHeading>Search</ExplorerHeading>
-                                        <Input
-                                            icon={Search01Icon}
-                                            width="full"
-                                            value={search}
-                                            onChange={(event) => setSearch(event.target.value)}
-                                            aria-label="Search in files"
-                                        />
-                                        {search.trim() ? (
-                                            files.map((file) => {
-                                                const count = matchCount(
-                                                    variant
-                                                        ? variant.lines
-                                                        : file.name === 'script.js'
-                                                          ? SCRIPT
-                                                          : undefined,
-                                                    file.name,
-                                                    search,
-                                                );
-                                                return (
-                                                    <ExplorerItem key={file.name}>
-                                                        {file.name} · {count}{' '}
-                                                        {count === 1 ? 'match' : 'matches'}
-                                                    </ExplorerItem>
-                                                );
-                                            })
-                                        ) : (
-                                            <ExplorerItem>
-                                                Type a word to find it in every file
-                                            </ExplorerItem>
-                                        )}
-                                    </>
-                                ) : panel === 'Run' ? (
-                                    <>
-                                        <ExplorerHeading>Run</ExplorerHeading>
-                                        <ExplorerItem>
-                                            {runs
-                                                ? `Ran ${runs} times · last just now`
-                                                : 'Last run 12:04'}
-                                        </ExplorerItem>
-                                        <ExplorerItem>Runs in a sandboxed frame</ExplorerItem>
-                                        <ExplorerItem>Stops after 5 s</ExplorerItem>
-                                    </>
-                                ) : panel === 'Editor settings' ? (
-                                    <>
-                                        <ExplorerHeading>Editor settings</ExplorerHeading>
-                                        {['Word wrap', 'Minimap', 'Line numbers'].map((name) => (
-                                            <Label key={name} kind="inline">
-                                                <Checkbox
-                                                    checked={settings[name] === true}
-                                                    onCheckedChange={(next) =>
-                                                        setSettings({
-                                                            ...settings,
-                                                            [name]: next === true,
-                                                        })
-                                                    }
-                                                />
-                                                {name}
-                                            </Label>
-                                        ))}
-                                    </>
-                                ) : (
-                                    <>
-                                        <ExplorerHeading>Explorer</ExplorerHeading>
-                                        {files.map((file) => (
-                                            <ExplorerFile
-                                                key={file.name}
-                                                color={file.color}
-                                                active={file.name === current}
-                                                onClick={() => setOpen(file.name)}
-                                                modified={!variant && file.name === 'script.js'}
-                                            >
-                                                {file.name}
-                                            </ExplorerFile>
-                                        ))}
-                                        {variant ? null : (
-                                            <>
-                                                <ExplorerHeading>Libraries</ExplorerHeading>
-                                                <ExplorerItem>+ Add from a CDN</ExplorerItem>
-                                            </>
-                                        )}
-                                        <ExplorerHeading>Outline</ExplorerHeading>
-                                        {(variant ? ['prices', 'total'] : ['count', 'btn']).map(
-                                            (name) => (
-                                                <ExplorerItem key={name}>{name}</ExplorerItem>
-                                            ),
-                                        )}
-                                    </>
-                                )}
-                            </Explorer>
+                    <EditorColumn>
+                        {layout === 'grid' ? (
+                            <>
+                                {editor}
+                                {shownPreview}
+                            </>
+                        ) : (
+                            <PaneRow>
+                                {editor}
+                                {shownPreview}
+                            </PaneRow>
                         )}
-                        <EditorColumn>
-                            {layout === 'grid' ? (
-                                <>
-                                    {editor(view(true), variant, current, setOpen)}
-                                    {hasPreview ? preview('phone') : null}
-                                </>
-                            ) : (
-                                <PaneRow>
-                                    {editor(view(true), variant, current, setOpen)}
-                                    {hasPreview ? preview(size) : null}
-                                </PaneRow>
-                            )}
-                            {output}
-                        </EditorColumn>
-                    </PaneRow>
-                )
-            }
+                        {output}
+                    </EditorColumn>
+                );
+            }}
+            inspectorLabel="Run, files and settings"
+            inspector={(size) => (
+                <>
+                    {size === 'phone' ? null : layoutChoice}
+                    {panel}
+                </>
+            )}
             status={
                 <>
-                    <StatusNote icon={CheckmarkCircle02Icon}>No problems</StatusNote>
-                    <StatusNote>{variant?.language ?? 'JavaScript'}</StatusNote>
-                    <BarSpacer />
-                    {identity?.id === 'code-playground' ? <RunModeNote /> : null}
-                    <StatusNote>
-                        {runs ? `Ran ${runs} times` : variant ? 'Ln 1, Col 1' : 'Ln 6, Col 31'}
+                    <StatusNote tone={problems ? 'danger' : undefined}>
+                        {!run
+                            ? 'Nothing has run yet'
+                            : run.status === 'stopped'
+                              ? 'Stopped'
+                              : problems
+                                ? `${problems} ${problems === 1 ? 'error' : 'errors'}`
+                                : 'No errors'}
                     </StatusNote>
-                    {live ? null : <StatusNote tone="warning">Paused · press Run</StatusNote>}
-                    <StatusNote>{format ? 'Spaces: 2 · formats on save' : 'Spaces: 2'}</StatusNote>
-                    <StatusNote>UTF-8</StatusNote>
+                    <StatusNote>{playground.file?.language}</StatusNote>
+                    <BarSpacer />
+                    <StatusNote>
+                        {auto ? 'Runs as you type' : 'Runs when you press Run or Ctrl+Enter'}
+                    </StatusNote>
                 </>
             }
         />

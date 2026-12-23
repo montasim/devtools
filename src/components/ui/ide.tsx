@@ -1,63 +1,44 @@
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { cn } from '@/lib/utils';
 
 type Children = { children: ReactNode };
 
-const explorerVariants = cva(
-    'flex-none overflow-auto border-r border-border bg-secondary py-1.5 text-[12.5px]',
-    {
-        variants: { size: { md: 'w-[180px]', sm: 'w-[150px]' } },
-        defaultVariants: { size: 'md' },
-    },
-);
-
-function Explorer({ size, children }: VariantProps<typeof explorerVariants> & Children) {
-    return (
-        <nav aria-label="Explorer" className={explorerVariants({ size })}>
-            {children}
-        </nav>
-    );
-}
-
-function ExplorerHeading({ children }: Children) {
-    return (
-        <div className="px-3 pt-3 pb-1 text-2xs font-semibold tracking-[0.06em] text-muted-foreground uppercase first:pt-1">
-            {children}
-        </div>
-    );
-}
-
 function ExplorerFile({
     color,
     active,
-    modified,
     onClick,
     children,
-}: { color: string; active?: boolean; modified?: boolean; onClick?: () => void } & Children) {
+}: { color: string; active?: boolean; onClick?: () => void } & Children) {
     return (
         <button
             type="button"
             aria-current={active ? 'true' : undefined}
             onClick={onClick}
             className={cn(
-                'flex w-full cursor-pointer items-center gap-2 px-3 py-[5px] text-left',
+                '-mx-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-[5px] text-left',
                 active && 'bg-primary-soft font-semibold text-primary-text',
             )}
         >
             <span aria-hidden className="size-2 rounded-[2px]" style={{ background: color }} />
             {children}
-            {modified ? (
-                <span aria-label="Unsaved" className="ml-auto size-[7px] rounded-full bg-current" />
-            ) : null}
         </button>
     );
 }
 
-function ExplorerItem({ children }: Children) {
-    return <div className="px-3 py-[3px] text-muted-foreground">{children}</div>;
+function ExplorerItem({ onClick, children }: { onClick?: () => void } & Children) {
+    return onClick ? (
+        <button
+            type="button"
+            onClick={onClick}
+            className="-mx-2 cursor-pointer truncate rounded-md px-2 py-0.5 text-left text-muted-foreground hover:bg-secondary hover:text-foreground"
+        >
+            {children}
+        </button>
+    ) : (
+        <div className="break-words text-muted-foreground">{children}</div>
+    );
 }
 
 function EditorColumn({ children }: Children) {
@@ -68,7 +49,8 @@ function EditorTabs({ children }: Children) {
     return (
         <div
             role="tablist"
-            className="flex flex-none overflow-hidden border-b border-border bg-secondary text-[12.5px]"
+            aria-label="Open files"
+            className="flex flex-none overflow-x-auto border-b border-border bg-secondary text-[12.5px]"
         >
             {children}
         </div>
@@ -84,10 +66,10 @@ function EditorTab({
         <button
             type="button"
             role="tab"
-            aria-selected={active}
+            aria-selected={Boolean(active)}
             onClick={onClick}
             className={cn(
-                'cursor-pointer border-r border-border px-3.5 py-[7px] whitespace-nowrap',
+                'cursor-pointer border-r border-border px-5 py-[7px] whitespace-nowrap',
                 active
                     ? 'bg-card font-semibold shadow-[inset_0_2px_0_var(--primary)]'
                     : 'text-muted-foreground',
@@ -98,169 +80,169 @@ function EditorTab({
     );
 }
 
-function EditorPath({ children }: Children) {
+const previewVariants = cva('min-h-0 min-w-0 flex-col', {
+    variants: {
+        width: { desktop: 'w-1/2 flex-none', tablet: 'w-1/2 flex-none', phone: 'flex-1' },
+        hidden: { true: 'hidden', false: 'flex' },
+    },
+    defaultVariants: { width: 'desktop', hidden: false },
+});
+
+function LivePreview({
+    width,
+    hidden,
+    narrow,
+    toolbar,
+    children,
+}: { toolbar: ReactNode; narrow?: boolean } & VariantProps<typeof previewVariants> & Children) {
     return (
-        <div className="flex-none border-b border-border px-3 py-1 text-[11.5px] text-muted-foreground">
-            {children}
-        </div>
+        <section aria-label="Preview" className={previewVariants({ width, hidden })}>
+            <div className="flex flex-none items-center gap-1.5 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground">
+                {toolbar}
+            </div>
+            <div
+                className={cn(
+                    'relative flex min-h-0 flex-1 justify-center overflow-auto',
+                    narrow ? 'bg-canvas' : 'bg-white',
+                )}
+            >
+                {children}
+            </div>
+        </section>
     );
 }
 
-function EditorBody({ children }: Children) {
-    return <div className="relative flex min-h-0 flex-1 pt-2">{children}</div>;
-}
+const sandboxVariants = cva('border-0 bg-white', {
+    variants: {
+        fit: {
+            full: 'size-full',
+            narrow: 'h-full w-[375px] max-w-full border-x border-border',
+            unseen: 'pointer-events-none absolute size-px opacity-0',
+        },
+    },
+    defaultVariants: { fit: 'full' },
+});
 
-function EditorText({ children }: Children) {
-    return <div className="min-w-0 flex-1 overflow-hidden px-3">{children}</div>;
-}
-
-const MINIMAP = {
-    backgroundImage:
-        'repeating-linear-gradient(var(--card) 0 3px, transparent 3px 6px), linear-gradient(90deg, var(--border-strong) 60%, transparent 60%)',
-    backgroundSize: '100% 6px, 30px 100%',
-    backgroundRepeat: 'repeat, no-repeat',
-    backgroundPosition: '0 0, 6px 0',
-};
-
-function Minimap() {
+function SandboxFrame({
+    ref,
+    page,
+    fit,
+}: { ref: Ref<HTMLIFrameElement>; page: string } & VariantProps<typeof sandboxVariants>) {
+    const unseen = fit === 'unseen';
     return (
-        <div
-            aria-hidden
-            className="w-11 flex-none border-l border-border opacity-70"
-            style={MINIMAP}
+        <iframe
+            ref={ref}
+            title={unseen ? 'Script sandbox' : 'Page preview'}
+            sandbox="allow-scripts"
+            referrerPolicy="no-referrer"
+            srcDoc={page}
+            tabIndex={unseen ? -1 : undefined}
+            aria-hidden={unseen || undefined}
+            className={sandboxVariants({ fit })}
         />
     );
 }
 
-function Completions({ children }: Children) {
+const outputVariants = cva('flex-col border-t border-border bg-card', {
+    variants: {
+        fill: { true: 'min-h-0 flex-1', false: 'h-[200px] flex-none' },
+        hidden: { true: 'hidden', false: 'flex' },
+    },
+    defaultVariants: { fill: false, hidden: false },
+});
+
+function OutputPanel({
+    tabs,
+    actions,
+    fill,
+    hidden,
+    children,
+}: { tabs: ReactNode; actions?: ReactNode } & VariantProps<typeof outputVariants> & Children) {
     return (
-        <div
-            role="listbox"
-            aria-label="Suggestions"
-            className="absolute top-[118px] left-[170px] w-[220px] overflow-hidden rounded-lg border border-border-strong bg-card text-xs shadow-[0_8px_20px_-8px_rgb(0_0_0/0.3)]"
-        >
-            {children}
-        </div>
+        <section aria-label="Output" className={outputVariants({ fill, hidden })}>
+            <div className="flex min-h-9 flex-none items-center gap-[18px] border-b border-border px-5 text-xs font-semibold text-muted-foreground">
+                {tabs}
+                <span className="flex-1" />
+                {actions}
+            </div>
+            <div
+                role="log"
+                aria-label="Console output"
+                className="relative flex min-h-0 flex-1 flex-col overflow-auto px-5 py-1.5"
+            >
+                {children}
+            </div>
+        </section>
     );
 }
 
-function Completion({
-    detail,
+function OutputTab({
     active,
+    onClick,
     children,
-}: { detail?: string; active?: boolean } & Children) {
+}: { active?: boolean; onClick?: () => void } & Children) {
     return (
-        <div
-            role="option"
-            aria-selected={active}
+        <button
+            type="button"
+            aria-pressed={Boolean(active)}
+            onClick={onClick}
             className={cn(
-                'flex px-2.5 py-[5px]',
-                active && 'bg-primary-soft font-semibold text-primary-text',
+                'cursor-pointer py-2',
+                active && 'text-foreground shadow-[inset_0_-2px_0_var(--primary)]',
             )}
         >
             {children}
-            {detail ? (
-                <span className="ml-auto font-normal text-muted-foreground">{detail}</span>
+        </button>
+    );
+}
+
+const consoleLineVariants = cva(
+    'flex gap-3 border-b border-border font-mono text-xs leading-[1.75]',
+    {
+        variants: {
+            level: {
+                log: 'text-foreground',
+                info: 'text-foreground',
+                warn: 'text-warning',
+                error: 'text-destructive',
+            },
+        },
+        defaultVariants: { level: 'log' },
+    },
+);
+
+function ConsoleLine({
+    level,
+    source,
+    onSource,
+    children,
+}: { source?: string; onSource?: () => void } & VariantProps<typeof consoleLineVariants> &
+    Children) {
+    return (
+        <div data-slot="console-line" className={consoleLineVariants({ level })}>
+            <span className="min-w-0 flex-1 overflow-x-auto whitespace-pre">{children}</span>
+            {source ? (
+                <button
+                    type="button"
+                    onClick={onSource}
+                    className="flex-none cursor-pointer self-start text-muted-foreground hover:underline"
+                >
+                    {source}
+                </button>
             ) : null}
         </div>
     );
 }
 
-const previewVariants = cva('flex min-w-0 flex-col', {
-    variants: {
-        width: { desktop: 'w-2/5 flex-none', tablet: 'w-[42%] flex-none', phone: 'flex-1' },
-    },
-    defaultVariants: { width: 'desktop' },
-});
-
-function LivePreview({
-    width,
-    toolbar,
-    children,
-}: { toolbar: ReactNode } & VariantProps<typeof previewVariants> & Children) {
-    return (
-        <section aria-label="Preview" className={previewVariants({ width })}>
-            <div className="flex flex-none items-center gap-1.5 border-b border-border bg-secondary px-5 py-1.5 text-xs text-muted-foreground">
-                {toolbar}
-            </div>
-            <div className="flex flex-1 items-center justify-center bg-white">{children}</div>
-        </section>
-    );
-}
-
-function AddressBar({ children }: Children) {
-    return (
-        <span className="flex h-6 flex-1 items-center rounded-lg border border-border-strong bg-card px-[9px] text-sm text-foreground">
-            {children}
-        </span>
-    );
-}
-
-function SampleButton({ children }: Children) {
-    return (
-        <span className="rounded-lg bg-[#21804f] px-4 py-2.5 font-semibold text-white">
-            {children}
-        </span>
-    );
-}
-
-function OutputPanel({
-    tabs,
-    actions,
-    children,
-}: { tabs: ReactNode; actions?: ReactNode } & Children) {
-    return (
-        <section className="flex h-[120px] flex-none flex-col border-t border-border bg-card">
-            <div className="flex items-center gap-[18px] border-b border-border px-5 py-1.5 text-[11.5px] font-semibold text-muted-foreground">
-                {tabs}
-                <span className="flex-1" />
-                {actions}
-            </div>
-            <div className="grid gap-0.5 overflow-auto px-3 py-1.5">{children}</div>
-        </section>
-    );
-}
-
-function OutputTab({ active, children }: { active?: boolean } & Children) {
-    return (
-        <span className={cn(active && 'text-foreground shadow-[inset_0_-2px_0_var(--primary)]')}>
-            {children}
-        </span>
-    );
-}
-
-function ConsoleLine({ source, children }: { source: string } & Children) {
-    return (
-        <span className="flex border-b border-border font-mono text-xs leading-[1.75]">
-            {children}
-            <span className="ml-auto text-muted-foreground">{source}</span>
-        </span>
-    );
-}
-
-function ToolbarIcon({ icon, label }: { icon: IconSvgElement; label: string }) {
-    return <HugeiconsIcon icon={icon} aria-label={label} className="size-[17px] flex-none" />;
-}
-
 export {
-    AddressBar,
-    Completion,
-    Completions,
     ConsoleLine,
-    EditorBody,
     EditorColumn,
-    EditorPath,
     EditorTab,
     EditorTabs,
-    EditorText,
-    Explorer,
     ExplorerFile,
-    ExplorerHeading,
     ExplorerItem,
     LivePreview,
-    Minimap,
     OutputPanel,
     OutputTab,
-    SampleButton,
-    ToolbarIcon,
+    SandboxFrame,
 };

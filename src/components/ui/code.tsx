@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { CodeEditor } from '@/components/ui/code-editor';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+import type { TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
 import { motionAllowed } from '@/lib/appearance';
 
@@ -213,7 +214,7 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
 
 const codeSurfaceVariants = cva('min-h-0 flex-1', {
     variants: {
-        pad: { sm: 'bg-card p-5', md: 'bg-card p-5' },
+        pad: { none: 'bg-card', sm: 'bg-card p-5', md: 'bg-card p-5' },
         overflow: { scroll: 'overflow-auto', clip: 'overflow-hidden' },
     },
     defaultVariants: { pad: 'sm', overflow: 'scroll' },
@@ -269,6 +270,9 @@ function CodeInput({
     onChange,
     jumpTo,
     short,
+    marks,
+    wrap,
+    numbers,
 }: {
     label: string;
     value: string;
@@ -276,6 +280,9 @@ function CodeInput({
     onChange: (value: string) => void;
     jumpTo?: { line: number; at: number };
     short?: boolean;
+    marks?: TextMark[];
+    wrap?: boolean;
+    numbers?: boolean;
 }) {
     const ref = useRef<HTMLTextAreaElement>(null);
     useEffect(() => {
@@ -303,6 +310,9 @@ function CodeInput({
             placeholder={placeholder}
             onChange={onChange}
             short={short}
+            marks={marks}
+            wrap={wrap}
+            numbers={numbers}
         />
     );
 }
@@ -447,11 +457,11 @@ function Pane({
     Children) {
     return (
         <section className={paneVariants({ width })}>
-            {title ? (
-                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground">
+            {title || actions ? (
+                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1">
                     <b
                         className={cn(
-                            'font-semibold text-foreground',
+                            'min-w-0 truncate font-semibold text-foreground',
                             titleSize === 'base' && 'text-base',
                         )}
                     >
@@ -503,7 +513,7 @@ function PatternField({ label, children }: { label: string } & Children) {
         <span
             role="textbox"
             aria-label={label}
-            className="inline-flex h-8 min-w-[200px] flex-1 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-[9px] font-mono text-sm whitespace-nowrap text-foreground"
+            className="inline-flex h-8 min-w-[200px] flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto rounded-lg border border-border-strong bg-card px-[9px] font-mono text-sm whitespace-nowrap text-foreground"
         >
             {children}
         </span>
@@ -764,12 +774,33 @@ function MatchList({ children }: Children) {
     return <div className="grid gap-1.5">{children}</div>;
 }
 
-function MatchItem({ value, detail }: { value: string; detail: string }) {
-    return (
-        <div className="grid gap-0.5">
-            <span className="font-mono text-xs leading-[1.75] text-foreground">{value}</span>
-            <span>{detail}</span>
-        </div>
+function MatchItem({
+    value,
+    detail,
+    onClick,
+}: {
+    value: string;
+    detail: string;
+    onClick?: () => void;
+}) {
+    const body = (
+        <>
+            <span className="font-mono text-xs leading-[1.75] break-words whitespace-pre-wrap text-foreground">
+                {value}
+            </span>
+            <span className="break-words">{detail}</span>
+        </>
+    );
+    return onClick ? (
+        <button
+            type="button"
+            onClick={onClick}
+            className="-mx-2 grid min-w-0 cursor-pointer gap-0.5 rounded-md px-2 py-1 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+        >
+            {body}
+        </button>
+    ) : (
+        <div className="grid min-w-0 gap-0.5">{body}</div>
     );
 }
 
@@ -839,11 +870,13 @@ function nearbyText(button: HTMLElement) {
 function CopyButton({
     label = 'Copy',
     text,
+    html,
     get,
     iconOnly = false,
 }: {
     label?: string;
     text?: string;
+    html?: string;
     get?: () => string;
     iconOnly?: boolean;
 }) {
@@ -862,7 +895,15 @@ function CopyButton({
             onClick={(event) => {
                 const value = (get?.() ?? text ?? nearbyText(event.currentTarget)).trim();
                 if (!value) return setNote('Nothing to copy');
-                navigator.clipboard.writeText(value).then(
+                const written = html
+                    ? navigator.clipboard.write([
+                          new ClipboardItem({
+                              'text/html': new Blob([html], { type: 'text/html' }),
+                              'text/plain': new Blob([value], { type: 'text/plain' }),
+                          }),
+                      ])
+                    : navigator.clipboard.writeText(value);
+                written.then(
                     () => setNote('Copied'),
                     () => setNote('Copy failed'),
                 );

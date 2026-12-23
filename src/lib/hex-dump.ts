@@ -1,4 +1,4 @@
-import type { Segment } from '@/lib/regex-run';
+export type Segment = { text: string; match: boolean };
 
 export type HexRow = { label: string; hex: Segment[]; text: Segment[]; ascii: string };
 

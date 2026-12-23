@@ -354,6 +354,11 @@ export function finderOf(rule: Pick<RenameRule, 'find' | 'regex' | 'matchCase'>)
     }
 }
 
+const NAMES_EXTENSION = /\{(ext|\.ext|dotext|original)\}|\.[a-z]\w{0,9}$/i;
+
+const withExtension = (pattern: string) =>
+    NAMES_EXTENSION.test(pattern) ? pattern : `${pattern}{dotext}`;
+
 export function renameFiles(files: ListedFile[], rule: RenameRule): RenamedRow[] {
     const finder = finderOf(rule);
     const rows = files.map((file, index) => {
@@ -364,7 +369,7 @@ export function renameFiles(files: ListedFile[], rule: RenameRule): RenamedRow[]
         const found = finder ? stem.replace(finder, rule.replace) : stem;
         const shaped = caseOf(found, rule.letterCase);
         const folder = folderOf(file.path);
-        const built = (rule.pattern || '{name}{.ext}').replace(
+        const built = withExtension(rule.pattern || '{name}').replace(
             /\{(name|ext|\.ext|dotext|n|date|folder|original)\}/g,
             (_, token: string) =>
                 token === 'name'
@@ -425,6 +430,13 @@ console.assert(
             ],
             { ...RULE, pattern: 'same{.ext}' },
         ).every((row) => row.problem === 'Another file gets the same name') &&
+        ['trip-{n}', 'trip.md', '{n}.{ext}']
+            .map(
+                (pattern) =>
+                    renameFiles([{ path: 'x.txt', size: 1, modified: 0 }], { ...RULE, pattern })[0]
+                        ?.to,
+            )
+            .join() === 'trip-01.txt,trip.md,01.txt' &&
         renameFiles([{ path: 'x.txt', size: 1, modified: 0 }], { ...RULE, pattern: 'a:b' })[0]
             ?.problem === '“:” isn’t allowed in file names' &&
         renameFiles([{ path: 'report v1.txt', size: 1, modified: 0 }], {

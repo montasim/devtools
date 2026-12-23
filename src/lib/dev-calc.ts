@@ -1,3 +1,5 @@
+import { compressIpv6, expandIpv6, ipv6Kind, readIpv6 } from '@/lib/ipv6';
+
 type Value = string | number | boolean;
 type Values = Record<string, Value | undefined>;
 export type DevCalcResult = { value: string; detail?: string; rows?: [string, string][] };
@@ -243,6 +245,26 @@ function parseBig(text: string, base: number) {
 const group = (text: string, size: number) =>
     text.replace(new RegExp(`\\B(?=(.{${size}})+$)`, 'g'), ' ');
 
+const cssSizes = (v: Values): Record<string, number> => {
+    const root = n(v.rootFontSize);
+    const vw = n(v.viewportWidth);
+    const vh = n(v.viewportHeight);
+    return {
+        px: 1,
+        pt: 4 / 3,
+        cm: 96 / 2.54,
+        mm: 96 / 25.4,
+        in: 96,
+        rem: root,
+        em: root,
+        vw: vw / 100,
+        vh: vh / 100,
+        vmin: Math.min(vw, vh) / 100,
+        vmax: Math.max(vw, vh) / 100,
+        '%': root / 100,
+    };
+};
+
 export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
     'subnet-calculator': (v) => {
         const c = cidr(s(v.cidr));
@@ -263,6 +285,45 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             ],
         };
     },
+    'ipv6-calculator': (v) => {
+        const typedText = s(v.address);
+        const [address = '', bits] = typedText.replace(/%[^/]*/, '').split('/');
+        const ip = readIpv6(address);
+        const prefix = bits === undefined ? 128 : /^\d{1,3}$/.test(bits) ? Number(bits) : NaN;
+        if (ip === undefined)
+            return {
+                value: '—',
+                detail: `“${typedText}” isn’t an IPv6 address like 2001:db8::1/64`,
+            };
+        if (!(prefix <= 128))
+            return { value: '—', detail: 'The prefix must be between /0 and /128' };
+        const size = 1n << BigInt(128 - prefix);
+        const network = ip - (ip % size);
+        const full = expandIpv6(ip);
+        return {
+            value: `${compressIpv6(ip)}${bits === undefined ? '' : `/${prefix}`}`,
+            detail: ipv6Kind(ip),
+            rows: [
+                ['Expanded', full],
+                ...(bits === undefined
+                    ? []
+                    : ([
+                          ['Network', `${compressIpv6(network)}/${prefix}`],
+                          ['First address', compressIpv6(network)],
+                          ['Last address', compressIpv6(network + size - 1n)],
+                          ['Addresses', size.toLocaleString('en-GB')],
+                          [
+                              '/64 networks',
+                              prefix <= 64
+                                  ? (1n << BigInt(64 - prefix)).toLocaleString('en-GB')
+                                  : '',
+                          ],
+                      ] as [string, string][])),
+                ['Integer', ip.toString()],
+                ['Reverse DNS', `${[...full.replace(/:/g, '')].reverse().join('.')}.ip6.arpa`],
+            ].filter(([, value]) => value) as [string, string][],
+        };
+    },
     'subnet-splitter': (v) => {
         const c = cidr(s(v.network));
         if (!c)
@@ -271,7 +332,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
         if (!(prefix >= c.prefix && prefix <= 32))
             return { value: '—', detail: `The new prefix must be between /${c.prefix} and /32` };
         const count = 2 ** (prefix - c.prefix);
-        const rows: [string, string][] = Array.from({ length: Math.min(count, 16) }, (_, i) => {
+        const rows: [string, string][] = Array.from({ length: Math.min(count, 1024) }, (_, i) => {
             const start = c.network + i * block(prefix);
             const end = start + block(prefix) - 1;
             return [
@@ -281,7 +342,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
                     : `${dotted(start + 1)} – ${dotted(end - 1)}`,
             ];
         });
-        if (count > 16) rows.push([`${(count - 16).toLocaleString('en-GB')} more`, '…']);
+        if (count > 1024) rows.push([`${(count - 1024).toLocaleString('en-GB')} more`, '…']);
         return {
             value: `${count.toLocaleString('en-GB')} × /${prefix}`,
             detail: `${hosts(prefix).toLocaleString('en-GB')} usable hosts each, from ${dotted(c.network)}/${c.prefix}`,
@@ -337,14 +398,23 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
     'semver-calculator': (v) => {
         const version = semver(s(v.version));
         if (!version) return { value: '—', detail: `“${s(v.version)}” isn’t a version like 1.4.2` };
-        const preid = s(v.preid);
+        const preid = s(v.preid).replace(/[^0-9A-Za-z-]/g, '');
         const range = s(v.range);
+        const other = s(v.compare) ? semver(s(v.compare)) : undefined;
+        if (s(v.compare) && !other)
+            return { value: '—', detail: `“${s(v.compare)}” isn’t a version like 1.4.2` };
+        const order = other ? compare(version, other) : 0;
+        const against = other
+            ? ` · ${order > 0 ? 'newer than' : order < 0 ? 'older than' : 'same as'} ${show(other)}`
+            : '';
         const kinds = ['major', 'minor', 'patch', 'premajor', 'preminor', 'prepatch', 'prerelease'];
         return {
             value: show(bump(version, s(v.kind) || 'patch', preid)),
-            detail: range
-                ? `${show(version)} ${satisfies(version, range) ? 'satisfies' : 'does not satisfy'} ${range}`
-                : `Next ${s(v.kind) || 'patch'} after ${show(version)}`,
+            detail: `${
+                range
+                    ? `${show(version)} ${satisfies(version, range) ? 'satisfies' : 'does not satisfy'} ${range}`
+                    : `Next ${s(v.kind) || 'patch'} after ${show(version)}`
+            }${against}`,
             rows: kinds
                 .filter((kind) => kind !== (s(v.kind) || 'patch'))
                 .map((kind) => [kind, show(bump(version, kind, preid))]),
@@ -392,27 +462,31 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
         const root = n(v.rootFontSize);
         const vw = n(v.viewportWidth);
         const vh = n(v.viewportHeight);
-        const PX: Record<string, number> = {
-            px: 1,
-            pt: 4 / 3,
-            cm: 96 / 2.54,
-            mm: 96 / 25.4,
-            in: 96,
-            rem: root,
-            em: root,
-            vw: vw / 100,
-            vh: vh / 100,
-            vmin: Math.min(vw, vh) / 100,
-            vmax: Math.max(vw, vh) / 100,
-            '%': root / 100,
-        };
+        const PX = cssSizes(v);
         const px = n(v.value) * (PX[s(v.unit)] ?? 1);
+        const inPx = s(v.unit) === 'px';
         return {
-            value: `${fmt(px)}px`,
+            value: inPx ? `${fmt(px / root, 4)}rem` : `${fmt(px, 4)}px`,
             detail: `Root ${fmt(root)}px · viewport ${fmt(vw)} × ${fmt(vh)}`,
             rows: Object.entries(PX)
-                .filter(([unit]) => unit !== s(v.unit) && unit !== 'px')
+                .filter(([unit]) => unit !== s(v.unit) && unit !== (inPx ? 'rem' : 'px'))
                 .map(([unit, size]) => [unit, `${fmt(px / size, 4)}${unit}`]),
+        };
+    },
+    'viewport-unit-calculator': (v) => {
+        const sizes = cssSizes(v);
+        const from = s(v.unit) || 'px';
+        const px = n(v.value) * (sizes[from] ?? 1);
+        const main = from === 'px' ? 'vw' : 'px';
+        if (!(n(v.viewportWidth) > 0 && n(v.viewportHeight) > 0 && n(v.rootFontSize) > 0))
+            return { value: '—', detail: 'The viewport and root font size must be above 0' };
+        const written = (unit: string) => `${fmt(px / (sizes[unit] ?? 1), 4)}${unit}`;
+        return {
+            value: written(main),
+            detail: `${fmt(n(v.value), 4)}${from} on a ${fmt(n(v.viewportWidth))} × ${fmt(n(v.viewportHeight))} px viewport`,
+            rows: ['px', 'vw', 'vh', 'vmin', 'vmax', 'rem']
+                .filter((unit) => unit !== from && unit !== main)
+                .map((unit) => [unit, written(unit)]),
         };
     },
 };
@@ -446,6 +520,16 @@ console.assert(
     satisfies(semver('0.2.5') as Semver, '~0.2.1') &&
         !satisfies(semver('0.3.0') as Semver, '~0.2.1'),
     'tilde range',
+);
+console.assert(
+    get({
+        value: 50,
+        unit: 'vmin',
+        viewportWidth: 1440,
+        viewportHeight: 900,
+        rootFontSize: 16,
+    })('viewport-unit-calculator')?.value === '450px',
+    '50vmin of 1440 × 900 is 450px',
 );
 console.assert(chmodMode({ symbolic: 'rwsr-xr-x' }).mode === 0o4755, 'setuid symbolic');
 console.assert(

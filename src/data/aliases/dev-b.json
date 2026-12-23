@@ -65,16 +65,6 @@
         "spammy word",
         "email deliverability"
     ],
-    "timestamp-converter": [
-        "unix time",
-        "unix timestamp",
-        "epoch time",
-        "epoch to date",
-        "timestamp to date",
-        "date to timestamp",
-        "seconds since 1970",
-        "milliseconds to date"
-    ],
     "semver-calculator": [
         "semantic version",
         "version range",
@@ -118,6 +108,15 @@
         "ip to hex",
         "ip as number",
         "convert ip address"
+    ],
+    "ipv6-calculator": [
+        "ipv6 subnet",
+        "expand ipv6",
+        "compress ipv6",
+        "shorten ipv6",
+        "ipv6 to integer",
+        "ipv6 reverse dns",
+        "ipv6 cidr"
     ],
     "chmod-calculator": [
         "file permission",

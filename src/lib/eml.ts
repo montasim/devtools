@@ -223,7 +223,7 @@ const SAMPLE_LINES = [
     '',
 ];
 
-export const SAMPLE_EML = new TextEncoder().encode(SAMPLE_LINES.join('\r\n'));
+const SAMPLE_EML = new TextEncoder().encode(SAMPLE_LINES.join('\r\n'));
 
 const sample = parseEml(SAMPLE_EML);
 console.assert(

@@ -9,6 +9,7 @@ export const FILE_LIMITS = {
     dataUrl: 'Up to 5 MB',
     images: 'Up to 100 images, 30 MB each, 160 MB in all',
     office: 'Word, Excel or PowerPoint files up to 100 MB',
+    documents: 'Files up to 100 MB each',
     table: 'Up to 50 MB',
     json: 'Up to 50 MB',
     pdf: 'Up to 100 MB and 250 pages',
