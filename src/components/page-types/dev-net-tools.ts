@@ -1,279 +1,238 @@
-export type DevNetTool = {
+export type DevNetSetup = {
     action: string;
-    tone: 'success' | 'warning' | 'danger' | 'neutral';
-    verdict: string;
-    note: string;
-    columns: string[];
-    rows: string[][];
-    summaryTitle: string;
-    summary: [string, string][];
+    work: string;
+    needs: string[];
+    empty: { title: string; hint: string };
+    hints?: Record<string, string>;
+    where: string;
+    onLoad?: boolean;
+    asYouType?: boolean;
+    guide: { steps: string[]; tip: string };
 };
 
-export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
-    'websocket-tester': {
-        action: 'Connect',
-        tone: 'success',
-        verdict: 'Connected',
-        note: 'wss://echo.example.com · 4 messages',
-        columns: ['Time', 'Direction', 'Message'],
-        rows: [
-            ['12:04:01.120', '↑ sent', '{"type":"subscribe","channel":"orders"}'],
-            ['12:04:01.164', '↓ received', '{"type":"subscribed","channel":"orders"}'],
-            ['12:04:09.502', '↓ received', '{"type":"order","id":"A3","total":240}'],
-            ['12:04:30.000', '↑ ping', '(heartbeat)'],
-        ],
-        summaryTitle: 'Connection',
-        summary: [
-            ['Status', 'Open'],
-            ['Protocol', 'none'],
-            ['Round trip', '44 ms'],
-            ['Messages', '2 sent · 2 received'],
-        ],
-    },
-    'webhook-inbox': {
-        action: 'New address',
-        tone: 'success',
-        verdict: 'Listening',
-        note: 'https://hooks.example.dev/i/7f3k2 · 3 requests',
-        columns: ['Time', 'Method', 'From', 'Size'],
-        rows: [
-            ['12:06:44', 'POST', 'Stripe · 54.187.174.169', '1.8 KB'],
-            ['12:02:10', 'POST', 'GitHub · 140.82.115.3', '6.2 KB'],
-            ['11:58:31', 'GET', '203.0.113.7', '0 B'],
-        ],
-        summaryTitle: 'POST 12:06:44',
-        summary: [
-            ['Content-Type', 'application/json'],
-            ['Stripe-Signature', 't=1765…,v1=••••'],
-            ['Event', 'checkout.session.completed'],
-            ['Replied', '200 OK'],
-        ],
-    },
+const SERVER = 'Asked from the DevTools server, which only reaches public addresses';
+const RESOLVER = 'Asked from this browser over DNS over HTTPS';
+
+export const DEV_NET_TOOLS: Record<string, DevNetSetup> = {
     'cors-checker': {
         action: 'Check',
-        tone: 'warning',
-        verdict: 'Blocked with credentials',
-        note: 'Preflight OPTIONS · 2 problems',
-        columns: ['Check', 'Result', 'Why'],
-        rows: [
-            ['Preflight answered', '✓ 204', 'OPTIONS returned in 61 ms'],
-            ['Origin allowed', '✓', 'Access-Control-Allow-Origin: https://app.example.com'],
-            ['Method allowed', '✓', 'POST is in Access-Control-Allow-Methods'],
-            ['Headers allowed', '✗', 'Authorization is missing from Allow-Headers'],
-            ['Credentials', '✗', 'Allow-Credentials is not true'],
-        ],
-        summaryTitle: 'Fix on the server',
-        summary: [
-            ['Allow-Headers', 'add Authorization'],
-            ['Allow-Credentials', 'true'],
-            ['Max-Age', '600 s (optional)'],
-        ],
+        work: 'Asking like a browser would',
+        needs: ['url', 'origin'],
+        empty: {
+            title: 'The CORS answer will appear here',
+            hint: 'Type the address to call and the origin of your page, then press Check.',
+        },
+        hints: {
+            url: 'https://…',
+            origin: 'https://…',
+            headers: 'Authorization, …',
+        },
+        where: SERVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type the URL your page calls and the Origin of your page',
+                'Pick the Method, list the Request headers your code sends, and turn on With credentials if it sends cookies',
+                'Press Check to see each rule and what to change on the server',
+            ],
+            tip: 'Only header names are used. POST, PUT, PATCH and DELETE are never sent: just the OPTIONS question, so nothing changes on the server.',
+        },
     },
     'dns-lookup': {
         action: 'Look up',
-        tone: 'success',
-        verdict: '7 records',
-        note: 'example.com · resolver 1.1.1.1 · 38 ms',
-        columns: ['Type', 'Name', 'Value', 'TTL'],
-        rows: [
-            ['A', 'example.com', '93.184.215.14', '3600'],
-            ['AAAA', 'example.com', '2606:2800:21f:cb07:6820:80da:af6b:8b2c', '3600'],
-            ['MX', 'example.com', '10 mail.example.com', '3600'],
-            ['NS', 'example.com', 'a.iana-servers.net', '86400'],
-            ['NS', 'example.com', 'b.iana-servers.net', '86400'],
-            ['TXT', 'example.com', 'v=spf1 -all', '3600'],
-            ['CAA', 'example.com', '0 issue "digicert.com"', '3600'],
-        ],
-        summaryTitle: 'Domain',
-        summary: [
-            ['DNSSEC', 'Signed'],
-            ['Mail', 'SPF found · no DMARC'],
-            ['IPv6', 'Yes'],
-        ],
+        work: 'Looking up the records',
+        needs: ['domain'],
+        empty: {
+            title: 'The DNS records will appear here',
+            hint: 'Type a domain, then press Look up.',
+        },
+        hints: { domain: 'Domain or IP' },
+        where: RESOLVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type a Domain, or an IP address to get its name (PTR)',
+                'Leave Record type on All common, or pick one type',
+                'Press Look up to list each record with its TTL, plus SPF, DMARC and DNSSEC',
+            ],
+            tip: 'SRV records live under a service name, such as _sip._tcp and then the domain.',
+        },
     },
     'ip-tools': {
-        action: 'Look up',
-        tone: 'neutral',
-        verdict: 'Documentation range',
-        note: '203.0.113.42 · IPv4',
-        columns: ['Field', 'Value'],
-        rows: [
-            ['Version', 'IPv4'],
-            ['Range', '203.0.113.0/24 (TEST-NET-3)'],
-            ['Public', 'No · reserved for examples'],
-            ['Binary', '11001011.00000000.01110001.00101010'],
-            ['Integer', '3405803818'],
-            ['IPv6 mapped', '::ffff:cb00:712a'],
-            ['Reverse', '42.113.0.203.in-addr.arpa'],
-        ],
-        summaryTitle: 'Network',
-        summary: [
-            ['Network', '203.0.113.0'],
-            ['Broadcast', '203.0.113.255'],
-            ['Hosts', '254'],
-        ],
+        action: 'Read',
+        work: 'Reading the address',
+        needs: ['ip'],
+        empty: {
+            title: 'The address will be explained here',
+            hint: 'Type an IPv4 or IPv6 address, or a range with a slash.',
+        },
+        hints: { ip: 'IPv4, IPv6 or CIDR' },
+        where: 'Worked out on this device',
+        asYouType: true,
+        guide: {
+            steps: [
+                'Type an IPv4 or IPv6 address in IP address',
+                'Read what kind of address it is and every way to write it',
+                'Add a size, such as /22, to see that network’s first and last host',
+            ],
+            tip: 'Without a size, the network shown is the /24 around an IPv4 address or the /64 around an IPv6 one.',
+        },
     },
     'stun-turn-tester': {
         action: 'Test',
-        tone: 'success',
-        verdict: 'Reachable',
-        note: 'stun:stun.example.com:3478 · 2 candidates',
-        columns: ['Candidate', 'Address', 'Protocol', 'Time'],
-        rows: [
-            ['host', '192.168.1.24:52101', 'UDP', '2 ms'],
-            ['srflx', '198.51.100.17:61942', 'UDP', '48 ms'],
-        ],
-        summaryTitle: 'Result',
-        summary: [
-            ['Public address', '198.51.100.17'],
-            ['NAT', 'Port-restricted cone'],
-            ['TURN relay', 'Not tested · no credentials'],
-        ],
+        work: 'Collecting address candidates',
+        needs: ['url'],
+        empty: {
+            title: 'The candidates will appear here',
+            hint: 'Type a STUN or TURN server, then press Test.',
+        },
+        hints: { url: 'stun:host:3478', username: 'For TURN' },
+        where: 'Tested from this browser with WebRTC',
+        guide: {
+            steps: [
+                'Type the address of a STUN or TURN server, such as stun:host:3478',
+                'For TURN, fill in the User name and the TURN password',
+                'Press Test to see the addresses the server returns and how long each took',
+            ],
+            tip: 'The server you test sees this device’s public address. The TURN password stays on this page and is never saved.',
+        },
     },
     'rss-feed-viewer': {
         action: 'Fetch',
-        tone: 'success',
-        verdict: 'Valid RSS 2.0',
-        note: 'Example Blog · 12 items · updated 2 h ago',
-        columns: ['Published', 'Title', 'Link'],
-        rows: [
-            ['15 Dec 2026', 'Shipping the new editor', '/blog/new-editor'],
-            ['9 Dec 2026', 'How we cut build times by half', '/blog/build-times'],
-            ['1 Dec 2026', 'November changelog', '/blog/changelog-11'],
-            ['24 Nov 2026', 'A faster search', '/blog/search'],
-        ],
-        summaryTitle: 'Feed',
-        summary: [
-            ['Format', 'RSS 2.0'],
-            ['Language', 'en-gb'],
-            ['Full text', 'No · summaries only'],
-            ['Images', '10 of 12 items'],
-        ],
+        work: 'Fetching the feed',
+        needs: ['feed'],
+        empty: {
+            title: 'The feed’s items will appear here',
+            hint: 'Type the address of a feed, or of a site that has one, then press Fetch.',
+        },
+        hints: { feed: 'https://…' },
+        where: SERVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type a Feed URL; a normal page works too when it links to its feed',
+                'Press Fetch to list the items, newest first',
+                'Check the side panel for the format and what is missing',
+            ],
+            tip: 'RSS 2.0, RSS 1.0 and Atom feeds up to 2 MB are read.',
+        },
     },
     'ssl-tls-checker': {
         action: 'Check',
-        tone: 'success',
-        verdict: 'Valid · 74 days left',
-        note: 'example.com:443 · TLS 1.3',
-        columns: ['Check', 'Result'],
-        rows: [
-            ['Certificate', 'CN=example.com · DigiCert Global G2'],
-            ['Valid', '14 Jan 2026 → 28 Feb 2027'],
-            ['Names', 'example.com, www.example.com'],
-            ['Chain', 'Complete · 3 certificates'],
-            ['Protocols', 'TLS 1.3, TLS 1.2'],
-            ['HSTS', 'max-age=31536000'],
-            ['OCSP stapling', 'Yes'],
-        ],
-        summaryTitle: 'Key',
-        summary: [
-            ['Type', 'ECDSA P-256'],
-            ['Signature', 'SHA-256 with ECDSA'],
-            ['Cipher', 'TLS_AES_256_GCM_SHA384'],
-        ],
+        work: 'Checking the certificate',
+        needs: ['host'],
+        empty: {
+            title: 'The certificate will appear here',
+            hint: 'Type a host name, then press Check.',
+        },
+        hints: { host: 'Host name' },
+        where: SERVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type the Host, and change the Port when it isn’t 443',
+                'Press Check to connect the way a browser would',
+                'Read the days left, the names it covers, the chain and the TLS versions it accepts',
+            ],
+            tip: 'TLS 1.0 and 1.1 are outdated: a server that still accepts them shows a warning.',
+        },
     },
     'whois-lookup': {
         action: 'Look up',
-        tone: 'success',
-        verdict: 'Registered',
-        note: 'example.com · from RDAP',
-        columns: ['Field', 'Value'],
-        rows: [
-            ['Registrar', 'RESERVED-Internet Assigned Numbers Authority'],
-            ['Created', '14 Aug 1995'],
-            ['Expires', '13 Aug 2027'],
-            ['Updated', '14 Aug 2026'],
-            ['Status', 'clientDeleteProhibited, clientTransferProhibited'],
-            ['Name servers', 'a.iana-servers.net, b.iana-servers.net'],
-            ['DNSSEC', 'Signed'],
-        ],
-        summaryTitle: 'Domain',
-        summary: [
-            ['Age', '31 years'],
-            ['Renews in', '8 months'],
-            ['Owner', 'Redacted for privacy'],
-        ],
+        work: 'Asking the registry',
+        needs: ['domain'],
+        empty: {
+            title: 'The registration will appear here',
+            hint: 'Type a domain, then press Look up.',
+        },
+        hints: { domain: 'Domain' },
+        where: `${SERVER}, over RDAP`,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type a Domain; a subdomain is traced back to the registered name',
+                'Press Look up to ask the registry over RDAP, the modern WHOIS',
+                'Read the registrar, the dates, the status and the name servers',
+            ],
+            tip: 'Some country registries have no RDAP, and most owners are hidden for privacy.',
+        },
     },
     'link-preview': {
         action: 'Fetch',
-        tone: 'warning',
-        verdict: '1 tag missing',
-        note: 'example.com/blog/launch · 14 tags found',
-        columns: ['Tag', 'Value'],
-        rows: [
-            ['og:title', 'We’re launching the new editor'],
-            ['og:description', 'Faster, simpler, and it works offline.'],
-            ['og:image', '/og/launch.png · 1200 × 630'],
-            ['og:url', 'https://example.com/blog/launch'],
-            ['og:type', 'article'],
-            ['twitter:card', 'summary_large_image'],
-            ['og:image:alt', '— missing'],
-        ],
-        summaryTitle: 'Preview checks',
-        summary: [
-            ['Image size', '1200 × 630 ✓'],
-            ['Title length', '31 characters ✓'],
-            ['Alt text', 'Missing'],
-        ],
+        work: 'Reading the page’s share tags',
+        needs: ['page'],
+        empty: {
+            title: 'The share tags will appear here',
+            hint: 'Type a page address, then press Fetch.',
+        },
+        hints: { page: 'https://…' },
+        where: SERVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type the Page URL you want to share',
+                'Press Fetch to read its Open Graph and Twitter tags',
+                'Fix what is marked missing, then check the image size and the text lengths in the side panel',
+            ],
+            tip: 'Tags that scripts add after the page loads aren’t seen, and most apps that show previews don’t see them either.',
+        },
     },
     'robots-txt-checker': {
         action: 'Test',
-        tone: 'danger',
-        verdict: 'Blocked',
-        note: '/admin/ for * · rule on line 4',
-        columns: ['Line', 'Rule', 'Applies'],
-        rows: [
-            ['1', 'User-agent: *', '✓'],
-            ['2', 'Allow: /', ''],
-            ['4', 'Disallow: /admin/', '✓ matches'],
-            ['5', 'Disallow: /*?session=', ''],
-            ['8', 'Sitemap: https://example.com/sitemap.xml', ''],
-        ],
-        summaryTitle: 'Sitemap',
-        summary: [
-            ['URLs', '1,204'],
-            ['Last modified', '15 Dec 2026'],
-            ['Blocked by robots', '3'],
-        ],
+        work: 'Reading robots.txt',
+        needs: ['site'],
+        empty: {
+            title: 'The robots.txt rules will appear here',
+            hint: 'Type a site, then press Test.',
+        },
+        hints: { site: 'https://…', 'url-or-path': '/path/' },
+        where: SERVER,
+        onLoad: true,
+        guide: {
+            steps: [
+                'Type the Site and the Path to test',
+                'Pick the Crawler; * is any crawler without rules of its own',
+                'Press Test to see the line that decides, and what the first sitemap holds',
+            ],
+            tip: 'The longest matching rule wins, and Allow wins a tie. No robots.txt means everything is allowed.',
+        },
     },
     'temp-email-checker': {
         action: 'Check',
-        tone: 'warning',
-        verdict: '2 of 5 disposable',
-        note: 'Checked against 4,180 known domains',
-        columns: ['Address', 'Domain', 'Result'],
-        rows: [
-            ['ada@example.org', 'example.org', 'OK'],
-            ['test@mailinator.com', 'mailinator.com', 'Disposable'],
-            ['kofi@gmail.com', 'gmail.com', 'OK'],
-            ['x@10minutemail.net', '10minutemail.net', 'Disposable'],
-            ['lena@company.de', 'company.de', 'OK'],
-        ],
-        summaryTitle: 'Summary',
-        summary: [
-            ['Checked', '5'],
-            ['Disposable', '2'],
-            ['List updated', '1 Dec 2026'],
-        ],
+        work: 'Checking the domains',
+        needs: ['emails'],
+        empty: {
+            title: 'The verdict on each address will appear here',
+            hint: 'Paste email addresses or domains, then press Check.',
+        },
+        where: 'Checked on this device; only the domain names go to a DNS resolver',
+        onLoad: true,
+        guide: {
+            steps: [
+                'Paste Email addresses or domains, one per line',
+                'Press Check to compare them with well-known disposable inboxes',
+                'Look at Takes mail to spot domains that can’t receive anything',
+            ],
+            tip: 'The list holds the well-known services, not every one: “Not on the list” is not a promise. Up to 1,000 at a time; mail servers are looked up for the first 50 domains.',
+        },
     },
     'free-email-checker': {
         action: 'Check',
-        tone: 'neutral',
-        verdict: '2 of 5 free providers',
-        note: 'Checked against 6,900 free mail domains',
-        columns: ['Address', 'Provider', 'Result'],
-        rows: [
-            ['ada@example.org', 'example.org', 'Work or own domain'],
-            ['kofi@gmail.com', 'Gmail', 'Free'],
-            ['lena@company.de', 'company.de', 'Work or own domain'],
-            ['sam@outlook.com', 'Outlook', 'Free'],
-            ['li@university.edu', 'university.edu', 'Work or own domain'],
-        ],
-        summaryTitle: 'Summary',
-        summary: [
-            ['Checked', '5'],
-            ['Free providers', '2'],
-            ['Own domains', '3'],
-        ],
+        work: 'Checking the domains',
+        needs: ['emails'],
+        empty: {
+            title: 'The provider of each address will appear here',
+            hint: 'Paste email addresses or domains, then press Check.',
+        },
+        where: 'Checked on this device; only the domain names go to a DNS resolver',
+        onLoad: true,
+        guide: {
+            steps: [
+                'Paste Email addresses or domains, one per line',
+                'Press Check to tell webmail such as Gmail apart from a domain of its own',
+                'Look at Takes mail to spot domains that can’t receive anything',
+            ],
+            tip: 'The list holds the well-known webmail services, not every one. Up to 1,000 at a time; mail servers are looked up for the first 50 domains.',
+        },
     },
 };

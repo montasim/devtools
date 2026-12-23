@@ -5,6 +5,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/server/db/client.server';
 import { apiKeys } from '@/server/db/schema';
 import { rateLimit } from '@/server/rate-limit';
+import '@/server/net.server';
 
 export const KEY_RATE_LIMIT = 300;
 const MAX_BODY_BYTES = 5_000_000;

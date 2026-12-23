@@ -1,16 +1,19 @@
-import type { DevNetTool } from '@/components/page-types/dev-net-tools';
+import { NetShareCard } from '@/components/page-types/net-share-card';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
-import { useNetTool } from '@/hooks/use-net-tool';
+import type { SharePreview } from '@/tools/dev-net/pages';
+import type { NetReport } from '@/tools/dev-net/report';
 
-export function DevNetSummary({ tool: base }: { tool: DevNetTool }) {
-    const tool = useNetTool(base);
+export function DevNetSummary({ id, report }: { id: string; report: NetReport }) {
     return (
-        <InspectorSection title={tool.summaryTitle}>
-            {tool.summary.map(([label, value]) => (
-                <KeyValue key={label} label={label}>
-                    {value}
-                </KeyValue>
-            ))}
-        </InspectorSection>
+        <>
+            {id === 'link-preview' ? <NetShareCard preview={report.data as SharePreview} /> : null}
+            <InspectorSection title={report.factsTitle}>
+                {report.facts.map(([label, value], index) => (
+                    <KeyValue key={`${label}${index}`} label={label}>
+                        {value}
+                    </KeyValue>
+                ))}
+            </InspectorSection>
+        </>
     );
 }

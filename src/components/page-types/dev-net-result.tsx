@@ -1,31 +1,49 @@
-import { RefreshIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+import type { ReactNode } from 'react';
 
-import type { DevNetTool } from '@/components/page-types/dev-net-tools';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Pane, PaneToolbar, Placeholder, StatusNote } from '@/components/ui/code';
+import { CopyButton, Pane, PaneToolbar, StatusNote } from '@/components/ui/code';
 import { DataTable } from '@/components/ui/data-table';
+import { ResultEmpty } from '@/components/ui/result-empty';
+import { LinesSkeleton } from '@/components/ui/skeleton';
 import { BarSpacer } from '@/components/ui/workspace';
-import { useNetTool } from '@/hooks/use-net-tool';
+import { reportText, type NetReport } from '@/tools/dev-net/report';
 
-export function DevNetResult({ tool: base, onRun }: { tool: DevNetTool; onRun: () => void }) {
-    const tool = useNetTool(base);
+export function DevNetResult({
+    report,
+    working,
+    empty,
+    changed,
+    actions,
+}: {
+    report?: NetReport;
+    working?: boolean;
+    empty: { title: string; hint: string };
+    changed?: string;
+    actions: ReactNode;
+}) {
     return (
         <Pane>
             <PaneToolbar>
-                <Badge tone={tool.tone}>{tool.verdict}</Badge>
-                <StatusNote>{tool.note}</StatusNote>
+                {report ? (
+                    <>
+                        <Badge tone={report.tone}>{report.verdict}</Badge>
+                        <StatusNote>{changed ?? report.note}</StatusNote>
+                    </>
+                ) : (
+                    <StatusNote>{working ? 'Working' : 'Nothing checked yet'}</StatusNote>
+                )}
                 <BarSpacer />
-                <Button variant="primary" size="sm" onClick={onRun}>
-                    <HugeiconsIcon icon={RefreshIcon} />
-                    {tool.action}
-                </Button>
+                {report ? <CopyButton get={() => reportText(report)} /> : null}
+                {actions}
             </PaneToolbar>
-            {tool.rows.length ? (
-                <DataTable columns={tool.columns} rows={tool.rows} />
+            {report?.rows.length ? (
+                <DataTable columns={report.columns} rows={report.rows} wrap />
+            ) : working ? (
+                <LinesSkeleton />
+            ) : report ? (
+                <ResultEmpty title={report.verdict} hint={report.note} />
             ) : (
-                <Placeholder tone="muted">{tool.note}</Placeholder>
+                <ResultEmpty title={empty.title} hint={empty.hint} />
             )}
         </Pane>
     );

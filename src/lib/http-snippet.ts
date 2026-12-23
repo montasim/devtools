@@ -40,7 +40,17 @@ export function headerLines(source: string): [string, string][] {
         .filter(([name]) => name);
 }
 
-const quote = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+const quote = (value: string) =>
+    `'${JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`;
+const shell = (value: string) =>
+    /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replace(/'/g, "'\\''")}'`;
+const shellQuoted = (value: string) => `'${value.replace(/'/g, "'\\''")}'`;
+const powershell = (value: string) => `'${value.replace(/['‘’‚‛]/g, (mark) => mark + mark)}'`;
+const php = (value: string) => `'${value.replace(/[\\']/g, (mark) => `\\${mark}`)}'`;
+const rust = (value: string) =>
+    JSON.stringify(value).replace(/\\(\\|b|f|u([0-9a-f]{4}))/g, (whole, kind: string, code) =>
+        kind === 'b' ? '\\u{8}' : kind === 'f' ? '\\u{c}' : code ? `\\u{${code}}` : whole,
+    );
 const dq = (value: string) => JSON.stringify(value);
 const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : quote(name));
 
@@ -58,12 +68,14 @@ export function snippet(language: string, request: HttpRequest, rustAsync = fals
     const hasBody = body.trim() !== '' && !['GET', 'HEAD'].includes(method);
     if (language === 'curl')
         return [
-            `curl -X ${method} ${url}${headers.length || hasBody ? ' \\' : ''}`,
+            `curl -X ${method} ${shell(url)}${headers.length || hasBody ? ' \\' : ''}`,
             ...headers.map(
                 ([name, value], index) =>
-                    `  -H ${quote(`${name}: ${value}`)}${index < headers.length - 1 || hasBody ? ' \\' : ''}`,
+                    `  -H ${shellQuoted(`${name}: ${value}`)}${index < headers.length - 1 || hasBody ? ' \\' : ''}`,
             ),
-            ...(hasBody ? [`  --data ${quote(body)}`] : []),
+            ...(hasBody
+                ? [`  ${body.startsWith('@') ? '--data-raw' : '--data'} ${shellQuoted(body)}`]
+                : []),
         ];
     if (language === 'fetch' || language === 'node')
         return [
@@ -104,12 +116,12 @@ export function snippet(language: string, request: HttpRequest, rustAsync = fals
         ];
     if (language === 'httpie')
         return [
-            `http ${method} ${url}${headers.length || hasBody ? ' \\' : ''}`,
+            `http ${method} ${shell(url)}${headers.length || hasBody ? ' \\' : ''}`,
             ...headers.map(
                 ([name, value], index) =>
-                    `  ${name}:${dq(value)}${index < headers.length - 1 || hasBody ? ' \\' : ''}`,
+                    `  ${shellQuoted(`${name}:${value}`)}${index < headers.length - 1 || hasBody ? ' \\' : ''}`,
             ),
-            ...(hasBody ? [`  --raw ${quote(body)}`] : []),
+            ...(hasBody ? [`  --raw ${shellQuoted(body)}`] : []),
         ];
     if (language === 'python')
         return [
@@ -123,7 +135,9 @@ export function snippet(language: string, request: HttpRequest, rustAsync = fals
                       '    },',
                   ]
                 : []),
-            ...(hasBody ? [`    data=${dq(body)},`] : []),
+            ...(hasBody
+                ? [`    data=${dq(body)}${/[^\x20-\x7e]/.test(body) ? '.encode("utf-8")' : ''},`]
+                : []),
             ')',
             'data = res.json()',
         ];
@@ -136,33 +150,33 @@ export function snippet(language: string, request: HttpRequest, rustAsync = fals
         ];
     if (language === 'powershell')
         return [
-            `Invoke-RestMethod -Method ${method} -Uri ${quote(url)}${headers.length || hasBody ? ' `' : ''}`,
+            `Invoke-RestMethod -Method ${method} -Uri ${powershell(url)}${headers.length || hasBody ? ' `' : ''}`,
             ...(headers.length
                 ? [
-                      `  -Headers @{ ${headers.map(([name, value]) => `${quote(name)} = ${quote(value)}`).join('; ')} }${hasBody ? ' `' : ''}`,
+                      `  -Headers @{ ${headers.map(([name, value]) => `${powershell(name)} = ${powershell(value)}`).join('; ')} }${hasBody ? ' `' : ''}`,
                   ]
                 : []),
-            ...(hasBody ? [`  -Body ${quote(body)}`] : []),
+            ...(hasBody ? [`  -Body ${powershell(body)}`] : []),
         ];
     if (language === 'php')
         return [
-            `$ch = curl_init(${quote(url)});`,
-            `curl_setopt($ch, CURLOPT_CUSTOMREQUEST, ${quote(method)});`,
+            `$ch = curl_init(${php(url)});`,
+            `curl_setopt($ch, CURLOPT_CUSTOMREQUEST, ${php(method)});`,
             ...(headers.length
                 ? [
-                      `curl_setopt($ch, CURLOPT_HTTPHEADER, [${headers.map(([name, value]) => quote(`${name}: ${value}`)).join(', ')}]);`,
+                      `curl_setopt($ch, CURLOPT_HTTPHEADER, [${headers.map(([name, value]) => php(`${name}: ${value}`)).join(', ')}]);`,
                   ]
                 : []),
-            ...(hasBody ? [`curl_setopt($ch, CURLOPT_POSTFIELDS, ${quote(body)});`] : []),
+            ...(hasBody ? [`curl_setopt($ch, CURLOPT_POSTFIELDS, ${php(body)});`] : []),
             'curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);',
             '$data = json_decode(curl_exec($ch), true);',
         ];
     const client = rustAsync ? 'reqwest::Client::new()' : 'reqwest::blocking::Client::new()';
     return [
         `let res = ${client}`,
-        `    .request(reqwest::Method::${method}, ${dq(url)})`,
-        ...headers.map(([name, value]) => `    .header(${dq(name)}, ${dq(value)})`),
-        ...(hasBody ? [`    .body(${dq(body)})`] : []),
+        `    .request(reqwest::Method::${method}, ${rust(url)})`,
+        ...headers.map(([name, value]) => `    .header(${rust(name)}, ${rust(value)})`),
+        ...(hasBody ? [`    .body(${rust(body)})`] : []),
         rustAsync ? '    .send()\n    .await?;' : '    .send()?;',
     ].flatMap((line) => line.split('\n'));
 }
