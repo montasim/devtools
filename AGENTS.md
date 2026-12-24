@@ -163,6 +163,7 @@ Two gutters, used everywhere without exceptions. Measure them in the browser at 
 - Both sides match. A header or bar never uses a smaller padding on the right to make room for a
   button (the side panel header is 20px on both sides). A divider between buttons looks the same
   on both sides: `BarDivider` adds the inset a ghost button has to the side that isn't ghost.
+- A bar at the top of a page (`PaneToolbar`) is 34px, the same as the side panel header beside it.
 
 Inside a tool page every region lines up on the 20px gutter set by the settings bar. These were each
 found by the user, one page at a time; check all of them on every page:

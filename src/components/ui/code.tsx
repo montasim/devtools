@@ -207,7 +207,9 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
         <div
             className={cn(
                 'flex flex-none flex-wrap items-center border-b border-border',
-                size === 'default' ? 'gap-2 px-5 py-2' : 'gap-2 px-5 py-1.5',
+                size === 'default'
+                    ? 'min-h-[34px] gap-2 px-5 py-0.5 phone:py-2'
+                    : 'gap-2 px-5 py-1.5',
             )}
         >
             {children}
