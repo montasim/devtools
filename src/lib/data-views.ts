@@ -11,6 +11,7 @@ const TABLES = new Set([
     'csv-cleaner',
     'csv-column-merger',
     'csv-column-splitter',
+    'csv-to-parquet',
     'csv-validator',
     'duplicate-row-finder',
     'missing-value-analyzer',
@@ -27,8 +28,10 @@ export function dataView(id: string, values: Values, result: string): DataView |
     return TABLES.has(id) ? 'table' : undefined;
 }
 
+export const hasDataDetails = (id: string) => id === 'json-viewer' || TABLES.has(id);
+
 export const isReport = (id: string, values: Values) =>
-    ['csv-analyzer', 'csv-validator', 'missing-value-analyzer'].includes(id) ||
+    ['csv-analyzer', 'csv-to-parquet', 'csv-validator', 'missing-value-analyzer'].includes(id) ||
     values.view === 'profile';
 
 export const resultGrid = (values: Values, result: string) =>

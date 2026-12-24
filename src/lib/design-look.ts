@@ -518,7 +518,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
 const sample = designLook('gradient-generator', (key) => ({ angle: 90, kind: 'linear' })[key]);
 console.assert(
     String(sample?.box.backgroundImage).startsWith('linear-gradient(90deg, #6366f1'),
-    'gradient reads the angle and the default colours',
+    'gradient reads the angle and the default colors',
 );
 console.assert(
     designLook('qr-code-generator', () => undefined) === undefined,

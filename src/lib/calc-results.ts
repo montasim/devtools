@@ -735,7 +735,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         if (!zoneOk(zone)) return problem(`“${zone}” isn’t a time zone`);
         const { d, read } = typed
             ? readStamp(typed, s(v.unit).trim() || 'Auto')
-            : { d: new Date(), read: undefined };
+            : { d: new Date(Number(v.now) || Date.now()), read: undefined };
         if (Number.isNaN(d.getTime()))
             return problem('Enter a Unix timestamp or a date such as 2026-12-15T09:00Z');
         const ms = d.getTime();

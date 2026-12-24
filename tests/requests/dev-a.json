@@ -85,6 +85,8 @@
     ["email-header-analyzer", "check spf and dkim of this message"],
     ["cron-expression-helper", "build a cron expression"],
     ["cron-expression-helper", "cron job that runs every monday at 9"],
+    ["form-builder", "build a contact form"],
+    ["form-builder", "make a form by drag and drop"],
     ["query-string-builder", "build a query string"],
     ["query-string-builder", "add query parameters to a url"],
     ["utm-link-builder", "create a utm link"],

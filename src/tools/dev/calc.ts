@@ -161,7 +161,7 @@ export const calculators = [
     calculator({
         id: 'ipv6-calculator',
         description:
-            'Compress, expand and analyse an IPv6 address, with its network, range, type and reverse DNS name.',
+            'Compress, expand and analyze an IPv6 address, with its network, range, type and reverse DNS name.',
         options: {
             address: z.string().default('').describe('An IPv6 address, with or without a prefix'),
         },

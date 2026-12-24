@@ -187,8 +187,8 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
                     </>
                 ) : undefined
             }
-            inspectorLabel="View and attachments"
-            sheetTitle="View and attachments"
+            inspectorLabel="Settings"
+            sheetTitle="Settings"
             settingsFirst
             keepInspector
             optionsRight

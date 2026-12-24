@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
-import { CodeInput, Pane, PaneToolbar, Placeholder } from '@/components/ui/code';
+import { CodeInput, CodeSurface, Pane, PaneToolbar, Placeholder } from '@/components/ui/code';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -91,6 +91,11 @@ export function HttpRequestPane({
                             <Input
                                 type="password"
                                 autoComplete="off"
+                                placeholder={
+                                    fields.authType === 'basic'
+                                        ? 'name:password'
+                                        : 'Paste the token'
+                                }
                                 aria-label={fields.authType === 'basic' ? 'user:password' : 'Token'}
                                 value={fields.authToken}
                                 onChange={(event) => set('authToken', event.target.value)}
@@ -106,29 +111,32 @@ export function HttpRequestPane({
                     A {fields.method} request sends no body. Pick another method to add one.
                 </Placeholder>
             ) : part === 'body' ? (
-                <CodeInput
-                    key="body"
-                    label="Request body"
-                    placeholder={BODY_HINTS[fields.bodyType]}
-                    value={fields.body}
-                    onChange={(next) => set('body', next)}
-                />
+                <CodeSurface key="body">
+                    <CodeInput
+                        label="Request body"
+                        placeholder={BODY_HINTS[fields.bodyType]}
+                        value={fields.body}
+                        onChange={(next) => set('body', next)}
+                    />
+                </CodeSurface>
             ) : part === 'headers' ? (
-                <CodeInput
-                    key="headers"
-                    label="Request headers"
-                    placeholder={'Accept: application/json\nOne header per line'}
-                    value={fields.headers}
-                    onChange={(next) => set('headers', next)}
-                />
+                <CodeSurface key="headers">
+                    <CodeInput
+                        label="Request headers"
+                        placeholder={'Accept: application/json\nOne header per line'}
+                        value={fields.headers}
+                        onChange={(next) => set('headers', next)}
+                    />
+                </CodeSurface>
             ) : (
-                <CodeInput
-                    key="params"
-                    label="Query parameters"
-                    placeholder={'name=value\nOne parameter per line'}
-                    value={fields.params}
-                    onChange={(next) => set('params', next)}
-                />
+                <CodeSurface key="params">
+                    <CodeInput
+                        label="Query parameters"
+                        placeholder={'name=value\nOne parameter per line'}
+                        value={fields.params}
+                        onChange={(next) => set('params', next)}
+                    />
+                </CodeSurface>
             )}
         </Pane>
     );

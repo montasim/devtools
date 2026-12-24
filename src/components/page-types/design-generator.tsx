@@ -8,7 +8,6 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { CopyButton, StatusNote } from '@/components/ui/code';
 import { CodeGraphic } from '@/components/ui/code-graphic';
-import { ControlRow } from '@/components/ui/figures';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import { useOwnValues } from '@/hooks/use-own-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
@@ -123,9 +122,11 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
             status={
                 <>
                     {code ? (
-                        <StatusNote>{drawn ? drawn.status : 'Nothing made yet'}</StatusNote>
+                        <>
+                            <StatusNote>{drawn ? drawn.status : 'Nothing made yet'}</StatusNote>
+                            <BarSpacer />
+                        </>
                     ) : null}
-                    <BarSpacer />
                     <StatusNote>
                         {code?.kind === 'shot'
                             ? 'Exported exactly as shown'
@@ -135,17 +136,13 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
                     </StatusNote>
                 </>
             }
-            inspectorLabel={code ? 'Details' : 'Code'}
+            inspectorLabel="Settings"
             keepInspector
             inspector={
                 code ? (
                     <CodeFacts facts={drawn?.facts ?? [['Export', 'PNG · SVG']]} />
                 ) : (
-                    <InspectorSection title="Code">
-                        <ControlRow>
-                            <BarSpacer />
-                            <CopyButton />
-                        </ControlRow>
+                    <InspectorSection title="Code" action={<CopyButton />}>
                         <DesignGenCode />
                     </InspectorSection>
                 )

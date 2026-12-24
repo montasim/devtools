@@ -1,14 +1,13 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-import { LinesSkeleton } from '@/components/ui/skeleton';
 import { ToolArt } from '@/components/ui/tool-art';
-import { useHydrated } from '@/hooks/use-hydrated';
+import { useTouchText } from '@/hooks/use-phone';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { findTool } from '@/lib/catalog';
 import { ART_HUES, groupArt, toolArt } from '@/lib/tool-art';
 
 const resultEmptyVariants = cva(
-    'flex min-h-full flex-1 flex-col items-center justify-center gap-4 p-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300',
+    'flex h-full min-h-fit flex-1 flex-col items-center justify-center gap-4 p-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300',
     {
         variants: {
             tone: {
@@ -32,15 +31,16 @@ function ResultEmpty({
     tone,
 }: VariantProps<typeof resultEmptyVariants> & { title?: string; hint?: string }) {
     const recipe = useToolRecipe();
-    const hydrated = useHydrated();
-    if (!hydrated) return <LinesSkeleton />;
+    const worded = useTouchText();
     return (
         <div role="status" data-slot="result-empty" className={resultEmptyVariants({ tone })}>
             <ToolArt recipe={recipe} size="compact" play />
             <span className="grid max-w-[300px] gap-1">
-                <span className="text-sm font-medium text-foreground">{title}</span>
+                <span className="text-sm font-medium text-foreground">{worded(title)}</span>
                 {hint ? (
-                    <span className="text-[13px] leading-normal text-muted-foreground">{hint}</span>
+                    <span className="text-[13px] leading-normal text-muted-foreground">
+                        {worded(hint)}
+                    </span>
                 ) : null}
             </span>
         </div>

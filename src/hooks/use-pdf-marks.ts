@@ -87,9 +87,14 @@ export function penArea(path: [number, number][]): Area {
 
 export type PdfMarks = ReturnType<typeof usePdfMarks>;
 
-export function usePdfMarks(file: File | undefined) {
+export function usePdfMarks(file: File | undefined, start?: PdfMark[]) {
     const [kept, setKept] = useState<Held>(EMPTY);
-    const held = kept.file === file ? kept : EMPTY;
+    const held =
+        kept.file === file
+            ? kept
+            : start
+              ? { ...EMPTY, file, now: { ...NOTHING, marks: start } }
+              : EMPTY;
     const { now, before, after, chosen } = held;
     const change = (next: Partial<Changes>, choose = chosen) =>
         setKept({
@@ -117,7 +122,11 @@ export function usePdfMarks(file: File | undefined) {
         chosen: chosen !== undefined && marks[chosen] ? chosen : undefined,
         choose: (index: number | undefined) =>
             setKept((last) =>
-                last.file === file && last.chosen !== index ? { ...last, chosen: index } : last,
+                last.file === file && last.chosen !== index
+                    ? { ...last, chosen: index }
+                    : last.file !== file && start
+                      ? { ...held, chosen: index }
+                      : last,
             ),
         change,
         add,

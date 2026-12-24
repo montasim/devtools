@@ -68,17 +68,17 @@ export default function LicencesPage() {
     return (
         <SettingsFrame
             current="about"
-            title="Open-source licences"
-            summary={wanted ? `${count} of ${TOTAL}` : `${TOTAL} licences`}
+            title="Open-source licenses"
+            summary={wanted ? `${count} of ${TOTAL}` : `${TOTAL} licenses`}
             tools={() => (
                 <KeepField
                     icon={Search01Icon}
                     width="library"
-                    label="Search licences"
+                    label="Search licenses"
                     value={query}
                     onValueChange={setQuery}
                 >
-                    Search licences
+                    Search licenses
                 </KeepField>
             )}
         >
@@ -86,8 +86,8 @@ export default function LicencesPage() {
                 count === 0 ? (
                     <KeepEmpty
                         icon={Certificate01Icon}
-                        title={`No licences match “${query.trim()}”`}
-                        action={<Button onClick={() => setQuery('')}>Show every licence</Button>}
+                        title={`No licenses match “${query.trim()}”`}
+                        action={<Button onClick={() => setQuery('')}>Show every license</Button>}
                     >
                         Try a model name like “Translator”, or “huggingface”.
                     </KeepEmpty>

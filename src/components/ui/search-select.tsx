@@ -92,7 +92,7 @@ function SearchSelect({
                                         onValueChange?.(option.value);
                                         if (!picked) setOpen(false);
                                     }}
-                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] py-1 pr-8 pl-2.5 outline-none select-none data-[selected=true]:bg-secondary"
+                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] py-1 pr-8 pl-2.5 outline-none select-none data-[selected=true]:bg-secondary phone:min-h-10"
                                 >
                                     {option.hint ? (
                                         <span className="grid min-w-0 gap-0.5">

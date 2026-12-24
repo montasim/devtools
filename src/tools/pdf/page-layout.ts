@@ -273,7 +273,7 @@ export function joined(boxes: Box[]) {
     return made;
 }
 
-const snapped = (values: number[]) =>
+export const snapped = (values: number[]) =>
     values
         .sort((a, b) => a - b)
         .reduce<number[]>((kept, value) => {
@@ -321,7 +321,7 @@ const cellOf = (runs: Run[], span = 1): Cell => ({
     span,
 });
 
-export function ruledGrids(rules: Rule[], runs: Run[]) {
+export function ruleSets(rules: Rule[]) {
     const group = rules.map((_, index) => index);
     const root = (index: number): number =>
         group[index] === index ? index : (group[index] = root(group[index]));
@@ -342,9 +342,13 @@ export function ruledGrids(rules: Rule[], runs: Run[]) {
     const sets = new Map<number, Rule[]>();
     for (const [index, rule] of rules.entries())
         sets.set(root(index), [...(sets.get(root(index)) ?? []), rule]);
+    return [...sets.values()];
+}
+
+export function ruledGrids(rules: Rule[], runs: Run[]) {
     const grids: Grid[] = [];
     let left = runs;
-    for (const set of sets.values()) {
+    for (const set of ruleSets(rules)) {
         const xs = snapped(set.filter((rule) => !rule.across).map((rule) => rule.at));
         const ys = snapped(set.filter((rule) => rule.across).map((rule) => rule.at));
         if (xs.length < 3 || ys.length < 3) continue;

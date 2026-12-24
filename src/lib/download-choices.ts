@@ -34,7 +34,7 @@ const NAMED: [RegExp, string, string?][] = [
     [/^clean copy/i, 'Clean copy'],
     [/^all clean images/i, 'All clean images', 'zip'],
     [/^tags/i, 'Tags', 'json'],
-    [/^tailwind/i, 'Tailwind colours', 'js'],
+    [/^tailwind/i, 'Tailwind colors', 'js'],
     [/^css variables/i, 'CSS variables', 'css'],
 ];
 

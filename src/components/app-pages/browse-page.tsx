@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import ErrorPage from '@/components/app-pages/error-page';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
-import { SocialBrowse } from '@/components/app-pages/social-browse';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,476 +24,34 @@ import {
 import { ToolArt } from '@/components/ui/tool-art';
 import { useFavourites } from '@/hooks/use-favourites';
 import {
-    byName,
+    browseFilters,
+    browseHighlights,
+    browseHits,
+    browseOrder,
+    browseText,
+    type BrowseSort,
+} from '@/lib/browse';
+import {
     type CatalogGroup,
-    type CatalogTool,
     type ToolHit,
     AI_COLLECTION,
     AI_ID,
     browseCount,
-    browseSections,
     GROUPS,
     collectionOf,
-    findTool,
     groupIcon,
     isAiTool,
-    toolCount,
     toolDescription,
 } from '@/lib/catalog';
 import { toolArt } from '@/lib/tool-art';
 import { useShellStore } from '@/stores/shell';
 
-const LOCAL_GROUPS = new Set(['images', 'pdf', 'media', 'files']);
-type BusinessSort = 'recommended' | 'popular' | 'recent' | 'az';
-type DesignSort = 'recommended' | 'popular' | 'recent' | 'az';
-type DesignFilter = 'all' | 'svg' | 'image' | 'font' | 'text';
-type MediaSort = 'recommended' | 'popular' | 'recent' | 'az';
-type MediaFilter = 'all' | 'video' | 'audio' | 'image';
-type ImagesSort = 'recommended' | 'popular' | 'recent' | 'az';
-type ImagesFilter = 'all' | 'image' | 'svg' | 'pdf';
-type PdfSort = 'recommended' | 'popular' | 'recent' | 'az';
-type PdfFilter = 'all' | 'pdf' | 'image' | 'text' | 'markdown' | 'html';
-const BUSINESS_RECOMMENDED_IDS = [
-    'invoice-generator',
-    'receipt-generator',
-    'quote-generator',
-    'simple-bill-generator',
-    'expense-report',
-    'packing-slip',
-    'profit-margin-calculator',
-    'markup-calculator',
-    'break-even-calculator',
-    'revenue-calculator',
-    'commission-calculator',
-    'salary-converter',
-    'roi-calculator',
-    'roas-calculator',
-    'conversion-rate-calculator',
-    'ctr-calculator',
-    'cpm-calculator',
-    'cpc-calculator',
-    'timesheet-to-invoice',
-    'purchase-order-generator',
-    'proforma-invoice',
-    'credit-note',
-    'email-signature-generator',
-    'email-templates',
-    'freelance-rate-calculator',
-    'signature-extractor',
-    'utm-link-builder',
-    'simple-interest',
-    'sales-tax-calculator',
-    'mortgage-calculator',
-    'qr-code-generator',
-    'barcode-generator',
-    'amount-in-words',
-] as const;
-const DESIGN_RECOMMENDED_IDS = [
-    'color-picker',
-    'palette-generator',
-    'gradient-generator',
-    'shadow-generator',
-    'border-radius',
-    'contrast-checker',
-    'type-scale',
-    'font-pairing',
-    'font-preview',
-    'svg-viewer',
-    'svg-optimizer',
-    'svg-to-png',
-    'svg-inspector',
-    'spacing-calculator',
-    'text-shadow-generator',
-    'glassmorphism-generator',
-    'neumorphism-generator',
-    'neo-brutalism-generator',
-    'css-button-generator',
-    'css-blob-generator',
-    'css-noise-generator',
-    'css-clamp-generator',
-    'responsive-font-calculator',
-    'color-blindness-simulator',
-    'background-generator',
-    'mesh-gradient-generator',
-    'pattern-generator',
-    'noise-texture-generator',
-    'css-pattern-generator',
-    'px-to-rem',
-    '8px-grid-calculator',
-    'golden-ratio-calculator',
-    'image-color-extractor',
-    'favicon-generator',
-    'letter-emoji-favicon',
-    'sprite-sheet-generator',
-    'placeholder-image',
-    'css-formatter',
-    'html-css-js-playground',
-    'code-to-image',
-    'lorem-ipsum',
-    'aspect-ratio-calculator',
-    'dpi-and-print-size',
-    'bangla-fonts',
-    'mermaid-renderer',
-] as const;
-const DESIGN_FILTER_IDS: Record<Exclude<DesignFilter, 'all'>, readonly string[]> = {
-    svg: ['svg-viewer', 'svg-optimizer', 'svg-to-png', 'svg-inspector', 'favicon-generator'],
-    image: [
-        'color-blindness-simulator',
-        'image-color-extractor',
-        'favicon-generator',
-        'sprite-sheet-generator',
-        'placeholder-image',
-    ],
-    font: ['font-preview'],
-    text: ['code-to-image'],
-};
-const MEDIA_RECOMMENDED_IDS = [
-    'audio-inspector',
-    'waveform-viewer',
-    'audio-trimmer',
-    'video-metadata',
-    'video-frame-extractor',
-    'video-thumbnails',
-    'video-to-gif',
-    'gif-frame-extractor',
-    'audio-spectrogram',
-    'extract-audio-from-video',
-    'change-audio-volume',
-    'audio-fade',
-    'trim-video',
-    'crop-video',
-    'compress-video',
-    'resize-video',
-    'remove-audio-from-video',
-    'screen-recorder',
-    'webcam-recorder',
-    'voice-recorder',
-    'webcam-photo',
-    'change-audio-speed',
-    'change-tempo',
-    'pitch-shifter',
-    'reverse-audio',
-    'normalize-audio',
-    'remove-silence',
-    'stereo-to-mono',
-    'audio-to-wav-converter',
-    'audio-joiner',
-    'tone-generator',
-    'white-noise-generator',
-    'frequency-sweep',
-    'binaural-beats',
-    'dtmf-tone-generator',
-    'metronome',
-    'rotate-video',
-    'change-video-speed',
-    'video-converter',
-    'gif-maker',
-    'video-metadata-cleaner',
-    'speech-to-text',
-] as const;
-const MEDIA_FILTER_IDS: Record<Exclude<MediaFilter, 'all'>, readonly string[]> = {
-    video: [
-        'video-metadata',
-        'video-frame-extractor',
-        'video-thumbnails',
-        'video-to-gif',
-        'extract-audio-from-video',
-        'trim-video',
-        'crop-video',
-        'compress-video',
-        'resize-video',
-        'remove-audio-from-video',
-        'change-audio-speed',
-        'change-tempo',
-        'pitch-shifter',
-        'reverse-audio',
-        'normalize-audio',
-        'remove-silence',
-        'stereo-to-mono',
-        'audio-to-wav-converter',
-        'rotate-video',
-        'change-video-speed',
-        'video-converter',
-    ],
-    audio: [
-        'audio-inspector',
-        'waveform-viewer',
-        'audio-trimmer',
-        'audio-spectrogram',
-        'change-audio-volume',
-        'audio-fade',
-        'change-audio-speed',
-        'change-tempo',
-        'pitch-shifter',
-        'reverse-audio',
-        'normalize-audio',
-        'remove-silence',
-        'stereo-to-mono',
-        'audio-to-wav-converter',
-        'audio-joiner',
-    ],
-    image: ['gif-frame-extractor', 'gif-maker', 'webcam-photo'],
-};
-const IMAGES_RECOMMENDED_IDS = [
-    'photo-editor',
-    'screenshot-studio',
-    'image-compressor',
-    'image-converter',
-    'images-to-pdf',
-    'image-resizer',
-    'pdf-to-images',
-    'exif-remover',
-    'image-cropper',
-    'image-rotator',
-    'exif-viewer',
-    'image-optimizer',
-    'batch-resize',
-    'batch-converter',
-    'batch-compressor',
-    'blur-and-redact',
-    'pixelate-area',
-    'image-splitter',
-    'image-combiner',
-    'contact-sheet',
-    'image-color-extractor',
-    'image-dimensions',
-    'image-compare',
-    'image-watermark',
-    'image-watermark-remover',
-    'remove-solid-background',
-    'remove-white-background',
-    'signature-extractor',
-    'green-screen-remover',
-    'image-filters',
-    'image-effects',
-    'grayscale-image',
-    'sepia-filter',
-    'invert-colors',
-    'duotone-effect',
-    'posterize-image',
-    'black-and-white-threshold',
-    'emboss-effect',
-    'edge-detection',
-    'photo-to-pencil-sketch',
-    'halftone-generator',
-    'pixelate-image',
-    'colorize-image',
-    'vignette',
-    'film-grain',
-    'blur-image',
-    'sharpen-image',
-    'gamma-correction',
-    'hue-shift',
-    'solarize',
-    'color-blindness-simulator',
-    'image-viewer',
-    'image-flipper',
-    'batch-rotate-flip-crop',
-    'batch-rotate',
-    'batch-crop-to-ratio',
-    'add-border-and-frame',
-    'rounded-corners',
-    'circle-crop',
-    'stitch-screenshots',
-    'stitch-images-side-by-side',
-    'browser-mockup',
-    'macos-window-frame',
-    'windows-window-frame',
-    'phone-mockup',
-    'laptop-mockup',
-    'jpg-to-png',
-    'png-to-jpg',
-    'jpg-to-webp',
-    'png-to-webp',
-    'webp-to-jpg',
-    'webp-to-png',
-    'avif-to-jpg',
-    'avif-to-png',
-    'heic-to-jpg',
-    'bmp-to-png',
-    'gif-to-png',
-    'gif-maker',
-    'favicon-generator',
-    'image-to-ico',
-    'app-icon-generator',
-    'sprite-sheet-generator',
-    'batch-image-processor',
-    'extract-pdf-images',
-    'svg-to-png',
-    'gif-frame-extractor',
-    'remove-background',
-    'upscale-image',
-    'portrait-background-blur',
-    'image-to-text',
-    'add-text-to-image',
-    'edit-image',
-    'image-to-ascii-art',
-    'letter-emoji-favicon',
-    'placeholder-image',
-    'background-generator',
-    'mesh-gradient-generator',
-    'pattern-generator',
-    'noise-texture-generator',
-    'css-pattern-generator',
-    'meme-generator',
-    'add-caption-to-image',
-    'image-to-base64',
-    'webcam-photo',
-] as const;
-const IMAGES_FILTER_IDS: Record<Exclude<ImagesFilter, 'all'>, readonly string[]> = {
-    image: [],
-    svg: [
-        'image-converter',
-        'favicon-generator',
-        'image-to-ico',
-        'app-icon-generator',
-        'svg-to-png',
-    ],
-    pdf: ['pdf-to-images', 'extract-pdf-images'],
-};
-const PDF_RECOMMENDED_IDS = [
-    'pdf-editor',
-    'pdf-studio',
-    'compress-pdf',
-    'unlock-pdf',
-    'images-to-pdf',
-    'merge-pdf',
-    'split-pdf',
-    'pdf-to-images',
-    'redact-pdf',
-    'pdf-viewer',
-    'extract-pages',
-    'delete-pages',
-    'reorder-pdf-pages',
-    'duplicate-pages',
-    'rotate-pdf-pages',
-    'reverse-pages',
-    'pdf-annotator',
-    'sign-pdf',
-    'pdf-to-text',
-    'pdf-metadata-viewer',
-    'remove-pdf-metadata',
-    'pdf-size-analyzer',
-    'add-watermark',
-    'remove-pdf-watermark',
-    'add-page-numbers',
-    'pdf-screenshot',
-    'remove-pages-by-range',
-    'compare-pdfs',
-    'pdf-header-and-footer',
-    'add-date-to-pdf',
-    'bates-numbering',
-    'flatten-pdf-form',
-    'pdf-structure-inspector',
-    'pdf-page-counter',
-    'pdf-page-size',
-    'pdf-version-checker',
-    'pdf-font-inspector',
-    'pdf-attachment-extractor',
-    'pdf-color-space-inspector',
-    'rasterize-pdf',
-    'pdf-to-black-and-white',
-    'text-to-pdf',
-    'markdown-to-pdf',
-    'word-to-pdf',
-    'powerpoint-to-pdf',
-    'excel-to-pdf',
-    'html-to-pdf',
-    'file-to-pdf',
-    'epub-to-pdf',
-    'pdf-to-word',
-    'pdf-to-excel',
-    'pdf-to-powerpoint',
-    'pdf-to-epub',
-    'edit-pdf-text',
-    'ocr-pdf',
-    'pdf-to-pdfa',
-    'repair-pdf',
-    'file-to-images',
-    'pdf-word-counter',
-    'pdf-to-html',
-    'pdf-presentation-mode',
-    'pdf-to-markdown',
-    'word-to-markdown',
-    'pdf-to-webp',
-    'pdf-to-jpg',
-    'pdf-to-png',
-    'extract-odd-or-even-pages',
-    'protect-pdf',
-    'change-pdf-password',
-    'restrict-pdf-permissions',
-    'n-up-pdf',
-    'pdf-booklet-maker',
-    'crop-pdf',
-    'resize-pdf-pages',
-    'add-margins-to-pdf',
-    'merge-front-and-back-scans',
-    'latex-editor',
-] as const;
-const PDF_FILTER_IDS: Record<Exclude<PdfFilter, 'all'>, readonly string[]> = {
-    pdf: PDF_RECOMMENDED_IDS.filter(
-        (id) =>
-            ![
-                'images-to-pdf',
-                'text-to-pdf',
-                'markdown-to-pdf',
-                'word-to-pdf',
-                'powerpoint-to-pdf',
-                'excel-to-pdf',
-                'html-to-pdf',
-                'file-to-pdf',
-                'epub-to-pdf',
-            ].includes(id),
-    ),
-    image: ['images-to-pdf'],
-    text: ['text-to-pdf'],
-    markdown: ['markdown-to-pdf'],
-    html: ['html-to-pdf'],
-};
-const FEATURED_IDS: Record<string, readonly string[]> = {
-    images: ['photo-editor', 'screenshot-studio', 'image-compressor'],
-    pdf: ['pdf-editor', 'pdf-studio', 'compress-pdf'],
-    data: ['csv-studio', 'json-studio'],
-    developer: ['regex-tester', 'text-diff', 'jwt-decoder'],
-    text: ['markdown-editor', 'latex-editor', 'text-cleaner'],
-    design: ['color-picker', 'gradient-generator', 'svg-viewer'],
-    files: ['file-inspector', 'zip-extractor'],
-    utilities: ['scientific-calculator', 'unit-converter', 'compound-interest'],
-    business: ['invoice-generator', 'receipt-generator', 'quote-generator'],
-    security: ['password-generator', 'text-redactor'],
-    media: ['audio-inspector', 'audio-trimmer', 'video-frame-extractor'],
-};
-const POPULAR_IDS: Record<string, readonly string[]> = {
-    images: ['image-converter', 'images-to-pdf', 'image-resizer', 'pdf-to-images', 'exif-remover'],
-    pdf: ['unlock-pdf', 'images-to-pdf', 'split-pdf', 'pdf-to-images', 'redact-pdf'],
-    data: ['mock-data-generator'],
-    developer: [
-        'color-picker',
-        'json-studio',
-        'uuid-generator',
-        'mock-data-generator',
-        'url-cleaner',
-        'timestamp-converter',
-        'base64-encoder',
-    ],
-    text: ['word-counter', 'case-converter'],
-    design: ['contrast-checker'],
-    files: [],
-    utilities: ['timestamp-converter'],
-    business: ['qr-code-generator'],
-    security: [
-        'unlock-pdf',
-        'file-inspector',
-        'jwt-decoder',
-        'uuid-generator',
-        'exif-remover',
-        'url-cleaner',
-        'base64-encoder',
-    ],
-    media: ['trim-video'],
-};
-const isHit = (hit: ToolHit | undefined): hit is ToolHit => hit !== undefined;
-const hitsFor = (ids: readonly string[]) => ids.map((id) => findTool(id)).filter(isHit);
+const SORTS: [BrowseSort, string][] = [
+    ['recommended', 'Recommended'],
+    ['popular', 'Popular'],
+    ['recent', 'Recently used'],
+    ['az', 'A–Z'],
+];
 export const FAVOURITES_ID = 'favourites';
 export const RECENT_ID = 'recent';
 
@@ -513,17 +70,9 @@ console.assert(
 
 export default function BrowsePage({ state, groupId }: { state: string; groupId?: string }) {
     const navigate = useNavigate();
-    const [section, setSection] = useState('');
+    const [filter, setFilter] = useState('All');
+    const [sort, setSort] = useState<BrowseSort>('recommended');
     const [query, setQuery] = useState(state === 'empty' ? 'heic to gif' : '');
-    const [businessSort, setBusinessSort] = useState<BusinessSort>('recommended');
-    const [designSort, setDesignSort] = useState<DesignSort>('recommended');
-    const [designFilter, setDesignFilter] = useState<DesignFilter>('all');
-    const [mediaSort, setMediaSort] = useState<MediaSort>('recommended');
-    const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
-    const [imagesSort, setImagesSort] = useState<ImagesSort>('recommended');
-    const [imagesFilter, setImagesFilter] = useState<ImagesFilter>('all');
-    const [pdfSort, setPdfSort] = useState<PdfSort>('recommended');
-    const [pdfFilter, setPdfFilter] = useState<PdfFilter>('all');
     const favourites = useFavourites();
     const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
@@ -538,87 +87,34 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
             ? AI_COLLECTION
             : GROUPS.find((item) => item.id === (groupId ?? 'images'));
     if (!group) return <ErrorPage state="ready" path={`/browse/${groupId ?? ''}`} />;
-    if (group.id === 'social' && groupId === 'social') return <SocialBrowse />;
 
     const sample = groupId === undefined;
-    const hue = GROUP_HUES[group.id] ?? '#21804f';
     const icon = starred ? StarIcon : recent ? Clock01Icon : groupIcon(group.id);
-    const sectionsForBrowse = browseSections(group);
-    const listed = toolCount({ ...group, sections: sectionsForBrowse });
-    const sections = [
-        ...sectionsForBrowse
-            .reduce(
-                (map, item) => map.set(item.name, [...(map.get(item.name) ?? []), ...item.tools]),
-                new Map<string, CatalogTool[]>(),
-            )
-            .entries(),
-    ].map(([name, tools]) => [name, [...tools].sort((a, b) => byName(a.name, b.name))] as const);
+    const hits = browseHits(group);
+    const filters = browseFilters(group, hits);
     const words = query.toLowerCase().trim();
-    const matches = (tool: CatalogTool) =>
-        tool.name.toLowerCase().includes(words) ||
-        toolDescription(tool.id).toLowerCase().includes(words);
-    const label = smart ? 'AI' : group.label.toLowerCase();
-    const browseTitle =
-        group.id === 'business' ||
-        group.id === 'design' ||
-        group.id === 'media' ||
-        group.id === 'pdf'
-            ? `${group.label} tools`
-            : group.label;
-    const allGroupHits = sectionsForBrowse
-        .flatMap((item) => item.tools.map((tool) => findTool(tool.id)).filter(isHit))
-        .filter(
-            (hit, index, hits) => hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
-        );
-    const popularBusinessIds = new Set([
-        'invoice-generator',
-        'receipt-generator',
-        'quote-generator',
-        'qr-code-generator',
-    ]);
-    const popularDesignIds = new Set([
-        'color-picker',
-        'gradient-generator',
-        'svg-viewer',
-        'contrast-checker',
-    ]);
-    const popularMediaIds = new Set([
-        'audio-inspector',
-        'audio-trimmer',
-        'video-frame-extractor',
-        'trim-video',
-    ]);
-    const popularImagesIds = new Set([
-        'image-converter',
-        'images-to-pdf',
-        'image-resizer',
-        'pdf-to-images',
-        'exif-remover',
-    ]);
-    const popularPdfIds = new Set([
-        'unlock-pdf',
-        'images-to-pdf',
-        'split-pdf',
-        'pdf-to-images',
-        'redact-pdf',
-    ]);
-    const featured = FEATURED_IDS[group.id]
-        ? hitsFor(FEATURED_IDS[group.id])
-        : allGroupHits.slice(0, 3);
-    const popular = POPULAR_IDS[group.id]
-        ? hitsFor(POPULAR_IDS[group.id])
-        : allGroupHits.slice(3, 5);
-    const otherCategories =
-        !sample && !collection
-            ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
-                  label: item.label,
-                  icon: groupIcon(item.id),
-                  hue: GROUP_HUES[item.id] ?? '#21804f',
-                  count: browseCount(item),
-                  onClick: () =>
-                      void navigate({ to: '/browse/$groupId', params: { groupId: item.id } }),
-              }))
-            : [];
+    const chosen = filters.find((item) => item.label === filter) ?? filters[0];
+    const kept = (chosen?.hits ?? hits).filter(
+        ({ tool }) =>
+            tool.name.toLowerCase().includes(words) ||
+            toolDescription(tool.id).toLowerCase().includes(words),
+    );
+    const listed = starred || recent ? kept : browseOrder(group.id, kept, sort, recentTools);
+    const landing = !words && chosen === filters[0] && !sample && !starred && !recent;
+    const { featured, popular } = browseHighlights(group.id, hits);
+    const count = `${hits.length} ${hits.length === 1 ? 'tool' : 'tools'}`;
+    const open = (id: string) => void navigate({ to: '/tools/$toolId', params: { toolId: id } });
+    const renderHighlight = (hit: ToolHit) => (
+        <StarterCard
+            key={hit.tool.id}
+            art={<ToolArt recipe={toolArt(hit.tool, hit.group.id, hit.section.name)} />}
+            title={hit.tool.name}
+            detail={toolDescription(hit.tool.id)}
+            action="Open"
+            icon={ArrowRight02Icon}
+            onClick={() => open(hit.tool.id)}
+        />
+    );
 
     return (
         <AppShell
@@ -628,391 +124,58 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         >
             {(size, openSearch) => {
                 const phone = size === 'phone';
-                let room = sample ? (phone ? 9 : 16) : Infinity;
-                const shown = sections
-                    .filter(([name]) => section === '' || name === section)
-                    .map(([name, tools]) => {
-                        const kept = tools.filter(matches).slice(0, room);
-                        room -= kept.length;
-                        return [name, kept] as const;
-                    })
-                    .filter(([, tools]) => tools.length > 0);
-                const headed = section === '' && sections.length > 1;
-                const landing =
-                    words.length === 0 && section === '' && !sample && !starred && !recent;
-                const businessList = group.id === 'business' && section === '' && !collection;
-                const designList = group.id === 'design' && section === '' && !collection;
-                const mediaList = group.id === 'media' && section === '' && !collection;
-                const businessShown = [...allGroupHits]
-                    .sort((a, b) => {
-                        if (businessSort === 'az') return byName(a.tool.name, b.tool.name);
-                        if (businessSort === 'recent') {
-                            const aIndex = recentTools.indexOf(a.tool.id);
-                            const bIndex = recentTools.indexOf(b.tool.id);
-                            if (aIndex === -1 && bIndex === -1) return 0;
-                            if (aIndex === -1) return 1;
-                            if (bIndex === -1) return -1;
-                            return aIndex - bIndex;
-                        }
-                        if (businessSort === 'popular') {
-                            const aPopular = popularBusinessIds.has(a.tool.id);
-                            const bPopular = popularBusinessIds.has(b.tool.id);
-                            if (aPopular !== bPopular) return aPopular ? -1 : 1;
-                        }
-                        const aRecommended = BUSINESS_RECOMMENDED_IDS.indexOf(
-                            a.tool.id as (typeof BUSINESS_RECOMMENDED_IDS)[number],
-                        );
-                        const bRecommended = BUSINESS_RECOMMENDED_IDS.indexOf(
-                            b.tool.id as (typeof BUSINESS_RECOMMENDED_IDS)[number],
-                        );
-                        return (
-                            (aRecommended < 0 ? BUSINESS_RECOMMENDED_IDS.length : aRecommended) -
-                            (bRecommended < 0 ? BUSINESS_RECOMMENDED_IDS.length : bRecommended)
-                        );
-                    })
-                    .filter((hit) => matches(hit.tool));
-                const businessDetail = words
-                    ? `${businessShown.length} of ${allGroupHits.length} tools · choose a tool to open its workspace`
-                    : `${allGroupHits.length} tools · choose a tool to open its workspace`;
-                const designMatches = (hit: ToolHit) =>
-                    (designFilter === 'all' ||
-                        DESIGN_FILTER_IDS[designFilter].includes(hit.tool.id)) &&
-                    matches(hit.tool);
-                const designShown = [...allGroupHits].filter(designMatches).sort((a, b) => {
-                    if (designSort === 'az') return byName(a.tool.name, b.tool.name);
-                    if (designSort === 'recent') {
-                        const aIndex = recentTools.indexOf(a.tool.id);
-                        const bIndex = recentTools.indexOf(b.tool.id);
-                        if (aIndex === -1 && bIndex === -1) return 0;
-                        if (aIndex === -1) return 1;
-                        if (bIndex === -1) return -1;
-                        return aIndex - bIndex;
-                    }
-                    if (designSort === 'popular') {
-                        const aPopular = popularDesignIds.has(a.tool.id);
-                        const bPopular = popularDesignIds.has(b.tool.id);
-                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
-                    }
-                    const aRecommended = DESIGN_RECOMMENDED_IDS.indexOf(
-                        a.tool.id as (typeof DESIGN_RECOMMENDED_IDS)[number],
-                    );
-                    const bRecommended = DESIGN_RECOMMENDED_IDS.indexOf(
-                        b.tool.id as (typeof DESIGN_RECOMMENDED_IDS)[number],
-                    );
-                    return (
-                        (aRecommended < 0 ? DESIGN_RECOMMENDED_IDS.length : aRecommended) -
-                        (bRecommended < 0 ? DESIGN_RECOMMENDED_IDS.length : bRecommended)
-                    );
-                });
-                const designDetail = words
-                    ? `${designShown.length} of ${allGroupHits.length} tools · choose a tool to open its workspace`
-                    : `${allGroupHits.length} tools · choose a tool to open its workspace`;
-                const mediaMatches = (hit: ToolHit) =>
-                    (mediaFilter === 'all' ||
-                        MEDIA_FILTER_IDS[mediaFilter].includes(hit.tool.id)) &&
-                    matches(hit.tool);
-                const mediaShown = [...allGroupHits].filter(mediaMatches).sort((a, b) => {
-                    if (mediaSort === 'az') return byName(a.tool.name, b.tool.name);
-                    if (mediaSort === 'recent') {
-                        const aIndex = recentTools.indexOf(a.tool.id);
-                        const bIndex = recentTools.indexOf(b.tool.id);
-                        if (aIndex === -1 && bIndex === -1) return 0;
-                        if (aIndex === -1) return 1;
-                        if (bIndex === -1) return -1;
-                        return aIndex - bIndex;
-                    }
-                    if (mediaSort === 'popular') {
-                        const aPopular = popularMediaIds.has(a.tool.id);
-                        const bPopular = popularMediaIds.has(b.tool.id);
-                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
-                    }
-                    const aRecommended = MEDIA_RECOMMENDED_IDS.indexOf(
-                        a.tool.id as (typeof MEDIA_RECOMMENDED_IDS)[number],
-                    );
-                    const bRecommended = MEDIA_RECOMMENDED_IDS.indexOf(
-                        b.tool.id as (typeof MEDIA_RECOMMENDED_IDS)[number],
-                    );
-                    return (
-                        (aRecommended < 0 ? MEDIA_RECOMMENDED_IDS.length : aRecommended) -
-                        (bRecommended < 0 ? MEDIA_RECOMMENDED_IDS.length : bRecommended)
-                    );
-                });
-                const mediaDetail = words
-                    ? `${mediaShown.length} of ${allGroupHits.length} tools · choose a tool to open its workspace`
-                    : `${allGroupHits.length} tools · choose a tool to open its workspace`;
-                const imagesList = group.id === 'images' && section === '' && !collection;
-                const imagesMatches = (hit: ToolHit) =>
-                    (imagesFilter === 'all' ||
-                        (imagesFilter === 'image'
-                            ? hit.group.id === 'images'
-                            : IMAGES_FILTER_IDS[imagesFilter].includes(hit.tool.id))) &&
-                    matches(hit.tool);
-                const imagesShown = [...allGroupHits].filter(imagesMatches).sort((a, b) => {
-                    if (imagesSort === 'az') return byName(a.tool.name, b.tool.name);
-                    if (imagesSort === 'recent') {
-                        const aIndex = recentTools.indexOf(a.tool.id);
-                        const bIndex = recentTools.indexOf(b.tool.id);
-                        if (aIndex === -1 && bIndex === -1) return 0;
-                        if (aIndex === -1) return 1;
-                        if (bIndex === -1) return -1;
-                        return aIndex - bIndex;
-                    }
-                    if (imagesSort === 'popular') {
-                        const aPopular = popularImagesIds.has(a.tool.id);
-                        const bPopular = popularImagesIds.has(b.tool.id);
-                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
-                    }
-                    const aRecommended = IMAGES_RECOMMENDED_IDS.indexOf(
-                        a.tool.id as (typeof IMAGES_RECOMMENDED_IDS)[number],
-                    );
-                    const bRecommended = IMAGES_RECOMMENDED_IDS.indexOf(
-                        b.tool.id as (typeof IMAGES_RECOMMENDED_IDS)[number],
-                    );
-                    return (
-                        (aRecommended < 0 ? IMAGES_RECOMMENDED_IDS.length : aRecommended) -
-                        (bRecommended < 0 ? IMAGES_RECOMMENDED_IDS.length : bRecommended)
-                    );
-                });
-                const imagesDetail =
-                    words || imagesFilter !== 'all'
-                        ? `${imagesShown.length} of ${allGroupHits.length} tools · choose a tool to open its workspace`
-                        : `${allGroupHits.length} tools · choose a tool to open its workspace`;
-                const pdfList = group.id === 'pdf' && section === '' && !collection;
-                const pdfKind = (hit: ToolHit, kind: PdfFilter) =>
-                    kind === 'all' ||
-                    (kind === 'pdf'
-                        ? ![
-                              'images-to-pdf',
-                              'text-to-pdf',
-                              'markdown-to-pdf',
-                              'word-to-pdf',
-                              'powerpoint-to-pdf',
-                              'excel-to-pdf',
-                              'html-to-pdf',
-                              'latex-editor',
-                          ].includes(hit.tool.id)
-                        : PDF_FILTER_IDS[kind].includes(hit.tool.id));
-                const pdfCount = (kind: PdfFilter) =>
-                    allGroupHits.filter((hit) => pdfKind(hit, kind)).length;
-                const pdfMatches = (hit: ToolHit) => pdfKind(hit, pdfFilter) && matches(hit.tool);
-                const pdfShown = [...allGroupHits].filter(pdfMatches).sort((a, b) => {
-                    if (pdfSort === 'az') return byName(a.tool.name, b.tool.name);
-                    if (pdfSort === 'recent') {
-                        const aIndex = recentTools.indexOf(a.tool.id);
-                        const bIndex = recentTools.indexOf(b.tool.id);
-                        if (aIndex === -1 && bIndex === -1) return 0;
-                        if (aIndex === -1) return 1;
-                        if (bIndex === -1) return -1;
-                        return aIndex - bIndex;
-                    }
-                    if (pdfSort === 'popular') {
-                        const aPopular = popularPdfIds.has(a.tool.id);
-                        const bPopular = popularPdfIds.has(b.tool.id);
-                        if (aPopular !== bPopular) return aPopular ? -1 : 1;
-                    }
-                    const aRecommended = PDF_RECOMMENDED_IDS.indexOf(
-                        a.tool.id as (typeof PDF_RECOMMENDED_IDS)[number],
-                    );
-                    const bRecommended = PDF_RECOMMENDED_IDS.indexOf(
-                        b.tool.id as (typeof PDF_RECOMMENDED_IDS)[number],
-                    );
-                    return (
-                        (aRecommended < 0 ? PDF_RECOMMENDED_IDS.length : aRecommended) -
-                        (bRecommended < 0 ? PDF_RECOMMENDED_IDS.length : bRecommended)
-                    );
-                });
-                const pdfDetail =
-                    words || pdfFilter !== 'all'
-                        ? `${pdfShown.length} of ${allGroupHits.length} tools · choose a tool to open its workspace`
-                        : `${allGroupHits.length} tools · choose a tool to open its workspace`;
-                const open = (id: string) =>
-                    void navigate({ to: '/tools/$toolId', params: { toolId: id } });
-                const renderTool = (
-                    hit: ToolHit,
-                    index: number,
-                    detail = toolDescription(hit.tool.id),
-                ) => (
-                    <ToolCard
-                        key={`${hit.tool.id}-${index}`}
-                        art={<ToolArt recipe={toolArt(hit.tool, hit.group.id, hit.section.name)} />}
-                        title={hit.tool.name}
-                        detail={detail}
-                        ai={!smart && isAiTool(hit.tool.id)}
-                        onClick={() => open(hit.tool.id)}
-                    />
-                );
-                const renderHighlight = (hit: ToolHit, index: number) => (
-                    <StarterCard
-                        key={`${hit.tool.id}-${index}`}
-                        art={<ToolArt recipe={toolArt(hit.tool, hit.group.id, hit.section.name)} />}
-                        title={hit.tool.name}
-                        detail={toolDescription(hit.tool.id)}
-                        action="Open"
-                        icon={ArrowRight02Icon}
-                        onClick={() => open(hit.tool.id)}
-                    />
-                );
+                const shown = sample ? listed.slice(0, phone ? 9 : 16) : listed;
                 return (
                     <LauncherBody>
                         <GroupHeader
-                            glyph={<GroupGlyph icon={icon} hue={hue} size={36} />}
-                            title={browseTitle}
+                            glyph={
+                                <GroupGlyph
+                                    icon={icon}
+                                    hue={GROUP_HUES[group.id] ?? '#21804f'}
+                                    size={36}
+                                />
+                            }
+                            title={group.label}
                             detail={
                                 starred
-                                    ? `${toolCount(group)} tools you starred`
+                                    ? `${count} you starred`
                                     : recent
-                                      ? `${toolCount(group)} tools you opened recently`
-                                      : smart
-                                        ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
-                                        : group.id === 'media'
-                                          ? `Inspect and trim audio, extract video frames, make GIFs · ${listed} tools`
-                                          : group.id === 'images'
-                                            ? `Edit, convert, optimize and transform images locally · ${listed} tools`
-                                            : group.id === 'pdf'
-                                              ? 'Work with PDFs privately. Merge, split, organize, sign and convert.'
-                                              : LOCAL_GROUPS.has(group.id)
-                                                ? `${listed} tools that work on your device; nothing is uploaded`
-                                                : group.id === 'design'
-                                                  ? `Color, gradients, CSS, SVG and typography · ${listed} tools`
-                                                  : group.id === 'business'
-                                                    ? `Invoices, receipts, quotes and the numbers behind a business · ${listed} tools`
-                                                    : `${listed} tools`
+                                      ? `${count} you opened recently`
+                                      : `${browseText(group.id)} · ${count}`
                             }
                         >
                             <FilterBox>
                                 <Input
                                     icon={Search01Icon}
-                                    placeholder={`Filter ${label} tools`}
-                                    aria-label={`Filter ${label} tools`}
+                                    placeholder="Filter tools"
+                                    aria-label={`Filter ${group.label} tools`}
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
                                 />
                             </FilterBox>
                         </GroupHeader>
-                        {group.id === 'media' ? (
+                        {hits.length ? (
                             <ControlBar>
-                                {(
-                                    [
-                                        ['all', 'All', listed],
-                                        [
-                                            'video',
-                                            'Works with Video',
-                                            MEDIA_FILTER_IDS.video.length,
-                                        ],
-                                        [
-                                            'audio',
-                                            'Works with Audio',
-                                            MEDIA_FILTER_IDS.audio.length,
-                                        ],
-                                        [
-                                            'image',
-                                            'Works with Image',
-                                            MEDIA_FILTER_IDS.image.length,
-                                        ],
-                                    ] as const
-                                ).map(([value, label, count]) => (
+                                {filters.slice(0, sample && phone ? 3 : undefined).map((item) => (
                                     <FilterChip
-                                        key={value}
-                                        on={mediaFilter === value}
-                                        onClick={() => setMediaFilter(value)}
+                                        key={item.label}
+                                        on={item === chosen}
+                                        onClick={() => setFilter(item.label)}
                                     >
-                                        {`${label} · ${count}`}
+                                        {`${item.label} · ${item.hits.length}`}
                                     </FilterChip>
                                 ))}
                             </ControlBar>
-                        ) : group.id === 'design' ? (
-                            <ControlBar>
-                                {(
-                                    [
-                                        ['all', 'All', listed],
-                                        ['svg', 'Works with SVG', DESIGN_FILTER_IDS.svg.length],
-                                        [
-                                            'image',
-                                            'Works with Image',
-                                            DESIGN_FILTER_IDS.image.length,
-                                        ],
-                                        ['font', 'Works with Font', DESIGN_FILTER_IDS.font.length],
-                                        ['text', 'Works with Text', DESIGN_FILTER_IDS.text.length],
-                                    ] as const
-                                ).map(([value, label, count]) => (
-                                    <FilterChip
-                                        key={value}
-                                        on={designFilter === value}
-                                        onClick={() => setDesignFilter(value)}
-                                    >
-                                        {`${label} · ${count}`}
-                                    </FilterChip>
-                                ))}
-                            </ControlBar>
-                        ) : group.id === 'images' ? (
-                            <ControlBar>
-                                {(
-                                    [
-                                        ['all', 'All', listed],
-                                        ['image', 'Works with Image', toolCount(group)],
-                                        ['svg', 'Works with SVG', IMAGES_FILTER_IDS.svg.length],
-                                        ['pdf', 'Works with PDF', IMAGES_FILTER_IDS.pdf.length],
-                                    ] as const
-                                ).map(([value, label, count]) => (
-                                    <FilterChip
-                                        key={value}
-                                        on={imagesFilter === value}
-                                        onClick={() => setImagesFilter(value)}
-                                    >
-                                        {`${label} · ${count}`}
-                                    </FilterChip>
-                                ))}
-                            </ControlBar>
-                        ) : group.id === 'pdf' ? (
-                            <ControlBar>
-                                {(
-                                    [
-                                        ['all', 'All', listed],
-                                        ['pdf', 'Works with PDF', pdfCount('pdf')],
-                                        ['image', 'Works with Image', pdfCount('image')],
-                                        ['text', 'Works with Text', pdfCount('text')],
-                                        ['markdown', 'Works with Markdown', pdfCount('markdown')],
-                                        ['html', 'Works with HTML', pdfCount('html')],
-                                    ] as const
-                                ).map(([value, label, count]) => (
-                                    <FilterChip
-                                        key={value}
-                                        on={pdfFilter === value}
-                                        onClick={() => setPdfFilter(value)}
-                                    >
-                                        {`${label} · ${count}`}
-                                    </FilterChip>
-                                ))}
-                            </ControlBar>
-                        ) : group.id === 'business' ? null : (
-                            <ControlBar>
-                                {[
-                                    ['', listed] as const,
-                                    ...sections.map(
-                                        ([name, tools]) => [name, tools.length] as const,
-                                    ),
-                                ]
-                                    .slice(0, sample && phone ? 3 : undefined)
-                                    .map(([name, count]) => (
-                                        <FilterChip
-                                            key={name}
-                                            on={section === name}
-                                            onClick={() => setSection(name)}
-                                        >
-                                            {`${name || 'All'} · ${count}`}
-                                        </FilterChip>
-                                    ))}
-                            </ControlBar>
-                        )}
-                        {starred && favourites.ids.length === 0 ? (
+                        ) : null}
+                        {starred && !hits.length ? (
                             <NoMatch
                                 icon={StarIcon}
                                 title="No favorites yet"
-                                detail="Use Add to Favorites in a tool’s task bar, or right-click a tool, and it appears here."
+                                detail="Use Add to Favorites in a tool’s task bar and it appears here."
                             >
                                 <Button onClick={() => openSearch()}>Find a tool</Button>
                             </NoMatch>
-                        ) : recent && recentTools.length === 0 ? (
+                        ) : recent && !hits.length ? (
                             <NoMatch
                                 icon={Clock01Icon}
                                 title="No recent tools yet"
@@ -1020,12 +183,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             >
                                 <Button onClick={() => openSearch()}>Find a tool</Button>
                             </NoMatch>
-                        ) : shown.length === 0 &&
-                          (!businessList || businessShown.length === 0) &&
-                          (!designList || designShown.length === 0) &&
-                          (!imagesList || imagesShown.length === 0) &&
-                          (!mediaList || mediaShown.length === 0) &&
-                          (!pdfList || pdfShown.length === 0) ? (
+                        ) : !shown.length ? (
                             <NoMatch
                                 icon={Search01Icon}
                                 title={`No tools match “${query}”`}
@@ -1035,179 +193,82 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             </NoMatch>
                         ) : (
                             <ToolList scroll={!sample}>
-                                {landing && featured.length ? (
+                                {landing ? (
                                     <>
                                         <ToolSection
                                             title="Featured"
-                                            detail={`Start with the tools people use most for ${group.label.toLowerCase()} work.`}
+                                            detail="Start with the tools people use most."
                                             columns="three"
                                         >
                                             {featured.map(renderHighlight)}
                                         </ToolSection>
-                                        {popular.length ? (
-                                            <ToolSection
-                                                title="Popular"
-                                                detail="Quick ways to get started."
-                                                columns="two"
-                                            >
-                                                {popular.map(renderHighlight)}
-                                            </ToolSection>
-                                        ) : null}
+                                        <ToolSection
+                                            title="Popular"
+                                            detail="Quick ways to get started."
+                                            columns="two"
+                                        >
+                                            {popular.map(renderHighlight)}
+                                        </ToolSection>
                                     </>
                                 ) : null}
-                                {imagesList ? (
-                                    <>
-                                        <ControlBar flushLeft>
-                                            {(
-                                                [
-                                                    ['recommended', 'Recommended'],
-                                                    ['popular', 'Popular'],
-                                                    ['recent', 'Recently used'],
-                                                    ['az', 'A–Z'],
-                                                ] as const
-                                            ).map(([value, label]) => (
-                                                <FilterChip
-                                                    key={value}
-                                                    on={imagesSort === value}
-                                                    onClick={() => setImagesSort(value)}
-                                                >
-                                                    {label}
-                                                </FilterChip>
-                                            ))}
-                                        </ControlBar>
-                                        <ToolSection title="All Images tools" detail={imagesDetail}>
-                                            {imagesShown.map((hit, index) =>
-                                                renderTool(hit, index),
-                                            )}
-                                        </ToolSection>
-                                    </>
-                                ) : mediaList ? (
-                                    <>
-                                        <ControlBar flushLeft>
-                                            {(
-                                                [
-                                                    ['recommended', 'Recommended'],
-                                                    ['popular', 'Popular'],
-                                                    ['recent', 'Recently used'],
-                                                    ['az', 'A–Z'],
-                                                ] as const
-                                            ).map(([value, label]) => (
-                                                <FilterChip
-                                                    key={value}
-                                                    on={mediaSort === value}
-                                                    onClick={() => setMediaSort(value)}
-                                                >
-                                                    {label}
-                                                </FilterChip>
-                                            ))}
-                                        </ControlBar>
-                                        <ToolSection title="All Media tools" detail={mediaDetail}>
-                                            {mediaShown.map((hit, index) => renderTool(hit, index))}
-                                        </ToolSection>
-                                    </>
-                                ) : designList ? (
-                                    <>
-                                        <ControlBar flushLeft>
-                                            {(
-                                                [
-                                                    ['recommended', 'Recommended'],
-                                                    ['popular', 'Popular'],
-                                                    ['recent', 'Recently used'],
-                                                    ['az', 'A–Z'],
-                                                ] as const
-                                            ).map(([value, label]) => (
-                                                <FilterChip
-                                                    key={value}
-                                                    on={designSort === value}
-                                                    onClick={() => setDesignSort(value)}
-                                                >
-                                                    {label}
-                                                </FilterChip>
-                                            ))}
-                                        </ControlBar>
-                                        <ToolSection title="All Design tools" detail={designDetail}>
-                                            {designShown.map((hit, index) =>
-                                                renderTool(hit, index),
-                                            )}
-                                        </ToolSection>
-                                    </>
-                                ) : businessList ? (
-                                    <>
-                                        <ControlBar flushLeft>
-                                            {(
-                                                [
-                                                    ['recommended', 'Recommended'],
-                                                    ['popular', 'Popular'],
-                                                    ['recent', 'Recently used'],
-                                                    ['az', 'A–Z'],
-                                                ] as const
-                                            ).map(([value, label]) => (
-                                                <FilterChip
-                                                    key={value}
-                                                    on={businessSort === value}
-                                                    onClick={() => setBusinessSort(value)}
-                                                >
-                                                    {label}
-                                                </FilterChip>
-                                            ))}
-                                        </ControlBar>
-                                        <ToolSection
-                                            title="All Business tools"
-                                            detail={businessDetail}
-                                        >
-                                            {businessShown.map((hit, index) =>
-                                                renderTool(hit, index),
-                                            )}
-                                        </ToolSection>
-                                    </>
-                                ) : pdfList ? (
-                                    <>
-                                        <ControlBar flushLeft>
-                                            {(
-                                                [
-                                                    ['recommended', 'Recommended'],
-                                                    ['popular', 'Popular'],
-                                                    ['recent', 'Recently used'],
-                                                    ['az', 'A–Z'],
-                                                ] as const
-                                            ).map(([value, label]) => (
-                                                <FilterChip
-                                                    key={value}
-                                                    on={pdfSort === value}
-                                                    onClick={() => setPdfSort(value)}
-                                                >
-                                                    {label}
-                                                </FilterChip>
-                                            ))}
-                                        </ControlBar>
-                                        <ToolSection title="All PDF tools" detail={pdfDetail}>
-                                            {pdfShown.map((hit, index) => renderTool(hit, index))}
-                                        </ToolSection>
-                                    </>
-                                ) : collection && section === '' ? (
-                                    <ToolSection
-                                        title={`All ${group.label} tools`}
-                                        detail={`${listed} tools · choose a tool to open its workspace`}
-                                    >
-                                        {shown.flatMap(([, tools]) =>
-                                            tools.map((tool, index) => {
-                                                const hit = findTool(tool.id);
-                                                return hit ? renderTool(hit, index) : null;
+                                <ToolSection
+                                    title={
+                                        sample
+                                            ? undefined
+                                            : filter === 'All'
+                                              ? 'All tools'
+                                              : chosen?.label
+                                    }
+                                    detail={sample ? undefined : 'Choose a tool to open it.'}
+                                    actions={
+                                        sample || starred || recent
+                                            ? undefined
+                                            : SORTS.map(([value, label]) => (
+                                                  <FilterChip
+                                                      key={value}
+                                                      on={sort === value}
+                                                      onClick={() => setSort(value)}
+                                                  >
+                                                      {label}
+                                                  </FilterChip>
+                                              ))
+                                    }
+                                >
+                                    {shown.map((hit) => (
+                                        <ToolCard
+                                            key={hit.tool.id}
+                                            art={
+                                                <ToolArt
+                                                    recipe={toolArt(
+                                                        hit.tool,
+                                                        hit.group.id,
+                                                        hit.section.name,
+                                                    )}
+                                                />
+                                            }
+                                            title={hit.tool.name}
+                                            detail={toolDescription(hit.tool.id)}
+                                            ai={!smart && isAiTool(hit.tool.id)}
+                                            onClick={() => open(hit.tool.id)}
+                                        />
+                                    ))}
+                                </ToolSection>
+                                {landing && !smart ? (
+                                    <CategoryLinks
+                                        items={GROUPS.filter((item) => item.id !== group.id).map(
+                                            (item) => ({
+                                                label: item.label,
+                                                icon: groupIcon(item.id),
+                                                hue: GROUP_HUES[item.id] ?? '#21804f',
+                                                count: browseCount(item),
+                                                onClick: () =>
+                                                    void navigate({
+                                                        to: '/browse/$groupId',
+                                                        params: { groupId: item.id },
+                                                    }),
                                             }),
                                         )}
-                                    </ToolSection>
-                                ) : (
-                                    shown.map(([name, tools]) => (
-                                        <ToolSection key={name} title={headed ? name : undefined}>
-                                            {tools.map((tool, index) => {
-                                                const hit = findTool(tool.id);
-                                                return hit ? renderTool(hit, index) : null;
-                                            })}
-                                        </ToolSection>
-                                    ))
-                                )}
-                                {landing && otherCategories.length ? (
-                                    <CategoryLinks items={otherCategories} />
+                                    />
                                 ) : null}
                             </ToolList>
                         )}

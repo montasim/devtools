@@ -12,6 +12,20 @@ type SettingsState = {
     patch: (changes: Record<string, SettingValue>) => void;
 };
 
+const RENAMED: Record<string, string> = {
+    'Appearance: Accent colour': 'Appearance: Accent color',
+    'Appearance: Group colours': 'Appearance: Group colors',
+};
+
+const withNewNames = (changes: Record<string, SettingValue> = {}) =>
+    Object.fromEntries(Object.entries(changes).map(([key, value]) => [RENAMED[key] ?? key, value]));
+
+console.assert(
+    withNewNames({ 'Appearance: Accent colour': '#3e63dd' })['Appearance: Accent color'] ===
+        '#3e63dd',
+    'a setting saved under its old label is kept',
+);
+
 export const useSettingsStore = create<SettingsState>()(
     persist(
         (set) => ({
@@ -22,6 +36,10 @@ export const useSettingsStore = create<SettingsState>()(
             name: NAME,
             storage: deviceStorage<Pick<SettingsState, 'changes'>>(),
             partialize: (state) => ({ changes: state.changes }),
+            merge: (stored, state) => ({
+                ...state,
+                changes: withNewNames((stored as Partial<SettingsState> | undefined)?.changes),
+            }),
         },
     ),
 );

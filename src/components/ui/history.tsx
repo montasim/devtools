@@ -44,6 +44,12 @@ function entryState(history: ToolHistory, entry: HistoryEntry) {
 }
 
 function HistoryMenuItems({ history }: { history: ToolHistory }) {
+    if (!history.entries.length)
+        return (
+            <p className="m-0 px-2.5 py-2 text-sm whitespace-normal text-muted-foreground">
+                Nothing yet. Changes you make here are listed with their time.
+            </p>
+        );
     return historyGroups(history.entries).map((group, groupIndex) => (
         <Fragment key={group.day}>
             {groupIndex > 0 ? <DropdownMenuSeparator /> : null}

@@ -1,16 +1,20 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 
+import { destinationOf, SHORT_TASK } from '@/lib/short-links';
 import { env } from '@/server/env.server';
 import {
     codeSchema,
     createShareInput,
     EXPIRY,
     ownerInput,
+    shortenInput,
+    statsInput,
     shareHref,
     unlockInput,
 } from '@/server/share-inputs';
 import {
+    countClick,
     countView,
     findLink,
     hashPassword,
@@ -19,16 +23,20 @@ import {
     newOwnerToken,
     revokeLink,
     sha256,
+    statsFor,
     verifyPassword,
 } from '@/server/share.server';
 import type { SharedLink } from '@/server/db/schema';
-import { rateLimit } from '@/server/rate-limit';
+import { sharedLimit } from '@/server/shared-limit.server';
 import { TOOLS } from '@/tools/index';
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
+type Missing = { status: 'not-found' };
+
 export type SharedView =
     | { status: 'not-found' | 'expired' | 'revoked' }
+    | { status: 'away'; url: string }
     | { status: 'locked'; code: string; tool: string }
     | {
           status: 'open';
@@ -59,7 +67,7 @@ export const createShare = createServerFn({ method: 'POST' })
         const tool = TOOLS[data.tool];
         if (!tool) throw new Error('This tool can’t be shared yet.');
         if (tool.effects === 'secret') throw new Error('Results with secrets are never shared.');
-        if (!rateLimit(`${caller()}:share`, 30, 10 * 60_000).success)
+        if (!(await sharedLimit(`${caller()}:share`, 30, 10 * 60_000)).success)
             throw new Error('Too many links for now. Try again in a few minutes.');
         const ttl = EXPIRY[data.expiry];
         const ownerToken = newOwnerToken();
@@ -93,6 +101,23 @@ const openView = (link: SharedLink): SharedView => ({
     locked: Boolean(link.passwordHash),
 });
 
+async function leave(link: SharedLink): Promise<{ status: 'away'; url: string } | Missing> {
+    const to = destinationOf(link.content);
+    if ('problem' in to) return { status: 'not-found' };
+    await countClick(link.code);
+    return { status: 'away', url: to.url };
+}
+
+export const openCode = createServerFn({ method: 'GET' })
+    .validator(codeSchema)
+    .handler(async ({ data }) => {
+        const link = await findLink(data);
+        if (!link) return { status: 'not-found' as const };
+        return link.task === SHORT_TASK && linkState(link) === 'live'
+            ? leave(link)
+            : { status: 'shared' as const };
+    });
+
 export const getShare = createServerFn({ method: 'GET' })
     .validator(codeSchema)
     .handler(async ({ data: code }): Promise<SharedView> => {
@@ -100,15 +125,45 @@ export const getShare = createServerFn({ method: 'GET' })
         if (!link) return { status: 'not-found' };
         const state = linkState(link);
         if (state !== 'live') return { status: state };
+        if (link.task === SHORT_TASK) return leave(link);
         if (link.passwordHash) return { status: 'locked', code, tool: link.task };
         await countView(code);
         return openView(link);
     });
 
+export const shortenLink = createServerFn({ method: 'POST' })
+    .validator(shortenInput)
+    .handler(async ({ data }) => {
+        const to = destinationOf(data.url);
+        if ('problem' in to) throw new Error(to.problem);
+        if (!(await sharedLimit(`${caller()}:shorten`, 30, 10 * 60_000)).success)
+            throw new Error('Too many links for now. Try again in a few minutes.');
+        const ttl = EXPIRY[data.expiry];
+        const ownerToken = newOwnerToken();
+        const row = await insertLink({
+            task: SHORT_TASK,
+            content: to.url,
+            ownerTokenHash: sha256(ownerToken),
+            expiresAt: ttl ? new Date(Date.now() + ttl) : null,
+        });
+        return {
+            code: row.code,
+            url: `${origin()}/${row.code}`,
+            href: to.url,
+            ownerToken,
+            madeAt: row.createdAt.toISOString(),
+            expiresAt: row.expiresAt?.toISOString() ?? null,
+        };
+    });
+
+export const linkStats = createServerFn({ method: 'POST' })
+    .validator(statsInput)
+    .handler(({ data }) => statsFor(data));
+
 export const unlockShare = createServerFn({ method: 'POST' })
     .validator(unlockInput)
     .handler(async ({ data }): Promise<{ ok: true; view: SharedView } | { ok: false }> => {
-        if (!rateLimit(`${caller()}:unlock`, 10, 60_000).success) return { ok: false };
+        if (!(await sharedLimit(`${caller()}:unlock`, 10, 60_000)).success) return { ok: false };
         const link = await findLink(data.code);
         if (!link?.passwordHash || linkState(link) !== 'live') return { ok: false };
         if (!(await verifyPassword(data.password, link.passwordHash))) return { ok: false };

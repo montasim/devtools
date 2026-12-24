@@ -30,7 +30,7 @@ export const GAMES: Game[] = [
         host: 'playbloop.netlify.app',
         name: 'Bloop',
         description:
-            'Roll a glowing wisp through 30 hand-built night-garden levels: switch colours, flip gravity, push crates and stomp beetles.',
+            'Roll a glowing wisp through 30 hand-built night-garden levels: switch colors, flip gravity, push crates and stomp beetles.',
         tags: ['Platformer', 'Physics'],
         colour: '#0a0d26',
         accent: '#8b7bff',

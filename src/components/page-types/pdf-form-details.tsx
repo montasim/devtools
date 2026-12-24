@@ -60,6 +60,7 @@ export function PdfFormDetails({ file, marks }: { file: File; marks: PdfMarks })
                             </Select>
                         ) : field.long ? (
                             <Textarea
+                                placeholder="What to write here"
                                 aria-label={field.name}
                                 value={value}
                                 onChange={(event) => set(field.name, event.target.value)}
@@ -67,6 +68,7 @@ export function PdfFormDetails({ file, marks }: { file: File; marks: PdfMarks })
                         ) : (
                             <Input
                                 width="full"
+                                placeholder="What to write here"
                                 aria-label={field.name}
                                 value={value}
                                 onChange={(event) => set(field.name, event.target.value)}

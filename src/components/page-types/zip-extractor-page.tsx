@@ -1,6 +1,7 @@
 import {
     Download04Icon,
     FileExportIcon,
+    Folder01Icon,
     Search01Icon,
     Zip01Icon,
 } from '@hugeicons/core-free-icons';
@@ -12,8 +13,10 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ZipExtractorFolders } from '@/components/page-types/zip-extractor-folders';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
-import { Pane, PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
+import { Pane, PaneRow, StatusNote } from '@/components/ui/code';
 import { DataTable } from '@/components/ui/data-table';
+import { ControlRow } from '@/components/ui/figures';
+import { NoMatch } from '@/components/ui/launcher';
 import { Input } from '@/components/ui/input';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
@@ -177,7 +180,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                           ...(selected.length
                               ? [
                                     {
-                                        label: `Selected files (${selected.length})`,
+                                        label: `Selected files · ${selected.length}`,
                                         onSelect: () => extract(selected, false),
                                     },
                                 ]
@@ -207,29 +210,30 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                 <>
                     <Input
                         icon={Search01Icon}
-                        width="wide"
+                        width="full"
                         placeholder="name, type or folder"
                         aria-label="Filter files by name, type or folder"
                         value={fresh.query}
                         onChange={(event) => update({ query: event.target.value })}
                     />
-                    <BarSpacer />
-                    <Button
-                        size="sm"
-                        disabled={!selected.length || Boolean(working)}
-                        onClick={() => extract(selected, false)}
-                    >
-                        <HugeiconsIcon icon={FileExportIcon} />
-                        Extract selected
-                    </Button>
-                    <Button
-                        size="sm"
-                        disabled={!all.length || Boolean(working)}
-                        onClick={() => extract(all, false)}
-                    >
-                        <HugeiconsIcon icon={Download04Icon} />
-                        Extract all
-                    </Button>
+                    <ControlRow>
+                        <Button
+                            size="sm"
+                            disabled={!selected.length || Boolean(working)}
+                            onClick={() => extract(selected, false)}
+                        >
+                            <HugeiconsIcon icon={FileExportIcon} />
+                            Extract selected
+                        </Button>
+                        <Button
+                            size="sm"
+                            disabled={!all.length || Boolean(working)}
+                            onClick={() => extract(all, false)}
+                        >
+                            <HugeiconsIcon icon={Download04Icon} />
+                            Extract all
+                        </Button>
+                    </ControlRow>
                 </>
             }
             main={(size) =>
@@ -246,9 +250,11 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                             </Pane>
                         )}
                         {!entries.length ? (
-                            <Placeholder tone="centered">
-                                This archive has no files, only empty folders.
-                            </Placeholder>
+                            <NoMatch
+                                icon={Folder01Icon}
+                                title="This archive has no files"
+                                detail="It holds only empty folders."
+                            />
                         ) : visible.length ? (
                             <DataTable
                                 columns={
@@ -281,11 +287,19 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                                 }
                             />
                         ) : (
-                            <Placeholder tone="centered">
-                                {needle
-                                    ? `No files match “${fresh.query.trim()}”. Try part of a name, type or folder.`
-                                    : 'This folder has no files of its own. Pick a folder inside it.'}
-                            </Placeholder>
+                            <NoMatch
+                                icon={needle ? Search01Icon : Folder01Icon}
+                                title={
+                                    needle
+                                        ? `No files match “${fresh.query.trim()}”`
+                                        : 'This folder has no files of its own'
+                                }
+                                detail={
+                                    needle
+                                        ? 'Try part of a name, type or folder.'
+                                        : 'Pick a folder inside it.'
+                                }
+                            />
                         )}
                     </PaneRow>
                 ) : null

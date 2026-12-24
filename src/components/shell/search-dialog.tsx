@@ -136,7 +136,11 @@ export function SearchDialog({
                     <CommandInput
                         value={query}
                         onValueChange={setQuery}
-                        placeholder="Search tools and saved items, or describe what to do…"
+                        placeholder={
+                            phone
+                                ? 'Search tools and saved items'
+                                : 'Search tools and saved items, or describe what to do…'
+                        }
                         voice={
                             voiceTyping ? (
                                 <VoiceButton

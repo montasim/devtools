@@ -134,6 +134,16 @@ for (const tool of TOOLS)
         });
     });
 
+test('unified JSON marks the old value red and the new value green', async ({ page }) => {
+    await open(page, { id: 'json-diff', texts: ['{"a":1}', '{"a":2}'] });
+    const line = view(page).locator('[data-layout=unified] [data-line]');
+    await expect(line).toContainText('~ $.a: 1 → 2');
+    const marks = line.locator('mark');
+    await expect(marks).toHaveText(['1', '2']);
+    await expect(marks.nth(0)).toHaveClass(/text-destructive/);
+    await expect(marks.nth(1)).toHaveClass(/text-primary-text/);
+});
+
 test('phones stack the inputs and the changes', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await stubBrowser(page);

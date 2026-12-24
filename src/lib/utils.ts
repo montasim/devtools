@@ -16,5 +16,5 @@ export function cn(...inputs: ClassValue[]) {
 
 console.assert(
     cn('text-primary-text', 'text-label') === 'text-primary-text text-label',
-    'custom text sizes must not replace text colours',
+    'custom text sizes must not replace text colors',
 );

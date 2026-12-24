@@ -25,16 +25,21 @@ import {
     allPdfs,
     allSounds,
     chatFiles,
+    chatText,
+    readChatText,
     toolsForFiles,
+    withFileKind,
 } from '@/lib/chat-files';
 import { allSent, chatMedia } from '@/lib/chat-media';
-import { messageRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
+import { messageRequest, splitRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
 import { devText, devWords, lacksWords, pastedTool } from '@/lib/dev-words';
+import { emailWords, isEmailTool } from '@/lib/email-words';
 import { fillTool, headlineIn, takesHeadline } from '@/lib/fill-tool';
 import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
 import {
     fieldOf,
+    namedSettings,
     readSettings,
     specsOf,
     valuesOf,
@@ -68,6 +73,28 @@ const EMPTY_TRACE: DecisionTrace = {
     settings: [],
 };
 
+const STRONG = 6;
+const FILE_VERSIONS: Record<string, string> = {
+    checksum: 'file-checksum',
+    'hash-generator': 'file-checksum',
+    'encrypt-text': 'encrypt-file',
+};
+
+const rankFor = (asked: string, names: string[]) =>
+    rankTools(asked, 100).filter((item) => fitsFiles(item.hit.tool.id, names));
+
+function rankForText(asked: string, names: string[]) {
+    const plain = rankFor(asked, names);
+    const [top] = plain;
+    const named = top && top.score >= STRONG && !worksOnText(top.hit.tool.id);
+    const ranked = named ? plain : rankFor(withFileKind(asked, names[0] ?? ''), names);
+    return ranked.flatMap((item) => {
+        const { id } = item.hit.tool;
+        const hit = FILE_VERSIONS[id] ? findTool(FILE_VERSIONS[id]) : item.hit;
+        return hit && (item.score > STRONG || !worksOnText(id)) ? [{ ...item, hit }] : [];
+    });
+}
+
 export function chatMessage(
     text: string,
     files: ChatAttachment[],
@@ -77,12 +104,14 @@ export function chatMessage(
     const asked = requestOf(text, chosen).ask || files.map((file) => file.label).join(' ');
     const learns = learning();
     const names = files.map((file) => file.label);
+    const readable = chatText(files) !== undefined;
     const ranked = chosen
         ? []
         : files.length
-          ? rankTools(allPdfs(names) && !/pdf/i.test(asked) ? `${asked} pdf` : asked, 100)
-                .filter((item) => fitsFiles(item.hit.tool.id, names))
-                .slice(0, 3)
+          ? (readable
+                ? rankForText(asked, names)
+                : rankFor(allPdfs(names) && !/pdf/i.test(asked) ? `${asked} pdf` : asked, names)
+            ).slice(0, 3)
           : rankTools(asked);
     const byKind = chosen ? [] : toolsForFiles(names);
     const guessed =
@@ -106,6 +135,7 @@ export function chatMessage(
                             byKind,
                             Boolean(requestOf(text, chosen).ask),
                             names,
+                            readable,
                         )
                       : ranked.map((item) => item.hit.tool.id),
                   pasted ?? learnt,
@@ -125,6 +155,7 @@ export function chatMessage(
 
 export async function decideMessage(text: string, files: ChatAttachment[], chosen?: string) {
     const began = performance.now();
+    await readChatText(files);
     const message = chatMessage(text, files, chosen);
     if (
         !chosen &&
@@ -138,7 +169,7 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
     }
     const id = chosen ?? message.hits[0];
     const tool = toolDefinition(id);
-    const request = requestOf(text, chosen, id);
+    const request = inputOf(message, id);
     if (id && tool && useSearchMeaning.getState().status === 'ready') {
         const meant = await settingsByMeaning(
             tool,
@@ -206,13 +237,16 @@ export async function decideInChat(
             continue;
         if (first && isPdfTool(first) && !fitsFiles(first, names)) continue;
         if (!chosen && OTHER_MEDIA.test(text) && (allImages(names) || allPdfs(names))) continue;
+        await readChatText(media.files);
         const guess = chatMessage(text, media.files, chosen);
         const best = guess.hits[0];
+        const reads = worksOnText(best) && chatText(media.files) !== undefined;
+        if (reads && splitRequest(text).text) continue;
         const fits =
             best &&
             fitsFiles(best, names) &&
             (chosen || guess.trace.scores.some((item) => item.id === best)) &&
-            (chosen || opensFiles(best, names));
+            (chosen || reads || opensFiles(best, names));
         if (!fits) continue;
         const setup = isImageTool(best) ? imageToolSetup(best) : undefined;
         const sent = allSent(messages).filter((file) => file.image);
@@ -244,6 +278,8 @@ const PICTURE_TOOLS = new Set([
 const PDF_TOOLS = new Set(['pdf-to-images', 'extract-pdf-images', 'compare-pdfs']);
 const JOINS_PDFS = new Set(['merge-pdf', 'merge-front-and-back-scans', 'compare-pdfs']);
 
+const worksOnText = (id?: string) => toolDefinition(id)?.input === 'text';
+
 const opensFiles = (id: string, names: string[]) =>
     toolDefinition(id)?.input === 'files' ||
     (allImages(names) && PICTURE_TOOLS.has(id)) ||
@@ -265,6 +301,7 @@ function fitsFiles(id: string, names: string[]) {
                   kinds.some((kind) => kind.startsWith('.') && name.toLowerCase().endsWith(kind)),
               );
     }
+    if (id === 'parquet-viewer') return toolsForFiles(names)[0] === id;
     if (id === 'file-compare' && pictures) return false;
     if (isImageTool(id)) return pictures;
     if (allPdfs(names)) return toolDefinition(id)?.input === 'files';
@@ -284,13 +321,21 @@ console.assert(
         !fitsFiles('trim-video', ['a.wav']) &&
         !fitsFiles('audio-trimmer', ['a.png']) &&
         fitsFiles('speech-to-text', ['a.mp4']) &&
-        !fitsFiles('unit-converter', ['a.pdf']),
+        !fitsFiles('unit-converter', ['a.pdf']) &&
+        fitsFiles('parquet-viewer', ['a.parquet']) &&
+        !fitsFiles('parquet-viewer', ['a.csv']),
     'attached files only go to tools that take their kind',
 );
 
-function withFileTools(ranked: string[], byKind: string[], typed = true, names: string[] = []) {
+function withFileTools(
+    ranked: string[],
+    byKind: string[],
+    typed = true,
+    names: string[] = [],
+    readable = false,
+) {
     if (!typed && byKind.length) return byKind;
-    const forFiles = ranked.filter((id) => opensFiles(id, names));
+    const forFiles = ranked.filter((id) => opensFiles(id, names) || (readable && worksOnText(id)));
     const own =
         forFiles[0] === 'file-to-pdf' && byKind[0]?.endsWith('-to-pdf') ? byKind.slice(0, 1) : [];
     return [...new Set([...own, ...forFiles, ...byKind, ...ranked])].slice(0, 3);
@@ -299,7 +344,9 @@ function withFileTools(ranked: string[], byKind: string[], typed = true, names: 
 console.assert(
     withFileTools(['hash-generator', 'file-checksum'], ['file-inspector']).join() ===
         'file-checksum,file-inspector,hash-generator' &&
-        withFileTools(['file-to-pdf'], ['word-to-pdf'], true, ['a.docx'])[0] === 'word-to-pdf',
+        withFileTools(['file-to-pdf'], ['word-to-pdf'], true, ['a.docx'])[0] === 'word-to-pdf' &&
+        withFileTools(['csv-to-json'], ['file-inspector'], true, ['a.csv'], true)[0] ===
+            'csv-to-json',
     'with files attached, the tools that open files come first',
 );
 
@@ -308,8 +355,16 @@ export const attachedFiles = (message: StoredMessage) => {
     return files.length && files.length === message.files.length ? files : undefined;
 };
 
+const namedText = (tool: { id: string }, text: string) => {
+    const input = splitRequest(text).text;
+    return Boolean(input && namedSettings(tool, text).rows.some((row) => row.value === input));
+};
+
 function requestOf(text: string, chosen?: string, id = chosen) {
-    if (id && toolDefinition(id)?.input === 'none') return { ask: text.trim(), text: '' };
+    const input = toolDefinition(id)?.input;
+    if (id && (input === 'none' || input === 'files' || isEmailTool(id)))
+        return { ask: text.trim(), text: '' };
+    if (id && !input && namedText({ id }, text)) return { ask: text.trim(), text: '' };
     const tool = chosen ? toolDefinition(chosen) : undefined;
     const request = messageRequest(
         text,
@@ -321,10 +376,26 @@ function requestOf(text: string, chosen?: string, id = chosen) {
     return pasted ? { ask: text.replace(pasted, ' ').trim(), text: pasted } : request;
 }
 
+function inputOf(message: Pick<StoredMessage, 'text' | 'files' | 'chosen'>, id?: string) {
+    const attached = worksOnText(id) ? chatText(message.files) : undefined;
+    return attached !== undefined && !splitRequest(message.text).text
+        ? { ask: message.text.trim(), text: attached }
+        : requestOf(message.text, message.chosen, id);
+}
+
 function wordsFor(id: string, request: ChatRequest): WordSetting[] {
+    if (isEmailTool(id)) {
+        const { rows, rest } = namedSettings({ id }, request.ask, false);
+        const said = emailWords(id, rest);
+        return [...rows, ...said.filter((row) => !rows.some((other) => other.key === row.key))];
+    }
     const tool = toolDefinition(id);
-    if (!tool || (request.ask === request.text && tool.input === 'text')) return [];
-    const own = devWords(id, request.ask);
+    if (!tool) return namedSettings({ id }, request.ask).rows;
+    if (request.ask === request.text && tool.input === 'text') return [];
+    const named = namedSettings(tool, request.ask);
+    const own = devWords(id, named.rest).filter(
+        (row) => !named.rows.some((other) => other.key === row.key),
+    );
     return [
         ...own,
         ...readSettings(tool, request.ask).filter(
@@ -335,9 +406,9 @@ function wordsFor(id: string, request: ChatRequest): WordSetting[] {
 
 export function decidedTool(message: StoredMessage) {
     const id = message.chosen ?? message.hits[0];
-    const request = requestOf(message.text, message.chosen, id);
+    const request = inputOf(message, id);
     const definition = id ? toolDefinition(id) : undefined;
-    const utilityWorkspace = Boolean(id && isUtilityTool(id) && settingsFor(id, ''));
+    const opens = Boolean(id && (isEmailTool(id) || (isUtilityTool(id) && settingsFor(id, ''))));
     const input = definition?.input;
     const words = id ? wordsFor(id, request) : [];
     const runs = Boolean(
@@ -354,7 +425,7 @@ export function decidedTool(message: StoredMessage) {
     );
     const settings = [...words, ...meant];
     return {
-        id: message.chosen || runs || utilityWorkspace ? id : undefined,
+        id: message.chosen || runs || opens ? id : undefined,
         request,
         runs,
         settings,
@@ -417,7 +488,9 @@ function traceOf(
               ? toolDefinition(best)?.effects === 'secret'
                   ? 'and it needs no input, so it ran with the settings your message names. What it makes is never kept in this chat: reopening the chat makes new ones.'
                   : 'and it needs no input, so it ran with the settings your message names.'
-              : 'and your message has text for it, so it ran on that text.';
+              : message.files.length && request.text === chatText(message.files)
+                ? 'and you attached a text file, so it ran on what’s in it on this device. Nothing was uploaded.'
+                : 'and your message has text for it, so it ran on that text.';
     const decided = !best
         ? {
               title: 'No tool fits',
@@ -438,27 +511,34 @@ function traceOf(
                           ? `You picked it for a request like this before, so it goes first, ${ranText}`
                           : `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, ${ranText}`,
               }
-            : {
-                  title: `Offered ${plural(message.hits.length, 'tool')}`,
-                  why:
-                      best === 'share-text'
-                          ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
-                          : LIVE_ONLY.has(best)
-                            ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
-                            : needsSecret(best)
-                              ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
-                              : toolDefinition(best)?.input === 'files'
-                                ? message.offer
-                                    ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
-                                    : message.files.length
-                                      ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
-                                      : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
-                                : toolDefinition(best)?.input === 'none'
-                                  ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
-                                  : request.text
-                                    ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                                    : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
-              };
+            : best && isEmailTool(best)
+              ? {
+                    title: `Decided: ${nameOf(best)}`,
+                    why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with any details your message names filled in.`,
+                }
+              : {
+                    title: `Offered ${plural(message.hits.length, 'tool')}`,
+                    why:
+                        best === 'share-text'
+                            ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
+                            : LIVE_ONLY.has(best)
+                              ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
+                              : needsSecret(best)
+                                ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
+                                : toolDefinition(best)?.input === 'files'
+                                  ? message.offer
+                                      ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
+                                      : message.files.length
+                                        ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
+                                        : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
+                                  : toolDefinition(best)?.input === 'none'
+                                    ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
+                                    : request.text
+                                      ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                                      : message.files.length
+                                        ? 'An attached text file is read only while this page is open, up to 5 MB. Open the tool and choose it again.'
+                                        : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                };
     return {
         request: request.ask || message.text,
         time: tookTime(trace.ms),
@@ -484,7 +564,7 @@ function traceOf(
               }),
         decided,
         settings:
-            runs || trace.by === 'chosen'
+            runs || trace.by === 'chosen' || (best && isEmailTool(best))
                 ? rows.map((row) => ({
                       words: `“${row.words}”`,
                       value: `${row.label} · ${row.shown}${row.score === undefined ? '' : ` · ${row.score.toFixed(2)}`}`,
@@ -516,6 +596,7 @@ export function ChatThread({
         const hits = message.hits.flatMap((id) => findTool(id) ?? []);
         const { id, request, runs, settings, values } = decidedTool(message);
         const { ask, text } = request;
+        const given = text || (chatText(message.files) ?? '');
         const best = hits[0];
         const runnable = runs && id ? toolDefinition(id) : undefined;
         const files = attachedFiles(message);
@@ -533,20 +614,27 @@ export function ChatThread({
                         name={best.tool.name}
                         text={text}
                         files={runnable.input === 'files' ? files : undefined}
+                        source={
+                            message.files.length && text === chatText(message.files)
+                                ? message.files[0]?.label
+                                : undefined
+                        }
                         values={values}
                         compact={compact}
                         message={message.id}
                         onOpen={openWithFiles}
                     />
                 </ChatCard>
-            ) : message.chosen && best && look ? (
+            ) : best && look && (message.chosen || isEmailTool(best.tool.id)) ? (
                 <ChatCard>
                     <ChatLayout kind="row-wide">
                         <ChatToolIcon icon={look.icon} hue={look.hue} />
                         <ChatLayout kind="detail">
                             <ChatText kind="strong">{best.tool.name}</ChatText>
                             <ChatText kind="muted-sm">
-                                {toolDescription(best.tool.id) ||
+                                {(settings.length
+                                    ? `Filled in: ${settings.map((row) => row.label).join(', ')}`
+                                    : toolDescription(best.tool.id)) ||
                                     `${best.group.label} · ${best.section.name}`}
                             </ChatText>
                         </ChatLayout>
@@ -589,16 +677,22 @@ export function ChatThread({
                                                         hit.tool.id,
                                                     );
                                             const said = headlineIn(ask);
-                                            if (said && takesHeadline(hit.tool.id))
+                                            if (isEmailTool(hit.tool.id))
+                                                fillTool(
+                                                    hit.tool.id,
+                                                    '',
+                                                    valuesOf(emailWords(hit.tool.id, message.text)),
+                                                );
+                                            else if (said && takesHeadline(hit.tool.id))
                                                 fillTool(hit.tool.id, said, {});
                                             else if (
-                                                text &&
+                                                given &&
                                                 (toolDefinition(hit.tool.id)?.input === 'text' ||
                                                     !toolDefinition(hit.tool.id))
                                             )
                                                 fillTool(
                                                     hit.tool.id,
-                                                    text,
+                                                    given,
                                                     valuesOf(wordsFor(hit.tool.id, request)),
                                                 );
                                             openWithFiles(hit.tool.id);

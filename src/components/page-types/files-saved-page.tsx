@@ -5,6 +5,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
+import { isDiffTool } from '@/lib/diff-look';
 import { downloadText } from '@/lib/download';
 import { useSavedReports, type SavedReport } from '@/stores/saved-reports';
 
@@ -44,6 +45,7 @@ export function FilesSavedPage({
             }}
             main={
                 <FilesReportMain
+                    diff={isDiffTool(id)}
                     report={{
                         name: saved.title,
                         detail,

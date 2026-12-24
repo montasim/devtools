@@ -19,19 +19,16 @@ const ToolPageScrollContext = createContext<HTMLElement | null>(null);
 function ToolPageScroll({ children }: WithChildren) {
     const [taskBarHost, setTaskBarHost] = useState<HTMLDivElement | null>(null);
     return (
-        <div
-            data-slot="tool-page-scroll-shell"
-            className={cn('relative flex min-h-0 flex-1 flex-col', taskBarHost ? 'mt-12' : 'mt-0')}
-        >
-            <div
-                ref={setTaskBarHost}
-                data-slot="task-bar-host"
-                className="absolute inset-x-0 -top-12 z-30 h-12"
-            />
+        <div data-slot="tool-page-scroll-shell" className="relative flex min-h-0 flex-1 flex-col">
             <div
                 data-slot="tool-page-scroll"
-                className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+                className="flex min-h-0 flex-1 scroll-pt-12 [scrollbar-color:var(--border-strong)_transparent] flex-col overflow-x-hidden overflow-y-auto"
             >
+                <div
+                    ref={setTaskBarHost}
+                    data-slot="task-bar-host"
+                    className={cn('sticky top-0 z-30 flex-none', taskBarHost ? 'h-12' : 'h-0')}
+                />
                 <ToolPageScrollContext.Provider value={taskBarHost}>
                     {children}
                 </ToolPageScrollContext.Provider>
@@ -45,7 +42,17 @@ function useToolPageScrollHost() {
 }
 
 function ToolPageFill({ children }: WithChildren) {
-    return <div className="flex h-full min-h-[560px] flex-none flex-col">{children}</div>;
+    const taskBarHost = useContext(ToolPageScrollContext);
+    return (
+        <div
+            className={cn(
+                'flex min-h-[560px] flex-none flex-col',
+                taskBarHost ? 'h-[calc(100%-3rem)]' : 'h-full',
+            )}
+        >
+            {children}
+        </div>
+    );
 }
 
 function AboutColumn({ label, children }: { label: string } & WithChildren) {

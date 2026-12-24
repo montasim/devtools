@@ -25,6 +25,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { urlProblem } from '@/lib/text-import';
 
 type FileImportMenuProps = {
     onFiles: (files: File[]) => void;
@@ -75,7 +76,9 @@ export function FileImportMenu({
     const [busy, setBusy] = useState(false);
     const chooseFile = () => pickFile(onFiles, multiple, accept);
     const loadUrl = async () => {
-        setError('');
+        const wrong = urlProblem(address);
+        setError(wrong ?? '');
+        if (wrong) return;
         setBusy(true);
         try {
             const response = await fetch(address.trim());

@@ -36,7 +36,7 @@ function SignatureDrawing({ html, fit }: { html: string } & VariantProps<typeof 
 
 function EmailSheet({ children }: { children: ReactNode }) {
     return (
-        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)]">
+        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)] motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
             {children}
         </div>
     );
@@ -56,6 +56,14 @@ function EmailLine({
     return <p className={emailLineVariants({ kind })}>{children}</p>;
 }
 
+function EmailFilled({ children }: { children: ReactNode }) {
+    return (
+        <span className="motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in-0">
+            {children}
+        </span>
+    );
+}
+
 function EmailLines({ children }: { children: ReactNode }) {
     return <div>{children}</div>;
 }
@@ -65,12 +73,14 @@ function SignatureTile({
     detail,
     html,
     selected,
+    order,
     onClick,
 }: {
     name: string;
     detail: string;
     html: string;
     selected: boolean;
+    order: number;
     onClick: () => void;
 }) {
     return (
@@ -78,12 +88,13 @@ function SignatureTile({
             type="button"
             aria-pressed={selected}
             onClick={onClick}
+            style={{ animationDelay: `${Math.min(order, 12) * 35}ms` }}
             className={cn(
-                'grid w-full min-w-0 cursor-pointer overflow-hidden rounded-lg border border-border bg-card text-left hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'grid w-full min-w-0 cursor-pointer overflow-hidden rounded-lg border border-border bg-card text-left hover:border-border-strong hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:transition-[translate,box-shadow,border-color] motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:slide-in-from-bottom-2 motion-safe:hover:-translate-y-0.5',
                 selected && 'border-primary hover:border-primary',
             )}
         >
-            <span inert className="block bg-white p-3">
+            <span inert aria-hidden className="block bg-white p-3">
                 <SignatureDrawing html={html} fit="tile" />
             </span>
             <span
@@ -99,4 +110,4 @@ function SignatureTile({
     );
 }
 
-export { EmailLine, EmailLines, EmailSheet, SignatureDrawing, SignatureTile };
+export { EmailFilled, EmailLine, EmailLines, EmailSheet, SignatureDrawing, SignatureTile };

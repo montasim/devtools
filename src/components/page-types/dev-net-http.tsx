@@ -8,7 +8,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Pane, PaneRow, PhoneTabs, StatusNote } from '@/components/ui/code';
-import { Input } from '@/components/ui/input';
+import { FormField, FormGroup, FormHeading } from '@/components/ui/form-fields';
 import {
     Select,
     SelectContent,
@@ -17,13 +17,16 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ValidInput } from '@/components/ui/valid-input';
 import { BarSpacer, InspectorField, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useHttpRequest, withoutSecrets } from '@/hooks/use-http-request';
 import { useNetRun } from '@/hooks/use-net-run';
 import { runMessage } from '@/hooks/use-tool-run';
 import { jsonDownload, textDownload } from '@/lib/net-downloads';
+import { isDone } from '@/lib/field-rules';
 import { snippet } from '@/lib/http-snippet';
 import { historyTime } from '@/lib/tool-history';
+import type { SettingField } from '@/lib/tool-settings';
 import {
     buildRequest,
     HTTP_METHODS,
@@ -45,6 +48,7 @@ const GUIDE = {
     tip: 'Server gets around CORS but only reaches public addresses. This browser can reach your own network, under CORS rules. Tokens, cookies and keys are never saved or shared.',
 };
 
+const URL_FIELD: SettingField = { key: 'url', l: 'URL', k: 'text', fmt: 'request' };
 const NEEDS = { needs: ['url'] };
 
 export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProps) {
@@ -79,6 +83,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
             textDownload(title, snippet(language, { body: '', ...built }).join('\n')).onSelect();
         },
     });
+    const addressed = isDone(URL_FIELD, fields.url);
     const requestPane = (
         <HttpRequestPane
             request={request}
@@ -135,53 +140,65 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                       ]
                     : ['Response body', 'Text', 'JSON'].map((label) => ({ label, waiting: true })),
             }}
-            sheetTitle="Address and options"
+            sheetTitle="Settings"
             settingsFirst
             optionsRight
             options={
                 <>
-                    <InspectorField label="Method">
-                        <Select value={fields.method} onValueChange={(next) => set('method', next)}>
-                            <SelectTrigger aria-label="Method">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {HTTP_METHODS.map((method) => (
-                                    <SelectItem key={method} value={method}>
-                                        {method}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </InspectorField>
+                    <FormHeading
+                        title="Needed"
+                        detail={`${addressed ? 1 : 0} of 1 done`}
+                        progress={addressed ? 100 : 0}
+                    />
                     <InspectorField label="URL">
-                        <Input
+                        <ValidInput
+                            field={URL_FIELD}
                             data-setting="url"
-                            aria-label="URL"
-                            placeholder="https://… or a cURL command"
+                            placeholder="Web address or cURL command"
                             spellCheck={false}
                             autoComplete="off"
+                            needed
                             value={fields.url}
-                            onChange={(event) => set('url', event.target.value)}
+                            onSave={(next) => set('url', String(next))}
                         />
                     </InspectorField>
-                    <InspectorField label="Send via">
-                        <Select
-                            value={fields.sendVia}
-                            onValueChange={(next) => set('sendVia', next)}
-                        >
-                            <SelectTrigger aria-label="Send via">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {SEND_VIA.map((via) => (
-                                    <SelectItem key={via} value={via}>
-                                        {via}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </InspectorField>
+                    <FormGroup>
+                        <FormHeading title="Optional" detail="change only what you need" />
+                        <FormField inline label="Method">
+                            <Select
+                                value={fields.method}
+                                onValueChange={(next) => set('method', next)}
+                            >
+                                <SelectTrigger aria-label="Method">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {HTTP_METHODS.map((method) => (
+                                        <SelectItem key={method} value={method}>
+                                            {method}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </FormField>
+                        <FormField inline label="Send via">
+                            <Select
+                                value={fields.sendVia}
+                                onValueChange={(next) => set('sendVia', next)}
+                            >
+                                <SelectTrigger aria-label="Send via">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {SEND_VIA.map((via) => (
+                                        <SelectItem key={via} value={via}>
+                                            {via}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </FormField>
+                    </FormGroup>
                 </>
             }
             main={(size) =>
@@ -229,7 +246,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                     </StatusNote>
                 </>
             }
-            inspectorLabel="Address and options"
+            inspectorLabel="Settings"
             inspector={
                 result ? (
                     <InspectorSection title="Response">

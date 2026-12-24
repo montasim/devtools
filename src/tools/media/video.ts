@@ -696,7 +696,7 @@ export const VIDEO_ENGINES: Record<string, MediaEngine> = {
 console.assert(
     JSON.stringify(cropBox(1920, 1080, '9:16', 50, 50)) ===
         '{"left":656,"top":0,"width":608,"height":1080}',
-    'a crop is centred and even',
+    'a crop is centered and even',
 );
 console.assert(
     JSON.stringify(newSize({ width: 1920, height: 1080 }, 960, 0, true)) ===

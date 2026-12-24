@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 
 import {
     checkKey,
+    checkServer,
     KEY_HINT,
     matchingGroups,
     type McpCheck,
@@ -69,11 +70,11 @@ import {
     McpText,
     McpToolRow,
 } from '@/components/ui/mcp';
+import { useSiteOrigin } from '@/hooks/use-site-origin';
 import { toolIdFor } from '@/lib/app-routes';
 import { ART_HUES } from '@/lib/tool-art';
 
 const HUE = ART_HUES.indigo;
-const CHECK_MS = 900;
 const SAMPLE_KEY = 'dtk_live_7f3a9c21b4e8';
 const BIGGEST = [...MCP_GROUPS].sort((a, b) => b[1].length - a[1].length);
 
@@ -97,6 +98,8 @@ const STATUS: Record<McpCheck, { tone: 'idle' | 'busy' | 'ok' | 'error'; label: 
     ok: { tone: 'ok', label: 'Connected' },
     'no-key': { tone: 'error', label: 'Needs your key' },
     'bad-key': { tone: 'error', label: 'Key not accepted' },
+    refused: { tone: 'error', label: 'Key not accepted' },
+    down: { tone: 'error', label: 'No answer' },
 };
 
 function checkResult(check: McpCheck) {
@@ -128,6 +131,18 @@ function checkResult(check: McpCheck) {
                 Keys start with dtk_ and come from Settings → API keys.
             </McpResult>
         );
+    if (check === 'refused')
+        return (
+            <McpResult tone="error" icon={Alert02Icon} title="The server doesn’t know this key">
+                It may be revoked or mistyped. Get a new one in Settings → API keys.
+            </McpResult>
+        );
+    if (check === 'down')
+        return (
+            <McpResult tone="error" icon={Alert02Icon} title="The server didn’t answer">
+                Try again in a moment.
+            </McpResult>
+        );
     return (
         <McpResult tone="idle" icon={InformationCircleIcon} title="Not checked yet">
             Paste the setup, restart your assistant, then test it here.
@@ -137,6 +152,7 @@ function checkResult(check: McpCheck) {
 
 export default function McpPage({ state, group: startGroup }: { state: string; group?: string }) {
     const navigate = useNavigate();
+    const origin = useSiteOrigin();
     const catalogue = state === 'tools' || state === 'empty';
     const connected = state === 'connected';
     const [query, setQuery] = useState(state === 'empty' ? 'zzz' : '');
@@ -150,11 +166,16 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
     const [check, setCheck] = useState<McpCheck>(connected ? 'ok' : 'idle');
     useEffect(() => {
         if (check !== 'checking') return;
-        const timer = window.setTimeout(() => setCheck(checkKey(apiKey)), CHECK_MS);
-        return () => window.clearTimeout(timer);
+        let current = true;
+        void checkServer(apiKey).then((found) => {
+            if (current) setCheck(found);
+        });
+        return () => {
+            current = false;
+        };
     }, [check, apiKey]);
     const client = MCP_CLIENTS.find((one) => one.id === clientId) ?? MCP_CLIENTS[0];
-    const snippet = client.snippet(apiKey.trim() || KEY_HINT);
+    const snippet = client.snippet(apiKey.trim() || KEY_HINT, `${origin}/api/mcp`);
     const found = matchingGroups(catalogue ? query : sideQuery).filter(
         ([name]) => !catalogue || !group || name === group,
     );

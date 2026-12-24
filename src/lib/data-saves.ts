@@ -3,6 +3,9 @@ import { resultGrid, tableJson, type DataView } from '@/lib/data-views';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
 import type { ToolValue } from '@/stores/tool-values';
+import { idleContext } from '@/tools/define';
+import { readBase64 } from '@/tools/dev/text-tool';
+import { runInWorker } from '@/tools/worker-pool';
 
 async function savePng(name: string, svg: string) {
     const picture = new Image();
@@ -15,6 +18,19 @@ async function savePng(name: string, svg: string) {
     canvas.toBlob((blob) => blob && downloadBlob(fileNameFor(name, 'png'), blob), 'image/png');
 }
 
+export async function saveParquet(name: string, values: Record<string, ToolValue | undefined>) {
+    const file = await runInWorker(
+        'csv-to-parquet',
+        values.text,
+        { delimiter: 'auto', types: 'detect', ...values, result: 'base64' },
+        idleContext(),
+    );
+    downloadBlob(
+        fileNameFor(name, 'parquet'),
+        new Blob([readBase64(String(file))], { type: 'application/vnd.apache.parquet' }),
+    );
+}
+
 export function saveView(
     id: string,
     view: DataView | undefined,
@@ -25,6 +41,10 @@ export function saveView(
 ) {
     if (view === 'chart' && label === 'PNG') {
         void savePng(name, result);
+        return true;
+    }
+    if (id === 'csv-to-parquet') {
+        void saveParquet(name, values);
         return true;
     }
     if (view !== 'table' && id !== 'json-to-csv') return false;

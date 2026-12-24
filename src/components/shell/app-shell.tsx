@@ -18,6 +18,7 @@ import {
     AppBar,
     AppColumn,
     AppFrame,
+    AppMain,
     Breadcrumb,
     Logo,
     SearchTrigger,
@@ -206,7 +207,12 @@ export function AppShell({
                         <AppBar>
                             {phone ? null : menu}
                             <Logo />
-                            {phone ? null : <Breadcrumb parent={groupLabel} current={toolName} />}
+                            {phone ? null : (
+                                <Breadcrumb
+                                    parent={groupLabel === toolName ? undefined : groupLabel}
+                                    current={toolName}
+                                />
+                            )}
                             <SearchTrigger
                                 placement="bar"
                                 label={phone ? 'Search' : 'Search tools and files'}
@@ -222,7 +228,9 @@ export function AppShell({
                             )}
                         </AppBar>
                     )}
-                    {typeof children === 'function' ? children(size, openSearch) : children}
+                    <AppMain>
+                        {typeof children === 'function' ? children(size, openSearch) : children}
+                    </AppMain>
                 </AppColumn>
                 {overlay?.(size, openSearch)}
                 {contextMenu ? (

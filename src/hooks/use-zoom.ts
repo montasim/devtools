@@ -22,7 +22,7 @@ export function zoomPercent(zoom: Zoom, fit = FIT_PERCENT) {
 
 export function useZoomScale() {
     const ctx = useZoom();
-    return ctx ? zoomPercent(ctx.zoom, ctx.fit) / ctx.fit : 1;
+    return ctx?.fit ? zoomPercent(ctx.zoom, ctx.fit) / ctx.fit : 1;
 }
 
 export function zoomStep(zoom: Zoom, direction: 1 | -1, fit = FIT_PERCENT) {

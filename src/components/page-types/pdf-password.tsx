@@ -29,6 +29,7 @@ export function PdfPassword({
                     width="full"
                     autoComplete="off"
                     aria-label="PDF password"
+                    placeholder="The password it opens with"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     onKeyDown={(event) => {

@@ -52,7 +52,7 @@ function PrefsCard({ children }: Children) {
 
 function PrefsNewTag() {
     return (
-        <span className="inline-flex h-[18px] items-center rounded-full bg-[color-mix(in_srgb,#3e63dd_14%,transparent)] px-1.5 text-2xs font-semibold text-[#3e63dd] dark:text-[#8fa8ff]">
+        <span className="inline-flex h-[18px] items-center rounded-full bg-[color-mix(in_srgb,#3e63dd_14%,transparent)] px-1.5 text-2xs font-semibold text-[#3451b8] dark:text-[#8fa8ff]">
             New
         </span>
     );

@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
+import { usePhone, useTouchText } from '@/hooks/use-phone';
 import { cn } from '@/lib/utils';
 
 function DropZone({
@@ -45,12 +46,14 @@ function DropZone({
       }
     | { kind: 'permission'; limit?: undefined; onFiles?: undefined }
 )) {
+    const phone = usePhone();
+    const worded = useTouchText();
     return (
         <div className="flex min-h-0 flex-1 overflow-auto bg-canvas">
             <div className="m-auto grid w-[min(460px,calc(100%-40px))] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
                 <HugeiconsIcon icon={icon} className="size-[30px] text-primary" />
-                <span className="text-lg font-semibold text-foreground">{title}</span>
-                <p className="m-0 text-sm text-muted-foreground">{detail}</p>
+                <span className="text-lg font-semibold text-foreground">{worded(title)}</span>
+                <p className="m-0 text-sm text-muted-foreground">{worded(detail)}</p>
                 <div className="flex flex-wrap justify-center gap-2">
                     <Button variant="primary" onClick={() => void onChoose?.()}>
                         {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
@@ -77,7 +80,7 @@ function DropZone({
                 </div>
                 {kind === 'file' ? (
                     <p className="m-0 text-sm text-muted-foreground">
-                        {limit} · or paste with Ctrl+V
+                        {phone ? limit : `${limit} · or paste with Ctrl+V`}
                     </p>
                 ) : null}
             </div>

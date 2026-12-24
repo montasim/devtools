@@ -371,7 +371,7 @@ export const PATTERNS: Pattern[] = [
         no: ['Short1a', 'alllowercase12', 'NODIGITSatall'],
     },
     {
-        name: 'Hex colour',
+        name: 'Hex color',
         group: 'code',
         pattern: raw`^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$`,
         flags: 'i',
@@ -505,7 +505,7 @@ export const PATTERN_ENTRIES: RefEntry[] = PATTERNS.map(
 export const regexPatterns = referenceTool({
     id: 'regex-patterns',
     description:
-        'Find a ready-made, tested regular expression: email, URL, IP address, dates, phone numbers, UUID, colours, SemVer and more, with text it matches and text it doesn’t.',
+        'Find a ready-made, tested regular expression: email, URL, IP address, dates, phone numbers, UUID, colors, SemVer and more, with text it matches and text it doesn’t.',
     noun: { one: 'pattern', many: 'patterns' },
     help: 'What the pattern should find, such as email or date. Empty lists every pattern',
     categories: CATEGORIES,

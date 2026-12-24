@@ -1,10 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import McpPage from '@/components/app-pages/mcp-page';
+import { pageHead } from '@/lib/page-head';
 
 type McpSearch = { view?: 'tools'; group?: string };
 
 export const Route = createFileRoute('/mcp')({
+    head: () =>
+        pageHead(
+            'MCP server',
+            '/mcp',
+            'Let Claude, Cursor or VS Code call DevTools tools with your API key.',
+        ),
     validateSearch: (search: Record<string, unknown>): McpSearch =>
         search.view === 'tools'
             ? {

@@ -6,7 +6,7 @@ import type { RefPage } from '@/lib/dev-ref';
 import { countOf } from '@/lib/text-tools';
 
 export function DevRefStatus({
-    refs: { entries, count, total, filter, loading, skeleton },
+    refs: { entries, count, total, filter, loading, skeleton, first },
     page: { noun },
     note,
 }: {
@@ -22,7 +22,7 @@ export function DevRefStatus({
         <>
             <StatusNote>
                 {loading
-                    ? skeleton && <Skeleton width={96} />
+                    ? skeleton && (first?.amount ?? <Skeleton width={96} />)
                     : [
                           amount,
                           ...(entries.length < count ? [`first ${entries.length} shown`] : []),

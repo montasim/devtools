@@ -1,6 +1,30 @@
 import SETTINGS from '@/data/tool-settings.json' with { type: 'json' };
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 
+export type FieldFormat =
+    | 'address'
+    | 'web'
+    | 'request'
+    | 'socket'
+    | 'ice'
+    | 'host'
+    | 'ip'
+    | 'cidr'
+    | 'email'
+    | 'phone'
+    | 'latitude'
+    | 'longitude'
+    | 'zone'
+    | 'date'
+    | 'day'
+    | 'pages'
+    | 'json'
+    | 'amount'
+    | 'percent'
+    | 'octal'
+    | 'apiKey'
+    | 'linkPassword';
+
 export type SettingField = {
     key: string;
     l: string;
@@ -13,14 +37,17 @@ export type SettingField = {
     view?: number;
     when?: string;
     d?: string;
+    ph?: string;
     opt?: number;
+    req?: number | string;
+    fmt?: FieldFormat;
 };
 
 export type SubTool = { name: string; f: SettingField[] };
 
 export type ToolSettings = { n: string; f: SettingField[]; tl?: SubTool[]; out?: string[] };
 
-const ALL: Record<string, ToolSettings> = SETTINGS;
+const ALL = SETTINGS as Record<string, ToolSettings>;
 
 console.assert(
     Object.values(ALL).every((tool) =>
@@ -63,11 +90,11 @@ export const PANEL_PAGE_TYPES = new Set([
     'pdf-org',
 ]);
 
-const OPTIONAL =
-    /note|reference|deadline|due|discount|shipping|tax|logo|subtitle|badge|caption|description|title|prefix|suffix|label|alt|canonical|header|footer|filter|replace/i;
+const OWN_PANELS = new Set(['form-builder']);
 
 export function settingsFor(toolId: string, pageType: string) {
-    if (pageType === 'biz-doc' || EXAMPLE_TOOLS[pageType] === toolId) return undefined;
+    if (OWN_PANELS.has(toolId) || pageType === 'biz-doc' || EXAMPLE_TOOLS[pageType] === toolId)
+        return undefined;
     return ALL[toolId];
 }
 
@@ -128,6 +155,10 @@ const KNOWN_NAMES: Record<string, string> = {
     php: 'PHP',
     node: 'Node.js',
     nolookalikes: 'No look-alikes',
+    lf: 'LF',
+    crlf: 'CRLF',
+    '\t': 'Tab',
+    ' ': 'Space',
 };
 
 export function pretty(value: string) {
@@ -195,20 +226,11 @@ export function isSecretField(field: Pick<SettingField, 'key' | 'l' | 'k'>) {
     return field.k === 'password' || SECRET_WORDS.test(`${field.key} ${field.l}`);
 }
 
-const isBlankField = (field: SettingField) =>
+export const isBlankField = (field: SettingField) =>
     ['text', 'number', 'multiline'].includes(field.k) &&
     !field.opt &&
     !field.view &&
     valueText(field.i) === '';
-
-export function isNeeded(field: SettingField, pageType: string) {
-    if (pageType === 'util-calc') return isBlankField(field);
-    return (
-        ['text', 'multiline', 'list', 'file'].includes(field.k) &&
-        valueText(field.i) === '' &&
-        !OPTIONAL.test(`${field.key} ${field.l}`)
-    );
-}
 
 const SWITCH_WORDS: Record<string, string> = { on: 'true', off: 'false' };
 
@@ -254,7 +276,9 @@ export function layoutSettings(
         !['button', 'file', 'canvas'].includes(field.k) && !field.view && shown(field);
     const fields = settings.f.filter(usable);
     const hidden = settings.f.filter((field) => field.when && !field.view && !shown(field)).length;
-    const views = settings.f.filter((field) => field.view);
+    const views = settings.f.filter(
+        (field) => field.view && !(size === 'phone' && field.key === 'panes'),
+    );
     const canvas = settings.f.filter((field) => field.k === 'canvas');
     const tools = settings.tl?.length ? settings.tl : undefined;
     const current = tools?.[subTool] ?? tools?.[0];
@@ -288,6 +312,11 @@ export function layoutSettings(
     };
 }
 
+export function overflowsToolbar(settings: ToolSettings, size: WorkspaceSize) {
+    const always = { ...settings, f: settings.f.map((field) => ({ ...field, when: undefined })) };
+    return layoutSettings(always, size, false).rest.length > 0;
+}
+
 const sample: ToolSettings = {
     n: 'Sample',
     f: [
@@ -299,10 +328,12 @@ const sample: ToolSettings = {
 };
 const desk = layoutSettings(sample, 'desktop', true);
 console.assert(desk.strip.length === 1 && desk.rest.length === 1, 'wide fields go to the panel');
+console.assert(overflowsToolbar(sample, 'desktop'), 'a field that does not fit needs the panel');
 console.assert(desk.hidden === 1 && desk.views.length === 1, 'conditional and view fields split');
 console.assert(layoutSettings(sample, 'phone', true).strip.length === 2, 'phone shows every field');
 console.assert(valueText('["a",{"name":"b"}]') === 'a, b', 'lists read as text');
 console.assert(pretty('dark-mode') === 'Dark mode', 'slugs read as words');
+console.assert(pretty('\t') === 'Tab', 'a choice that is only white space still has a name');
 const designer = settingsFor('instagram-post', 'social-design')?.f ?? [];
 const colorTwo = designer.find((field) => field.key === 'accent');
 const angle = designer.find((field) => field.key === 'angle');
@@ -313,7 +344,7 @@ console.assert(
         !['Solid', 'Blurred'].some((mode) => showsFor(colorTwo, mode)) &&
         showsFor(angle, 'Grain') &&
         !showsFor(angle, 'Grid'),
-    'designer colours and angle show only for the backgrounds that use them',
+    'designer colors and angle show only for the backgrounds that use them',
 );
 
 console.assert(
@@ -341,7 +372,7 @@ console.assert(
 );
 console.assert(
     !fieldShown(
-        { key: 'c', l: 'Colour', k: 'color', when: 'Border > 0' },
+        { key: 'c', l: 'Color', k: 'color', when: 'Border > 0' },
         [{ key: 'b', l: 'Border', k: 'number', i: 0 }],
         {},
     ) &&
@@ -386,5 +417,5 @@ console.assert(
 console.assert(!isSecretField({ key: 'size', l: 'Key size', k: 'choice' }), 'key size is safe');
 console.assert(
     !isSecretField({ key: 'key', l: 'Background color', k: 'color' }),
-    'colour key is safe',
+    'color key is safe',
 );

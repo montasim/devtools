@@ -2,6 +2,7 @@ import { Add01Icon, Cancel01Icon, Cursor01Icon } from '@hugeicons/core-free-icon
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 
+import { firstNow } from '@/lib/first-paint';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
@@ -16,7 +17,7 @@ import { CodeBlock, CopyButton, Token } from '@/components/ui/code';
 import { DataTable } from '@/components/ui/data-table';
 import { ColorField } from '@/components/ui/design';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
-import { Input } from '@/components/ui/input';
+import { FormGroup, FormHeading } from '@/components/ui/form-fields';
 import {
     Select,
     SelectContent,
@@ -27,8 +28,10 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { SearchSelect } from '@/components/ui/search-select';
-import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { placeholderFor } from '@/lib/placeholders';
+import { ValidInput } from '@/components/ui/valid-input';
+import { isDone, isNeeded } from '@/lib/field-rules';
 import {
     isSegmented,
     pretty,
@@ -43,7 +46,7 @@ function savedValue(field: SettingField, ctx: ToolValues | null) {
 
 type Place = 'strip' | 'panel' | 'form';
 
-function Control({ field, place }: { field: SettingField; place: Place }) {
+function Control({ field, place, needed }: { field: SettingField; place: Place; needed: boolean }) {
     const ctx = useToolValues();
     const value = valueText(savedValue(field, ctx));
     const set = (next: ToolValue) => ctx?.set(field.key, next);
@@ -97,25 +100,28 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
     if (field.k === 'color') return <ColorControl field={field} start={value || '#21804f'} />;
     if (field.k === 'multiline' || field.k === 'list')
         return (
-            <Textarea
-                aria-label={field.l}
-                defaultValue={value}
-                placeholder="…"
-                rows={2}
-                onChange={(event) => set(event.target.value)}
+            <ValidInput
+                field={field}
+                value={savedValue(field, ctx)}
+                onSave={set}
+                needed={needed}
+                multiline
+                placeholder={ctx?.hints?.[field.key]}
             />
         );
     if (field.k === 'file') return <FileControl field={field} />;
     if (field.k === 'stops') return <StopsControl value={value} set={set} />;
     if (field.k === 'password')
         return (
-            <Input
+            <ValidInput
+                field={field}
+                value={savedValue(field, ctx)}
+                onSave={set}
+                needed={needed}
+                placeholder={ctx?.hints?.[field.key]}
                 type="password"
-                tone="secret"
-                aria-label={field.l}
-                defaultValue={value}
+                {...(needed && !value ? {} : { tone: 'secret' as const })}
                 width={place === 'strip' ? 'wide' : 'full'}
-                onChange={(event) => set(event.target.value)}
             />
         );
     const min = Number(field.min);
@@ -129,43 +135,32 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
         max - min <= 1000
     )
         return <RangeControl field={field} min={min} max={max} />;
+    const number = field.k === 'number';
     return (
-        <span className="inline-flex items-center gap-1.5">
-            <SyncedInput field={field} place={place} />
-            {field.u ? <span className="text-xs text-muted-foreground">{field.u}</span> : null}
-        </span>
-    );
-}
-
-function SyncedInput({ field, place }: { field: SettingField; place: Place }) {
-    const ctx = useToolValues();
-    const current = ctx && field.key in ctx.values ? ctx.values[field.key] : field.i;
-    const [draft, setDraft] = useState(valueText(current));
-    const [seen, setSeen] = useState(current);
-    if (!Object.is(current, seen)) {
-        setSeen(current);
-        const parsed = field.k === 'number' ? Number(draft) : draft;
-        if (!Object.is(parsed, current)) setDraft(valueText(current));
-    }
-    return (
-        <Input
-            aria-label={field.l}
-            inputMode={field.k === 'number' ? 'numeric' : undefined}
-            value={draft}
-            placeholder={ctx?.hints?.[field.key] ?? (field.k === 'number' ? '0' : 'Type here')}
-            width={place === 'strip' && field.k !== 'number' ? 'wide' : 'full'}
+        <ValidInput
+            field={field}
+            value={savedValue(field, ctx)}
+            onSave={set}
+            needed={needed}
+            inputMode={number ? 'decimal' : undefined}
+            placeholder={ctx?.hints?.[field.key]}
+            width={place === 'strip' && !number ? 'wide' : 'full'}
             className={
-                field.k === 'number' && place !== 'form'
-                    ? 'w-11 flex-none px-1 text-center tabular-nums'
+                number && place !== 'form'
+                    ? cn(
+                          'flex-none px-1 text-center tabular-nums',
+                          valueText(field.i) === '' ? 'w-20' : 'w-11',
+                      )
                     : undefined
             }
-            onChange={(event) => {
-                setDraft(event.target.value);
-                ctx?.set(
-                    field.key,
-                    field.k === 'number' ? Number(event.target.value) : event.target.value,
-                );
-            }}
+            layout={(input) => (
+                <span className="inline-flex items-center gap-1.5">
+                    {input}
+                    {field.u ? (
+                        <span className="text-xs text-muted-foreground">{field.u}</span>
+                    ) : null}
+                </span>
+            )}
         />
     );
 }
@@ -183,24 +178,32 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
         ctx?.set(field.key, clamped);
     };
     return (
-        <span className="flex w-full items-center gap-2">
-            <Slider
-                aria-label={field.l}
-                min={min}
-                max={max}
-                value={[at]}
-                onValueChange={(next) => move(next[0] ?? min)}
-                className="w-auto min-w-[90px] flex-1"
-            />
-            <Input
-                aria-label={`${field.l} value`}
-                value={String(at)}
-                inputMode="numeric"
-                onChange={(event) => move(Number(event.target.value))}
-                className="w-11 flex-none px-1 text-center tabular-nums"
-            />
-            {field.u ? <span className="text-xs text-muted-foreground">{field.u}</span> : null}
-        </span>
+        <ValidInput
+            field={field}
+            value={at}
+            onSave={(next) => {
+                if (next !== '') move(Number(next));
+            }}
+            aria-label={`${field.l} value`}
+            inputMode="decimal"
+            className="w-11 flex-none px-1 text-center tabular-nums"
+            layout={(input) => (
+                <span className="flex w-full items-center gap-2">
+                    <Slider
+                        aria-label={field.l}
+                        min={min}
+                        max={max}
+                        value={[at]}
+                        onValueChange={(next) => move(next[0] ?? min)}
+                        className="w-auto min-w-[90px] flex-1"
+                    />
+                    {input}
+                    {field.u ? (
+                        <span className="text-xs text-muted-foreground">{field.u}</span>
+                    ) : null}
+                </span>
+            )}
+        />
     );
 }
 
@@ -229,21 +232,26 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
     return (
         <span className="grid w-full gap-1.5">
             {stops.map((stop, index) => (
-                <span key={index} className="flex items-center gap-1.5">
+                <span key={index} className="flex flex-wrap items-center gap-1.5">
                     <ColorField
-                        label={`Colour ${index + 1}`}
+                        label={`Color ${index + 1}`}
                         color={stop.color}
                         outlined
                         onChange={(color) => change(index, { color })}
                     />
-                    <Input
-                        aria-label={`Position ${index + 1}`}
+                    <ValidInput
+                        field={{
+                            key: 'at',
+                            l: `Position ${index + 1}`,
+                            k: 'number',
+                            i: 0,
+                            min: 0,
+                            max: 100,
+                        }}
                         inputMode="numeric"
-                        value={String(stop.at)}
-                        onChange={(event) => {
-                            const at = Number(event.target.value);
-                            if (Number.isFinite(at))
-                                change(index, { at: Math.min(100, Math.max(0, at)) });
+                        value={stop.at}
+                        onSave={(at) => {
+                            if (typeof at === 'number') change(index, { at });
                         }}
                         className="ml-auto w-11 flex-none px-1 text-center tabular-nums"
                     />
@@ -251,7 +259,7 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove colour ${index + 1}`}
+                        aria-label={`Remove color ${index + 1}`}
                         disabled={stops.length < 3}
                         onClick={() => save(stops.filter((_, i) => i !== index))}
                     >
@@ -266,7 +274,7 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
                 onClick={() => save(withNewStop(stops))}
             >
                 <HugeiconsIcon icon={Add01Icon} />
-                Add colour
+                Add color
             </Button>
         </span>
     );
@@ -300,7 +308,9 @@ function FileControl({ field }: { field: SettingField }) {
 
 function SettingControl({ field, place }: { field: SettingField; place: Place }) {
     const ctx = useToolValues();
+    const identity = useToolIdentity();
     const hydrated = useHydrated();
+    const needed = isNeeded(field, identity?.pageType ?? '', ctx?.fields, ctx?.values);
     if (field.k === 'switch') {
         const saved = savedValue(field, ctx);
         const on = saved === true || saved === 'On' || saved === 'true';
@@ -308,7 +318,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
             <label
                 data-setting={field.key}
                 data-kind={field.k}
-                className="inline-flex cursor-pointer items-center gap-2"
+                className="inline-flex cursor-pointer items-center gap-2 phone:min-h-9"
             >
                 <Checkbox
                     key={String(hydrated)}
@@ -327,7 +337,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 className="flex min-h-7 items-center justify-between gap-2"
             >
                 <span className="text-xs text-muted-foreground">{field.l}</span>
-                <Control key={String(hydrated)} field={field} place={place} />
+                <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </label>
         );
     const several = isSegmented(field) || field.k === 'stops';
@@ -342,7 +352,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 className="inline-flex items-center gap-1.5"
             >
                 {field.l}
-                <Control key={String(hydrated)} field={field} place={place} />
+                <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
     const min = Number(field.min);
@@ -355,7 +365,10 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
         max - min <= 1000;
     const tall =
         ['multiline', 'list', 'file', 'textarea', 'stops'].includes(field.k) ||
-        (field.k === 'text' && Number(field.max ?? 0) > 80);
+        (['text', 'password'].includes(field.k) &&
+            (field.l.length > 24 ||
+                (ctx?.hints?.[field.key] ?? placeholderFor(field) ?? '').length >
+                    (field.k === 'password' ? 15 : 19)));
     if (place === 'panel' && !range && !tall && (!isSegmented(field) || segmentedFitsRow(field)))
         return (
             <Row
@@ -363,12 +376,14 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 data-setting={field.key}
                 data-kind={field.k}
                 className={cn(
-                    'flex min-h-7 items-center justify-between gap-2 [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!',
-                    field.k === 'password' ? '' : '[&_[data-slot=input]:not(.w-11)]:w-36!',
+                    'flex min-h-7 items-center justify-between gap-2 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0! phone:[&_[data-slot=select-trigger]]:w-44!',
+                    field.k === 'password'
+                        ? '[&>span:last-child]:w-36 [&>span:last-child]:flex-none phone:[&>span:last-child]:w-44'
+                        : '[&_[data-slot=input]:not(.w-11)]:w-36! phone:[&_[data-slot=input]:not(.w-11)]:w-44!',
                 )}
             >
                 <span className="text-xs text-muted-foreground">{field.l}</span>
-                <Control key={String(hydrated)} field={field} place={place} />
+                <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
     if (place === 'panel' && range)
@@ -377,10 +392,10 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 {...group}
                 data-setting={field.key}
                 data-kind={field.k}
-                className="flex min-h-7 items-center gap-3 [&_[data-slot=slider]]:min-w-12! [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1"
+                className="flex min-h-7 items-center gap-x-3 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=slider]]:min-w-12! [&>span:nth-child(2)]:w-auto [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1"
             >
                 <span className="shrink-0 text-xs text-muted-foreground">{field.l}</span>
-                <Control key={String(hydrated)} field={field} place={place} />
+                <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
     return (
@@ -391,7 +406,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
             className="grid gap-1 [&>span:first-child]:text-xs [&>span:first-child]:text-muted-foreground"
         >
             <span>{field.l}</span>
-            <Control key={String(hydrated)} field={field} place={place} />
+            <Control key={String(hydrated)} field={field} place={place} needed={needed} />
         </Row>
     );
 }
@@ -409,98 +424,65 @@ function CanvasHint({ children }: { children: ReactNode }) {
     return <SettingsNote icon={Cursor01Icon}>On the canvas: {children}</SettingsNote>;
 }
 
-function ToolFormFields({
-    needed,
-    optional,
-    empty,
-    panel = false,
-    limit = 12,
+function SettingFields({
+    fields,
+    place = 'panel',
+    render,
 }: {
-    needed: SettingField[];
-    optional: SettingField[];
-    empty: boolean;
-    panel?: boolean;
-    limit?: number;
+    fields: SettingField[];
+    place?: 'panel' | 'form';
+    render?: (field: SettingField) => ReactNode;
 }) {
     const ctx = useToolValues();
-    const filled = (key: string) => valueText(ctx?.values[key]).trim() !== '';
+    const identity = useToolIdentity();
+    const required = (field: SettingField) =>
+        isNeeded(field, identity?.pageType ?? '', ctx?.fields, ctx?.values);
+    const needed = fields.filter(required);
+    const optional = fields.filter((field) => !required(field));
+    const done = needed.filter((field) => isDone(field, savedValue(field, ctx))).length;
+    const show = (field: SettingField) => (
+        <Fragment key={field.key}>
+            {render?.(field) ?? <SettingControl field={field} place={place} />}
+        </Fragment>
+    );
     return (
         <>
-            {!panel && needed.length ? (
-                <span className="flex items-center gap-2">
-                    <b className="text-[13px] font-semibold">Needed</b>
-                    <span className="text-xs text-muted-foreground">
-                        {needed.filter((field) => filled(field.key)).length} of {needed.length} done
-                    </span>
-                </span>
+            {needed.length ? (
+                <>
+                    <FormHeading
+                        title="Needed"
+                        detail={`${done} of ${needed.length} done`}
+                        progress={(done / needed.length) * 100}
+                    />
+                    {needed.map(show)}
+                </>
             ) : null}
-            {needed.map((field) => (
-                <SettingControl key={field.key} field={field} place={panel ? 'panel' : 'form'} />
-            ))}
-            {!panel && optional.length ? (
-                <span
-                    className={
-                        needed.length
-                            ? 'flex items-center gap-2 border-t border-border pt-2.5'
-                            : 'flex items-center gap-2'
-                    }
-                >
-                    <b className="text-[13px] font-semibold">
-                        {needed.length ? 'Optional' : 'Settings'}
-                    </b>
-                    {needed.length ? (
-                        <span className="text-xs text-muted-foreground">
-                            set to sensible values
-                        </span>
-                    ) : null}
-                </span>
-            ) : null}
-            {optional.slice(0, limit).map((field) => (
-                <SettingControl key={field.key} field={field} place={panel ? 'panel' : 'form'} />
-            ))}
-            {!panel && optional.length > limit ? (
-                <span className="text-muted-foreground">
-                    {optional.length - limit} more in the same list
-                </span>
-            ) : null}
-            {!panel && empty ? (
-                <span className="text-muted-foreground">
-                    Paste or type the input; this tool has no settings.
-                </span>
+            {optional.length ? (
+                <FormGroup>
+                    <FormHeading title="Optional" detail="change only what you need" />
+                    {optional.map(show)}
+                </FormGroup>
             ) : null}
         </>
     );
 }
 
-function ToolFormSettings({
-    needed,
-    optional,
-    empty,
-}: {
-    needed: SettingField[];
-    optional: SettingField[];
-    empty: boolean;
-}) {
-    return <ToolFormFields needed={needed} optional={optional} empty={empty} panel />;
-}
-
 function ToolForm({
     phone,
     width,
-    needed,
-    optional,
-    empty,
+    fields,
     result,
     settingsRight = false,
 }: {
     phone: boolean;
     width: number;
-    needed: SettingField[];
-    optional: SettingField[];
-    empty: boolean;
+    fields: SettingField[];
     result: ReactNode;
     settingsRight?: boolean;
 }) {
+    const ctx = useToolValues();
+    const pageType = useToolIdentity()?.pageType ?? '';
+    const asks = fields.some((field) => isNeeded(field, pageType, ctx?.fields, ctx?.values));
     const form = (
         <div
             data-form
@@ -512,18 +494,18 @@ function ToolForm({
                       : `grid w-[360px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-l' : 'border-r'} border-border`
             }
         >
-            <ToolFormFields
-                needed={needed}
-                optional={optional}
-                empty={empty}
-                limit={phone ? 6 : 12}
-            />
+            <SettingFields fields={fields} place="form" />
+            {fields.length ? null : (
+                <span className="text-muted-foreground">
+                    Paste or type the input; this tool has no settings.
+                </span>
+            )}
         </div>
     );
     return phone ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {result}
-            {form}
+            {asks ? form : result}
+            {asks ? result : form}
         </div>
     ) : settingsRight ? (
         <div className="flex min-h-0 flex-1">{result}</div>
@@ -552,7 +534,9 @@ function FormResult({
     const missing = missingFields(ctx?.fields ?? [], values);
     const hydrated = useHydrated();
     const result =
-        hydrated && identity && !missing.length ? calcResult(identity.id, values) : undefined;
+        identity && !missing.length
+            ? calcResult(identity.id, hydrated ? values : { ...values, now: firstNow() })
+            : undefined;
     if (missing.length)
         return (
             <ResultEmpty
@@ -595,20 +579,24 @@ function FormResult({
             {!result && outputs?.length ? (
                 <span className="text-muted-foreground">{outputs.join(' · ')}</span>
             ) : null}
-            <CopyButton
-                label="Copy result"
-                text={
-                    result
-                        ? [
-                              result.value,
-                              result.detail,
-                              ...(result.rows ?? []).map(([label, value]) => `${label}: ${value}`),
-                          ]
-                              .filter(Boolean)
-                              .join('\n')
-                        : outputs?.join('\n')
-                }
-            />
+            <div className="-ml-2">
+                <CopyButton
+                    label="Copy result"
+                    text={
+                        result
+                            ? [
+                                  result.value,
+                                  result.detail,
+                                  ...(result.rows ?? []).map(
+                                      ([label, value]) => `${label}: ${value}`,
+                                  ),
+                              ]
+                                  .filter(Boolean)
+                                  .join('\n')
+                            : outputs?.join('\n')
+                    }
+                />
+            </div>
         </div>
     );
 }
@@ -669,8 +657,8 @@ export {
     CodeResult,
     FormResult,
     SettingControl,
+    SettingFields,
     SettingsCode,
     SettingsNote,
     ToolForm,
-    ToolFormSettings,
 };

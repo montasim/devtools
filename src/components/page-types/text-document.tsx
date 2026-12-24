@@ -27,12 +27,19 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { BarDivider, BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
+import { ControlRow } from '@/components/ui/figures';
+import {
+    BarDivider,
+    BarSpacer,
+    WideOnly,
+    InspectorField,
+    InspectorSection,
+} from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { FILE_LIMITS, limitForFile } from '@/lib/file-limits';
 import { DOCUMENT_KINDS, saveDocument } from '@/lib/document-export';
-import type { PageLayout } from '@/lib/page-layout';
+import { pageLayoutOf } from '@/lib/page-layout';
 import { markdownHeadings } from '@/lib/markdown';
 import { countsLabel } from '@/lib/text-counts';
 import { sourcePrompt } from '@/lib/text-import';
@@ -161,10 +168,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const typed = typeof values.text === 'string' ? values.text : '';
     const run = useToolRun(definition, typed, values);
     const output = run.status === 'ready' ? String(run.result) : '';
-    const pageLayout =
-        definition?.id === 'text-to-pdf' || definition?.id === 'markdown-to-pdf'
-            ? (run.options as PageLayout)
-            : undefined;
+    const pageLayout = pageLayoutOf(definition?.id, run.options);
     const preview = Boolean(kind?.html);
     const outlined = !kind || (preview && kind.takes === 'Markdown');
     const headings = outlined && kind ? markdownHeadings(typed) : [];
@@ -317,46 +321,50 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     })),
             }}
             optionsRight={identity?.id === 'markdown-to-pdf' || identity?.id === 'latex-editor'}
-            sheetTitle="Outline and export"
+            sheetTitle="Settings"
             options={
                 <>
-                    {FORMAT.map((item) => (
-                        <Button
-                            key={item.label}
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={item.label}
-                            onClick={() =>
-                                setAdded((lines) => [...lines, latex ? item.tex : item.md])
-                            }
+                    <ControlRow>
+                        {FORMAT.map((item) => (
+                            <Button
+                                key={item.label}
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={item.label}
+                                onClick={() =>
+                                    setAdded((lines) => [...lines, latex ? item.tex : item.md])
+                                }
+                            >
+                                <HugeiconsIcon icon={item.icon} />
+                            </Button>
+                        ))}
+                    </ControlRow>
+                    <WideOnly>
+                        <BarDivider />
+                        <ToggleGroup
+                            type="single"
+                            value={view}
+                            onValueChange={(next) => next && setView(next)}
+                            aria-label="Output"
                         >
-                            <HugeiconsIcon icon={item.icon} />
-                        </Button>
-                    ))}
-                    <BarDivider />
-                    <ToggleGroup
-                        type="single"
-                        value={view}
-                        onValueChange={(next) => next && setView(next)}
-                        aria-label="Output"
-                    >
-                        <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                        <ToggleGroupItem value="html">HTML</ToggleGroupItem>
-                    </ToggleGroup>
-                    <BarSpacer />
-                    <ToggleGroup
-                        type="single"
-                        value={layout}
-                        onValueChange={(next) => next && setLayout(next)}
-                        aria-label="Layout"
-                    >
-                        <ToggleGroupItem value="split" aria-label="Side by side">
-                            <HugeiconsIcon icon={LayoutTwoColumnIcon} />
-                        </ToggleGroupItem>
-                        <ToggleGroupItem value="preview" aria-label="Preview only">
-                            <HugeiconsIcon icon={LayoutLeftIcon} />
-                        </ToggleGroupItem>
-                    </ToggleGroup>
+                            <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                            <ToggleGroupItem value="html">HTML</ToggleGroupItem>
+                        </ToggleGroup>
+                        <BarSpacer />
+                        <ToggleGroup
+                            type="single"
+                            value={layout}
+                            onValueChange={(next) => next && setLayout(next)}
+                            aria-label="Layout"
+                        >
+                            <ToggleGroupItem value="split" aria-label="Side by side">
+                                <HugeiconsIcon icon={LayoutTwoColumnIcon} />
+                            </ToggleGroupItem>
+                            <ToggleGroupItem value="preview" aria-label="Preview only">
+                                <HugeiconsIcon icon={LayoutLeftIcon} />
+                            </ToggleGroupItem>
+                        </ToggleGroup>
+                    </WideOnly>
                 </>
             }
             main={(size) => (
@@ -394,7 +402,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     )}
                 </>
             }
-            inspectorLabel="Outline and export"
+            inspectorLabel={outlined ? 'Settings' : undefined}
             inspector={
                 outlined ? (
                     <>

@@ -430,7 +430,7 @@ function GameCover({
 
 function GamesChips({ children }: Children) {
     return (
-        <div className="-mx-1 -mt-1 flex min-h-8 flex-none [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-0.5">
+        <div className="-mx-1 -mt-1 flex min-h-8 flex-none [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-0.5 phone:-mx-5 phone:min-h-10 phone:px-5">
             {children}
         </div>
     );

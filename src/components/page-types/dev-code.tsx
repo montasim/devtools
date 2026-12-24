@@ -11,7 +11,7 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { Pane, PaneRow, PhoneTabs, StatusNote } from '@/components/ui/code';
 import { EditorColumn } from '@/components/ui/ide';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { SettingControl } from '@/components/ui/tool-settings';
+import { SettingFields } from '@/components/ui/tool-settings';
 import { BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
 import { useAppShortcut } from '@/hooks/use-app-shortcut';
 import { usePlayground } from '@/hooks/use-playground';
@@ -167,13 +167,11 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
             }}
             exactFormats
             idle={empty}
-            sheetTitle="Run, files and settings"
+            sheetTitle="Settings"
             settingsFirst
             keepInspector
             optionsRight
-            options={ownFields(id).map((field) => (
-                <SettingControl key={field.key} field={field} place="panel" />
-            ))}
+            options={<SettingFields fields={ownFields(id)} />}
             main={(size) => {
                 const phone = size === 'phone';
                 const shownPreview = preview ? (
@@ -233,7 +231,7 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                     </EditorColumn>
                 );
             }}
-            inspectorLabel="Run, files and settings"
+            inspectorLabel="Settings"
             inspector={(size) => (
                 <>
                     {size === 'phone' ? null : layoutChoice}

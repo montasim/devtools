@@ -109,7 +109,7 @@ export function DevNetLookup({
             settingsFirst
             optionsRight
             keepInspector
-            inspectorLabel="Settings and details"
+            inspectorLabel="Settings"
             inspector={report ? <DevNetSummary id={id} report={report} /> : undefined}
         />
     );

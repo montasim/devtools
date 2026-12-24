@@ -6325,7 +6325,8 @@
                 "key": "range",
                 "l": "Page ranges",
                 "k": "text",
-                "when": "Split by = Ranges"
+                "when": "Split by = Ranges",
+                "fmt": "pages"
             },
             {
                 "key": "step",
@@ -6344,7 +6345,9 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "pages"
             }
         ]
     },
@@ -6354,7 +6357,9 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "pages"
             }
         ]
     },
@@ -6364,7 +6369,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ]
     },
@@ -6576,7 +6582,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "size",
@@ -6641,7 +6648,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "position",
@@ -6696,7 +6704,9 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "pages"
             }
         ]
     },
@@ -6762,7 +6772,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "size",
@@ -6786,12 +6797,14 @@
             {
                 "key": "date",
                 "l": "Date (empty for today)",
-                "k": "text"
+                "k": "text",
+                "fmt": "date"
             },
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "position",
@@ -6856,7 +6869,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "position",
@@ -7346,7 +7360,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "dpi",
@@ -7372,7 +7387,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "dpi",
@@ -7398,7 +7414,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "dpi",
@@ -7444,7 +7461,8 @@
             {
                 "key": "newPassword",
                 "l": "New open password",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "ownerPassword",
@@ -7492,7 +7510,8 @@
             {
                 "key": "newPassword",
                 "l": "New open password",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "ownerPassword",
@@ -7528,7 +7547,8 @@
             {
                 "key": "ownerPassword",
                 "l": "Owner password",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "copy",
@@ -7722,7 +7742,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ]
     },
@@ -7782,7 +7803,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             },
             {
                 "key": "fit",
@@ -7834,7 +7856,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ]
     },
@@ -7881,6 +7904,7 @@
             {
                 "key": "name",
                 "l": "Project name",
+                "ph": "My paper",
                 "k": "text",
                 "max": 80
             },
@@ -8371,7 +8395,8 @@
             {
                 "key": "column",
                 "l": "Column",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "splitOn",
@@ -8423,7 +8448,8 @@
             {
                 "key": "mergeColumns",
                 "l": "Merge columns",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "mergeName",
@@ -8515,6 +8541,43 @@
                 "k": "switch",
                 "i": false
             }
+        ]
+    },
+    "csv-to-parquet": {
+        "n": "CSV to Parquet",
+        "f": [
+            {
+                "key": "delimiter",
+                "l": "Delimiter",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            },
+            {
+                "key": "types",
+                "l": "Column types",
+                "k": "choice",
+                "i": "detect",
+                "c": [
+                    "detect",
+                    "as-text"
+                ]
+            },
+            {
+                "key": "wrap-lines",
+                "l": "Wrap lines",
+                "k": "switch",
+                "view": 1
+            }
+        ],
+        "out": [
+            "Parquet file (.parquet)"
         ]
     },
     "csv-to-json": {
@@ -8612,7 +8675,9 @@
                 "l": "Schema to check against",
                 "k": "multiline",
                 "i": "",
-                "when": "Mode = check"
+                "when": "Mode = check",
+                "req": 1,
+                "fmt": "json"
             }
         ]
     },
@@ -8890,7 +8955,8 @@
             {
                 "key": "path",
                 "l": "JSONPath",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "show",
@@ -9190,6 +9256,28 @@
             }
         ]
     },
+    "parquet-viewer": {
+        "n": "Parquet viewer",
+        "f": [
+            {
+                "key": "file",
+                "l": "Drop a Parquet file here or browse",
+                "k": "file",
+                "u": "up to 1 GB"
+            },
+            {
+                "key": "row",
+                "l": "Go to row",
+                "k": "number",
+                "i": 1,
+                "min": 1
+            }
+        ],
+        "out": [
+            "every row as CSV",
+            "every row as JSON"
+        ]
+    },
     "csv-viewer": {
         "n": "CSV",
         "f": [
@@ -9221,7 +9309,8 @@
                 "key": "filter",
                 "l": "jq filter",
                 "k": "multiline",
-                "i": ""
+                "i": "",
+                "req": 1
             },
             {
                 "key": "raw",
@@ -9280,7 +9369,8 @@
             {
                 "key": "pattern",
                 "l": "Pattern",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "flags",
@@ -9313,7 +9403,8 @@
             {
                 "key": "pattern",
                 "l": "Pattern",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "matchCase",
@@ -9626,7 +9717,8 @@
                 "key": "zone",
                 "l": "Time zone",
                 "k": "text",
-                "i": "UTC"
+                "i": "UTC",
+                "fmt": "zone"
             },
             {
                 "key": "output",
@@ -9786,7 +9878,8 @@
             {
                 "key": "expression",
                 "l": "Cron expression",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "format",
@@ -9810,7 +9903,8 @@
             {
                 "key": "zone",
                 "l": "Time zone",
-                "k": "text"
+                "k": "text",
+                "fmt": "zone"
             },
             {
                 "key": "after",
@@ -10124,7 +10218,8 @@
             {
                 "key": "params",
                 "l": "Parameters, one name=value on each line",
-                "k": "multiline"
+                "k": "multiline",
+                "req": 1
             },
             {
                 "key": "plus",
@@ -10132,6 +10227,53 @@
                 "k": "switch",
                 "i": false
             }
+        ]
+    },
+    "form-builder": {
+        "n": "Form Builder",
+        "f": [
+            {
+                "key": "title",
+                "l": "Title",
+                "k": "text",
+                "i": ""
+            },
+            {
+                "key": "fields",
+                "l": "Fields",
+                "k": "list",
+                "i": "[]",
+                "req": 1
+            },
+            {
+                "key": "submit",
+                "l": "Button text",
+                "k": "text",
+                "i": "Submit"
+            },
+            {
+                "key": "action",
+                "l": "Send answers to",
+                "k": "text",
+                "i": "",
+                "opt": 1
+            },
+            {
+                "key": "format",
+                "l": "Code",
+                "k": "choice",
+                "i": "HTML",
+                "c": [
+                    "HTML",
+                    "React + Zod",
+                    "JSON Schema"
+                ]
+            }
+        ],
+        "out": [
+            "HTML",
+            "React + Zod",
+            "JSON Schema"
         ]
     },
     "query-string-parser": {
@@ -10155,12 +10297,15 @@
             {
                 "key": "url",
                 "l": "Website URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "address"
             },
             {
                 "key": "source",
                 "l": "Source",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "medium",
@@ -10210,7 +10355,9 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "request"
             },
             {
                 "key": "params",
@@ -10301,7 +10448,9 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "address"
             },
             {
                 "key": "method",
@@ -10336,7 +10485,9 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "address"
             },
             {
                 "key": "method",
@@ -10371,7 +10522,9 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "address"
             },
             {
                 "key": "method",
@@ -10406,7 +10559,9 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "address"
             },
             {
                 "key": "method",
@@ -10567,11 +10722,14 @@
             {
                 "key": "description",
                 "l": "Description",
-                "k": "text"
+                "ph": "add code sign-in",
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "body",
                 "l": "Body",
+                "ph": "Why it changed",
                 "k": "multiline"
             },
             {
@@ -10988,7 +11146,8 @@
                 "key": "pattern",
                 "l": "Pattern",
                 "k": "text",
-                "i": ","
+                "i": ",",
+                "req": 1
             },
             {
                 "key": "flags",
@@ -11005,7 +11164,8 @@
                 "key": "pattern",
                 "l": "Pattern",
                 "k": "text",
-                "i": "\\d+"
+                "i": "\\d+",
+                "req": 1
             },
             {
                 "key": "flags",
@@ -11048,18 +11208,21 @@
             {
                 "key": "payload",
                 "l": "Payload",
-                "k": "multiline"
+                "k": "multiline",
+                "fmt": "json"
             },
             {
                 "key": "key",
                 "l": "Secret or private key",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "header",
                 "l": "Extra header",
                 "k": "multiline",
-                "i": "{}"
+                "i": "{}",
+                "fmt": "json"
             },
             {
                 "key": "ttl",
@@ -11078,7 +11241,8 @@
             {
                 "key": "cidr",
                 "l": "Address / prefix",
-                "k": "text"
+                "k": "text",
+                "fmt": "cidr"
             }
         ]
     },
@@ -11088,7 +11252,8 @@
             {
                 "key": "network",
                 "l": "Network",
-                "k": "text"
+                "k": "text",
+                "fmt": "cidr"
             },
             {
                 "key": "prefix",
@@ -11106,6 +11271,7 @@
             {
                 "key": "range",
                 "l": "Range",
+                "ph": "10.0.0.0 - 10.0.0.255",
                 "k": "text"
             }
         ]
@@ -11162,7 +11328,8 @@
                 "key": "source",
                 "l": "Code",
                 "k": "multiline",
-                "i": ""
+                "i": "",
+                "req": 1
             },
             {
                 "key": "language",
@@ -11319,7 +11486,7 @@
             },
             {
                 "key": "red-green-blue-hue-saturation-lightness",
-                "l": "Red, Green, Blue, Hue, Saturation, lightness",
+                "l": "RGB or HSL value",
                 "k": "text"
             },
             {
@@ -11686,7 +11853,8 @@
             {
                 "key": "secret",
                 "l": "Secret",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "digits",
@@ -11936,7 +12104,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -12090,7 +12258,9 @@
             {
                 "key": "url",
                 "l": "WebSocket URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "socket"
             },
             {
                 "key": "draft",
@@ -12114,12 +12284,16 @@
             {
                 "key": "url",
                 "l": "URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "web"
             },
             {
                 "key": "origin",
                 "l": "Origin",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "web"
             },
             {
                 "key": "method",
@@ -12155,7 +12329,9 @@
             {
                 "key": "domain",
                 "l": "Domain",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "host"
             },
             {
                 "key": "type",
@@ -12184,7 +12360,9 @@
             {
                 "key": "ip",
                 "l": "IP address",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "ip"
             }
         ]
     },
@@ -12209,7 +12387,9 @@
             {
                 "key": "url",
                 "l": "STUN or TURN server",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "ice"
             },
             {
                 "key": "username",
@@ -12234,7 +12414,9 @@
             {
                 "key": "feed",
                 "l": "Feed URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "web"
             }
         ]
     },
@@ -12244,7 +12426,9 @@
             {
                 "key": "host",
                 "l": "Host",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "host"
             },
             {
                 "key": "port",
@@ -12262,7 +12446,9 @@
             {
                 "key": "domain",
                 "l": "Domain",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "host"
             }
         ]
     },
@@ -12272,7 +12458,9 @@
             {
                 "key": "page",
                 "l": "Page URL",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "web"
             }
         ]
     },
@@ -12282,11 +12470,13 @@
             {
                 "key": "title",
                 "l": "Page title",
-                "k": "text"
+                "k": "text",
+                "req": 1
             },
             {
                 "key": "description",
                 "l": "Description",
+                "ph": "What it is about",
                 "k": "text"
             },
             {
@@ -12310,7 +12500,9 @@
             {
                 "key": "canonical-url",
                 "l": "Canonical URL",
-                "k": "text"
+                "ph": "https://example.com/page",
+                "k": "text",
+                "fmt": "web"
             },
             {
                 "key": "favicon-url",
@@ -12335,7 +12527,9 @@
             {
                 "key": "site",
                 "l": "Site",
-                "k": "text"
+                "k": "text",
+                "req": 1,
+                "fmt": "web"
             },
             {
                 "key": "url-or-path",
@@ -12553,7 +12747,8 @@
             {
                 "key": "emails",
                 "l": "Email addresses",
-                "k": "multiline"
+                "k": "multiline",
+                "req": 1
             }
         ]
     },
@@ -12563,7 +12758,8 @@
             {
                 "key": "emails",
                 "l": "Email addresses",
-                "k": "multiline"
+                "k": "multiline",
+                "req": 1
             }
         ]
     },
@@ -13311,7 +13507,8 @@
             {
                 "key": "password",
                 "l": "Password",
-                "k": "password"
+                "k": "password",
+                "req": 1
             },
             {
                 "key": "confirm",
@@ -13327,7 +13524,8 @@
             {
                 "key": "password",
                 "l": "Password",
-                "k": "password"
+                "k": "password",
+                "req": 1
             }
         ]
     },
@@ -13480,7 +13678,7 @@
             },
             {
                 "key": "stops",
-                "l": "Colours",
+                "l": "Colors",
                 "k": "stops",
                 "i": "#6366f1 0%, #8b5cf6 50%, #22c55e 100%"
             },
@@ -13822,7 +14020,8 @@
             {
                 "key": "svg",
                 "l": "Your SVG",
-                "k": "multiline"
+                "k": "multiline",
+                "req": 1
             },
             {
                 "key": "bg",
@@ -13917,7 +14116,8 @@
             {
                 "key": "source",
                 "l": "SVG source",
-                "k": "multiline"
+                "k": "multiline",
+                "req": 1
             }
         ]
     },
@@ -14853,7 +15053,8 @@
                 "key": "password",
                 "l": "Password",
                 "k": "password",
-                "when": "a file is chosen"
+                "when": "a file is chosen",
+                "req": 1
             },
             {
                 "key": "format",
@@ -14884,7 +15085,8 @@
                 "key": "password",
                 "l": "Password",
                 "k": "password",
-                "when": "a file is chosen"
+                "when": "a file is chosen",
+                "req": 1
             }
         ],
         "out": [
@@ -15583,6 +15785,7 @@
             {
                 "key": "months",
                 "l": "Term",
+                "ph": "60",
                 "k": "number",
                 "min": 1,
                 "max": 1200
@@ -15618,6 +15821,7 @@
             {
                 "key": "months",
                 "l": "Term",
+                "ph": "60",
                 "k": "number",
                 "min": 1,
                 "max": 1200
@@ -15730,12 +15934,14 @@
             {
                 "key": "start",
                 "l": "Start",
-                "k": "text"
+                "k": "text",
+                "fmt": "day"
             },
             {
                 "key": "end",
                 "l": "End",
-                "k": "text"
+                "k": "text",
+                "fmt": "day"
             },
             {
                 "key": "includeEnd",
@@ -15758,19 +15964,22 @@
             {
                 "key": "time",
                 "l": "Date and time",
-                "k": "text"
+                "k": "text",
+                "fmt": "day"
             },
             {
                 "key": "from",
                 "l": "From",
                 "k": "text",
-                "i": "UTC"
+                "i": "UTC",
+                "fmt": "zone"
             },
             {
                 "key": "to",
                 "l": "To",
                 "k": "text",
-                "i": "America/New_York"
+                "i": "America/New_York",
+                "fmt": "zone"
             }
         ]
     },
@@ -15894,6 +16103,7 @@
             {
                 "key": "target",
                 "l": "Target",
+                "ph": "10000",
                 "k": "number",
                 "min": 0.01,
                 "max": 1000000000000
@@ -16299,6 +16509,7 @@
             {
                 "key": "years",
                 "l": "Term",
+                "ph": "30",
                 "k": "number",
                 "min": 1,
                 "max": 100
@@ -16379,21 +16590,24 @@
                 "k": "text",
                 "i": "",
                 "d": "What a phone opens when it scans the code.",
-                "when": "Content = URL or Text"
+                "when": "Content = URL or Text",
+                "req": 1
             },
             {
                 "key": "wifi-ssid",
                 "l": "Network name",
                 "k": "text",
                 "i": "",
-                "when": "Content = Wi-Fi"
+                "when": "Content = Wi-Fi",
+                "req": 1
             },
             {
                 "key": "wifi-password",
                 "l": "Network password",
                 "k": "password",
                 "i": "",
-                "when": "Content = Wi-Fi"
+                "when": "Content = Wi-Fi",
+                "req": "Security is not None"
             },
             {
                 "key": "wifi-security",
@@ -16419,7 +16633,8 @@
                 "l": "Full name",
                 "k": "text",
                 "i": "",
-                "when": "Content = Contact"
+                "when": "Content = Contact",
+                "req": 1
             },
             {
                 "key": "contact-organization",
@@ -16433,28 +16648,33 @@
                 "l": "Phone",
                 "k": "text",
                 "i": "",
-                "when": "Content = Contact"
+                "when": "Content = Contact",
+                "fmt": "phone"
             },
             {
                 "key": "contact-email",
                 "l": "Email",
                 "k": "text",
                 "i": "",
-                "when": "Content = Contact"
+                "when": "Content = Contact",
+                "fmt": "email"
             },
             {
                 "key": "contact-website",
                 "l": "Website",
                 "k": "text",
                 "i": "",
-                "when": "Content = Contact"
+                "when": "Content = Contact",
+                "fmt": "web"
             },
             {
                 "key": "email-address",
                 "l": "Email address",
                 "k": "text",
                 "i": "",
-                "when": "Content = Email"
+                "when": "Content = Email",
+                "req": 1,
+                "fmt": "email"
             },
             {
                 "key": "email-subject",
@@ -16475,7 +16695,9 @@
                 "l": "Phone number",
                 "k": "text",
                 "i": "",
-                "when": "Content = Phone or SMS"
+                "when": "Content = Phone or SMS",
+                "req": 1,
+                "fmt": "phone"
             },
             {
                 "key": "sms-message",
@@ -16489,14 +16711,18 @@
                 "l": "Latitude",
                 "k": "text",
                 "i": "",
-                "when": "Content = Location"
+                "when": "Content = Location",
+                "req": 1,
+                "fmt": "latitude"
             },
             {
                 "key": "longitude",
                 "l": "Longitude",
                 "k": "text",
                 "i": "",
-                "when": "Content = Location"
+                "when": "Content = Location",
+                "req": 1,
+                "fmt": "longitude"
             },
             {
                 "key": "level",
@@ -16530,13 +16756,13 @@
             },
             {
                 "key": "dark",
-                "l": "Dark colour",
+                "l": "Dark color",
                 "k": "color",
                 "i": "#000000"
             },
             {
                 "key": "light",
-                "l": "Light colour",
+                "l": "Light color",
                 "k": "color",
                 "i": "#ffffff"
             },
@@ -16593,7 +16819,8 @@
                 "l": "Barcode content",
                 "k": "text",
                 "i": "",
-                "max": 80
+                "max": 80,
+                "req": 1
             },
             {
                 "key": "labels",
@@ -16625,7 +16852,7 @@
             },
             {
                 "key": "dark",
-                "l": "Bar colour",
+                "l": "Bar color",
                 "k": "color",
                 "i": "#000000"
             },
@@ -16649,7 +16876,8 @@
                 "l": "Barcode content",
                 "k": "text",
                 "i": "",
-                "max": 80
+                "max": 80,
+                "req": 1
             },
             {
                 "key": "labels",
@@ -16681,7 +16909,7 @@
             },
             {
                 "key": "dark",
-                "l": "Bar colour",
+                "l": "Bar color",
                 "k": "color",
                 "i": "#000000"
             },
@@ -16705,7 +16933,8 @@
                 "l": "Barcode content",
                 "k": "text",
                 "i": "",
-                "max": 80
+                "max": 80,
+                "req": 1
             },
             {
                 "key": "labels",
@@ -16737,7 +16966,7 @@
             },
             {
                 "key": "dark",
-                "l": "Bar colour",
+                "l": "Bar color",
                 "k": "color",
                 "i": "#000000"
             },
@@ -16760,7 +16989,8 @@
                 "key": "date",
                 "l": "Date",
                 "k": "text",
-                "max": 10
+                "max": 10,
+                "fmt": "day"
             }
         ]
     },
@@ -16771,14 +17001,16 @@
                 "key": "date",
                 "l": "Date and time",
                 "k": "text",
-                "max": 30
+                "max": 30,
+                "fmt": "day"
             },
             {
                 "key": "reference",
                 "l": "Reference time",
                 "k": "text",
                 "max": 30,
-                "opt": 1
+                "opt": 1,
+                "fmt": "day"
             },
             {
                 "key": "style",
@@ -16799,7 +17031,8 @@
             {
                 "key": "target",
                 "l": "Target",
-                "k": "text"
+                "k": "text",
+                "req": 1
             }
         ],
         "out": [
@@ -16824,13 +17057,15 @@
                 "key": "start",
                 "l": "Start date",
                 "k": "text",
-                "max": 10
+                "max": 10,
+                "fmt": "day"
             },
             {
                 "key": "end",
                 "l": "End date",
                 "k": "text",
-                "max": 10
+                "max": 10,
+                "fmt": "day"
             },
             {
                 "key": "inclusive",
@@ -16857,11 +17092,13 @@
             {
                 "key": "start",
                 "l": "Start",
-                "k": "text"
+                "k": "text",
+                "fmt": "day"
             },
             {
                 "key": "amount",
                 "l": "Amount",
+                "ph": "30",
                 "k": "number",
                 "min": -100000,
                 "max": 100000
@@ -16982,7 +17219,8 @@
                 "l": "Entries, one per line",
                 "k": "multiline",
                 "i": "",
-                "max": 4000
+                "max": 4000,
+                "req": 1
             },
             {
                 "key": "mode",
@@ -17282,14 +17520,16 @@
                 "key": "birth",
                 "l": "Birth date",
                 "k": "text",
-                "max": 10
+                "max": 10,
+                "fmt": "day"
             },
             {
                 "key": "asOf",
                 "l": "As of",
                 "k": "text",
                 "max": 10,
-                "opt": 1
+                "opt": 1,
+                "fmt": "day"
             }
         ]
     },
@@ -17801,7 +18041,8 @@
                 "l": "Company website",
                 "k": "text",
                 "i": "",
-                "when": "Company is set"
+                "when": "Company is set",
+                "fmt": "web"
             },
             {
                 "key": "pronouns",
@@ -17832,13 +18073,15 @@
                 "key": "email",
                 "l": "Email",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "fmt": "email"
             },
             {
                 "key": "web",
                 "l": "Website",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "fmt": "web"
             },
             {
                 "key": "address",
@@ -19737,7 +19980,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -19901,7 +20144,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -20111,7 +20354,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -20338,7 +20581,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -20558,7 +20801,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -20785,7 +21028,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -21005,7 +21248,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -21232,7 +21475,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -21459,7 +21702,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -21686,7 +21929,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -21820,7 +22063,7 @@
                 "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+                "when": "Background is two-color (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
             },
             {
                 "key": "accent2",
@@ -23485,7 +23728,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ]
     },
@@ -24093,7 +24337,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ],
         "out": [
@@ -24153,7 +24398,8 @@
             {
                 "key": "range",
                 "l": "Pages",
-                "k": "text"
+                "k": "text",
+                "fmt": "pages"
             }
         ],
         "out": [
@@ -24250,7 +24496,8 @@
                 "key": "zone",
                 "l": "Time zone",
                 "k": "text",
-                "i": "UTC"
+                "i": "UTC",
+                "fmt": "zone"
             }
         ]
     },
@@ -24267,7 +24514,8 @@
                 "key": "zone",
                 "l": "Time zone",
                 "k": "text",
-                "i": "UTC"
+                "i": "UTC",
+                "fmt": "zone"
             },
             {
                 "key": "format",
@@ -24391,13 +24639,15 @@
                 "key": "wifi-ssid",
                 "l": "Network name",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "req": 1
             },
             {
                 "key": "wifi-password",
                 "l": "Network password",
                 "k": "password",
-                "i": ""
+                "i": "",
+                "req": "Security is not None"
             },
             {
                 "key": "wifi-security",
@@ -24448,13 +24698,13 @@
             },
             {
                 "key": "dark",
-                "l": "Dark colour",
+                "l": "Dark color",
                 "k": "color",
                 "i": "#000000"
             },
             {
                 "key": "light",
-                "l": "Light colour",
+                "l": "Light color",
                 "k": "color",
                 "i": "#ffffff"
             },
@@ -24479,7 +24729,8 @@
                 "key": "contact-name",
                 "l": "Full name",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "req": 1
             },
             {
                 "key": "contact-organization",
@@ -24491,19 +24742,22 @@
                 "key": "contact-phone",
                 "l": "Phone",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "fmt": "phone"
             },
             {
                 "key": "contact-email",
                 "l": "Email",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "fmt": "email"
             },
             {
                 "key": "contact-website",
                 "l": "Website",
                 "k": "text",
-                "i": ""
+                "i": "",
+                "fmt": "web"
             },
             {
                 "key": "level",
@@ -24537,13 +24791,13 @@
             },
             {
                 "key": "dark",
-                "l": "Dark colour",
+                "l": "Dark color",
                 "k": "color",
                 "i": "#000000"
             },
             {
                 "key": "light",
-                "l": "Light colour",
+                "l": "Light color",
                 "k": "color",
                 "i": "#ffffff"
             },

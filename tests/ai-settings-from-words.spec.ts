@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { stubBrowser } from './support';
+import { awake, stubBrowser } from './support';
 
 type Catalog = { groups: { sections: { tools: { id: string; name: string }[] }[] }[] };
 type Options = Record<string, unknown>;
@@ -212,6 +212,7 @@ async function openChat(page: Page, changes: Options = {}) {
     }, changes);
     await page.goto('/ai');
     await page.waitForLoadState('networkidle');
+    await awake(page);
     return page.getByRole('textbox', { name: 'Message' });
 }
 

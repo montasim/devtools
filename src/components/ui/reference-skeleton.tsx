@@ -1,5 +1,7 @@
-import { ReferenceGrid } from '@/components/ui/code';
-import { Skeleton, SkeletonRegion } from '@/components/ui/skeleton';
+import { ReferenceGrid, ReferenceTile } from '@/components/ui/code';
+import { Skeleton, SkeletonRegion, TextSkeleton } from '@/components/ui/skeleton';
+
+export type FirstTile = [code: string, title: string, detail: string];
 
 const TILES = Array.from({ length: 32 }, (_, index) => index);
 const TITLE_WIDTHS = ['55%', '70%', '45%', '62%'];
@@ -23,17 +25,63 @@ function ReferenceTileSkeleton({ index }: { index: number }) {
     );
 }
 
-function ReferenceGridSkeleton({ label, shown }: { label: string; shown: boolean }) {
+function ReferenceGridSkeleton({
+    label,
+    shown,
+    tiles,
+    glyph,
+}: {
+    label: string;
+    shown: boolean;
+    tiles?: FirstTile[];
+    glyph?: boolean;
+}) {
     return (
         <ReferenceGrid>
             {shown ? (
                 <SkeletonRegion label={label}>
-                    {TILES.map((index) => (
-                        <ReferenceTileSkeleton key={index} index={index} />
-                    ))}
+                    {tiles ? (
+                        <Early>
+                            {tiles.map(([code, title, detail], index) => (
+                                <ReferenceTile
+                                    key={index}
+                                    code={code}
+                                    title={title}
+                                    detail={
+                                        detail.trim() ||
+                                        detail
+                                            .split('\n')
+                                            .map((_, line) => (
+                                                <TextSkeleton
+                                                    key={line}
+                                                    width={
+                                                        DETAIL_WIDTHS[
+                                                            (index + line) % DETAIL_WIDTHS.length
+                                                        ]
+                                                    }
+                                                />
+                                            ))
+                                    }
+                                    index={Infinity}
+                                    glyph={glyph}
+                                    selected={index === 0}
+                                />
+                            ))}
+                        </Early>
+                    ) : (
+                        TILES.map((index) => <ReferenceTileSkeleton key={index} index={index} />)
+                    )}
                 </SkeletonRegion>
             ) : null}
         </ReferenceGrid>
+    );
+}
+
+function Early({ children }: { children: React.ReactNode }) {
+    return (
+        <div inert data-early className="contents">
+            {children}
+        </div>
     );
 }
 
@@ -54,4 +102,4 @@ function InspectorSectionSkeleton() {
     );
 }
 
-export { InspectorSectionSkeleton, ReferenceGridSkeleton, ReferenceTileSkeleton };
+export { Early, InspectorSectionSkeleton, ReferenceGridSkeleton, ReferenceTileSkeleton };

@@ -15,6 +15,7 @@ import {
     OverlayText,
     ShareLinkPreview,
 } from '@/components/ui/overlays';
+import { formatProblem } from '@/lib/field-rules';
 import { openAssistant, openEmail } from '@/lib/share-actions';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
@@ -27,7 +28,6 @@ const ASKS: Record<string, string> = {
 };
 const ASSISTANTS = ['ChatGPT', 'Claude', 'Gemini'];
 const LINK = 'https://devtoolsn.vercel.app/k3Lm9';
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SavePage({ state }: { state: string }) {
     const navigate = useNavigate();
@@ -62,6 +62,7 @@ export default function SavePage({ state }: { state: string }) {
                             <OverlayText kind="strong">What should the AI do?</OverlayText>
                             <OverlayInput
                                 label="What should the AI do?"
+                                placeholder="Explain this and point out problems"
                                 value={ask}
                                 onChange={setAsk}
                             />
@@ -88,7 +89,12 @@ export default function SavePage({ state }: { state: string }) {
                         <>
                             <OverlayLayout kind="stack">
                                 <OverlayField label="Title">
-                                    <OverlayInput label="Title" value={title} onChange={setTitle} />
+                                    <OverlayInput
+                                        label="Title"
+                                        placeholder="A name to find it by"
+                                        value={title}
+                                        onChange={setTitle}
+                                    />
                                 </OverlayField>
                                 <OverlayField label="Description (optional)">
                                     <OverlayInput
@@ -141,9 +147,10 @@ export default function SavePage({ state }: { state: string }) {
                                         kind="prompt"
                                         value={to}
                                         onChange={setTo}
+                                        problem={formatProblem('email', to)}
                                     />
                                     <Button
-                                        disabled={!EMAIL.test(to.trim())}
+                                        disabled={!to.trim() || Boolean(formatProblem('email', to))}
                                         onClick={() =>
                                             openEmail(
                                                 to,

@@ -834,11 +834,11 @@ console.assert(
         effectOf(dot(64, 64, 64), 'gamma') === '128,128,128,255' &&
         effectOf(dot(10, 20, 30), 'invert', { strength: 0 }) === '10,20,30,255' &&
         effectOf(dot(255, 0, 0), 'hue') === '0,255,0,255',
-    'effects match hand-worked colours',
+    'effects match hand-worked colors',
 );
 console.assert(
     rgbHsl([255, 0, 0]).join() === '0,100,50' && rgbHex([1, 2, 255]) === '#0102ff',
-    'colours convert',
+    'colors convert',
 );
 const board: Pixels = {
     width: 3,
@@ -861,7 +861,7 @@ console.assert(
     ]
         .filter((_, at) => at % 4 === 3)
         .join() === '0,0,0,0,255,0,0,0,0',
-    'the colour around the subject is removed and the subject kept',
+    'the color around the subject is removed and the subject kept',
 );
 console.assert(
     [
@@ -888,5 +888,5 @@ console.assert(
                 .share -
                 1 / 9,
         ) < 1e-9,
-    'main colours and changed pixels are counted',
+    'main colors and changed pixels are counted',
 );

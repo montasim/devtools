@@ -41,6 +41,35 @@ const check = async (name, run) => {
     console.log('ok', name);
 };
 
+const { mcpReply, mcpTools } = await vite.ssrLoadModule('/src/tools/mcp.ts');
+const { MCP_GROUPS } = await vite.ssrLoadModule('/src/components/app-pages/mcp-tools.ts');
+const listed = MCP_GROUPS.flatMap(([, tools]) => tools.map(([name]) => name));
+
+await check('the MCP page lists exactly the tools the server has', () => {
+    assert.deepEqual(listed.toSorted(), [...mcpTools().keys()].sort());
+});
+
+await check('the MCP server answers as the protocol asks', async () => {
+    const ask = (message) => mcpReply({ jsonrpc: '2.0', id: 1, ...message });
+    const hello = await ask({ method: 'initialize', params: { protocolVersion: '2025-06-18' } });
+    assert.equal(hello.result.protocolVersion, '2025-06-18');
+    const { result } = await ask({ method: 'tools/list' });
+    assert.equal(result.tools.length, listed.length);
+    assert.ok(result.tools.every((tool) => tool.inputSchema.type === 'object'));
+    const made = await ask({
+        method: 'tools/call',
+        params: { name: 'json_minify', arguments: { input: '{ "a": 1 }' } },
+    });
+    assert.equal(made.result.content[0].text, '{"a":1}');
+    assert.equal(
+        (await ask({ method: 'tools/call', params: { name: 'nope' } })).error.code,
+        -32602,
+    );
+    assert.equal((await ask({ method: 'nope' })).error.code, -32601);
+    assert.equal((await mcpReply({ hello: 1 })).error.code, -32600);
+    assert.equal(await mcpReply({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
+});
+
 await check('every documented endpoint has a tool', async () => {
     const real = new Set(
         Object.values(TOOLS).flatMap(({ api }) => (api ? [`${api.group}/${api.slug}`] : [])),

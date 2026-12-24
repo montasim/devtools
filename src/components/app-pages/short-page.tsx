@@ -13,7 +13,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { SHORT_LINKS } from '@/components/app-pages/link-data';
-import { LinkResultCard, newLinkId } from '@/components/app-pages/link-result-card';
+import { LinkResultCard } from '@/components/app-pages/link-result-card';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { HeroBadge, HeroTitle, HomeHero } from '@/components/ui/launcher';
@@ -32,6 +32,13 @@ import {
     KeepTextButton,
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useLinkStats } from '@/hooks/use-link-stats';
+import { destinationOf, SHORT_DAYS, sparkPoints } from '@/lib/short-links';
+import { SITE } from '@/lib/site';
+import type { Expiry } from '@/server/share-inputs';
+import { revokeShare, shortenLink } from '@/server/share.functions';
+import { type OwnedShortLink, shortRow, useShortLinks } from '@/stores/short-links';
 
 const LONG_URL = 'https://example.com/blog/2026/how-we-cut-build-times';
 
@@ -43,90 +50,85 @@ const PROMISES = [
 
 const EXPIRY = ['1 day', '7 days', '30 days', 'Always'];
 
-const SAMPLE_MADE = {
-    short: 'dtls.to/x7Kp2',
+const SAMPLE_MADE: OwnedShortLink = {
+    code: 'x7kp2m4q',
+    ownerToken: '',
+    url: `${SITE}/x7kp2m4q`,
     href: LONG_URL,
-    site: 'example.com',
-    title: 'How we cut build times by 60%',
-    clicks: '128',
-    left: '29 days',
-    points: '0,32 20,30 40,26 60,28 80,18 100,20 120,10 140,12 160,4',
+    madeAt: '2026-12-01T10:00:00Z',
+    expiresAt: null,
+    clicks: 128,
+    days: [2, 6, 10, 8, 16, 14, 30],
+    ended: false,
 };
 
-const SAMPLE_ERROR = { fix: 'example.com/blog' };
+type Problem = { fix?: string; text?: string };
 
-type Made = typeof SAMPLE_MADE;
-type Problem = { fix?: string; empty?: boolean };
-
-function parse(raw: string): URL | Problem {
+function problemIn(raw: string): Problem | null {
     const text = raw.trim();
-    if (!text) return { empty: true };
     if (/\s/.test(text)) return { fix: text.replace(/\s+/g, '') };
-    try {
-        const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`);
-        if (/^https?:$/.test(url.protocol) && url.hostname.includes('.')) return url;
-    } catch {
-        return {};
-    }
-    return {};
+    const to = destinationOf(text);
+    return 'problem' in to ? { text: to.problem } : null;
 }
 
 export default function ShortPage({ state }: { state: string }) {
+    const live = state === 'live';
+    const hydrated = useHydrated();
+    const own = useShortLinks((links) => links.links);
+    useLinkStats(live && hydrated);
     const [url, setUrl] = useState(
         state === 'made' ? LONG_URL : state === 'err' ? 'example .com/blog' : '',
     );
     const [expiry, setExpiry] = useState('30 days');
-    const [problem, setProblem] = useState<Problem | null>(state === 'err' ? SAMPLE_ERROR : null);
-    const [made, setMade] = useState<Made | null>(state === 'made' ? SAMPLE_MADE : null);
-    const [rows, setRows] = useState(SHORT_LINKS);
-    const [started, setStarted] = useState(state !== 'empty');
+    const [problem, setProblem] = useState<Problem | null>(
+        state === 'err' ? { fix: 'example.com/blog' } : null,
+    );
+    const [busy, setBusy] = useState(false);
+    const [madeCode, setMadeCode] = useState('');
+    const link =
+        state === 'made' ? SAMPLE_MADE : own.find((one) => one.code === madeCode && !one.ended);
+    const made = link ? { ...shortRow(link), link } : null;
+    const rows = live ? (hydrated ? own.map(shortRow) : []) : state === 'empty' ? [] : SHORT_LINKS;
+    const [started, setStarted] = useState(!live && state !== 'empty');
     const [filter, setFilter] = useState('live');
     const [query, setQuery] = useState('');
 
-    const copy = (short: string) => void navigator.clipboard.writeText(`https://${short}`);
-    const shorten = () => {
+    const ownOf = (short: string) => own.find((one) => shortRow(one).short === short);
+    const copy = (short: string) =>
+        void navigator.clipboard.writeText(ownOf(short)?.url ?? `https://${short}`);
+    const shorten = async () => {
+        if (busy) return;
         setStarted(true);
-        const result = parse(url);
-        if (!(result instanceof URL)) {
-            setProblem(result);
-            return;
+        const wrong = problemIn(url);
+        setProblem(wrong);
+        if (wrong) return;
+        setBusy(true);
+        try {
+            const next = await shortenLink({
+                data: { url, expiry: expiry === 'Always' ? 'Never' : (expiry as Expiry) },
+            });
+            useShortLinks
+                .getState()
+                .add({ ...next, clicks: 0, days: Array<number>(SHORT_DAYS).fill(0), ended: false });
+            setUrl(next.href);
+            setMadeCode(next.code);
+            void navigator.clipboard.writeText(next.url).catch(() => undefined);
+        } catch (error) {
+            setProblem({
+                text: error instanceof Error ? error.message : 'The link couldn’t be made.',
+            });
+        } finally {
+            setBusy(false);
         }
-        const site = result.hostname.replace(/^www\./, '');
-        const left = expiry === 'Always' ? 'Always' : expiry;
-        const next = {
-            short: `dtls.to/${newLinkId()}`,
-            href: result.href,
-            site,
-            title: result.pathname.length > 1 ? `${site}${result.pathname}` : site,
-            clicks: '0',
-            left,
-            points: '0,34 160,34',
-        };
-        setProblem(null);
-        setUrl(result.href);
-        setMade(next);
-        setRows((all) => [
-            {
-                short: next.short,
-                site,
-                title: next.title,
-                clicks: '0',
-                left,
-                created: 'Just now',
-                ended: false,
-            },
-            ...all,
-        ]);
-        void navigator.clipboard.writeText(`https://${next.short}`).catch(() => undefined);
     };
-    const stopRow = (short: string) => {
-        setRows((all) =>
-            all.map((row) => (row.short === short ? { ...row, left: '—', ended: true } : row)),
-        );
-        if (made?.short === short) setMade(null);
-    };
-    const stop = () => {
-        if (made) stopRow(made.short);
+    const stop = async (one: OwnedShortLink | undefined) => {
+        if (!one?.ownerToken) return;
+        try {
+            await revokeShare({ data: { code: one.code, ownerToken: one.ownerToken } });
+            useShortLinks.getState().end(one.code);
+        } catch {
+            setProblem({ text: 'The link couldn’t be stopped. Try again in a moment.' });
+        }
     };
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const shown = rows
@@ -139,8 +141,8 @@ export default function ShortPage({ state }: { state: string }) {
     const liveCount = rows.filter((row) => !row.ended).length;
 
     const shortenButton = (
-        <Button variant="primary" onClick={shorten}>
-            Shorten
+        <Button variant="primary" disabled={busy} onClick={() => void shorten()}>
+            {busy ? 'Shortening' : 'Shorten'}
         </Button>
     );
     const expiryMenu = (
@@ -236,7 +238,7 @@ export default function ShortPage({ state }: { state: string }) {
                                             label: 'Copy where it goes',
                                             onSelect: () =>
                                                 void navigator.clipboard.writeText(
-                                                    `https://${row.site}`,
+                                                    ownOf(row.short)?.href ?? `https://${row.site}`,
                                                 ),
                                         },
                                         ...(row.ended
@@ -245,16 +247,17 @@ export default function ShortPage({ state }: { state: string }) {
                                                   {
                                                       label: 'Stop the link',
                                                       danger: true,
-                                                      onSelect: () => stopRow(row.short),
+                                                      onSelect: () => void stop(ownOf(row.short)),
                                                   },
                                               ]),
                                         {
                                             label: 'Delete from the list',
                                             danger: true,
-                                            onSelect: () =>
-                                                setRows((all) =>
-                                                    all.filter((one) => one.short !== row.short),
-                                                ),
+                                            onSelect: () => {
+                                                const one = ownOf(row.short);
+                                                if (one)
+                                                    useShortLinks.getState().remove([one.code]);
+                                            },
                                         },
                                     ]}
                                 />
@@ -265,9 +268,7 @@ export default function ShortPage({ state }: { state: string }) {
                 if (!started) {
                     const hero = (
                         <HomeHero>
-                            <HeroBadge icon={Link01Icon}>
-                                Short dtls.to links that count clicks
-                            </HeroBadge>
+                            <HeroBadge icon={Link01Icon}>Short links that count clicks</HeroBadge>
                             <HeroTitle size={phone ? 'compact' : 'default'}>
                                 Make a short link
                             </HeroTitle>
@@ -277,7 +278,7 @@ export default function ShortPage({ state }: { state: string }) {
                                 placeholder="Paste a long link"
                                 value={url}
                                 onValueChange={setUrl}
-                                onSubmit={shorten}
+                                onSubmit={() => void shorten()}
                             >
                                 {phone ? null : expiryMenu}
                                 {shortenButton}
@@ -314,7 +315,7 @@ export default function ShortPage({ state }: { state: string }) {
                                 placeholder="Paste a long link"
                                 value={url}
                                 onValueChange={setUrl}
-                                onSubmit={shorten}
+                                onSubmit={() => void shorten()}
                             >
                                 {phone ? null : expiryMenu}
                                 {shortenButton}
@@ -322,9 +323,7 @@ export default function ShortPage({ state }: { state: string }) {
                             {phone ? phoneExpiry : null}
                             {problem ? (
                                 <KeepErrorLine icon={AlertCircleIcon}>
-                                    {problem.empty ? (
-                                        'Paste a long link first.'
-                                    ) : problem.fix !== undefined ? (
+                                    {problem.fix !== undefined ? (
                                         <>
                                             That isn’t a web address: there’s a space in it. Did you
                                             mean{' '}
@@ -340,7 +339,7 @@ export default function ShortPage({ state }: { state: string }) {
                                             ?
                                         </>
                                     ) : (
-                                        'That isn’t a web address. Check it and try again.'
+                                        problem.text
                                     )}
                                 </KeepErrorLine>
                             ) : null}
@@ -350,11 +349,11 @@ export default function ShortPage({ state }: { state: string }) {
                                 <KeepLayout kind="made">
                                     <KeepLayout kind="made-main">
                                         <LinkResultCard
-                                            href={`https://${made.short}`}
-                                            detail={`→ ${made.href.replace(/^https?:\/\//, '')}`}
+                                            href={made.link.url}
+                                            detail={`→ ${made.link.href.replace(/^https?:\/\//, '')}`}
                                             phone={phone}
                                             onOpen={() =>
-                                                window.open(made.href, '_blank', 'noopener')
+                                                window.open(made.link.href, '_blank', 'noopener')
                                             }
                                         />
                                         <KeepDestination
@@ -384,7 +383,7 @@ export default function ShortPage({ state }: { state: string }) {
                                                 </KeepText>
                                                 <KeepSparkline
                                                     label="Clicks over the last 7 days"
-                                                    points={made.points}
+                                                    points={sparkPoints(made.link.days)}
                                                 />
                                             </KeepLayout>
                                             <ConfirmButton
@@ -393,7 +392,7 @@ export default function ShortPage({ state }: { state: string }) {
                                                     action: 'Stop link',
                                                 }}
                                                 variant="outline-danger"
-                                                onClick={stop}
+                                                onClick={() => void stop(made.link)}
                                             >
                                                 Stop the link
                                             </ConfirmButton>

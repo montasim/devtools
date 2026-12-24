@@ -1,4 +1,7 @@
+import { readTextFile, TEXT_FILE_TYPES } from '@/lib/text-import';
+
 const KEPT = new Map<string, File>();
+const TEXTS = new Map<string, string>();
 
 export type KeptFile = { id: string; label: string; image: boolean };
 
@@ -13,6 +16,48 @@ export function keepChatFiles(files: File[]): KeptFile[] {
 export function chatFiles(ids: string[]) {
     return ids.flatMap((id) => KEPT.get(id) ?? []);
 }
+
+const isTextName = (name: string) =>
+    TEXT_FILE_TYPES.some((ending) => name.toLowerCase().endsWith(ending));
+
+export async function readChatText(files: KeptFile[]) {
+    const [only] = files;
+    const file = only && KEPT.get(only.id);
+    if (!file || files.length > 1 || only.image || TEXTS.has(only.id) || !isTextName(only.label))
+        return;
+    const text = await readTextFile(file).catch(() => undefined);
+    if (text?.trim()) TEXTS.set(only.id, text);
+}
+
+export const chatText = (files: { id: string }[]) =>
+    files.length === 1 && files[0] ? TEXTS.get(files[0].id) : undefined;
+
+const KIND_WORDS: Record<string, string> = {
+    md: 'markdown',
+    yml: 'yaml',
+    htm: 'html',
+    js: 'javascript',
+};
+const KINDS = /\.(csv|tsv|json|xml|ya?ml|html?|md|markdown|sql|toml|css|js|env)$/i;
+
+export function withFileKind(ask: string, name: string) {
+    const ending = name.match(KINDS)?.[1]?.toLowerCase();
+    const kind = ending && (KIND_WORDS[ending] ?? ending);
+    if (!ask || !kind || new RegExp(`\\b${kind}\\b`, 'i').test(ask)) return ask;
+    const pointed = ask.replace(
+        /\b(this|that|the|my|it)\b(?: (?:file|table|text|data)\b)?/i,
+        `this ${kind}`,
+    );
+    return pointed === ask ? ask.replace(/^(\S+)/, `$1 ${kind}`) : pointed;
+}
+
+console.assert(
+    withFileKind('convert this file to parquet', 'a.csv') === 'convert this csv to parquet' &&
+        withFileKind('convert to json', 'a.CSV') === 'convert csv to json' &&
+        withFileKind('format the json', 'a.json') === 'format the json' &&
+        withFileKind('count the words', 'a.txt') === 'count the words',
+    'a request about an attached text file names its kind',
+);
 
 const ARCHIVE = /\.(zip|tar|tgz|gz|tar\.gz|jar|apk|epub)$/i;
 const LOCKED = /\.(enc|aes)$/i;
@@ -64,6 +109,7 @@ export function toolsForFiles(names: string[]) {
     const office = OFFICE.find(([kind]) => kind.test(name));
     if (office) return [office[1], 'file-to-images', 'file-inspector'];
     if (ARCHIVE.test(name)) return ['zip-extractor', 'archive-browser', 'file-inspector'];
+    if (/\.(parquet|pq)$/i.test(name)) return ['parquet-viewer', 'file-inspector', 'hex-viewer'];
     return ['file-inspector', 'file-checksum', 'hex-viewer'];
 }
 
@@ -77,6 +123,7 @@ console.assert(
         !allImages(['a.png', 'b.pdf']) &&
         toolsForFiles(['a.mp4'])[0] === 'compress-video' &&
         toolsForFiles(['a.mp3', 'b.wav'])[0] === 'audio-joiner' &&
+        toolsForFiles(['sales.parquet'])[0] === 'parquet-viewer' &&
         toolsForFiles(['book.epub'])[0] === 'epub-to-pdf' &&
         toolsForFiles(['setup.exe'])[0] === 'file-inspector',
     'attached files suggest the tools that open their kind',

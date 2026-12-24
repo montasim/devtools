@@ -18,6 +18,7 @@ export type ArtScene =
     | 'wave'
     | 'video'
     | 'net'
+    | 'email'
     | 'qr'
     | 'social'
     | 'folder'
@@ -166,6 +167,7 @@ const SCENE_HUES: Record<ArtScene, HueName[]> = {
     wave: ['violet', 'pink', 'indigo'],
     video: ['pink', 'red', 'orange'],
     net: ['sky', 'cyan', 'blue', 'teal'],
+    email: ['indigo', 'teal'],
     qr: ['slate', 'indigo'],
     social: ['sky', 'pink', 'blue', 'violet'],
     folder: ['amber', 'brown', 'orange'],
@@ -182,7 +184,7 @@ const RULES: [string, string][] = [
     ['images to pdf', 'convert - IMG PDF'],
     ['^images/photo editor/pixelate an area', 'photo pixel-region'],
     ['^images/batch/extract pdf images', 'pages extract PDF'],
-    ['^images/organise pages/pdf to images', 'convert - PDF IMG'],
+    ['^images/from pdf/pdf to images', 'convert - PDF IMG'],
     ['pdf to images', 'convert - PDF IMG'],
     ['extract pdf images', 'convert - PDF IMG'],
     ['group lines by meaning', 'text cluster - - !brain #violet'],
@@ -421,6 +423,7 @@ const RULES: [string, string][] = [
     ['github url parser=GitHub|url parser', 'net url URL - !link'],
     ['url cleaner|utm cleaner=utm', 'net clean URL - !link #green'],
     ['^developer/transform/query string parser', 'net url ?q= - !link #cyan'],
+    ['^developer/builder/form builder', 'doc form FORM - #indigo'],
     ['^developer/builder/query string builder', 'code generate ?q= - #pink'],
     ['^developer/transform/curl converter', 'code terminal curl - #slate'],
     ['^developer/builder/curl generator', 'code generate curl - #teal'],
@@ -677,8 +680,8 @@ const RULES: [string, string][] = [
     ['timesheet', 'doc hours HOURS - !clock #cyan'],
     ['purchase order', 'doc purchase PO - !cart #blue'],
     ['credit note', 'doc credit CREDIT - #red'],
-    ['email signature', 'doc sign SIGN - #indigo'],
-    ['email templates', 'net mail [NAME] - !mail #teal'],
+    ['email signature', 'email signature - - #indigo'],
+    ['email templates', 'email blanks - - #teal'],
     [
         'profit margin=margin|markup=markup|break-even=B/E|revenue=revenue|commission=comm',
         'calc metric $',
@@ -873,5 +876,5 @@ console.assert(
 );
 console.assert(
     toolArt({ id: 'x', name: 'PNG to JPG' }, 'images', 'Batch').hue === ART_HUES.orange,
-    'conversions take the colour of the format they make',
+    'conversions take the color of the format they make',
 );

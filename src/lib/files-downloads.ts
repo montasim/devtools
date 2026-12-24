@@ -1,5 +1,6 @@
 import { downloadBlob, downloadText } from '@/lib/download';
 import type { PathFile } from '@/lib/file-paths';
+import { saveParquetRows } from '@/lib/parquet-saves';
 import { buildZip } from '@/lib/zip';
 import { reportCsv, reportText, reportTsv, type FilesReport } from '@/tools/files/report';
 import type { ChecksumReport, CryptResult, HexPage } from '@/tools/files/single';
@@ -116,6 +117,11 @@ export function filesDownloads(
             },
         ];
     }
+    if (id === 'parquet-viewer')
+        return (['CSV', 'JSON'] as const).map((label) => ({
+            label,
+            run: () => input[0] && saveParquetRows(input[0].file, label),
+        }));
     if (id === 'hex-viewer') {
         const page = result as HexPage;
         return [

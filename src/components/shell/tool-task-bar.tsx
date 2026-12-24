@@ -18,8 +18,6 @@ import {
     UndoIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PanelRightIcon } from '@/lib/icons';
-import { shortcutKeys } from '@/hooks/use-app-shortcut';
 import { useParams } from '@tanstack/react-router';
 import type { ComponentProps } from 'react';
 
@@ -37,6 +35,7 @@ import {
 import { HistoryMenu, HistorySection } from '@/components/ui/history';
 import type { ToolHistory } from '@/hooks/use-tool-history';
 import {
+    BarActions,
     BarDivider,
     BarSpacer,
     FileChip,
@@ -65,9 +64,7 @@ type ToolTaskBarProps = {
     onOpenCopy?: () => void;
     canUndo?: boolean;
     canRedo?: boolean;
-    inspectorOpen?: boolean;
     sideShown?: boolean;
-    onToggleInspector?: () => void;
     onUndo?: () => void;
     onRedo?: () => void;
     onApi?: () => void;
@@ -90,9 +87,7 @@ export function ToolTaskBar({
     onOpenCopy,
     canUndo,
     canRedo,
-    inspectorOpen,
     sideShown,
-    onToggleInspector,
     onUndo,
     onRedo,
     onApi,
@@ -103,7 +98,6 @@ export function ToolTaskBar({
     history,
     external = false,
 }: ToolTaskBarProps) {
-    const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ') ?? ']';
     const { toolId } = useParams({ strict: false });
     const favourites = useFavourites();
     const favourite = toolId ? favourites.has(toolId) : false;
@@ -251,7 +245,36 @@ export function ToolTaskBar({
             </TaskBar>
         );
     }
-    const compact = size === 'tablet';
+    const tablet = size === 'tablet';
+    const compact = tablet && Boolean(chat);
+    const actions = (
+        <>
+            <MenuButton
+                variant="outline"
+                compact={compact}
+                label="Save"
+                icon={Bookmark02Icon}
+                disabled={!ready}
+                items={saveItems}
+            />
+            <Button
+                size={compact ? 'icon-sm' : 'default'}
+                aria-label={compact ? 'Share' : undefined}
+                disabled={!ready}
+                onClick={onShare}
+            >
+                <HugeiconsIcon icon={Share08Icon} />
+                {compact ? null : 'Share'}
+            </Button>
+            {sendToChat}
+            <MenuButton
+                icon={Download04Icon}
+                disabled={!ready}
+                {...mainAction}
+                {...(chat ? { variant: 'ghost' as const, compact: true } : {})}
+            />
+        </>
+    );
     return (
         <TaskBar external={external}>
             {fromChat}
@@ -269,7 +292,7 @@ export function ToolTaskBar({
                 </Button>
             ) : null}
             {chatBadge}
-            {file ? (
+            {file && !tablet ? (
                 <FileChip
                     {...file}
                     onRemove={chat ? undefined : file.onRemove}
@@ -296,54 +319,20 @@ export function ToolTaskBar({
                 <HugeiconsIcon icon={RedoIcon} />
             </Button>
             {history ? <HistoryMenu history={history} compact /> : null}
-            <BarDivider />
             {onApi ? (
                 <Button
                     variant={apiOpen ? 'outline' : 'ghost'}
-                    size={compact ? 'icon' : 'default'}
-                    aria-label={compact ? 'API' : undefined}
+                    size={tablet ? 'icon' : 'default'}
+                    aria-label={tablet ? 'API' : undefined}
                     aria-pressed={apiOpen ?? false}
                     onClick={onApi}
                 >
                     <HugeiconsIcon icon={SourceCodeIcon} />
-                    {compact ? null : 'API'}
+                    {tablet ? null : 'API'}
                 </Button>
             ) : null}
-            <MenuButton
-                variant="outline"
-                compact={compact}
-                label="Save"
-                icon={Bookmark02Icon}
-                disabled={!ready}
-                items={saveItems}
-            />
-            <Button
-                size={compact ? 'icon-sm' : 'default'}
-                aria-label={compact ? 'Share' : undefined}
-                disabled={!ready}
-                onClick={onShare}
-            >
-                <HugeiconsIcon icon={Share08Icon} />
-                {compact ? null : 'Share'}
-            </Button>
-            {compact && onToggleInspector ? (
-                <Button
-                    size="icon-sm"
-                    aria-label={inspectorOpen ? 'Hide the side panel' : 'Show the side panel'}
-                    title={`${inspectorOpen ? 'Hide' : 'Show'} the side panel (${panelKeys})`}
-                    aria-pressed={inspectorOpen ?? false}
-                    onClick={onToggleInspector}
-                >
-                    <HugeiconsIcon icon={PanelRightIcon} />
-                </Button>
-            ) : null}
-            {sendToChat}
-            <MenuButton
-                icon={Download04Icon}
-                disabled={!ready}
-                {...mainAction}
-                {...(chat ? { variant: 'ghost' as const, compact: true } : {})}
-            />
+            <BarDivider />
+            {chat ? actions : <BarActions>{actions}</BarActions>}
         </TaskBar>
     );
 }

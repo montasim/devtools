@@ -54,6 +54,7 @@ import {
     SocialArt,
     SwatchArt,
 } from '@/components/ui/art-misc';
+import { EmailArt } from '@/components/ui/art-email';
 import { CodeArt, DocArt, TableArt, TextArt } from '@/components/ui/art-docs';
 import { STAGE } from '@/components/ui/art-parts';
 import { PhotoArt } from '@/components/ui/art-photo';
@@ -129,6 +130,8 @@ function Scene({ recipe, uid }: { recipe: ArtRecipe; uid: string }) {
             return <VideoArt uid={uid} fx={fx} />;
         case 'net':
             return <NetArt fx={fx} a={a} />;
+        case 'email':
+            return <EmailArt fx={fx} />;
         case 'qr':
             return <QrArt uid={uid} fx={fx} a={a} />;
         case 'social':
@@ -173,6 +176,7 @@ function ArtStage({
             aria-hidden="true"
             data-art-play={play || undefined}
             style={{ '--h': hue } as CSSProperties}
+            data-slot="art"
             className={artStageVariants({ size, span })}
         >
             {children}

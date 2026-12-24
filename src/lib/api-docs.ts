@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import docs from '@/data/api-docs.json' with { type: 'json' };
 
 export type ApiEndpoint = {
@@ -61,7 +62,7 @@ export function openApiDocument() {
     return {
         openapi: '3.1.0',
         info: { title: 'DevTools API', version: '1' },
-        servers: [{ url: 'https://devtoolsn.vercel.app' }],
+        servers: [{ url: SITE }],
         components: {
             securitySchemes: { key: { type: 'http', scheme: 'bearer' } },
         },

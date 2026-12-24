@@ -9,7 +9,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SettingControl } from '@/components/ui/tool-settings';
+import { SettingFields } from '@/components/ui/tool-settings';
 import { InspectorField } from '@/components/ui/workspace';
 import { useRefList } from '@/hooks/use-ref-list';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
@@ -28,13 +28,13 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
     const page = REF_PAGES[id] ?? FALLBACK;
     const { noun } = page;
     const { shown, run, clearKeys } = useRefList(id);
-    const [chosen, setChosen] = useState<string>();
+    const [chosen, setChosen] = useState<{ key: string }>();
     const [typed, setTyped] = useState('');
     const { entries } = shown;
-    const entry = entries.find((one) => refKey(one) === chosen) ?? entries[0];
+    const entry = entries.find((one) => refKey(one) === chosen?.key) ?? entries[0];
     const beside = id !== 'emoji';
     const keyboard = id === 'keyboard-inspector';
-    const inspectorLabel = beside ? (keyboard ? 'Key details' : 'Search and details') : 'Details';
+    const inspectorLabel = beside && !keyboard ? 'Settings' : 'Details';
     const states: ToolStates = {
         work: {
             title: `Loading the ${noun.many}`,
@@ -75,6 +75,7 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                 items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
             sheetTitle={inspectorLabel}
+            opened={chosen}
             settingsFirst
             keepInspector
             optionsRight={beside}
@@ -92,9 +93,7 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                         />
                     </InspectorField>
                 ) : id === FIRST ? (
-                    ownFields(FIRST).map((field) => (
-                        <SettingControl key={field.key} field={field} place="panel" />
-                    ))
+                    <SettingFields fields={ownFields(FIRST)} />
                 ) : undefined
             }
             main={
@@ -103,7 +102,7 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                     page={page}
                     keyboard={keyboard}
                     picked={entry && refKey(entry)}
-                    onPick={setChosen}
+                    onPick={(key) => setChosen({ key })}
                 />
             }
             status={

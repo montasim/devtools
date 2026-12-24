@@ -28,11 +28,11 @@ function ToggleGroup({
         <ToggleGroupPrimitive.Root
             data-slot="toggle-group"
             className={cn(
-                'inline-flex h-7 rounded-lg border border-border-strong',
+                'inline-flex h-7 rounded-lg border border-border-strong phone:h-9',
                 width === 'full'
                     ? 'w-full [&>*]:flex-1 [&>*]:justify-center'
                     : width === 'stretch'
-                      ? 'w-full'
+                      ? 'w-full phone:[&>*]:flex-1'
                       : 'w-fit flex-none',
                 className,
             )}

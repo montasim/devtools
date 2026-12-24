@@ -82,7 +82,7 @@ function FaultDetails({
     return (
         <details open={open} className="grid gap-2 text-sm">
             <summary className="cursor-pointer text-muted-foreground">Error details</summary>
-            <div className="font-mono text-[11.5px] leading-[1.75] whitespace-pre text-foreground">
+            <div className="font-mono text-[11.5px] leading-[1.75] break-words whitespace-pre-wrap text-foreground">
                 {lines.join('\n')}
             </div>
             {children ? <span className="flex gap-2">{children}</span> : null}
@@ -148,7 +148,7 @@ function FaultLabel({ children }: Children) {
 
 function KeyHint({ children }: Children) {
     return (
-        <kbd className="rounded-sm border border-border-strong px-1.5 py-px font-sans text-2xs leading-[14px] text-muted-foreground">
+        <kbd className="rounded-sm border border-border-strong px-1.5 py-px font-sans text-2xs leading-[14px] text-muted-foreground phone:hidden">
             {children}
         </kbd>
     );
@@ -269,7 +269,7 @@ function LegalPhoneBar({
             aria-expanded={open}
             aria-label="Contents"
             onClick={onClick}
-            className="relative flex w-full flex-none cursor-pointer items-center gap-2 border-b border-border bg-card px-3.5 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex w-full flex-none cursor-pointer items-center gap-2 border-b border-border bg-card px-5 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
             <span className="absolute -bottom-px left-0 h-0.5 w-full overflow-hidden bg-secondary">
                 <span

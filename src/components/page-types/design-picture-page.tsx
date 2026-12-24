@@ -5,7 +5,6 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { CodeBlock, CopyButton, StatusNote } from '@/components/ui/code';
 import { DesignPreview } from '@/components/ui/design';
-import { ControlRow } from '@/components/ui/figures';
 import { BarSpacer, Canvas, InspectorSection, ZoomControl } from '@/components/ui/workspace';
 import { useChatResult } from '@/hooks/use-chat-result';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
@@ -21,7 +20,7 @@ const ICON = 'letter-emoji-favicon';
 export function DesignPicturePage({ id, title, tasks, state }: PageTypeProps & { id: string }) {
     const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
     const run = useToolRun(toolDefinition(id), undefined, saved);
-    const [fit, setFit] = useState(100);
+    const [fit, setFit] = useState(0);
     const { options } = run;
     const code = run.status === 'ready' ? String(run.result) : '';
     const picture = useMemo(() => {
@@ -102,15 +101,14 @@ export function DesignPicturePage({ id, title, tasks, state }: PageTypeProps & {
                     <StatusNote>Made on this device</StatusNote>
                 </>
             }
-            inspectorLabel="Code"
+            inspectorLabel="Settings"
             keepInspector
             inspector={
                 code ? (
-                    <InspectorSection title={code.startsWith('<svg') ? 'SVG' : 'CSS'}>
-                        <ControlRow>
-                            <BarSpacer />
-                            <CopyButton text={code} />
-                        </ControlRow>
+                    <InspectorSection
+                        title={code.startsWith('<svg') ? 'SVG' : 'CSS'}
+                        action={<CopyButton text={code} />}
+                    >
                         <CodeBlock lines={code.split('\n')} wrap numbered={false} boxed />
                     </InspectorSection>
                 ) : null

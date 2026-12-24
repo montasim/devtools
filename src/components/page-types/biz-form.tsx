@@ -12,7 +12,6 @@ import {
     ItemCard,
     ItemHead,
 } from '@/components/ui/form-fields';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -21,24 +20,16 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { ValidInput } from '@/components/ui/valid-input';
 import {
     bizColumns,
     bizOptional,
+    bizRule,
     ITEM_EXTRAS,
     type BizDraft,
     type BizField,
     type BizPaper,
 } from '@/lib/biz-paper';
-
-const PLACEHOLDERS: Record<string, string> = {
-    description: 'What it is',
-    quantity: '1',
-    hours: '1',
-    discount: '10%',
-    'item-discount': '10%',
-    'item-tax': '15%',
-    tax: '15%',
-};
 
 export function BizForm({
     id,
@@ -71,14 +62,20 @@ export function BizForm({
             ...draft,
             values: Object.fromEntries(Object.entries(values).filter(([name]) => name !== key)),
         });
-    const box = (key: string) => ({
+    const area = (key: string) => ({
         id: `biz-${key}`,
         'aria-label': label(key),
+        'aria-required': isMissing(key) || undefined,
         value: values[key] ?? '',
-        placeholder: PLACEHOLDERS[key],
         onChange: (event: { target: { value: string } }) => set(key, event.target.value),
     });
-    const tone = (key: string) => (isMissing(key) ? 'missing' : undefined);
+    const box = (key: string) => ({
+        id: `biz-${key}`,
+        field: bizRule({ key, l: label(key) }),
+        value: values[key] ?? '',
+        needed: isMissing(key),
+        onSave: (next: string | number) => set(key, String(next)),
+    });
     return (
         <>
             <FormHeading
@@ -88,20 +85,20 @@ export function BizForm({
             />
             <FieldGrid columns={inline ? 'single' : 'pair'}>
                 <FormField label={label('number')} inline={inline}>
-                    <Input {...box('number')} tone={tone('number')} />
+                    <ValidInput {...box('number')} />
                 </FormField>
                 <FormField label={label('date')} inline={inline}>
-                    <Input {...box('date')} type="date" tone={tone('date')} />
+                    <ValidInput {...box('date')} type="date" />
                 </FormField>
             </FieldGrid>
             {['from', 'to'].map((key) => (
                 <FormField key={key} label={label(key)}>
-                    <Textarea {...box(key)} rows={2} placeholder="Name, address, contact" />
+                    <Textarea {...area(key)} rows={2} placeholder="Name, address, contact" />
                 </FormField>
             ))}
             {id === 'credit-note' ? (
                 <FormField label={label('reference')} inline={inline}>
-                    <Input {...box('reference')} tone={tone('reference')} />
+                    <ValidInput {...box('reference')} />
                 </FormField>
             ) : null}
             <FormField label="Items">
@@ -132,7 +129,8 @@ export function BizForm({
                                     label={column.l}
                                     inline={inline && column.key !== 'description'}
                                 >
-                                    <Input
+                                    <ValidInput
+                                        field={bizRule(column)}
                                         id={
                                             index === 0 && column.key === 'description'
                                                 ? 'biz-items'
@@ -147,9 +145,8 @@ export function BizForm({
                                                 ? 'decimal'
                                                 : undefined
                                         }
-                                        placeholder={PLACEHOLDERS[column.key]}
                                         value={item.cells[column.key] ?? ''}
-                                        onChange={(event) =>
+                                        onSave={(next) =>
                                             onChange({
                                                 ...draft,
                                                 items: items.map((one) =>
@@ -158,7 +155,7 @@ export function BizForm({
                                                               ...one,
                                                               cells: {
                                                                   ...one.cells,
-                                                                  [column.key]: event.target.value,
+                                                                  [column.key]: String(next),
                                                               },
                                                           }
                                                         : one,
@@ -170,7 +167,7 @@ export function BizForm({
                             ),
                         )}
                         {extras.some(({ key }) => !(key in item.cells)) ? (
-                            <ChipRow align="start">
+                            <ChipRow align="buttons">
                                 {extras
                                     .filter(({ key }) => !(key in item.cells))
                                     .map(({ key, l }) => (
@@ -204,7 +201,7 @@ export function BizForm({
                         ) : null}
                     </ItemCard>
                 ))}
-                <ChipRow align="start">
+                <ChipRow align="buttons">
                     <Button
                         size="sm"
                         disabled={items.length >= 100}
@@ -232,15 +229,19 @@ export function BizForm({
                     <Fragment key={key}>
                         <FormField label={label(key)} inline={inline && key !== 'notes'}>
                             {key === 'notes' ? (
-                                <Textarea {...box(key)} rows={3} />
+                                <Textarea
+                                    {...area(key)}
+                                    rows={3}
+                                    placeholder="Thank you. Payment is due in 14 days."
+                                />
                             ) : (
-                                <Input
+                                <ValidInput
                                     {...box(key)}
                                     type={key === 'deadline' ? 'date' : undefined}
                                 />
                             )}
                         </FormField>
-                        <ChipRow align="start">
+                        <ChipRow align="buttons">
                             {key === 'tax' ? (
                                 <Select
                                     value={draft.taxMode}
@@ -269,7 +270,7 @@ export function BizForm({
                         </ChipRow>
                     </Fragment>
                 ))}
-                <ChipRow align="start">
+                <ChipRow align="buttons">
                     {optional
                         .filter((key) => !added.includes(key))
                         .map((key) => (

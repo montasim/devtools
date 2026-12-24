@@ -6,12 +6,13 @@ import { SignatureGallery } from '@/components/page-types/signature-gallery';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { CopyButton, Pane, PaneToolbar, PhoneTabs, StatusNote } from '@/components/ui/code';
 import { EmailSheet, SignatureDrawing } from '@/components/ui/email-sheet';
-import { FormPanel } from '@/components/ui/figures';
+import { ControlRow, FormPanel } from '@/components/ui/figures';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { BarSpacer, Canvas, InspectorSettings } from '@/components/ui/workspace';
+import { useChatLink } from '@/hooks/use-chat-link';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { downloadText } from '@/lib/download';
 import { buildPlainText, buildSignature } from '@/lib/signature/build';
@@ -62,7 +63,10 @@ export function SignaturePage({
     const saved = useToolValuesStore((store) => store.tools[SIGNATURE_TOOL]);
     const set = useToolValuesStore((store) => store.set);
     const [view, setView] = useState('preview');
-    const [phoneView, setPhoneView] = useState('edit');
+    const chat = useChatLink();
+    const [phoneView, setPhoneView] = useState(
+        chat && isStarted(readSignature(saved ?? NO_VALUES)) ? 'preview' : 'edit',
+    );
     const values = (hydrated ? saved : undefined) ?? NO_VALUES;
     const signature = readSignature(values);
     const drawn = useDeferredValue(signature);
@@ -92,7 +96,7 @@ export function SignaturePage({
     );
     const preview = started ? (
         <Canvas align="sheet">
-            <EmailSheet>
+            <EmailSheet key={signature.template}>
                 <SignatureDrawing html={buildSignature(signature, '')} />
             </EmailSheet>
         </Canvas>
@@ -103,11 +107,11 @@ export function SignaturePage({
         />
     );
     const copies = (
-        <>
+        <ControlRow>
             <CopyButton label="Copy signature" html={html} text={text} />
             <CopyButton label="HTML" text={html} />
             <CopyButton label="Text" text={text} />
-        </>
+        </ControlRow>
     );
     return (
         <ToolWorkspace

@@ -166,6 +166,17 @@ export async function exampleOf(page: Page, id: string): Promise<Example | null>
 
 export const main = (page: Page) => page.locator('[data-slot=workspace-main]');
 
+export const awake = (page: Page) =>
+    expect
+        .poll(
+            () =>
+                page
+                    .getByRole('textbox', { name: 'Message' })
+                    .evaluate((box) => Object.keys(box).some((key) => key.startsWith('__react'))),
+            { timeout: 45_000 },
+        )
+        .toBe(true);
+
 export const taskButton = (page: Page, name: string) =>
     page.locator('[data-slot=task-bar]').getByRole('button', { name, exact: true });
 

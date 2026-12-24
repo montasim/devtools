@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { SCROLL_FADE, useScrollFade } from '@/hooks/use-scroll-fade';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
@@ -19,15 +18,7 @@ const formPanelVariants = cva('grid min-h-0 content-start overflow-auto bg-card'
 });
 
 function FormPanel({ pad, children }: VariantProps<typeof formPanelVariants> & Children) {
-    const fade = useScrollFade<HTMLDivElement>(pad === 'document');
-    return (
-        <div
-            ref={fade}
-            className={cn(formPanelVariants({ pad }), pad === 'document' && SCROLL_FADE)}
-        >
-            {children}
-        </div>
-    );
+    return <div className={formPanelVariants({ pad })}>{children}</div>;
 }
 
 function ResultPanel({ narrow, children }: { narrow?: boolean } & Children) {
@@ -118,7 +109,17 @@ function TimerRing({
             }}
         >
             <div className="flex aspect-square w-[88%] flex-col items-center justify-center rounded-full bg-card">
-                <span className="font-mono text-[44px] leading-[1.75] font-medium">{time}</span>
+                <span
+                    className="font-mono leading-[1.75] font-medium"
+                    style={{
+                        fontSize: Math.min(
+                            44,
+                            Math.floor((size === 'sm' ? 290 : 370) / time.length),
+                        ),
+                    }}
+                >
+                    {time}
+                </span>
                 <span className="text-muted-foreground">{label}</span>
             </div>
         </div>

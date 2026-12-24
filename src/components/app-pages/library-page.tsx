@@ -3,6 +3,8 @@ import { useLibraryStore } from '@/stores/library';
 import { useOpenLibraryItem } from '@/hooks/use-open-library-item';
 import { LibraryPreview } from '@/components/app-pages/library-preview';
 import { useSharedLinks } from '@/stores/shared-links';
+import { shortRow, useShortLinks } from '@/stores/short-links';
+import { useLinkStats } from '@/hooks/use-link-stats';
 import { revokeShare } from '@/server/share.functions';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -63,8 +65,6 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ArtStage, ToolArt } from '@/components/ui/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
-
-const NO_SHORT: ShortLink[] = [];
 
 const VIEWS = [
     {
@@ -233,7 +233,11 @@ export default function LibraryPage({
     const [localShort, setShort] = useState<ShortLink[]>(state === 'empty' ? [] : SHORT_LINKS);
     const ownLinks = useSharedLinks((links) => links.links);
     const shared: SharedLink[] = live ? ownLinks : localShared;
-    const short = live ? NO_SHORT : localShort;
+    const ownShort = useShortLinks((links) => links.links);
+    const short = live ? ownShort.map(shortRow) : localShort;
+    useLinkStats(live && hydrated);
+    const ownShortOf = (key: string) =>
+        live ? ownShort.find((link) => shortRow(link).short === key) : undefined;
     const [query, setQuery] = useState('');
     const [tool, setTool] = useState(ALL_TOOLS);
     const [sort, setSort] = useState(SORTS[0] ?? '');
@@ -268,12 +272,14 @@ export default function LibraryPage({
     };
     const openTool = useOpenLibraryItem();
     const openShared = (id: string) => void navigate({ to: '/s/$id', params: { id } });
-    const linkOf = (key: string) => (view === 'shared' ? sharedHref(key) : `https://${key}`);
+    const linkOf = (key: string) =>
+        view === 'shared' ? sharedHref(key) : (ownShortOf(key)?.url ?? `https://${key}`);
     const openLink = (key: string) => {
         if (view === 'shared') openShared(key);
         else
             window.open(
-                `https://${short.find((one) => one.short === key)?.site ?? ''}`,
+                ownShortOf(key)?.href ??
+                    `https://${short.find((one) => one.short === key)?.site ?? ''}`,
                 '_blank',
                 'noopener',
             );
@@ -293,7 +299,15 @@ export default function LibraryPage({
         if (view === 'shared') {
             if (live) useSharedLinks.getState().remove(keys);
             else setLocalShared((all) => all.filter((one) => !keys.includes(one.id)));
-        } else if (view === 'short')
+        } else if (view === 'short' && live)
+            useShortLinks
+                .getState()
+                .remove(
+                    ownShort
+                        .filter((link) => keys.includes(shortRow(link).short))
+                        .map((link) => link.code),
+                );
+        else if (view === 'short')
             setShort((all) => all.filter((one) => !keys.includes(one.short)));
         else setItems((all) => all.filter((one) => !keys.includes(one.title)));
         setChecked((all) => (all ?? []).filter((key) => !keys.includes(key)));
@@ -305,6 +319,12 @@ export default function LibraryPage({
             if (link)
                 void revokeShare({ data: { code: link.id, ownerToken: link.ownerToken } }).then(
                     () => useSharedLinks.getState().end(key),
+                );
+        } else if (view === 'short' && live) {
+            const link = ownShortOf(key);
+            if (link)
+                void revokeShare({ data: { code: link.code, ownerToken: link.ownerToken } }).then(
+                    () => useShortLinks.getState().end(link.code),
                 );
         } else if (view === 'shared')
             setLocalShared((all) =>
@@ -639,7 +659,9 @@ export default function LibraryPage({
                                     >
                                         {linkView
                                             ? 'Search titles and links'
-                                            : 'Search titles, descriptions and content'}
+                                            : phone
+                                              ? 'Search your Library'
+                                              : 'Search titles, descriptions and content'}
                                     </KeepField>
                                     {phone ? null : (
                                         <>

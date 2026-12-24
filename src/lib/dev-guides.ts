@@ -145,6 +145,17 @@ const ROWS: Record<string, Row> = {
         ],
         'a column becomes numbers or true/false only when every value fits, so codes such as 007 stay text.',
     ],
+    'csv-to-parquet': [
+        'Columns',
+        'Paste CSV or a JSON list of objects, or open a file',
+        [
+            'Paste the rows in Input; the first line of CSV gives the names, and a JSON list gives one row per object',
+            'Check the type of each column and how many of its values are missing',
+            'Set Column types to As text to keep every column as text',
+            'Download the .parquet file from the task bar',
+        ],
+        'a column gets a type only when every value fits, so codes such as 007 stay text. Empty cells become nulls.',
+    ],
     'json-to-csv': [
         'CSV',
         'Paste a JSON list of objects, or open a file',
@@ -613,7 +624,7 @@ const ROWS: Record<string, Row> = {
     'css-minifier': [
         'CSS',
         'Paste CSS',
-        ['Paste the CSS in Input', 'Comments and extra spaces go; /*! licences stay', COPY],
+        ['Paste the CSS in Input', 'Comments and extra spaces go; /*! licenses stay', COPY],
     ],
     'regex-escape': [
         'Result',
@@ -750,6 +761,16 @@ export const DEV_BUILD_GUIDES: Record<string, Guide> = {
             'Switch between Cron, systemd and GitHub Actions, then copy it',
         ],
         tip: 'GitHub Actions runs on UTC. When a day of the month and a weekday are both set, cron runs on either one.',
+    },
+    'form-builder': {
+        steps: [
+            'Drag a field from Add a field into the form, or press it to add it at the end',
+            'Press a field to change its label, choices, help text and limits, and turn on Required',
+            'Drag the dots beside a field to move it, or use the arrows, Duplicate and Delete on the chosen field',
+            'Open Preview, fill the form in and press its button to see what it would send',
+            'Open Code, pick HTML, React + Zod or JSON Schema, then copy or download it',
+        ],
+        tip: 'Send answers to is the address the HTML form posts to. DevTools doesn’t collect the answers.',
     },
     'query-string-builder': {
         steps: [
@@ -947,6 +968,16 @@ export const DEV_REF_GUIDES: Record<string, Guide> = {
             'Download the page',
         ],
         tip: 'Add outside scripts under Libraries: a script tag in the page can’t load from the network.',
+    },
+    'parquet-viewer': {
+        steps: [
+            'Drop a .parquet file, or choose it from this device',
+            'Read the column names, types and sizes in the side panel',
+            'Move through the rows with Previous and Next, or type a row number in Go to row',
+            'Choose a row to see its full values and copy them',
+            'Download every row as CSV or JSON',
+        ],
+        tip: 'Dates and times are shown as ISO 8601. Numbers too long for JSON to hold exactly come out as text.',
     },
     'har-viewer': {
         steps: [

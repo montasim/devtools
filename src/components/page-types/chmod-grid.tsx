@@ -1,8 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { ControlRow } from '@/components/ui/figures';
-import { Input } from '@/components/ui/input';
 import { PermissionGrid } from '@/components/ui/permission-grid';
-import { InspectorField } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { chmodMode } from '@/lib/dev-calc';
 
@@ -49,20 +47,6 @@ export function ChmodGrid() {
                     </Button>
                 ))}
             </ControlRow>
-            <InspectorField label="Octal">
-                <Input
-                    aria-label="Octal"
-                    value={String(ctx?.values.octal ?? octalOf(mode))}
-                    onChange={(event) => ctx?.set('octal', event.target.value)}
-                />
-            </InspectorField>
-            <InspectorField label="File">
-                <Input
-                    aria-label="File"
-                    value={String(values.file ?? '')}
-                    onChange={(event) => ctx?.set('file', event.target.value)}
-                />
-            </InspectorField>
         </>
     );
 }

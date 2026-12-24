@@ -1,5 +1,3 @@
-import ABOUT from '@/data/tool-about.json' with { type: 'json' };
-import { GROUPS as CATALOG_GROUPS } from '@/lib/catalog';
 import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
 export type ToolAboutText = {
@@ -10,33 +8,6 @@ export type ToolAboutText = {
     faq: [string, string, string, string][];
 };
 
-const ABOUTS = ABOUT as unknown as Record<string, ToolAboutText>;
-
-export const toolAboutFor = (toolId: string): ToolAboutText | undefined => ABOUTS[toolId];
-
-const CATALOG_IDS = CATALOG_GROUPS.flatMap((group) =>
-    group.sections.flatMap((section) => section.tools.map((tool) => tool.id)),
-);
-
-console.assert(
-    new Set(CATALOG_IDS).size === Object.keys(ABOUTS).length &&
-        CATALOG_IDS.every((toolId) => ABOUTS[toolId]),
-    'every catalog tool has dedicated tool-about content',
-);
-
-console.assert(
-    Object.values(ABOUTS).every(
-        (about) =>
-            about.title &&
-            about.lead &&
-            about.stages.length === 4 &&
-            about.stages.every((row) => row.length === 3) &&
-            about.facts.every((row) => row.length === 3) &&
-            [5, 7, 8].includes(about.faq.length) &&
-            about.faq.every((row) => row.length === 4),
-    ),
-    'every tool page text has a title, a lead, four stages with scenes, facts, and five, seven or eight questions with icons and scenes',
-);
 export type AboutSetting = {
     label: string;
     kind: 'text' | 'choice' | 'color' | 'range' | 'switch';
@@ -47,6 +18,21 @@ export type AboutSetting = {
 };
 
 export type AboutSettingGroup = { name: string; icon: string; settings: AboutSetting[] };
+
+const aboutLabel = (label: string) =>
+    label
+        .replace(
+            /^Drop (?:an? )?(.)(.+) here or browse$/,
+            (_, first: string, rest: string) => first.toUpperCase() + rest,
+        )
+        .replace(/<(.+?)>/, 'each $1');
+
+console.assert(
+    aboutLabel('Drop a HAR file here or browse') === 'HAR file' &&
+        aboutLabel('Drop files or a folder here or browse') === 'Files or a folder' &&
+        aboutLabel('jq filter') === 'jq filter',
+    'the page text names a file setting, not its drop hint',
+);
 
 const GROUPS: [string, string, string[]][] = [
     ['Photo and words', 'photo', ['photo', 'title', 'secondary', 'marker', 'markerColor']],
@@ -63,7 +49,7 @@ const GROUPS: [string, string, string[]][] = [
 function describe(field: SettingField): AboutSetting {
     const first = valueText(field.i);
     const base = {
-        label: field.l.replace(/<(.+?)>/, 'each $1'),
+        label: aboutLabel(field.l),
         choices: [],
         first,
         when: (field.when ?? '').replace(/\s*\(.*\)$/, ''),
@@ -100,7 +86,13 @@ function describe(field: SettingField): AboutSetting {
         return { ...base, kind: 'text', detail };
     }
     if (field.k === 'password') return { ...base, kind: 'text', detail: 'Never saved or shared' };
-    if (field.k === 'list') return { ...base, kind: 'text', detail: 'Tick the ones you want' };
+    if (field.k === 'list')
+        return {
+            ...base,
+            kind: 'text',
+            detail:
+                field.c || field.key === 'selected' ? 'Tick the ones you want' : 'Your own list',
+        };
     const detail = field.max
         ? `Up to ${field.max} characters`
         : first
@@ -112,10 +104,15 @@ function describe(field: SettingField): AboutSetting {
 export function aboutSettingsFor(toolId: string): AboutSettingGroup[] {
     const fields = ownFields(toolId);
     const used = new Set<string>();
+    const photo = fields.some((field) => field.key === 'photo');
     const groups = GROUPS.map(([name, icon, keys]) => {
         const settings = fields.filter((field) => keys.includes(field.key));
         settings.forEach((field) => used.add(field.key));
-        return { name, icon, settings: settings.map(describe) };
+        return {
+            name: photo ? name : name.replace('Photo and words', 'Words'),
+            icon,
+            settings: settings.map(describe),
+        };
     });
     const rest = fields.filter((field) => !used.has(field.key)).map(describe);
     const formats = settingsFor(toolId, '')?.out ?? [];

@@ -1,0 +1,622 @@
+{
+    "business": {
+        "detail": "Invoices, receipts, quotes and the numbers behind a business",
+        "featured": [
+            "invoice-generator",
+            "receipt-generator",
+            "quote-generator"
+        ],
+        "popular": [
+            "qr-code-generator"
+        ],
+        "recommended": [
+            "invoice-generator",
+            "receipt-generator",
+            "quote-generator",
+            "simple-bill-generator",
+            "expense-report",
+            "packing-slip",
+            "profit-margin-calculator",
+            "markup-calculator",
+            "break-even-calculator",
+            "revenue-calculator",
+            "commission-calculator",
+            "salary-converter",
+            "roi-calculator",
+            "roas-calculator",
+            "conversion-rate-calculator",
+            "ctr-calculator",
+            "cpm-calculator",
+            "cpc-calculator",
+            "timesheet-to-invoice",
+            "purchase-order-generator",
+            "proforma-invoice",
+            "credit-note",
+            "email-signature-generator",
+            "email-templates",
+            "freelance-rate-calculator",
+            "signature-extractor",
+            "utm-link-builder",
+            "simple-interest",
+            "sales-tax-calculator",
+            "mortgage-calculator",
+            "qr-code-generator",
+            "barcode-generator",
+            "amount-in-words"
+        ]
+    },
+    "data": {
+        "detail": "Read, clean, convert and chart CSV, JSON and other data",
+        "featured": [
+            "csv-studio",
+            "json-studio"
+        ],
+        "popular": [
+            "mock-data-generator"
+        ]
+    },
+    "design": {
+        "detail": "Color, gradients, CSS, SVG and typography",
+        "featured": [
+            "color-picker",
+            "gradient-generator",
+            "svg-viewer"
+        ],
+        "popular": [
+            "contrast-checker"
+        ],
+        "recommended": [
+            "color-picker",
+            "palette-generator",
+            "gradient-generator",
+            "shadow-generator",
+            "border-radius",
+            "contrast-checker",
+            "type-scale",
+            "font-pairing",
+            "font-preview",
+            "svg-viewer",
+            "svg-optimizer",
+            "svg-to-png",
+            "svg-inspector",
+            "spacing-calculator",
+            "text-shadow-generator",
+            "glassmorphism-generator",
+            "neumorphism-generator",
+            "neo-brutalism-generator",
+            "css-button-generator",
+            "css-blob-generator",
+            "css-noise-generator",
+            "css-clamp-generator",
+            "responsive-font-calculator",
+            "color-blindness-simulator",
+            "background-generator",
+            "mesh-gradient-generator",
+            "pattern-generator",
+            "noise-texture-generator",
+            "css-pattern-generator",
+            "px-to-rem",
+            "8px-grid-calculator",
+            "golden-ratio-calculator",
+            "image-color-extractor",
+            "favicon-generator",
+            "letter-emoji-favicon",
+            "sprite-sheet-generator",
+            "placeholder-image",
+            "css-formatter",
+            "html-css-js-playground",
+            "code-to-image",
+            "lorem-ipsum",
+            "aspect-ratio-calculator",
+            "dpi-and-print-size",
+            "bangla-fonts",
+            "mermaid-renderer"
+        ],
+        "worksWith": {
+            "SVG": [
+                "svg-viewer",
+                "svg-optimizer",
+                "svg-to-png",
+                "svg-inspector",
+                "favicon-generator"
+            ],
+            "image": [
+                "color-blindness-simulator",
+                "image-color-extractor",
+                "favicon-generator",
+                "sprite-sheet-generator",
+                "placeholder-image"
+            ],
+            "font": [
+                "font-preview"
+            ],
+            "text": [
+                "code-to-image"
+            ]
+        }
+    },
+    "developer": {
+        "detail": "Format, encode, test and look up what code needs",
+        "featured": [
+            "regex-tester",
+            "text-diff",
+            "jwt-decoder"
+        ],
+        "popular": [
+            "color-picker",
+            "json-studio",
+            "uuid-generator",
+            "mock-data-generator",
+            "url-cleaner",
+            "timestamp-converter",
+            "base64-encoder"
+        ]
+    },
+    "files": {
+        "detail": "Open, rename, compare and pack files on your device; nothing is uploaded",
+        "featured": [
+            "file-inspector",
+            "zip-extractor"
+        ],
+        "popular": []
+    },
+    "images": {
+        "detail": "Edit, convert, optimize and transform images on your device",
+        "featured": [
+            "photo-editor",
+            "screenshot-studio",
+            "image-compressor"
+        ],
+        "popular": [
+            "image-converter",
+            "images-to-pdf",
+            "image-resizer",
+            "pdf-to-images",
+            "exif-remover"
+        ],
+        "recommended": [
+            "photo-editor",
+            "screenshot-studio",
+            "image-compressor",
+            "image-converter",
+            "images-to-pdf",
+            "image-resizer",
+            "pdf-to-images",
+            "exif-remover",
+            "image-cropper",
+            "image-rotator",
+            "exif-viewer",
+            "image-optimizer",
+            "batch-resize",
+            "batch-converter",
+            "batch-compressor",
+            "blur-and-redact",
+            "pixelate-area",
+            "image-splitter",
+            "image-combiner",
+            "contact-sheet",
+            "image-color-extractor",
+            "image-dimensions",
+            "image-compare",
+            "image-watermark",
+            "image-watermark-remover",
+            "remove-solid-background",
+            "remove-white-background",
+            "signature-extractor",
+            "green-screen-remover",
+            "image-filters",
+            "image-effects",
+            "grayscale-image",
+            "sepia-filter",
+            "invert-colors",
+            "duotone-effect",
+            "posterize-image",
+            "black-and-white-threshold",
+            "emboss-effect",
+            "edge-detection",
+            "photo-to-pencil-sketch",
+            "halftone-generator",
+            "pixelate-image",
+            "colorize-image",
+            "vignette",
+            "film-grain",
+            "blur-image",
+            "sharpen-image",
+            "gamma-correction",
+            "hue-shift",
+            "solarize",
+            "color-blindness-simulator",
+            "image-viewer",
+            "image-flipper",
+            "batch-rotate-flip-crop",
+            "batch-rotate",
+            "batch-crop-to-ratio",
+            "add-border-and-frame",
+            "rounded-corners",
+            "circle-crop",
+            "stitch-screenshots",
+            "stitch-images-side-by-side",
+            "browser-mockup",
+            "macos-window-frame",
+            "windows-window-frame",
+            "phone-mockup",
+            "laptop-mockup",
+            "jpg-to-png",
+            "png-to-jpg",
+            "jpg-to-webp",
+            "png-to-webp",
+            "webp-to-jpg",
+            "webp-to-png",
+            "avif-to-jpg",
+            "avif-to-png",
+            "heic-to-jpg",
+            "bmp-to-png",
+            "gif-to-png",
+            "gif-maker",
+            "favicon-generator",
+            "image-to-ico",
+            "app-icon-generator",
+            "sprite-sheet-generator",
+            "batch-image-processor",
+            "extract-pdf-images",
+            "svg-to-png",
+            "gif-frame-extractor",
+            "remove-background",
+            "upscale-image",
+            "portrait-background-blur",
+            "image-to-text",
+            "add-text-to-image",
+            "edit-image",
+            "image-to-ascii-art",
+            "letter-emoji-favicon",
+            "placeholder-image",
+            "background-generator",
+            "mesh-gradient-generator",
+            "pattern-generator",
+            "noise-texture-generator",
+            "css-pattern-generator",
+            "meme-generator",
+            "add-caption-to-image",
+            "image-to-base64",
+            "webcam-photo"
+        ],
+        "worksWith": {
+            "SVG": [
+                "image-converter",
+                "favicon-generator",
+                "image-to-ico",
+                "app-icon-generator",
+                "svg-to-png"
+            ],
+            "PDF": [
+                "pdf-to-images",
+                "extract-pdf-images"
+            ]
+        },
+        "rest": "image"
+    },
+    "media": {
+        "detail": "Inspect and trim audio, edit video, make GIFs on your device",
+        "featured": [
+            "audio-inspector",
+            "audio-trimmer",
+            "video-frame-extractor"
+        ],
+        "popular": [
+            "trim-video"
+        ],
+        "recommended": [
+            "audio-inspector",
+            "waveform-viewer",
+            "audio-trimmer",
+            "video-metadata",
+            "video-frame-extractor",
+            "video-thumbnails",
+            "video-to-gif",
+            "gif-frame-extractor",
+            "audio-spectrogram",
+            "extract-audio-from-video",
+            "change-audio-volume",
+            "audio-fade",
+            "trim-video",
+            "crop-video",
+            "compress-video",
+            "resize-video",
+            "remove-audio-from-video",
+            "screen-recorder",
+            "webcam-recorder",
+            "voice-recorder",
+            "webcam-photo",
+            "change-audio-speed",
+            "change-tempo",
+            "pitch-shifter",
+            "reverse-audio",
+            "normalize-audio",
+            "remove-silence",
+            "stereo-to-mono",
+            "audio-to-wav-converter",
+            "audio-joiner",
+            "tone-generator",
+            "white-noise-generator",
+            "frequency-sweep",
+            "binaural-beats",
+            "dtmf-tone-generator",
+            "metronome",
+            "rotate-video",
+            "change-video-speed",
+            "video-converter",
+            "gif-maker",
+            "video-metadata-cleaner",
+            "speech-to-text"
+        ],
+        "worksWith": {
+            "video": [
+                "video-metadata",
+                "video-frame-extractor",
+                "video-thumbnails",
+                "video-to-gif",
+                "extract-audio-from-video",
+                "trim-video",
+                "crop-video",
+                "compress-video",
+                "resize-video",
+                "remove-audio-from-video",
+                "change-audio-speed",
+                "change-tempo",
+                "pitch-shifter",
+                "reverse-audio",
+                "normalize-audio",
+                "remove-silence",
+                "stereo-to-mono",
+                "audio-to-wav-converter",
+                "rotate-video",
+                "change-video-speed",
+                "video-converter"
+            ],
+            "audio": [
+                "audio-inspector",
+                "waveform-viewer",
+                "audio-trimmer",
+                "audio-spectrogram",
+                "change-audio-volume",
+                "audio-fade",
+                "change-audio-speed",
+                "change-tempo",
+                "pitch-shifter",
+                "reverse-audio",
+                "normalize-audio",
+                "remove-silence",
+                "stereo-to-mono",
+                "audio-to-wav-converter",
+                "audio-joiner"
+            ],
+            "image": [
+                "gif-frame-extractor",
+                "gif-maker",
+                "webcam-photo"
+            ]
+        }
+    },
+    "pdf": {
+        "detail": "Merge, split, organize, sign and convert PDFs on your device",
+        "featured": [
+            "pdf-editor",
+            "pdf-studio",
+            "compress-pdf"
+        ],
+        "popular": [
+            "unlock-pdf",
+            "images-to-pdf",
+            "split-pdf",
+            "pdf-to-images",
+            "redact-pdf"
+        ],
+        "recommended": [
+            "pdf-editor",
+            "pdf-studio",
+            "compress-pdf",
+            "unlock-pdf",
+            "images-to-pdf",
+            "merge-pdf",
+            "split-pdf",
+            "pdf-to-images",
+            "redact-pdf",
+            "pdf-viewer",
+            "extract-pages",
+            "delete-pages",
+            "reorder-pdf-pages",
+            "duplicate-pages",
+            "rotate-pdf-pages",
+            "reverse-pages",
+            "pdf-annotator",
+            "sign-pdf",
+            "pdf-to-text",
+            "pdf-metadata-viewer",
+            "remove-pdf-metadata",
+            "pdf-size-analyzer",
+            "add-watermark",
+            "remove-pdf-watermark",
+            "add-page-numbers",
+            "pdf-screenshot",
+            "remove-pages-by-range",
+            "compare-pdfs",
+            "pdf-header-and-footer",
+            "add-date-to-pdf",
+            "bates-numbering",
+            "flatten-pdf-form",
+            "pdf-structure-inspector",
+            "pdf-page-counter",
+            "pdf-page-size",
+            "pdf-version-checker",
+            "pdf-font-inspector",
+            "pdf-attachment-extractor",
+            "pdf-color-space-inspector",
+            "rasterize-pdf",
+            "pdf-to-black-and-white",
+            "text-to-pdf",
+            "markdown-to-pdf",
+            "word-to-pdf",
+            "powerpoint-to-pdf",
+            "excel-to-pdf",
+            "html-to-pdf",
+            "file-to-pdf",
+            "epub-to-pdf",
+            "pdf-to-word",
+            "pdf-to-excel",
+            "pdf-to-powerpoint",
+            "pdf-to-epub",
+            "edit-pdf-text",
+            "ocr-pdf",
+            "pdf-to-pdfa",
+            "repair-pdf",
+            "file-to-images",
+            "pdf-word-counter",
+            "pdf-to-html",
+            "pdf-presentation-mode",
+            "pdf-to-markdown",
+            "word-to-markdown",
+            "pdf-to-webp",
+            "pdf-to-jpg",
+            "pdf-to-png",
+            "extract-odd-or-even-pages",
+            "protect-pdf",
+            "change-pdf-password",
+            "restrict-pdf-permissions",
+            "n-up-pdf",
+            "pdf-booklet-maker",
+            "crop-pdf",
+            "resize-pdf-pages",
+            "add-margins-to-pdf",
+            "merge-front-and-back-scans",
+            "latex-editor"
+        ],
+        "worksWith": {
+            "image": [
+                "images-to-pdf"
+            ],
+            "text": [
+                "text-to-pdf"
+            ],
+            "Markdown": [
+                "markdown-to-pdf"
+            ],
+            "HTML": [
+                "html-to-pdf"
+            ]
+        },
+        "rest": "PDF"
+    },
+    "security": {
+        "detail": "Passwords, hashes, keys and certificates",
+        "featured": [
+            "password-generator",
+            "text-redactor"
+        ],
+        "popular": [
+            "unlock-pdf",
+            "file-inspector",
+            "jwt-decoder",
+            "uuid-generator",
+            "exif-remover",
+            "url-cleaner",
+            "base64-encoder"
+        ]
+    },
+    "social": {
+        "detail": "Post images, captions, hashtags and character limits for every platform",
+        "featured": [
+            "social-image-maker",
+            "social-character-counter",
+            "caption-formatter"
+        ],
+        "popular": [
+            "qr-code-generator",
+            "url-cleaner"
+        ],
+        "recommended": [
+            "social-image-maker",
+            "social-image-resizer",
+            "instagram-post",
+            "instagram-story",
+            "x-post",
+            "x-header",
+            "linkedin-post",
+            "linkedin-banner",
+            "youtube-thumbnail",
+            "youtube-banner",
+            "open-graph-image",
+            "profile-picture-maker",
+            "social-character-counter",
+            "caption-formatter",
+            "line-break-formatter",
+            "hashtag-formatter",
+            "thread-splitter",
+            "meme-generator",
+            "add-caption-to-image",
+            "url-cleaner",
+            "utm-link-builder",
+            "code-to-image",
+            "extract-hashtags",
+            "extract-mentions",
+            "fancy-text-generator",
+            "bold-text-generator",
+            "italic-text-generator",
+            "cursive-text-generator",
+            "strikethrough-text",
+            "upside-down-text",
+            "small-caps-text",
+            "bubble-text",
+            "qr-code-generator"
+        ],
+        "worksWith": {
+            "image": [
+                "add-caption-to-image",
+                "instagram-post",
+                "instagram-story",
+                "linkedin-banner",
+                "linkedin-post",
+                "meme-generator",
+                "open-graph-image",
+                "profile-picture-maker",
+                "social-image-maker",
+                "social-image-resizer",
+                "x-header",
+                "x-post",
+                "youtube-banner",
+                "youtube-thumbnail"
+            ],
+            "text": [
+                "bold-text-generator",
+                "bubble-text",
+                "cursive-text-generator",
+                "italic-text-generator",
+                "small-caps-text",
+                "strikethrough-text",
+                "upside-down-text"
+            ]
+        }
+    },
+    "text": {
+        "detail": "Write, clean, compare and convert text",
+        "featured": [
+            "markdown-editor",
+            "latex-editor",
+            "text-cleaner"
+        ],
+        "popular": [
+            "word-counter",
+            "case-converter"
+        ]
+    },
+    "utilities": {
+        "detail": "Calculators, converters, timers and random picks",
+        "featured": [
+            "scientific-calculator",
+            "unit-converter",
+            "compound-interest"
+        ],
+        "popular": [
+            "timestamp-converter"
+        ]
+    }
+}

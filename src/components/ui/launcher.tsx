@@ -4,6 +4,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { ArtStage } from '@/components/ui/tool-art';
 import { SidebarItem } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { DiffText } from '@/components/ui/diff-lines';
+import { diffTones } from '@/lib/diff-look';
 import { cn } from '@/lib/utils';
 import { Command as CommandPrimitive } from 'cmdk';
 import { useState, type CSSProperties, type ReactNode, type Ref } from 'react';
@@ -174,7 +176,7 @@ function SuggestionChip({
             type="button"
             onClick={onClick}
             style={hueStyle(hue)}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-card pr-3 pl-2.5 text-sm text-foreground shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-offset-2 hover:border-[color:color-mix(in_oklab,var(--h)_50%,var(--border-strong))] hover:bg-[color:color-mix(in_oklab,var(--h)_8%,var(--card))] hover:shadow-[0_8px_18px_-10px_color-mix(in_oklab,var(--h)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[background-color,border-color,box-shadow,translate,scale] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[.97] motion-safe:active:duration-75"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-card pr-3 pl-2.5 text-sm text-foreground shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-offset-2 hover:border-[color:color-mix(in_oklab,var(--h)_50%,var(--border-strong))] hover:bg-[color:color-mix(in_oklab,var(--h)_8%,var(--card))] hover:shadow-[0_8px_18px_-10px_color-mix(in_oklab,var(--h)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[background-color,border-color,box-shadow,translate,scale] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[.97] motion-safe:active:duration-75 phone:h-9"
         >
             <HugeiconsIcon icon={icon} className="size-[15px] flex-none text-(--h)" />
             {children}
@@ -363,15 +365,22 @@ function RecentPhoto() {
     );
 }
 
-function RecentCode({ lines }: { lines: ReactNode[] }) {
+function RecentCode({ lines, diff }: { lines: string[]; diff?: boolean }) {
+    const tones = diff ? diffTones(lines) : [];
     return (
         <span className="grid h-[80%] w-[84%] content-start gap-0.5 overflow-hidden rounded-lg bg-(--art-sheet) px-3 py-2.5 font-mono text-[11px] leading-[1.5] whitespace-pre shadow-[0_10px_20px_-12px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge) motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5">
             {lines.map((line, index) => (
-                <span key={index}>
+                <span
+                    key={index}
+                    className={cn(
+                        tones[index] === 'added' && 'text-primary-text',
+                        tones[index] === 'removed' && 'text-destructive',
+                    )}
+                >
                     <i className="inline-block w-3.5 text-muted-foreground not-italic">
                         {index + 1}
                     </i>{' '}
-                    {line}
+                    {diff ? <DiffText line={line} /> : line}
                 </span>
             ))}
         </span>
@@ -666,7 +675,7 @@ function GroupHeader({
 }
 
 function FilterBox({ children }: Children) {
-    return <span className="inline-flex w-[220px]">{children}</span>;
+    return <span className="inline-flex w-[220px] phone:w-full">{children}</span>;
 }
 
 function ChipBar({ children }: Children) {
@@ -685,8 +694,8 @@ function FilterChip({ on, onClick, children }: { on?: boolean } & Press & Childr
             onClick={onClick}
             className={
                 on
-                    ? 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-primary bg-primary-soft px-2.5 text-sm font-semibold whitespace-nowrap text-primary-text'
-                    : 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap'
+                    ? 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-primary bg-primary-soft px-2.5 text-sm font-semibold whitespace-nowrap text-primary-text phone:h-9'
+                    : 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap phone:h-9'
             }
         >
             {children}
@@ -746,12 +755,14 @@ function ToolSection({
     detail,
     columns = 'auto',
     fewOnPhone,
+    actions,
     children,
 }: {
     title?: string;
     detail?: string;
     columns?: 'auto' | 'three' | 'two';
     fewOnPhone?: boolean;
+    actions?: ReactNode;
 } & Children) {
     const grid =
         columns === 'three'
@@ -762,9 +773,14 @@ function ToolSection({
     return (
         <section className="grid gap-3">
             {title ? (
-                <div className="grid gap-1">
-                    <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
-                    {detail ? <p className="m-0 text-sm text-muted-foreground">{detail}</p> : null}
+                <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+                    <div className="grid gap-1">
+                        <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
+                        {detail ? (
+                            <p className="m-0 text-sm text-muted-foreground">{detail}</p>
+                        ) : null}
+                    </div>
+                    {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
                 </div>
             ) : null}
             <div

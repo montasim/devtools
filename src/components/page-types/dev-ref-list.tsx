@@ -1,17 +1,14 @@
-import {
-    Placeholder,
-    ReferenceGrid,
-    ReferenceList,
-    ReferenceRow,
-    ReferenceTile,
-} from '@/components/ui/code';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+
+import { ReferenceGrid, ReferenceList, ReferenceRow, ReferenceTile } from '@/components/ui/code';
+import { NoMatch } from '@/components/ui/launcher';
 import { ReferenceGridSkeleton } from '@/components/ui/reference-skeleton';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import type { ShownRefs } from '@/hooks/use-ref-list';
 import { refKey, type RefPage } from '@/lib/dev-ref';
 
 export function DevRefList({
-    refs: { entries, filter, loading, skeleton },
+    refs: { entries, filter, loading, skeleton, first },
     page: { noun, glyphs },
     keyboard,
     picked,
@@ -23,7 +20,15 @@ export function DevRefList({
     picked?: string;
     onPick: (key: string) => void;
 }) {
-    if (loading) return <ReferenceGridSkeleton label={`Loading ${noun.many}`} shown={skeleton} />;
+    if (loading)
+        return (
+            <ReferenceGridSkeleton
+                label={`Loading ${noun.many}`}
+                shown={skeleton}
+                tiles={first?.tiles}
+                glyph={glyphs}
+            />
+        );
     if (!entries.length)
         return keyboard ? (
             <ResultEmpty
@@ -31,10 +36,11 @@ export function DevRefList({
                 hint="Each press and release is listed here. Nothing is saved or sent."
             />
         ) : (
-            <Placeholder tone="muted">
-                No {noun.many} match {filter ? `“${filter}”` : 'this filter'} · try a shorter word
-                or choose All
-            </Placeholder>
+            <NoMatch
+                icon={Search01Icon}
+                title={`No ${noun.many} match ${filter ? `“${filter}”` : 'this filter'}`}
+                detail="Try a shorter word, or choose All."
+            />
         );
     const Group = keyboard ? ReferenceList : ReferenceGrid;
     return (

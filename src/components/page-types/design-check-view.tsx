@@ -37,7 +37,7 @@ export function DesignCheckView({
                         ['Size', facts.size],
                         ['viewBox', facts.viewBox],
                         ['File', `${facts.bytes.toLocaleString('en')} bytes`],
-                        ['Colours', facts.colors.join(', ') || 'None set'],
+                        ['Colors', facts.colors.join(', ') || 'None set'],
                         ...facts.elements.map(([tag, count]) => [`<${tag}>`, String(count)]),
                         ...facts.warnings.map((warning) => ['Worth knowing', warning]),
                     ]}

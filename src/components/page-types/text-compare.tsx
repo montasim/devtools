@@ -7,6 +7,7 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
+import { diffSwap, diffTones } from '@/lib/diff-look';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
 import type { TextComparison } from '@/lib/text-diff';
@@ -22,18 +23,36 @@ const escapeHtml = (text: string) =>
         (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] ?? ch,
     );
 
-const htmlReport = (title: string, result: TextComparison) =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:24px;color:#1e293b}pre{margin:0}.add{background:#dcfce7}.del{background:#fee2e2}.hunk{color:#64748b}</style></head><body><h1>${escapeHtml(title)}</h1><p>${result.count} ${result.count === 1 ? 'change' : 'changes'}</p>${result.diff
-        .split('\n')
-        .map(
-            (line) =>
-                `<pre class="${line.startsWith('+') ? 'add' : /^[-−]/.test(line) ? 'del' : line.startsWith('@@') ? 'hunk' : ''}">${escapeHtml(line) || ' '}</pre>`,
-        )
-        .join('')}</body></html>`;
+const reportLine = (line: string) => {
+    const swap = diffSwap(line);
+    return swap
+        ? `${escapeHtml(swap.lead)}<mark class="del">${escapeHtml(swap.from)}</mark> → <mark class="add">${escapeHtml(swap.to)}</mark>`
+        : escapeHtml(line) || ' ';
+};
+
+const REPORT_CLASS = { added: 'add', removed: 'del' };
+
+function htmlReport(title: string, result: TextComparison) {
+    const lines = result.diff.split('\n');
+    const tones = diffTones(lines);
+    const body = lines
+        .map((line, at) => {
+            const tone = tones[at];
+            const look = tone ? REPORT_CLASS[tone] : line.startsWith('@@ ') ? 'hunk' : '';
+            return `<pre class="${look}">${reportLine(line)}</pre>`;
+        })
+        .join('');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:24px;color:#1e293b}pre{margin:0}mark{color:inherit}.add{background:#dcfce7}.del{background:#fee2e2}.hunk{color:#64748b}</style></head><body><h1>${escapeHtml(title)}</h1><p>${result.count} ${result.count === 1 ? 'change' : 'changes'}</p>${body}</body></html>`;
+}
 
 console.assert(
-    htmlReport('x', { identical: false, count: 1, changes: [], diff: '+<b>' }).includes(
-        '<pre class="add">+&lt;b&gt;</pre>',
+    htmlReport('x', {
+        identical: false,
+        count: 1,
+        changes: [],
+        diff: '+ <b>\n~ $.a: 1 → 2',
+    }).includes(
+        '<pre class="add">+ &lt;b&gt;</pre><pre class="">~ $.a: <mark class="del">1</mark> → <mark class="add">2</mark></pre>',
     ),
     'diff report escapes lines',
 );

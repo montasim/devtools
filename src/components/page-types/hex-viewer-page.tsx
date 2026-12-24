@@ -20,7 +20,10 @@ import {
     StatusNote,
     Token,
 } from '@/components/ui/code';
+import { ControlRow } from '@/components/ui/figures';
+import { FormField } from '@/components/ui/form-fields';
 import { Input } from '@/components/ui/input';
+import { ValidInput } from '@/components/ui/valid-input';
 import {
     Select,
     SelectContent,
@@ -29,7 +32,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { BarSpacer, InspectorSection, KeyValue, StripField } from '@/components/ui/workspace';
+import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
 import { downloadBlob, downloadText } from '@/lib/download';
@@ -165,12 +168,12 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                           ]
                         : [],
             }}
-            sheetTitle="Position"
+            sheetTitle="Details"
             options={
                 <>
                     <Input
                         icon={Search01Icon}
-                        width="wide"
+                        width="full"
                         placeholder={mode === 'Hex' ? 'Find bytes, like 7F 45 4C 46' : 'Find text'}
                         aria-label="Find bytes or text"
                         value={query}
@@ -179,54 +182,61 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                         }
                         aria-invalid={Boolean(page?.problem && query.trim())}
                     />
-                    <ToggleGroup
-                        type="single"
-                        value={mode}
-                        onValueChange={(next) => next && change({ mode: next })}
-                        aria-label="Search as"
-                    >
-                        <ToggleGroupItem value="Hex">Hex</ToggleGroupItem>
-                        <ToggleGroupItem value="UTF-8 text">Text</ToggleGroupItem>
-                    </ToggleGroup>
-                    <Button
-                        size="sm"
-                        disabled={!page?.hit}
-                        onClick={() =>
-                            page?.hit && change({ address: hex(page.hit.at), backwards: true })
-                        }
-                    >
-                        <HugeiconsIcon icon={ArrowLeft01Icon} />
-                        Previous
-                    </Button>
-                    <Button
-                        size="sm"
-                        disabled={!page?.hit}
-                        onClick={() =>
-                            page?.hit && change({ address: hex(page.hit.at + 1), backwards: false })
-                        }
-                    >
-                        Next
-                        <HugeiconsIcon icon={ArrowRight01Icon} />
-                    </Button>
-                    <StripField label="Go to">
-                        <Input
+                    <FormField inline label="Search as">
+                        <ToggleGroup
+                            type="single"
+                            value={mode}
+                            onValueChange={(next) => next && change({ mode: next })}
+                            aria-label="Search as"
+                        >
+                            <ToggleGroupItem value="Hex">Hex</ToggleGroupItem>
+                            <ToggleGroupItem value="UTF-8 text">Text</ToggleGroupItem>
+                        </ToggleGroup>
+                    </FormField>
+                    <ControlRow>
+                        <Button
+                            size="sm"
+                            disabled={!page?.hit}
+                            onClick={() =>
+                                page?.hit && change({ address: hex(page.hit.at), backwards: true })
+                            }
+                        >
+                            <HugeiconsIcon icon={ArrowLeft01Icon} />
+                            Previous
+                        </Button>
+                        <Button
+                            size="sm"
+                            disabled={!page?.hit}
+                            onClick={() =>
+                                page?.hit &&
+                                change({ address: hex(page.hit.at + 1), backwards: false })
+                            }
+                        >
+                            Next
+                            <HugeiconsIcon icon={ArrowRight01Icon} />
+                        </Button>
+                    </ControlRow>
+                    <FormField inline label="Go to">
+                        <ValidInput
+                            field={{ key: 'address', l: 'Go to offset', k: 'text' }}
+                            problem={query.trim() ? undefined : page?.problem}
                             width="fit"
                             value={address}
-                            onChange={(event) => change({ address: event.target.value, query: '' })}
-                            aria-label="Go to offset"
+                            onSave={(next) => change({ address: String(next), query: '' })}
                         />
-                    </StripField>
-                    <BarSpacer />
-                    <ToggleGroup
-                        type="single"
-                        value={show}
-                        onValueChange={(next) => next && setShow(next)}
-                        aria-label="Show"
-                    >
-                        <ToggleGroupItem value="hex">Hex</ToggleGroupItem>
-                        <ToggleGroupItem value="text">Text</ToggleGroupItem>
-                    </ToggleGroup>
-                    <StripField label="Width">
+                    </FormField>
+                    <FormField inline label="Show">
+                        <ToggleGroup
+                            type="single"
+                            value={show}
+                            onValueChange={(next) => next && setShow(next)}
+                            aria-label="Show"
+                        >
+                            <ToggleGroupItem value="hex">Hex</ToggleGroupItem>
+                            <ToggleGroupItem value="text">Text</ToggleGroupItem>
+                        </ToggleGroup>
+                    </FormField>
+                    <FormField inline label="Bytes per row">
                         <Select value={width} onValueChange={setWidth}>
                             <SelectTrigger aria-label="Bytes per row">
                                 <SelectValue />
@@ -237,7 +247,7 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                                 <SelectItem value="32">32</SelectItem>
                             </SelectContent>
                         </Select>
-                    </StripField>
+                    </FormField>
                 </>
             }
             main={
@@ -286,7 +296,7 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                     </>
                 ) : undefined
             }
-            inspectorLabel="Position"
+            inspectorLabel="Details"
             keepInspector
             inspector={
                 page ? (

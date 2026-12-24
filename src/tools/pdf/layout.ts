@@ -50,6 +50,18 @@ export function visualPoint(page: PDFPage, x: number, y: number) {
     return { x: crop.x + x, y: crop.y + y };
 }
 
+export function visualBox(page: PDFPage, rect: Rect): Rect {
+    const crop = page.getCropBox();
+    const turn = turnsOf(page);
+    const [left, low] = [rect.x - crop.x, rect.y - crop.y];
+    const right = crop.width - left - rect.width;
+    const top = crop.height - low - rect.height;
+    if (turn === 90) return { x: low, y: right, width: rect.height, height: rect.width };
+    if (turn === 180) return { x: right, y: top, width: rect.width, height: rect.height };
+    if (turn === 270) return { x: top, y: left, width: rect.height, height: rect.width };
+    return { x: left, y: low, width: rect.width, height: rect.height };
+}
+
 export function setCrop(page: PDFPage, x1: number, y1: number, x2: number, y2: number) {
     const a = visualPoint(page, x1, y1);
     const b = visualPoint(page, x2, y2);

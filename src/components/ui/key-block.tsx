@@ -4,8 +4,19 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CodeBlock, CopyButton } from '@/components/ui/code';
+import { SecretSkeleton } from '@/components/ui/secret-skeleton';
 
-function KeyBlock({ label, text, secret }: { label: string; text: string; secret?: boolean }) {
+function KeyBlock({
+    label,
+    text = '',
+    secret,
+    waiting,
+}: {
+    label: string;
+    text?: string;
+    secret?: boolean;
+    waiting?: string[];
+}) {
     const [shown, setShown] = useState(false);
     const open = !secret || shown;
     return (
@@ -22,7 +33,9 @@ function KeyBlock({ label, text, secret }: { label: string; text: string; secret
                 ) : null}
                 <CopyButton text={text} />
             </div>
-            {open ? (
+            {open && waiting ? (
+                <SecretSkeleton look="list" lines={waiting} numbered={false} />
+            ) : open ? (
                 <CodeBlock lines={text.trimEnd().split('\n')} boxed wrap numbered={false} />
             ) : (
                 <div className="rounded-lg border border-border bg-muted px-2.5 py-2 font-mono text-xs leading-[1.75] text-muted-foreground">

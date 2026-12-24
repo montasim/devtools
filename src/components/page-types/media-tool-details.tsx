@@ -25,7 +25,7 @@ export function MediaToolDetails({
     return (
         <>
             {onAdd ? (
-                <InspectorSection title={`Recordings (${files.length})`}>
+                <InspectorSection title={`Recordings · ${files.length}`}>
                     <ImageRows
                         rows={files.map((file, index) => ({
                             key: `${index}:${file.name}`,

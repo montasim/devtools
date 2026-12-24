@@ -22,6 +22,9 @@ const FAMILIES: Record<PageLayout['font'], string> = {
     mono: '"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace',
 };
 
+export const pageLayoutOf = (id: string | undefined, options: Record<string, unknown>) =>
+    id === 'text-to-pdf' || id === 'markdown-to-pdf' ? (options as PageLayout) : undefined;
+
 export const paperName = (layout: PageLayout) => (layout.paper === 'letter' ? 'Letter' : 'A4');
 
 export function layoutCss(layout: PageLayout) {

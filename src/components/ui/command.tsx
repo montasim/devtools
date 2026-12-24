@@ -172,7 +172,9 @@ function CommandFooter({
     return (
         <div className="mt-1 flex items-center gap-3.5 border-t border-border px-2.5 pt-1.5 pb-[3px] text-2xs text-muted-foreground">
             {hints.map((hint) => (
-                <span key={hint}>{hint}</span>
+                <span key={hint} className="phone:hidden">
+                    {hint}
+                </span>
             ))}
             <span className="flex-1" />
             {status ? (

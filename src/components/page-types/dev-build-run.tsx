@@ -21,6 +21,11 @@ const STATES: ToolStates = {
     warning: { title: 'Large result', detail: 'This makes a lot of output.' },
 };
 
+const KEYLESS = {
+    title: 'Add a key to sign with',
+    detail: 'Type the secret in Secret or private key.',
+};
+
 export function DevBuildRun({
     definition,
     title = definition.id,
@@ -33,7 +38,9 @@ export function DevBuildRun({
     const run = useToolRun(definition, null, values);
     const shown = run.status === 'ready' ? run.result : run.previous;
     const text = shown === undefined ? '' : String(shown);
-    const problem = run.status === 'error' ? run.error : undefined;
+    const keyless =
+        definition.id === 'jwt-generator' && run.status === 'work' && !text && !values.key;
+    const problem = keyless ? KEYLESS : run.status === 'error' ? run.error : undefined;
     return (
         <ToolWorkspace
             history={[{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]}

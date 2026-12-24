@@ -75,8 +75,8 @@ const LINKS = [
     {
         icon: Certificate01Icon,
         hue: ART_HUES.amber,
-        label: 'Open-source licences',
-        detail: 'Including each AI model’s licence',
+        label: 'Open-source licenses',
+        detail: 'Including each AI model’s license',
         href: '/settings/licences',
     },
 ];

@@ -32,17 +32,12 @@ export function WebhookRequest({ request }: { request: CaughtRequest }) {
                     </KeyValue>
                 ))}
             </InspectorSection>
-            <InspectorSection title="Body">
+            <InspectorSection
+                title="Body"
+                action={request.body ? <CopyButton text={request.body} /> : undefined}
+            >
                 {request.body ? (
-                    <>
-                        <CodeBlock
-                            lines={lines.slice(0, SHOWN_LINES)}
-                            wrap
-                            boxed
-                            numbered={false}
-                        />
-                        <CopyButton label="Copy body" text={request.body} />
-                    </>
+                    <CodeBlock lines={lines.slice(0, SHOWN_LINES)} wrap boxed numbered={false} />
                 ) : (
                     <Text size="inherit" tone="muted">
                         Sent without a body

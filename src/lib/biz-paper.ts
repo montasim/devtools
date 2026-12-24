@@ -1,8 +1,26 @@
 import type { PDFFont } from 'pdf-lib';
 
 import { supportsPlainPdf } from '@/lib/plain-pdf';
+import type { SettingField } from '@/lib/tool-settings';
 
 export type BizField = { key: string; l: string; view?: number };
+
+const DATES = ['date', 'deadline', 'item-date'];
+const PERCENTS = ['tax', 'discount', 'item-tax', 'item-discount'];
+const AMOUNTS = ['quantity', 'hours', 'unit-price', 'hourly-rate', 'amount', 'shipping'];
+
+export const bizRule = ({ key, l }: BizField): SettingField => ({
+    key,
+    l,
+    k: 'text',
+    fmt: DATES.includes(key)
+        ? 'date'
+        : PERCENTS.includes(key)
+          ? 'percent'
+          : AMOUNTS.includes(key)
+            ? 'amount'
+            : undefined,
+});
 export type BizItem = { id: number; cells: Record<string, string> };
 export type BizDraft = {
     values: Record<string, string>;

@@ -632,7 +632,7 @@ console.assert(
         wide.width === 234 &&
         wide.height === 148 &&
         wide.svg.includes('fill="#112233"'),
-    'a barcode follows its bar size and colour',
+    'a barcode follows its bar size and color',
 );
 const dotted = codeImage('qr', { content: 'a', dots: 'Round' });
 console.assert(

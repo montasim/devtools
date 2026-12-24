@@ -11,6 +11,7 @@ const EXTENSIONS: [RegExp, string][] = [
     [/json/i, 'json'],
     [/csv/i, 'csv'],
     [/tsv/i, 'tsv'],
+    [/parquet/i, 'parquet'],
     [/html/i, 'html'],
     [/xml/i, 'xml'],
     [/yaml|yml/i, 'yaml'],

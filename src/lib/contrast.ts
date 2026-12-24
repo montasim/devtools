@@ -17,7 +17,7 @@ export function contrastRatio(first: string, second: string) {
 }
 
 console.assert(Math.round(contrastRatio('#000000', '#ffffff')) === 21, 'black on white is 21 : 1');
-console.assert(contrastRatio('#777777', '#777777') === 1, 'same colour is 1 : 1');
+console.assert(contrastRatio('#777777', '#777777') === 1, 'same color is 1 : 1');
 
 export function nearestPassing(text: string, background: string, needs: number) {
     const parts = [1, 3, 5].map((start) => parseInt(text.slice(start, start + 2), 16));
@@ -41,5 +41,5 @@ export function nearestPassing(text: string, background: string, needs: number) 
 
 console.assert(
     contrastRatio(nearestPassing('#777777', '#ffffff', 4.5) ?? '', '#ffffff') >= 4.5,
-    'the nearest passing colour passes',
+    'the nearest passing color passes',
 );

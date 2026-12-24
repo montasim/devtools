@@ -3,12 +3,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
 import { ControlRow } from '@/components/ui/figures';
-import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { SettingControl } from '@/components/ui/tool-settings';
-import { InspectorField } from '@/components/ui/workspace';
+import { SettingControl, SettingFields } from '@/components/ui/tool-settings';
 import { useToolValues } from '@/hooks/use-tool-values';
-import { ownFields } from '@/lib/tool-settings';
+import { ownFields, type SettingField } from '@/lib/tool-settings';
 
 const FLAGS = ['g', 'i', 'm', 's', 'u', 'y'];
 
@@ -21,7 +19,7 @@ export function RegexOptions({
 }) {
     const values = useToolValues();
     const flags = String(values?.values.flags ?? 'g');
-    return ownFields('regex-tester').map((field) =>
+    const show = (field: SettingField) =>
         field.key === 'flags' ? (
             <ControlRow key="flags">
                 <ToggleGroup
@@ -49,19 +47,7 @@ export function RegexOptions({
                 </Button>
             </ControlRow>
         ) : field.k === 'text' ? (
-            <InspectorField key={field.key} label={field.l}>
-                <Input
-                    width="full"
-                    aria-label={field.l}
-                    placeholder={values?.hints?.[field.key]}
-                    spellCheck={false}
-                    autoComplete="off"
-                    value={String(values?.values[field.key] ?? field.i ?? '')}
-                    onChange={(event) => values?.set(field.key, event.target.value)}
-                />
-            </InspectorField>
-        ) : (
-            <SettingControl key={field.key} field={field} place="panel" />
-        ),
-    );
+            <SettingControl field={field} place="form" />
+        ) : undefined;
+    return <SettingFields fields={ownFields('regex-tester')} render={show} />;
 }

@@ -143,7 +143,7 @@ export function RegexPage({
             }}
             exactFormats
             idle={!view}
-            sheetTitle="Pattern"
+            sheetTitle="Settings"
             settingsFirst
             keepInspector
             optionsRight
@@ -205,7 +205,7 @@ export function RegexPage({
                     <StatusNote>Updates as you type</StatusNote>
                 </>
             }
-            inspectorLabel={`Pattern and ${page.items.toLowerCase()}`}
+            inspectorLabel="Settings"
             inspector={(size) => (size === 'phone' ? undefined : items)}
         />
     );

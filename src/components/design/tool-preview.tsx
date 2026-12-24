@@ -1,6 +1,6 @@
 import { StillPreviewContext } from '@/hooks/use-still-preview';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 import ErrorPage from '@/components/app-pages/error-page';
 
@@ -11,8 +11,7 @@ import type { ToolState } from '@/components/shell/tool-workspace';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { OptionsStrip, StripTitle } from '@/components/ui/workspace';
 import { findTool } from '@/lib/catalog';
-import { toolAboutFor } from '@/lib/tool-about';
-import { ToolAbout } from '@/components/shell/tool-about';
+import { type LoadedAbout, ToolAboutSection } from '@/components/shell/tool-about-section';
 import { ToolPageFill, ToolPageScroll } from '@/components/ui/about-section';
 import { useShellStore } from '@/stores/shell';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
@@ -39,11 +38,13 @@ export function ToolPreview({
     state,
     live,
     ai,
+    about,
 }: {
     toolId: string;
     state: ToolState;
     live?: boolean;
     ai?: boolean;
+    about?: LoadedAbout;
 }) {
     const navigate = useNavigate();
     const [chats, setChats] = useState(true);
@@ -71,10 +72,12 @@ export function ToolPreview({
     const example = ai ? EXAMPLES[hit.section.pageType] : undefined;
     const tool = <PageType key={hit.tool.id} title={hit.tool.name} state={state} />;
     const page =
-        live && !example && toolAboutFor(hit.tool.id) ? (
+        live && !example && about ? (
             <ToolPageScroll>
                 <ToolPageFill>{tool}</ToolPageFill>
-                <ToolAbout hit={hit} />
+                <Suspense fallback={null}>
+                    <ToolAboutSection hit={hit} about={about} />
+                </Suspense>
             </ToolPageScroll>
         ) : (
             tool

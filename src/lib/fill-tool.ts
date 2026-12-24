@@ -1,3 +1,4 @@
+import { staleDetails } from '@/lib/email-words';
 import { isPrivateKey } from '@/lib/private-key';
 import { isSecretField, settingsFor } from '@/lib/tool-settings';
 import { toolDefinition } from '@/tools';
@@ -37,6 +38,7 @@ export function fillTool(toolId: string, text: string, values: Record<string, To
     if (text && !isPrivateKey(text)) store.set(toolId, textKey(toolId), text);
     if (isPdfTool(toolId) && settingsFor(toolId, '')?.f.some((field) => field.key === 'range'))
         store.set(toolId, 'range', '');
+    for (const key of staleDetails(toolId, values, store.tools[toolId])) store.set(toolId, key, '');
     for (const [key, value] of Object.entries(values))
         if (!isSecretField({ key, l: key, k: '' })) store.set(toolId, key, value);
 }

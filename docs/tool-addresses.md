@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 609 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 612 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -308,12 +308,14 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Sort & filter data     | `sort-and-filter-data`   | `csv-sort-filter` |                                                                      |
 | CSV validator          | `csv-validator`          | `csv-validate`    |                                                                      |
 | CSV                    | `csv-viewer`             | `csv-table`       | The name "CSV" alone is too vague; rename on screen to "CSV viewer"? |
+| Parquet viewer         | `parquet-viewer`         | New               |                                                                      |
 
 ### Transform
 
 | Name on screen          | Address                   | Today            | Why it differs from the name                                          |
 | ----------------------- | ------------------------- | ---------------- | --------------------------------------------------------------------- |
 | CSV to JSON             | `csv-to-json`             | `csv-to-json`    |                                                                       |
+| CSV to Parquet          | `csv-to-parquet`          | New              |                                                                       |
 | JSON to CSV             | `json-to-csv`             | `csv`            |                                                                       |
 | JSON schema generator   | `json-schema-generator`   | `schema`         |                                                                       |
 | TSV to CSV              | `tsv-to-csv`              | `csv-from-tsv`   |                                                                       |
@@ -443,6 +445,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Name on screen              | Address                     | Today                           | Why it differs from the name      |
 | --------------------------- | --------------------------- | ------------------------------- | --------------------------------- |
 | Cron expression helper      | `cron-expression-helper`    | `cron-build`                    |                                   |
+| Form builder                | `form-builder`              | New                             |                                   |
 | Query string builder        | `query-string-builder`      | `developer-query-build`         |                                   |
 | UTM link builder            | `utm-link-builder`          | `social-utm`                    |                                   |
 | cURL generator              | `curl-generator`            | `developer-generate`            |                                   |

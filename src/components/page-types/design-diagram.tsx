@@ -192,7 +192,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
                     <ZoomControl />
                 </>
             }
-            inspectorLabel="Details"
+            inspectorLabel={db ? 'Details' : undefined}
             keepInspector={db}
             inspector={
                 db && typed && made ? (

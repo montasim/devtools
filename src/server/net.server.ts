@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { env } from '@/server/env.server';
 import { safeRequest } from '@/server/net-fetch.server';
 import { checkTls } from '@/server/net-tls.server';
-import { rateLimit } from '@/server/rate-limit';
+import { sharedLimit } from '@/server/shared-limit.server';
 import { clearInbox, newInbox, readInbox } from '@/server/webhooks.server';
 import { ToolError } from '@/tools/define';
 import { setNetCaller, type NetJob, type WebhookInbox } from '@/tools/dev-net/caller';
@@ -35,12 +35,12 @@ export const jobSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('webhook-clear'), id: inboxId }),
 ]);
 
-function inboxView(id: string, origin: string): WebhookInbox {
-    const inbox = readInbox(id);
+async function inboxView(id: string, origin: string): Promise<WebhookInbox> {
+    const inbox = await readInbox(id);
     return {
         id,
         url: `${origin}/api/webhook/${id}`,
-        expires: new Date(inbox.expires).toISOString(),
+        expires: inbox.expires.toISOString(),
         requests: inbox.requests,
     };
 }
@@ -48,14 +48,14 @@ function inboxView(id: string, origin: string): WebhookInbox {
 const wait = (resetAt: number) =>
     `Wait ${Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))} seconds, then try again.`;
 
-function checkRate(kind: NetJob['kind'], who?: string) {
-    const all = rateLimit('net:all', ALL_PER_MINUTE, 60_000);
+async function checkRate(kind: NetJob['kind'], who?: string) {
+    const all = await sharedLimit('net:all', ALL_PER_MINUTE, 60_000);
     if (!all.success) throw new ToolError('DevTools is busy', wait(all.resetAt));
     if (who === undefined) return;
     const limit =
         kind === 'webhook-new'
-            ? rateLimit(`net:hook:${who}`, NEW_INBOXES, 60 * 60_000)
-            : rateLimit(
+            ? await sharedLimit(`net:hook:${who}`, NEW_INBOXES, 60 * 60_000)
+            : await sharedLimit(
                   kind === 'webhook-list' ? `net:list:${who}` : `net:${who}`,
                   PER_MINUTE,
                   60_000,
@@ -67,11 +67,11 @@ export async function runNet(
     job: NetJob,
     { who, origin, signal }: { who?: string; origin: string; signal?: AbortSignal },
 ) {
-    checkRate(job.kind, who);
+    await checkRate(job.kind, who);
     if (job.kind === 'request') return safeRequest(job, signal);
     if (job.kind === 'tls') return checkTls(job.host, job.port);
-    if (job.kind === 'webhook-new') return inboxView(newInbox(), origin);
-    if (job.kind === 'webhook-clear') clearInbox(job.id);
+    if (job.kind === 'webhook-new') return inboxView(await newInbox(), origin);
+    if (job.kind === 'webhook-clear') await clearInbox(job.id);
     return inboxView(job.id, origin);
 }
 

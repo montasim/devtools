@@ -2183,7 +2183,7 @@ export function TextArt({ fx, a }: { fx: string; a: string }) {
                 <g>
                     <ArtSheet x={22} y={22} w={72} h={28} r={8} />
                     <ArtText x={58} y={36} size={9} mono>
-                        colour
+                        color
                     </ArtText>
                     <ArtSheet x={114} y={58} w={72} h={28} r={8} fill={INK.hue} stroke={INK.hue} />
                     <ArtText x={150} y={72} size={9} mono fill={INK.white}>

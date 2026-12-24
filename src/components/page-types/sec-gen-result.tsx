@@ -6,7 +6,7 @@ import { CodeBlock, CopyButton } from '@/components/ui/code';
 import { ColorResultGrid } from '@/components/ui/color-result';
 import { ControlRow, Meter, ResultCard, SecretValue } from '@/components/ui/figures';
 import { ResultEmpty } from '@/components/ui/result-empty';
-import { LinesSkeleton } from '@/components/ui/skeleton';
+import { SecretSkeleton } from '@/components/ui/secret-skeleton';
 import { Text } from '@/components/ui/typography';
 import { Canvas } from '@/components/ui/workspace';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -26,7 +26,6 @@ export function SecGenResult({
     onNew: () => void;
 }) {
     const hydrated = useHydrated();
-    if (!hydrated) return <LinesSkeleton />;
     const { lines, label, detail, meter } = made;
     if (!lines.length) return <ResultEmpty title={label} hint={detail} />;
     return (
@@ -35,7 +34,9 @@ export function SecGenResult({
                 <Text tone="muted" size="xs">
                     {label}
                 </Text>
-                {look === 'colors' ? (
+                {!hydrated ? (
+                    <SecretSkeleton look={look} lines={lines} />
+                ) : look === 'colors' ? (
                     <ColorResultGrid colors={lines} />
                 ) : look === 'list' ? (
                     <CodeBlock lines={lines} boxed wrap />
@@ -56,7 +57,7 @@ export function SecGenResult({
                     <Meter label="Strength" value={detail} percent={meter} />
                 ) : (
                     <Text tone="muted" size="xs">
-                        {detail}
+                        {hydrated ? detail : detail.replace(/\d+(\.\d+)?/g, '–')}
                     </Text>
                 )}
             </ResultCard>

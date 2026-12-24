@@ -56,7 +56,6 @@ const SUGGESTIONS: Suggestion[] = [
 ];
 
 const ISSUES = 'https://github.com/montasim/devtools/issues/new';
-const SAMPLE_INPUT = '{"orders":[{"id":"A1","total":120},{"id":"A2","total":85.5}]}';
 
 function report(title: string, lines: string[]) {
     const body = `What I was doing:\n\n\n${lines.join('\n')}`;
@@ -130,8 +129,20 @@ console.assert(
     'an address with no words suggests popular tools',
 );
 
-export default function ErrorPage({ state, path }: { state: string; path?: string }) {
+type Fault = { name: string; lines: string[] };
+
+export default function ErrorPage({
+    state,
+    path,
+    fault,
+}: {
+    state: string;
+    path?: string;
+    fault?: Fault;
+}) {
     const navigate = useNavigate();
+    const stopped = `${fault?.name ?? 'The JSON formatter'} stopped`;
+    const lines = fault?.lines ?? (state === 'app' ? ERROR_LINES.app : ERROR_LINES.err);
     const address = path ?? SAMPLE_PATH;
     const suggested = path ? suggestionsFor(path) : { label: 'Did you mean', rows: SUGGESTIONS };
     const openTool = (toolId: string) =>
@@ -148,7 +159,7 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
     }, [state, first, navigate]);
     const bare = state === 'app' || state === 'chunk';
     return (
-        <AppShell toolName="Not found" page="" bare={bare}>
+        <AppShell toolName={fault?.name ?? 'Not found'} page="" bare={bare}>
             {(size) => {
                 const phone = size === 'phone';
                 if (state === 'chunk') {
@@ -186,17 +197,15 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                             Start without saved data
                                         </Button>
                                     </Row>
-                                    <FaultDetails lines={ERROR_LINES.app} />
+                                    <FaultDetails lines={lines} />
                                     <FaultNote>
                                         Still broken?{' '}
                                         <FaultLink
-                                            onClick={() =>
-                                                report('DevTools couldn’t start', ERROR_LINES.app)
-                                            }
+                                            onClick={() => report('DevTools couldn’t start', lines)}
                                         >
                                             Report it on GitHub
                                         </FaultLink>{' '}
-                                        with the error ID.
+                                        with these details.
                                     </FaultNote>
                                 </FaultCard>
                             </FaultCentre>
@@ -207,16 +216,16 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                     return (
                         <PlainPageBody>
                             <TaskBar>
-                                <TaskTitle title="JSON formatter" />
-                                <FileChip name="orders.json" />
+                                <TaskTitle title={fault?.name ?? 'JSON formatter'} />
+                                {fault ? null : <FileChip name="orders.json" />}
                             </TaskBar>
                             <FaultCentre>
                                 <FaultCard wide>
-                                    <FaultTitle>The JSON formatter stopped</FaultTitle>
+                                    <FaultTitle>{stopped}</FaultTitle>
                                     <FaultText>
-                                        An error on our side, not in your JSON.{' '}
-                                        <FaultStrong>Your input is kept</FaultStrong> and comes back
-                                        when the tool restarts.
+                                        An error on our side.{' '}
+                                        <FaultStrong>Your saved work is kept</FaultStrong> in this
+                                        browser.
                                     </FaultText>
                                     <Row gap={2}>
                                         <Button
@@ -224,38 +233,23 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                             onClick={() => window.location.reload()}
                                         >
                                             <HugeiconsIcon icon={RefreshIcon} />
-                                            Restart the tool
+                                            Reload
                                         </Button>
-                                        <Button
-                                            onClick={() =>
-                                                void navigator.clipboard.writeText(SAMPLE_INPUT)
-                                            }
-                                        >
-                                            <HugeiconsIcon icon={Copy01Icon} />
-                                            Copy my input
+                                        <Button onClick={() => window.location.assign('/')}>
+                                            Home
                                         </Button>
                                     </Row>
-                                    <FaultDetails open lines={ERROR_LINES.err}>
+                                    <FaultDetails open lines={lines}>
                                         <Button
                                             size="sm"
                                             onClick={() =>
-                                                void navigator.clipboard.writeText(
-                                                    ERROR_LINES.err.join('\n'),
-                                                )
+                                                void navigator.clipboard.writeText(lines.join('\n'))
                                             }
                                         >
                                             <HugeiconsIcon icon={Copy01Icon} />
                                             Copy details
                                         </Button>
-                                        <Button
-                                            size="sm"
-                                            onClick={() =>
-                                                report(
-                                                    'The JSON formatter stopped',
-                                                    ERROR_LINES.err,
-                                                )
-                                            }
-                                        >
+                                        <Button size="sm" onClick={() => report(stopped, lines)}>
                                             Report on GitHub
                                         </Button>
                                     </FaultDetails>

@@ -4,6 +4,7 @@ import * as builders from '@/tools/dev/build';
 import { calculators } from '@/tools/dev/calc';
 import { cronHelper } from '@/tools/dev/cron';
 import * as encoders from '@/tools/dev/encode';
+import { formBuilder } from '@/tools/dev/form-builder';
 import * as formatters from '@/tools/dev/format';
 import { hashGenerator } from '@/tools/dev/hash';
 import * as inspectors from '@/tools/dev/inspect';
@@ -30,6 +31,7 @@ export const devTools: AnyTool[] = [
     binaryDecoder,
     cronHelper,
     curlConverter,
+    formBuilder,
     hashGenerator,
     jwtDecoder,
     tokenInspector,

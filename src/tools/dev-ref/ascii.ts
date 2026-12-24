@@ -37,7 +37,7 @@ const ABOUT: Record<number, string> = {
     10: 'Moves to the next line. Unix line endings use LF alone; Windows uses CR LF.',
     12: 'Starts a new page on a printer.',
     13: 'Moves to the start of the line. Windows line endings are CR LF.',
-    27: 'Starts terminal colour and cursor codes, such as ESC [ 31 m.',
+    27: 'Starts terminal color and cursor codes, such as ESC [ 31 m.',
     28: 'Separates files. The largest of the four separators.',
     127: 'Was all seven holes punched on paper tape, to blot out a mistake.',
     160: 'Looks like a space but doesn’t break the line. Often the reason two texts that look the same differ.',

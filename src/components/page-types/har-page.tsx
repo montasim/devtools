@@ -1,10 +1,11 @@
-import { Table01Icon } from '@hugeicons/core-free-icons';
+import { Search01Icon, Table01Icon } from '@hugeicons/core-free-icons';
 import { useEffect, useMemo, useState } from 'react';
 
 import { HarDetails } from '@/components/page-types/har-details';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Placeholder, StatusNote } from '@/components/ui/code';
+import { StatusNote } from '@/components/ui/code';
+import { NoMatch } from '@/components/ui/launcher';
 import { DataTable } from '@/components/ui/data-table';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
@@ -160,16 +161,17 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
             }}
             exactFormats
             idle={!har}
-            sheetTitle="Filter and details"
+            sheetTitle="Settings"
             settingsFirst
             keepInspector
             optionsRight
             main={(size) =>
                 !har ? null : !shown.length ? (
-                    <Placeholder tone="centered">
-                        No request matches “{query.trim()}”. Try a method, a status such as 404 or
-                        part of an address.
-                    </Placeholder>
+                    <NoMatch
+                        icon={Search01Icon}
+                        title={`No requests match “${query.trim()}”`}
+                        detail="Try a method, a status such as 404 or part of an address."
+                    />
                 ) : (
                     <DataTable
                         columns={
@@ -189,7 +191,7 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
                     />
                 )
             }
-            inspectorLabel="Filter and details"
+            inspectorLabel="Settings"
             inspector={har ? <HarDetails entry={shown[at]} /> : null}
             status={
                 har ? (

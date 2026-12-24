@@ -12,6 +12,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
+import { WideOnly } from '@/components/ui/workspace';
 import { useState, type ReactNode } from 'react';
 
 import { sharedDetail } from '@/components/app-pages/link-data';
@@ -39,6 +40,7 @@ import { useShareLink } from '@/hooks/use-share-link';
 import type { Expiry } from '@/server/share-inputs';
 import { useSharedLinks } from '@/stores/shared-links';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { formatProblem } from '@/lib/field-rules';
 
 const SECRET_LINE =
     /^(\s*(?:export\s+)?[\w.-]*(?:pass(?:word|wd)?|secret|token|api[_-]?key)[\w.-]*\s*[=:]\s*)(\S.*)$/i;
@@ -102,7 +104,8 @@ export default function SharePage() {
         );
     });
     const tooLong = text.length > SHARE_LIMIT;
-    const wordTooShort = password && (secretWord.length < 4 || secretWord.length > 200);
+    const wordTooShort =
+        password && (!secretWord || Boolean(formatProblem('linkPassword', secretWord)));
     const ready = typing && !tooLong && !wordTooShort && !share.busy;
     const copyLink = (url: string) =>
         void navigator.clipboard.writeText(url).catch(() => undefined);
@@ -178,7 +181,9 @@ export default function SharePage() {
                 It becomes a read-only page anyone with the link can open. Markdown and code are
                 shown formatted.
             </KeepText>
-            <KeepText>Or drop a text file up to 1 MB here.</KeepText>
+            <WideOnly>
+                <KeepText>Or drop a text file up to 1 MB here.</KeepText>
+            </WideOnly>
         </KeepLayout>
     );
     return (
@@ -255,7 +260,7 @@ export default function SharePage() {
                             value={secretWord}
                             onValueChange={setSecretWord}
                         >
-                            Password for the link
+                            At least 4 characters
                         </KeepField>
                         <KeepText kind="muted-xs">
                             4 to 200 characters. It isn’t kept on this device; send it separately.

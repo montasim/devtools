@@ -35,6 +35,7 @@ import {
     ProfileCropScene,
     ResizeScene,
 } from '@/components/ui/art-image-steps';
+import { EMAIL_STEP_SCENES } from '@/components/ui/art-email-steps';
 import { CodeArt, TableArt, TextArt } from '@/components/ui/art-docs';
 import { CalcArt } from '@/components/ui/art-misc';
 import { ToolArtScene } from '@/components/ui/tool-art';
@@ -453,6 +454,16 @@ const DATA_ART_RECIPES: Record<string, DataArtRecipe> = {
         fx: ['chart', 'metric', 'default', 'chart'],
         labels: ['percentiles', 'rank', 'values', 'result'],
     },
+    'parquet-viewer': {
+        kind: 'table',
+        fx: ['schema', 'grid', 'profile', 'studio'],
+        labels: ['Parquet file', 'columns', 'rows', 'CSV or JSON'],
+    },
+    'csv-to-parquet': {
+        kind: 'table',
+        fx: ['grid', 'schema', 'profile', 'generate'],
+        labels: ['CSV or JSON', 'column types', 'check', 'Parquet file'],
+    },
     'csv-to-json': {
         kind: 'code',
         fx: ['generate', 'tree', 'schema', 'format'],
@@ -832,6 +843,7 @@ const SCENES: Record<string, (props: { uid: string }) => React.JSX.Element> = {
     inspect: InspectScene,
     report: ReportScene,
     'file-download': FileDownloadScene,
+    ...EMAIL_STEP_SCENES,
 };
 
 const STEP_SCENES = Object.keys(SCENES);

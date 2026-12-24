@@ -1,14 +1,38 @@
 import * as React from 'react';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/lib/utils';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Tick02Icon, ArrowUp01Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
 
 const SELECT_TRIGGER =
-    "group/select flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border-strong bg-card pr-1.5 pl-2.5 text-sm whitespace-nowrap text-foreground transition-colors outline-none select-none hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary-soft disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-7 data-[size=default]:min-w-24 data-[size=inline]:h-auto data-[size=inline]:min-w-0 data-[size=inline]:gap-1 data-[size=inline]:border-0 data-[size=inline]:bg-transparent data-[size=inline]:p-0 data-[size=inline]:text-[length:inherit] data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 data-[state=open]:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+    "group/select flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border-strong bg-card pr-1.5 pl-2.5 text-sm whitespace-nowrap text-foreground transition-colors outline-none select-none hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary-soft disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-7 phone:data-[size=default]:h-9 data-[size=default]:min-w-24 data-[size=inline]:h-auto data-[size=inline]:min-w-0 data-[size=inline]:gap-1 data-[size=inline]:border-0 data-[size=inline]:bg-transparent data-[size=inline]:p-0 data-[size=inline]:text-[length:inherit] data-[size=sm]:h-7 phone:data-[size=sm]:h-9 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 data-[state=open]:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-    return <SelectPrimitive.Root data-slot="select" {...props} />;
+const FirstLabel = React.createContext<React.ReactNode>(undefined);
+
+function labelOf(children: React.ReactNode, value: string | undefined): React.ReactNode {
+    for (const child of React.Children.toArray(children)) {
+        if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) continue;
+        const found =
+            child.type === SelectItem
+                ? child.props.value === value && child.props.children
+                : labelOf(child.props.children, value);
+        if (found) return found;
+    }
+    return undefined;
+}
+
+function Select({ children, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+    const hydrated = useHydrated();
+    return (
+        <FirstLabel
+            value={hydrated ? undefined : labelOf(children, props.value ?? props.defaultValue)}
+        >
+            <SelectPrimitive.Root data-slot="select" {...props}>
+                {children}
+            </SelectPrimitive.Root>
+        </FirstLabel>
+    );
 }
 
 function SelectGroup({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
@@ -21,8 +45,13 @@ function SelectGroup({ className, ...props }: React.ComponentProps<typeof Select
     );
 }
 
-function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-    return <SelectPrimitive.Value data-slot="select-value" {...props} />;
+function SelectValue({ children, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
+    const first = React.useContext(FirstLabel);
+    return (
+        <SelectPrimitive.Value data-slot="select-value" {...props}>
+            {children ?? first}
+        </SelectPrimitive.Value>
+    );
 }
 
 function SelectTrigger({
@@ -109,7 +138,7 @@ function SelectItem({
         <SelectPrimitive.Item
             data-slot="select-item"
             className={cn(
-                "relative flex min-h-8 w-full cursor-default items-center gap-2.5 rounded-[7px] py-1.5 pr-8 pl-2.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[17px] *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+                "relative flex min-h-8 w-full cursor-default items-center gap-2.5 rounded-[7px] py-1.5 pr-8 pl-2.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 phone:min-h-10 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[17px] *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
                 className,
             )}
             {...props}

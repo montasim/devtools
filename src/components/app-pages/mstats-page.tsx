@@ -96,7 +96,11 @@ export default function ModelStatsPage({ state }: { state: string }) {
         <SettingsFrame
             current="models"
             title="Search by meaning"
-            summary="all-MiniLM-L6-v2 · 23 MB · on this device since 3 Nov"
+            summary={
+                empty
+                    ? 'all-MiniLM-L6-v2 · 23 MB'
+                    : 'all-MiniLM-L6-v2 · 23 MB · on this device since 3 Nov'
+            }
             tools={(size) => (
                 <>
                     <Button
@@ -142,9 +146,9 @@ export default function ModelStatsPage({ state }: { state: string }) {
         >
             {(size) =>
                 empty ? (
-                    <KeepEmpty icon={ChartColumnIcon} title="Not used yet">
-                        Search for a tool by what it does, or ask the AI workspace. Each run is
-                        counted here, on this device only; what you typed is never kept.
+                    <KeepEmpty icon={ChartColumnIcon} title="Nothing counted yet">
+                        This version doesn’t count how often the model runs. When it does, the
+                        numbers stay on this device and what you typed is never kept.
                     </KeepEmpty>
                 ) : (
                     <>

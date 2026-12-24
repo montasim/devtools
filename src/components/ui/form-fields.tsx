@@ -14,7 +14,10 @@ function FormField({
 }: { label: ReactNode; hint?: string; missing?: string; inline?: boolean } & Children) {
     if (inline)
         return (
-            <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_*]:text-xs [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!">
+            <div
+                data-slot="form-field"
+                className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground has-[[data-slot=field-problem]]:flex-wrap [&_*]:text-xs [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none phone:[&_[data-slot=input]]:w-44! [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0! phone:[&_[data-slot=select-trigger]]:w-44! [&>[data-slot=button]]:min-w-36"
+            >
                 <span>{label}</span>
                 {children}
             </div>
@@ -69,7 +72,7 @@ function FormHeading({
     size?: 'md' | 'inherit';
 }) {
     return (
-        <div className="flex items-center gap-2.5">
+        <div data-slot="form-heading" className="flex items-center gap-2.5">
             <b className={size === 'inherit' ? 'font-semibold' : 'text-md font-semibold'}>
                 {title}
             </b>
@@ -95,7 +98,10 @@ function FormHeading({
 
 function FormGroup({ children }: Children) {
     return (
-        <div className="grid gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+        <div
+            data-slot="form-group"
+            className="grid gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0"
+        >
             {children}
         </div>
     );

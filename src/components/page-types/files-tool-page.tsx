@@ -10,6 +10,7 @@ import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
+import { isDiffTool } from '@/lib/diff-look';
 import { chosenLabel, withPaths } from '@/lib/file-paths';
 import { filesDownloads } from '@/lib/files-downloads';
 import { sizeText } from '@/lib/files-browse';
@@ -122,7 +123,12 @@ export function FilesToolPage({
             }}
             main={(size) =>
                 report ? (
-                    <FilesReportMain report={report} query={query} phone={size === 'phone'} />
+                    <FilesReportMain
+                        report={report}
+                        diff={isDiffTool(id)}
+                        query={query}
+                        phone={size === 'phone'}
+                    />
                 ) : null
             }
             status={
@@ -136,6 +142,7 @@ export function FilesToolPage({
             }
             inspectorLabel="Details"
             keepInspector
+            settingsFirst
             inspector={
                 report?.sections.length ? (
                     <>

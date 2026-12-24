@@ -190,7 +190,12 @@
         "signature for my emails",
         "outlook signature",
         "email footer",
-        "mail signature template"
+        "mail signature template",
+        "signature block",
+        "html signature",
+        "professional signature",
+        "signature maker",
+        "signature with photo"
     ],
     "email-templates": [
         "email template",
@@ -201,7 +206,16 @@
         "follow up email",
         "ask for a referral",
         "decline a job offer",
-        "meeting request email"
+        "meeting request email",
+        "write an email",
+        "draft an email",
+        "cold email",
+        "project inquiry",
+        "turn down an offer",
+        "decline an offer",
+        "referral email",
+        "for a referral",
+        "recruiter email"
     ],
     "invoice-generator": [
         "create invoice",

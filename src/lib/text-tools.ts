@@ -416,7 +416,7 @@ const styleOfWord = (word: string): { name: string; sure?: number } | undefined 
     if (plain === word) return /[\p{L}\p{N}]/u.test(word) ? { name: 'Plain' } : undefined;
     const guess = autoDecodeFancy(word);
     if (guess.confidence >= 0.9) return { name: guess.styleName, sure: guess.confidence };
-    return /[^\p{ASCII}]/u.test(plain) ? { name: 'Unrecognised' } : { name: 'Lookalike letters' };
+    return /[^\p{ASCII}]/u.test(plain) ? { name: 'Unrecognized' } : { name: 'Lookalike letters' };
 };
 
 export function foundStyles(text: string): FoundStyle[] {

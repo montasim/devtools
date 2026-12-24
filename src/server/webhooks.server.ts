@@ -1,55 +1,56 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
+import { and, desc, eq, gt, inArray, lte } from 'drizzle-orm';
+
 import { HOOK_LIMITS } from '@/lib/webhook-limits';
-import { rateLimit } from '@/server/rate-limit';
+import { db } from '@/server/db/client.server';
+import { hookInboxes, hookRequests } from '@/server/db/schema';
+import { sharedLimit } from '@/server/shared-limit.server';
 import { ToolError } from '@/tools/define';
 import type { CaughtRequest, Pair } from '@/tools/dev-net/caller';
 
-type Inbox = { expires: number; requests: CaughtRequest[] };
-
 const MAX_INBOXES = 1000;
-const MAX_TOTAL_BYTES = 64_000_000;
+const MAX_REQUESTS = 20_000;
 const MAX_HEADER_BYTES = 16_000;
 
-const inboxes = new Map<string, Inbox>();
+const sweep = () => db().delete(hookInboxes).where(lte(hookInboxes.expiresAt, new Date()));
 
-const weight = (request: CaughtRequest) => request.body.length + 2000;
+const live = (id: string) => and(eq(hookInboxes.id, id), gt(hookInboxes.expiresAt, new Date()));
 
-const total = () =>
-    [...inboxes.values()].reduce(
-        (sum, inbox) => sum + inbox.requests.reduce((all, one) => all + weight(one), 0),
-        0,
-    );
-
-function sweep(now = Date.now()) {
-    for (const [id, inbox] of inboxes) if (inbox.expires <= now) inboxes.delete(id);
-}
-
-export function newInbox() {
-    sweep();
-    if (inboxes.size >= MAX_INBOXES)
+export async function newInbox() {
+    await sweep();
+    if ((await db().$count(hookInboxes)) >= MAX_INBOXES)
         throw new ToolError(
             'Every inbox is in use',
             'The server keeps a limited number of inboxes. Try again in a few minutes.',
         );
     const id = randomBytes(16).toString('hex');
-    inboxes.set(id, { expires: Date.now() + HOOK_LIMITS.hours * 3_600_000, requests: [] });
+    await db()
+        .insert(hookInboxes)
+        .values({ id, expiresAt: new Date(Date.now() + HOOK_LIMITS.hours * 3_600_000) });
     return id;
 }
 
-export function readInbox(id: string) {
-    sweep();
-    const inbox = inboxes.get(id);
+const newestIn = (id: string) =>
+    db()
+        .select({ id: hookRequests.id, request: hookRequests.request })
+        .from(hookRequests)
+        .where(eq(hookRequests.inbox, id))
+        .orderBy(desc(hookRequests.caughtAt));
+
+export async function readInbox(id: string) {
+    const [inbox] = await db().select().from(hookInboxes).where(live(id));
     if (!inbox)
         throw new ToolError(
             'This inbox is gone',
-            `Inboxes last ${HOOK_LIMITS.hours} hours and are cleared when the server restarts. Make a new address.`,
+            `Inboxes last ${HOOK_LIMITS.hours} hours. Make a new address.`,
         );
-    return inbox;
+    const rows = await newestIn(id).limit(HOOK_LIMITS.requests);
+    return { expires: inbox.expiresAt, requests: rows.map((row) => row.request) };
 }
 
-export function clearInbox(id: string) {
-    readInbox(id).requests = [];
+export async function clearInbox(id: string) {
+    await db().delete(hookRequests).where(eq(hookRequests.inbox, id));
 }
 
 async function readBody(request: Request) {
@@ -92,10 +93,9 @@ function headersOf(request: Request) {
 }
 
 export async function catchRequest(request: Request, id: string, from: string) {
-    sweep();
-    const inbox = inboxes.get(id);
+    const [inbox] = await db().select().from(hookInboxes).where(live(id));
     if (!inbox) return answer(404, 'This webhook inbox does not exist or has expired.\n');
-    if (!rateLimit(`hook:${id}`, HOOK_LIMITS.perMinute, 60_000).success)
+    if (!(await sharedLimit(`hook:${id}`, HOOK_LIMITS.perMinute, 60_000)).success)
         return answer(429, 'Too many requests to this inbox. Slow down.\n');
     const { bytes, size } = await readBody(request);
     const url = new URL(request.url);
@@ -106,12 +106,22 @@ export async function catchRequest(request: Request, id: string, from: string) {
         path: `${url.pathname}${url.search}`.slice(0, 4000),
         from,
         headers: headersOf(request),
-        body: new TextDecoder().decode(bytes),
+        body: new TextDecoder().decode(bytes).replaceAll('\0', '\uFFFD'),
         size,
         truncated: size > HOOK_LIMITS.bodyBytes,
     };
-    if (total() + weight(caught) > MAX_TOTAL_BYTES)
+    if ((await db().$count(hookRequests)) >= MAX_REQUESTS)
         return answer(503, 'The webhook inbox is full. Try again later.\n');
-    inbox.requests = [caught, ...inbox.requests].slice(0, HOOK_LIMITS.requests);
+    await db().insert(hookRequests).values({ id: caught.id, inbox: id, request: caught });
+    const old = await newestIn(id).offset(HOOK_LIMITS.requests);
+    if (old.length)
+        await db()
+            .delete(hookRequests)
+            .where(
+                inArray(
+                    hookRequests.id,
+                    old.map((row) => row.id),
+                ),
+            );
     return answer(200, 'OK\n');
 }

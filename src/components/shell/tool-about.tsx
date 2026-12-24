@@ -60,9 +60,8 @@ import {
     AboutSettingGroup,
     AboutSwatch,
 } from '@/components/ui/about-section';
-import { FAQ_SCENES, FaqScene } from '@/components/ui/art-faq';
-import { isStepScene, StepArt } from '@/components/ui/art-post-steps';
-import aboutTexts from '@/data/tool-about.json' with { type: 'json' };
+import { FaqScene } from '@/components/ui/art-faq';
+import { StepArt } from '@/components/ui/art-post-steps';
 import { HomeSection, HomeSectionTitle, ToolCard, ToolSection } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
 import { useInView } from '@/hooks/use-in-view';
@@ -70,7 +69,7 @@ import { useOpenSearch } from '@/hooks/use-open-search';
 import { motionAllowed } from '@/lib/appearance';
 import { findTool, isAiTool, toolDescription, type ToolHit } from '@/lib/catalog';
 import { presetNamed } from '@/lib/social-design';
-import { aboutSettingsFor, toolAboutFor } from '@/lib/tool-about';
+import { aboutSettingsFor, type ToolAboutText } from '@/lib/tool-about';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
 
 const SHOWN = 8;
@@ -122,22 +121,10 @@ const ICONS: Record<string, IconSvgElement> = {
 
 const iconOf = (name: string) => ICONS[name] ?? HelpCircleIcon;
 
-console.assert(
-    Object.values(aboutTexts).every(
-        (about) =>
-            about.stages.every((row) => isStepScene(row[2])) &&
-            about.faq.every((row) => FAQ_SCENES.includes(row[3]) && row[2] in ICONS) &&
-            about.facts.every((row) => row[2] in ICONS) &&
-            new Set(about.faq.map((row) => row[3])).size === about.faq.length,
-    ),
-    'every step, question and fact names a drawn scene and a known icon, and no question scene repeats',
-);
-
-export function ToolAbout({ hit }: { hit: ToolHit }) {
+export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }) {
     const navigate = useNavigate();
     const id = useId().replace(/[^a-zA-Z0-9]/g, '');
     const openSearch = useOpenSearch();
-    const about = toolAboutFor(hit.tool.id);
     const [stepsRef, seen] = useInView<HTMLDivElement>();
     const [step, setStep] = useState(0);
     const count = about?.stages.length ?? 0;

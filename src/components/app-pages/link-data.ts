@@ -64,7 +64,7 @@ export const SHARED_LINKS: SharedLink[] = [
 
 export const SHORT_LINKS: ShortLink[] = [
     {
-        short: 'dtls.to/x7Kp2',
+        short: 'devtoolsn.vercel.app/x7kp2m4q',
         site: 'example.com',
         title: 'How we cut build times',
         clicks: '128',
@@ -73,7 +73,7 @@ export const SHORT_LINKS: ShortLink[] = [
         ended: false,
     },
     {
-        short: 'dtls.to/q19Ab',
+        short: 'devtoolsn.vercel.app/q39abc7d',
         site: 'docs.google.com',
         title: 'Q4 planning doc',
         clicks: '12',
@@ -82,7 +82,7 @@ export const SHORT_LINKS: ShortLink[] = [
         ended: false,
     },
     {
-        short: 'dtls.to/m2Zt8',
+        short: 'devtoolsn.vercel.app/m2zt8hwe',
         site: 'github.com',
         title: 'acme/release-notes',
         clicks: '0',
@@ -91,7 +91,7 @@ export const SHORT_LINKS: ShortLink[] = [
         ended: false,
     },
     {
-        short: 'dtls.to/a8Lp0',
+        short: 'devtoolsn.vercel.app/a8np5rty',
         site: 'forms.gle',
         title: 'Team survey',
         clicks: '41',

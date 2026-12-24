@@ -89,7 +89,7 @@ export function SecGeneratorPage({ title = 'Password generator', tasks, state }:
                     },
                 ],
             }}
-            sheetTitle="Options"
+            sheetTitle="Settings"
             exactFormats
             main={(size) =>
                 tool && made ? (

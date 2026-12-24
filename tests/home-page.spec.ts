@@ -107,7 +107,7 @@ test('words typed before the page is ready still search', async ({ page }) => {
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route(/\.(m?js|tsx?)(\?|$)|\/@/, async (route) => {
-        await held;
+        if (route.request().resourceType() !== 'stylesheet') await held;
         await route.continue();
     });
     await page.goto('/', { waitUntil: 'commit' });

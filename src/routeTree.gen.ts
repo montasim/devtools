@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AiRouteImport } from './routes/ai'
+import { Route as DesignRouteRouteImport } from './routes/design/route'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as FavouriteRouteImport } from './routes/favourite'
 import { Route as FavouritesRouteImport } from './routes/favourites'
@@ -22,6 +23,8 @@ import { Route as OnDeviceAiRouteImport } from './routes/on-device-ai'
 import { Route as RecentRouteImport } from './routes/recent'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as ShortRouteImport } from './routes/short'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiNetRouteImport } from './routes/api/net'
 import { Route as BrowseGroupIdRouteImport } from './routes/browse/$groupId'
 import { Route as DesignIndexRouteImport } from './routes/design/index'
@@ -54,6 +57,11 @@ const SplatRoute = SplatRouteImport.update({
 const AiRoute = AiRouteImport.update({
   id: '/ai',
   path: '/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignRouteRoute = DesignRouteRouteImport.update({
+  id: '/design',
+  path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -106,6 +114,16 @@ const ShortRoute = ShortRouteImport.update({
   path: '/short',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiNetRoute = ApiNetRouteImport.update({
   id: '/api/net',
   path: '/api/net',
@@ -117,9 +135,9 @@ const BrowseGroupIdRoute = BrowseGroupIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignIndexRoute = DesignIndexRouteImport.update({
-  id: '/design/',
-  path: '/design/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
@@ -172,19 +190,19 @@ const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignPagesPageIdRoute = DesignPagesPageIdRouteImport.update({
-  id: '/design/pages/$pageId',
-  path: '/design/pages/$pageId',
-  getParentRoute: () => rootRouteImport,
+  id: '/pages/$pageId',
+  path: '/pages/$pageId',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const DesignToolsIndexRoute = DesignToolsIndexRouteImport.update({
-  id: '/design/tools/',
-  path: '/design/tools/',
-  getParentRoute: () => rootRouteImport,
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const DesignToolsToolIdRoute = DesignToolsToolIdRouteImport.update({
-  id: '/design/tools/$toolId',
-  path: '/design/tools/$toolId',
-  getParentRoute: () => rootRouteImport,
+  id: '/tools/$toolId',
+  path: '/tools/$toolId',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
   id: '/api/v1/tools/$tool/$slug',
@@ -200,6 +218,7 @@ const ApiIconVersionStyleColorFileRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/design': typeof DesignRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/ai': typeof AiRoute
   '/favorites': typeof FavoritesRoute
@@ -212,6 +231,8 @@ export interface FileRoutesByFullPath {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
@@ -245,6 +266,8 @@ export interface FileRoutesByTo {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
@@ -267,6 +290,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/design': typeof DesignRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/ai': typeof AiRoute
   '/favorites': typeof FavoritesRoute
@@ -279,6 +303,8 @@ export interface FileRoutesById {
   '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
@@ -302,6 +328,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/design'
     | '/$'
     | '/ai'
     | '/favorites'
@@ -314,6 +341,8 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/sitemap.xml'
+    | '/api/mcp'
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
@@ -347,6 +376,8 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/sitemap.xml'
+    | '/api/mcp'
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
@@ -368,6 +399,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/design'
     | '/$'
     | '/ai'
     | '/favorites'
@@ -380,6 +412,8 @@ export interface FileRouteTypes {
     | '/recent'
     | '/share'
     | '/short'
+    | '/sitemap.xml'
+    | '/api/mcp'
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
@@ -402,6 +436,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DesignRouteRoute: typeof DesignRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   AiRoute: typeof AiRoute
   FavoritesRoute: typeof FavoritesRoute
@@ -414,6 +449,8 @@ export interface RootRouteChildren {
   RecentRoute: typeof RecentRoute
   ShareRoute: typeof ShareRoute
   ShortRoute: typeof ShortRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiNetRoute: typeof ApiNetRoute
   BrowseGroupIdRoute: typeof BrowseGroupIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
@@ -423,13 +460,9 @@ export interface RootRouteChildren {
   SettingsModelsRoute: typeof SettingsModelsRoute
   SettingsUsageRoute: typeof SettingsUsageRoute
   ToolsToolIdRoute: typeof ToolsToolIdRoute
-  DesignIndexRoute: typeof DesignIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
-  DesignPagesPageIdRoute: typeof DesignPagesPageIdRoute
-  DesignToolsToolIdRoute: typeof DesignToolsToolIdRoute
-  DesignToolsIndexRoute: typeof DesignToolsIndexRoute
   ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
   ApiIconVersionStyleColorFileRoute: typeof ApiIconVersionStyleColorFileRoute
 }
@@ -455,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/ai'
       fullPath: '/ai'
       preLoaderRoute: typeof AiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design': {
+      id: '/design'
+      path: '/design'
+      fullPath: '/design'
+      preLoaderRoute: typeof DesignRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -527,6 +567,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/net': {
       id: '/api/net'
       path: '/api/net'
@@ -543,10 +597,10 @@ declare module '@tanstack/react-router' {
     }
     '/design/': {
       id: '/design/'
-      path: '/design'
+      path: '/'
       fullPath: '/design/'
       preLoaderRoute: typeof DesignIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/games/': {
       id: '/games/'
@@ -620,24 +674,24 @@ declare module '@tanstack/react-router' {
     }
     '/design/pages/$pageId': {
       id: '/design/pages/$pageId'
-      path: '/design/pages/$pageId'
+      path: '/pages/$pageId'
       fullPath: '/design/pages/$pageId'
       preLoaderRoute: typeof DesignPagesPageIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/design/tools/': {
       id: '/design/tools/'
-      path: '/design/tools'
+      path: '/tools'
       fullPath: '/design/tools/'
       preLoaderRoute: typeof DesignToolsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/design/tools/$toolId': {
       id: '/design/tools/$toolId'
-      path: '/design/tools/$toolId'
+      path: '/tools/$toolId'
       fullPath: '/design/tools/$toolId'
       preLoaderRoute: typeof DesignToolsToolIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/api/v1/tools/$tool/$slug': {
       id: '/api/v1/tools/$tool/$slug'
@@ -656,8 +710,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DesignRouteRouteChildren {
+  DesignIndexRoute: typeof DesignIndexRoute
+  DesignPagesPageIdRoute: typeof DesignPagesPageIdRoute
+  DesignToolsToolIdRoute: typeof DesignToolsToolIdRoute
+  DesignToolsIndexRoute: typeof DesignToolsIndexRoute
+}
+
+const DesignRouteRouteChildren: DesignRouteRouteChildren = {
+  DesignIndexRoute: DesignIndexRoute,
+  DesignPagesPageIdRoute: DesignPagesPageIdRoute,
+  DesignToolsToolIdRoute: DesignToolsToolIdRoute,
+  DesignToolsIndexRoute: DesignToolsIndexRoute,
+}
+
+const DesignRouteRouteWithChildren = DesignRouteRoute._addFileChildren(
+  DesignRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DesignRouteRoute: DesignRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   AiRoute: AiRoute,
   FavoritesRoute: FavoritesRoute,
@@ -670,6 +743,8 @@ const rootRouteChildren: RootRouteChildren = {
   RecentRoute: RecentRoute,
   ShareRoute: ShareRoute,
   ShortRoute: ShortRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiNetRoute: ApiNetRoute,
   BrowseGroupIdRoute: BrowseGroupIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,
@@ -679,13 +754,9 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsModelsRoute: SettingsModelsRoute,
   SettingsUsageRoute: SettingsUsageRoute,
   ToolsToolIdRoute: ToolsToolIdRoute,
-  DesignIndexRoute: DesignIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
-  DesignPagesPageIdRoute: DesignPagesPageIdRoute,
-  DesignToolsToolIdRoute: DesignToolsToolIdRoute,
-  DesignToolsIndexRoute: DesignToolsIndexRoute,
   ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
   ApiIconVersionStyleColorFileRoute: ApiIconVersionStyleColorFileRoute,
 }
@@ -694,10 +765,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

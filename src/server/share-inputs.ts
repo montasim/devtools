@@ -27,4 +27,11 @@ export const unlockInput = z.object({ code: codeSchema, password: z.string().min
 
 export const ownerInput = z.object({ code: codeSchema, ownerToken: z.string().min(16).max(100) });
 
+export const shortenInput = z.object({
+    url: z.string().min(1).max(4000),
+    expiry: z.enum(EXPIRIES as [Expiry, ...Expiry[]]),
+});
+
+export const statsInput = z.array(ownerInput).max(100);
+
 export const shareHref = (origin: string, code: string) => `${origin}/s/${code}`;

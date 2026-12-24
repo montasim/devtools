@@ -128,7 +128,7 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
                     </StatusNote>
                 </>
             }
-            inspectorLabel="Outline"
+            inspectorLabel="Settings"
             inspector={
                 <TextDocOutline
                     headings={latexHeadings(source)}

@@ -4,15 +4,19 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { Button } from '@/components/ui/button';
 import { CodeText, CopyButton, PaneRow, StatusNote } from '@/components/ui/code';
 import { ControlRow, FormPanel, ResultPanel, StackedPanels } from '@/components/ui/figures';
+import { FormGroup, FormHeading } from '@/components/ui/form-fields';
 import { Input } from '@/components/ui/input';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
+import { ValidInput } from '@/components/ui/valid-input';
 import { BarSpacer, InspectorField, InspectorSettings } from '@/components/ui/workspace';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { problemOf, useToolRun } from '@/hooks/use-tool-run';
 import { DEV_BUILD_GUIDES } from '@/lib/dev-guides';
 import { downloadText } from '@/lib/download';
+import { formatProblem } from '@/lib/field-rules';
+import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 import { cronHelper, cronLines, cronReport, dayField, parseCron } from '@/tools/dev/cron';
@@ -68,19 +72,26 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
         );
     const lines = report.value ? cronLines(report.value.cron, format) : [];
     const problem = report.problem;
+    const zoneProblem = formatProblem('zone', zone);
     const controls = (
         <>
+            <FormHeading
+                title="Needed"
+                detail={`${report.value ? 1 : 0} of 1 done`}
+                progress={report.value ? 100 : 0}
+            />
             <InspectorField label="Cron expression">
-                <Input
-                    width="full"
+                <ValidInput
+                    field={{ key: 'expression', l: 'Cron expression', k: 'text' }}
                     value={expression}
+                    needed
+                    problem={zoneProblem ? undefined : problem?.detail}
                     placeholder="0 9 * * 1-5"
-                    onChange={(event) => set(ID, 'expression', event.target.value)}
-                    aria-label="Cron expression"
+                    onSave={(next) => set(ID, 'expression', next)}
                 />
             </InspectorField>
             {FIELD_LABELS.map((label, index) => (
-                <InspectorField key={label} label={label}>
+                <InspectorField key={label} label={label} inline>
                     <Input
                         width="full"
                         value={expression.trim() ? (parts[index] ?? '') : ''}
@@ -106,28 +117,22 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
                     ))}
                 </ToggleGroup>
             </InspectorField>
-            <InspectorField label="Time zone">
-                <Input
-                    width="full"
-                    value={zone}
-                    placeholder="Yours, or such as Asia/Dhaka"
-                    onChange={(event) => set(ID, 'zone', event.target.value)}
-                    aria-label="Time zone"
-                />
-            </InspectorField>
-            <InspectorField label="Next runs">
-                <Input
-                    type="number"
-                    min={1}
-                    max={20}
-                    width="full"
-                    value={String(saved.runs ?? runs)}
-                    onChange={(event) =>
-                        set(ID, 'runs', event.target.value === '' ? '' : Number(event.target.value))
-                    }
-                    aria-label="Next runs"
-                />
-            </InspectorField>
+            <FormGroup>
+                <FormHeading title="Optional" detail="change only what you need" />
+                {ownFields(ID)
+                    .filter((field) => ['zone', 'runs'].includes(field.key))
+                    .map((field) => (
+                        <InspectorField key={field.key} label={field.l} inline>
+                            <ValidInput
+                                field={field}
+                                value={saved[field.key] ?? (field.key === 'runs' ? runs : zone)}
+                                placeholder={field.key === 'zone' ? 'Asia/Dhaka' : undefined}
+                                inputMode={field.key === 'runs' ? 'numeric' : undefined}
+                                onSave={(next) => set(ID, field.key, next)}
+                            />
+                        </InspectorField>
+                    ))}
+            </FormGroup>
         </>
     );
     const result = report.value ? (

@@ -212,7 +212,7 @@ function VideoFrame({
 
 function PlayerBar({ children }: Children) {
     return (
-        <div className="flex flex-none items-center gap-2.5 border-t border-border bg-card px-3 py-2">
+        <div className="flex flex-none items-center gap-2 border-t border-border bg-card px-5 py-2">
             {children}
         </div>
     );

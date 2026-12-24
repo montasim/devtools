@@ -39,14 +39,41 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 - Save, Share and the main action (Download, Export, Merge…) live in the task bar, as in the
   mockup. Copy stays in result headers.
 - Task bar order: the tool name (with its task switcher), the Favourite star right beside it, then
-  the file chip; on the right Undo, Redo, History, a divider, API, Save, Share and the main action.
+  the file chip; on the right Undo, Redo, History, API, a divider, Save, Share and the main action.
   There is no Guide button on any page, menu, tour or error state: H and ⌘K open a tool's guide.
-  On tablets labels drop to icons instead of moving into a ⋯ menu that would hold one item.
+  On tablets only API drops its label; Save, Share and the main action keep theirs, above the panel.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
-- Developer and Business tools have no left panel inside the page. Fields, file lists and settings sit in the
-  collapsible side panel on the right (`settingsRight`, `optionsRight`). A page that has that panel has no
-  toolbar: what the toolbar held starts the panel. A page with only a toolbar keeps it. On tablets the
-  panel starts open (`settingsFirst`), so no input is hidden; phones keep the settings sheet.
+- No tool has a settings panel on the left. Fields, file lists and settings sit in the collapsible side
+  panel on the right. A page that has that panel has no toolbar: `ToolWorkspace` starts the panel with
+  what the toolbar held as soon as the page names a panel (`inspectorLabel`) or its settings don't fit in
+  the toolbar. A page with only a toolbar keeps it. On tablets the panel is docked as on desktop (348px, 40px when
+  hidden) and never covers the work; two panes side by side stack when the work area is under 600px. Phones, and any
+  workspace under 740px, keep the settings sheet.
+- **Changes are always red and green**: anything that shows a comparison (a tool, the AI workspace, a shared
+  page, a Home card, a report) draws it with `DiffLines`: removed red, added green, and a changed value with the
+  old one red and the new one green. A new compare tool goes in `DIFF_TOOLS` (`src/lib/diff-look.ts`).
+- **A loading tool takes no clicks**: text typed before the page is ready would be lost.
+- **On a phone** (under 640px, or a touch screen under 500px tall; the `phone:` variant and `usePhone`):
+  controls are 36px, menu rows 40px, and field text is 16px so the browser doesn't zoom in on tap. No key
+  hints, no hover labels, and no "Drop" or "Ctrl+V" wording: `touchText` turns it into "Choose" and "open".
+  The status bar wraps, a long tool name takes two lines, and the sheet is called "Settings" or "Details" with
+  no fade. Picking a reference entry opens the sheet (`opened`). Side-by-side layout switches go in `WideOnly`.
+- The side panel is 348px wide on every tool, so its left edge continues the task bar's divider (the
+  line left of Save). `BarActions` keeps Save, Share and the main action at the matching width: change
+  both together. The task bar sits inside the scrolling page (sticky), so the page scrollbar narrows both alike; the
+  panel's own scrollbar lies in its 20px right gutter. Both scrollbars stay visible, and the panel has no fade at the bottom. Tests must launch the
+  browser with real scrollbars to see any of this.
+- Every empty input shows a placeholder: a short real example (INV-001, 25.00) or what to type, never “Type here”, “…” or
+  “0”. `ValidInput` finds it by format or label in `src/data/placeholders.json`; a tool whose label means something else
+  sets `ph` on the field. Date pickers show the browser’s own format.
+- Every settings panel says what it needs: `SettingFields` (`src/components/ui/tool-settings.tsx`) draws
+  "Needed · N of M done" with progress, then "Optional". Mark a field the tool can't work without with
+  `req` in `src/data/tool-settings.json` (`1`, or a condition such as `"Security is not None"`). A
+  hand-made panel uses the same `FormHeading` pair.
+- Every input is validated with zod. Name the kind of value with `fmt` in `tool-settings.json`; the rules
+  live once in `src/lib/field-rules.ts`. Use `ValidInput` for fields and `formatProblem` in dialogs and
+  account pages; never write another email, address or date check in a component. An empty field is
+  "needed", not an error.
 - A tool page may have a section below the tool (how to, questions, related and popular tools), only
   when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
   every answer there is checked against the tool's code, like the guide. Build it from the
@@ -69,13 +96,53 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 - **Only Home has a footer** (`home-footer-section.tsx`). Every other page is a workspace and ends with its
   content; do not add a footer there.
 
+## Skeletons
+
+A tool's skeleton is its own page drawn as shapes, so all tools have a different one. Never draw a
+generic one, and never show the readable page as the skeleton: it looks like a disabled page.
+
+- The server sends the real page. Until the app starts, `[data-restoring]` in `app.css` draws
+  every word as a bar of its own width, every icon and picture as a block, and keeps the outlines of
+  buttons, fields and cards. Nothing is redrawn by hand, and nothing moves when the page is ready.
+- What a page renders before `useHydrated()` must be what it renders right after, minus values nobody
+  can know yet (random values, facts about the browser). Put a
+  `TextSkeleton` on the line that value takes, inside the real card (`SecretSkeleton`,
+  `SecToolSkeleton`, `FormResult`). A long value takes a `ValueSkeleton` of the same length and hyphens,
+  so it wraps like the real one on a phone. Never print a random value on the server.
+- A list that loads late shows its own first entries, from `src/data/first-refs.json`.
+- With saved work (`data-saved`, set before the first paint) values, results and the first status note
+  turn into bars, so the page never looks empty first.
+- The server draws the layout for the screen: `firstSizes` reads the size this browser last had (the
+  `devtools-size` cookie), then the device. `LAYOUT_SCRIPT`
+  measures a first visit before anything is painted and asks again once if the server guessed wrong.
+- Dates and clocks before hydration use `firstNow()` and `firstZone()`, never `new Date()`.
+- Running work is named by `WorkNote`, beside the left status note, so notes on the right stay put.
+- Check with scripts blocked: compare the labels and positions with the finished page.
+
+## Same thing, same look
+
+Found by auditing all 611 tools on a large screen. Each of these had drifted between pages:
+
+- **Panel titles.** The side panel and its phone sheet are called "Settings" when they hold settings and
+  "Details" when they only show values. No page invents its own ("Address and options", "Files and settings").
+- **Copy in the panel** is a small button on the heading row of the part it copies (`InspectorSection action`),
+  never a row of its own under the text.
+- **Nothing found** is always `NoMatch` with the words searched for and what to try. `ResultEmpty` and
+  `Placeholder` are for "nothing yet".
+- **Counts** read "Files · 3": a middle dot, no brackets.
+- **Spelling is American** in everything a person reads (color, favorites, licenses, organize). Search words keep
+  both. Renaming a saved setting needs its old name in `RENAMED` (`src/stores/settings.ts`).
+- **Browse pages are one page.** Every group, Social and On-device AI use `browse-page.tsx`; what differs is data in
+  `src/data/browse.json`. Sections with the same name are joined in `browseSections`.
+- **Made-up activity is never shown as the user's.** Links, plays and counts start at none.
+
 ## Settings
 
 - A setting that only matters with another one shows only then (`"when": "Badge is set"`,
   `"Background = Mesh"`); it never takes space while hidden.
-- A colour a drawing uses is a setting when a user would want to change it (Badge color), starting
+- A color a drawing uses is a setting when a user would want to change it (Badge color), starting
   at the old fixed value so existing work looks the same.
-- Text drawn on a colour the user picks gets its own colour by contrast (`contrastRatio` in
+- Text drawn on a color the user picks gets its own color by contrast (`contrastRatio` in
   `src/lib/contrast.ts`, as `badgeInk` does), never a fixed white.
 - A new setting goes everywhere at once: `tool-settings.json` (all tools that share it), the
   engine's defaults, the guide step, "Every setting" groups, the API if the tool has one, the spec.
@@ -160,6 +227,17 @@ all of it, and the report lists what was not tested.
   is called flaky or real; an intermittent warning that can't be reproduced gets a test that fails
   if it ever comes back.
 
+### Browser tests share one machine
+
+Several sessions work here at once, and each browser test opens the full app. Two runs together fill
+the processor and make tests time out for no real reason.
+
+- **One session runs browser tests at a time.** Before starting, look for a running
+  `@playwright/test/cli.js test` process from any session, and wait for it to finish. Never stop a run
+  you didn't start.
+- **One test at a time, only for what changed**: `npx playwright test <changed specs> --workers=1`.
+  Don't split a run into parallel commands. Run the whole suite only when the user asks for it.
+
 ### How every group is tested
 
 1. **Every option combination against independent answers**: Unicode tables, `git apply`, openssl,
@@ -187,3 +265,24 @@ all of it, and the report lists what was not tested.
 10. **A reviewer not anchored on the first results**, given the code and the tools, not the
     conclusions, plus a report that lists what was tested, what was found and fixed, and what was not
     tested.
+
+## Going live
+
+- `pnpm dev`, `vite preview` and the browser tests use a throwaway database on this machine
+  (`scripts/local-services.mjs`) and write email to `devtools-next-mail.json` in the temp folder. They
+  never touch the database in `.env.local`.
+- Database changes are new numbered files in `drizzle/`, written so running them twice is harmless.
+  `pnpm db:migrate` applies them to `DATABASE_URL`. Run it on the live database only when the user says so,
+  before the deploy that needs it.
+- The server needs `DATABASE_URL`, `BASE_URL` (the public address, used in key emails), `RESEND_API_KEY` and
+  `FROM_EMAIL`. Without the last two, API keys can't be requested.
+- A page type is loaded on its own (`src/components/page-types/registry.tsx`). Don't import one directly
+  from shared code: every tool would download it.
+- A page's title, description and search visibility come from `pageHead`. An unknown address throws
+  `notFound()`, so it answers 404.
+- Errors thrown by server functions reach the visitor. Write them for the visitor; database errors are
+  replaced in `src/start.ts`.
+- `pnpm check:api` fails when the MCP page and the MCP server list different tools; run
+  `node scripts/make-mcp-tools.mjs` after adding an endpoint.
+- `/design` pages exist only in development. `tests/going-live.spec.ts` covers keys, MCP, short links,
+  webhooks, 404s, headers and the crash page.

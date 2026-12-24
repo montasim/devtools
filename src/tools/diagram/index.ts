@@ -48,7 +48,7 @@ export const mermaidTool = defineTool({
             .enum(['As written', 'LR', 'TB'])
             .default('As written')
             .describe('Which way a flowchart runs'),
-        theme: z.enum(DIAGRAM_THEMES).default('default').describe('Colours of the diagram'),
+        theme: z.enum(DIAGRAM_THEMES).default('default').describe('Colors of the diagram'),
     }),
     run: async (input: string, options): Promise<Diagram> => {
         if (input.length > DIAGRAM_LIMIT)
@@ -97,7 +97,7 @@ export const schemaTool = defineTool({
         source: z.enum(SOURCES).default('auto').describe('What the input is written in'),
         output: z.enum(OUTPUTS).default('mermaid').describe('What to convert it to'),
         dialect: z.enum(DIALECTS).default('postgres').describe('Database the SQL output is for'),
-        theme: z.enum(['light', 'dark']).default('light').describe('Colours of the diagram'),
+        theme: z.enum(['light', 'dark']).default('light').describe('Colors of the diagram'),
     }),
     run: (input: string, options): SchemaResult => convert(input, options),
     summary: (result) => [

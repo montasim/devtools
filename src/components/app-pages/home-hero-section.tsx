@@ -1,5 +1,6 @@
 import { SpeechConsent } from '@/components/ui/speech-consent';
 import { VoiceButton } from '@/components/ui/voice-button';
+import { useTouchText } from '@/hooks/use-phone';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import {
     ClipboardIcon,
@@ -55,6 +56,7 @@ export function HomeHeroSection({
 }) {
     const voice = useDictation(onQuery);
     const voiceTyping = useVoiceTyping();
+    const worded = useTouchText();
     const navigate = useNavigate();
     const [pasteError, setPasteError] = useState('');
     const take = (file: File) => {
@@ -121,7 +123,9 @@ export function HomeHeroSection({
                 placeholder={
                     held
                         ? 'Narrow the tools for this file'
-                        : `Search ${TOOL_TOTAL} tools, or describe what you need`
+                        : phone
+                          ? `Search ${TOOL_TOTAL} tools`
+                          : `Search ${TOOL_TOTAL} tools, or describe what you need`
                 }
                 shortcut={phone ? undefined : '⌘K'}
                 results={
@@ -172,10 +176,10 @@ export function HomeHeroSection({
             />
             <DropCard
                 icon={Upload04Icon}
-                title="Drop a file, or paste anything"
+                title={worded('Drop a file, or paste anything')}
                 detail="We’ll suggest the tools that open it."
                 kinds={KINDS}
-                error={pasteError}
+                error={worded(pasteError)}
             >
                 <Button variant="primary" onClick={() => pickFile(([file]) => take(file))}>
                     Choose file

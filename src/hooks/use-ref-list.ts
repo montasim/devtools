@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import type { FirstTile } from '@/components/ui/reference-skeleton';
+import firstRefs from '@/data/first-refs.json';
 import { useBrowserFacts } from '@/hooks/use-browser-facts';
 import { useDelayed } from '@/hooks/use-delayed';
 import { useKeyEvents } from '@/hooks/use-key-events';
@@ -14,7 +16,15 @@ import type { EmojiList } from '@/tools/text/emoji';
 const NO_VALUES: Record<string, ToolValue> = {};
 const NO_ENTRIES: RefEntry[] = [];
 
-export type ShownRefs = RefList & { loading: boolean; skeleton: boolean; filter: string };
+type FirstRefs = { tiles: FirstTile[]; entry: RefEntry; amount?: string };
+export type ShownRefs = RefList & {
+    loading: boolean;
+    skeleton: boolean;
+    filter: string;
+    first?: FirstRefs;
+};
+
+const FIRST = firstRefs as unknown as Record<string, FirstRefs | undefined>;
 
 const wordOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
@@ -54,18 +64,20 @@ export function useRefList(id: string) {
     const loading = !list && run.status !== 'error';
     const skeleton = useDelayed(loading);
     const tone = wordOf(values.skinTone);
+    const filter = [
+        query,
+        category === 'all' ? '' : category,
+        values.commonOnly === true ? 'common only' : '',
+        !tone || tone === 'default' ? '' : `${tone.replace('_', '-')} skin tone`,
+    ]
+        .filter(Boolean)
+        .join(' · ');
     const shown: ShownRefs = {
         ...(run.status === 'error' || !list ? { count: 0, total: 0, entries: NO_ENTRIES } : list),
         loading,
         skeleton,
-        filter: [
-            query,
-            category === 'all' ? '' : category,
-            values.commonOnly === true ? 'common only' : '',
-            !tone || tone === 'default' ? '' : `${tone.replace('_', '-')} skin tone`,
-        ]
-            .filter(Boolean)
-            .join(' · '),
+        filter,
+        first: filter ? undefined : FIRST[id],
     };
     return { shown, run, clearKeys: keys.clear };
 }

@@ -193,6 +193,7 @@
    "compare",
    "tsv-to-csv",
    "csv-to-tsv",
+   "csv-to-parquet",
    "csv-delimiter-converter",
    "csv-validator",
    "statistics-calculator",
@@ -213,6 +214,7 @@
    "mock-csv-generator",
    "db-diagram",
    "csv-viewer",
+   "parquet-viewer",
    "jq-playground",
    "toml-formatter"
   ],
@@ -265,6 +267,7 @@
    "url-parser",
    "url-cleaner",
    "utm-cleaner",
+   "form-builder",
    "query-string-builder",
    "query-string-parser",
    "utm-link-builder",
@@ -10982,6 +10985,46 @@
     }
    ]
   },
+  "csv-to-parquet": {
+   "n": "CSV to Parquet",
+   "src": "the page’s settings as its REST API takes them",
+   "f": [
+    {
+     "key": "delimiter",
+     "l": "Delimiter",
+     "k": "choice",
+     "i": "auto",
+     "c": [
+      "auto",
+      ",",
+      ";",
+      "\t",
+      "|"
+     ],
+     "d": "What separates the values when reading; auto works it out."
+    },
+    {
+     "key": "types",
+     "l": "Column types",
+     "k": "choice",
+     "i": "detect",
+     "c": [
+      "detect",
+      "as-text"
+     ],
+     "d": "detect gives each column the type all its values fit; as-text keeps them all as text."
+    },
+    {
+     "key": "wrap-lines",
+     "l": "Wrap lines",
+     "k": "switch",
+     "view": 1
+    }
+   ],
+   "out": [
+    "Parquet file (.parquet)"
+   ]
+  },
   "csv-to-json": {
    "n": "CSV to JSON",
    "src": "the page’s settings as its REST API takes them",
@@ -11933,6 +11976,33 @@
      "from": "guide",
      "d": "Set flags on the selected column."
     }
+   ]
+  },
+  "parquet-viewer": {
+   "n": "Parquet viewer",
+   "src": "the page’s own setting list",
+   "f": [
+    {
+     "key": "file",
+     "l": "Drop a Parquet file here or browse",
+     "k": "file",
+     "u": "up to 1 GB"
+    },
+    {
+     "key": "row",
+     "l": "Go to row",
+     "k": "number",
+     "i": 1,
+     "min": 1,
+     "d": "The first row to show. Rows are read 500 at a time."
+    }
+   ],
+   "in": [
+    "one Parquet file up to 1 GB"
+   ],
+   "out": [
+    "every row as CSV",
+    "every row as JSON"
    ]
   },
   "csv-viewer": {
@@ -13449,6 +13519,54 @@
    "n": "Query String Builder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
+  },
+  "form-builder": {
+   "n": "Form Builder",
+   "src": "src/data/tool-settings.json in devtools-next",
+   "f": [
+    {
+     "key": "title",
+     "l": "Title",
+     "k": "text",
+     "i": ""
+    },
+    {
+     "key": "fields",
+     "l": "Fields",
+     "k": "list",
+     "i": "[]",
+     "req": 1
+    },
+    {
+     "key": "submit",
+     "l": "Button text",
+     "k": "text",
+     "i": "Submit"
+    },
+    {
+     "key": "action",
+     "l": "Send answers to",
+     "k": "text",
+     "i": "",
+     "opt": 1
+    },
+    {
+     "key": "format",
+     "l": "Code",
+     "k": "choice",
+     "i": "HTML",
+     "c": [
+      "HTML",
+      "React + Zod",
+      "JSON Schema"
+     ]
+    }
+   ],
+   "out": [
+    "HTML",
+    "React + Zod",
+    "JSON Schema"
+   ]
   },
   "query-string-parser": {
    "n": "Query String Parser",

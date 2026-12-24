@@ -74,7 +74,10 @@ function ImageStage({
         <div
             ref={holder}
             data-slot="image-stage"
-            className="relative flex min-h-0 min-w-0 flex-1 overflow-auto bg-canvas"
+            className={cn(
+                'relative flex min-h-0 min-w-0 flex-1 overflow-auto bg-canvas',
+                !room && '[container-type:size]',
+            )}
         >
             {scale ? (
                 <div
@@ -91,7 +94,16 @@ function ImageStage({
                     ) : null}
                     {children}
                 </div>
-            ) : null}
+            ) : room ? null : (
+                <div
+                    data-slot="skeleton"
+                    className="m-auto flex-none bg-border"
+                    style={{
+                        aspectRatio: `${width} / ${height}`,
+                        width: `min(${width}px, 100cqw - 40px, (100cqh - 40px) * ${width / height})`,
+                    }}
+                />
+            )}
         </div>
     );
 }
@@ -179,6 +191,7 @@ function AreaMarker({
     onAreas,
     onTap,
     onChoose,
+    onOpen,
 }: {
     areas: StageArea[];
     single?: boolean;
@@ -187,6 +200,7 @@ function AreaMarker({
     onAreas: (areas: StageArea[]) => void;
     onTap?: (x: number, y: number) => void;
     onChoose?: (index: number) => void;
+    onOpen?: (index: number) => void;
 }) {
     const [draft, setDraft] = useState<{ index: number; area: StageArea }>();
     const drag = useRef<Dragging | undefined>(undefined);
@@ -245,6 +259,7 @@ function AreaMarker({
         const began = drag.current;
         drag.current = undefined;
         show(undefined);
+        if (began?.start.width) onOpen?.(began.index);
         if (!done || done.area.width < SMALLEST || done.area.height < SMALLEST) {
             if (began && !began.start.width) onTap?.(...began.from);
             return;

@@ -5,12 +5,13 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { CopyButton, Pane, PaneToolbar, PhoneTabs, StatusNote } from '@/components/ui/code';
 import { EmailLine, EmailLines, EmailSheet } from '@/components/ui/email-sheet';
-import { FormPanel } from '@/components/ui/figures';
+import { ControlRow, FormPanel } from '@/components/ui/figures';
 import { FormHeading } from '@/components/ui/form-fields';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { BarSpacer, Canvas, InspectorSettings } from '@/components/ui/workspace';
+import { useChatLink } from '@/hooks/use-chat-link';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { downloadText, openGmailDraft } from '@/lib/download';
 import { EMAIL_TOOL, fillEmail } from '@/lib/email-templates';
@@ -41,7 +42,8 @@ const HINTS: Record<string, string> = {
 export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: PageTypeProps) {
     const hydrated = useHydrated();
     const saved = useToolValuesStore((store) => store.tools[EMAIL_TOOL]);
-    const [phoneView, setPhoneView] = useState('edit');
+    const chat = useChatLink();
+    const [phoneView, setPhoneView] = useState(chat ? 'preview' : 'edit');
     const fields = ownFields(EMAIL_TOOL);
     const email = fillEmail((hydrated ? saved : undefined) ?? NO_VALUES);
     const needs = email.fields.length;
@@ -66,11 +68,13 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
             <PaneToolbar>
                 <StatusNote>{email.template.when}</StatusNote>
                 <BarSpacer />
-                <CopyButton label="Copy subject" text={email.subject} />
-                <CopyButton label="Copy body" text={email.body} />
+                <ControlRow>
+                    <CopyButton label="Copy subject" text={email.subject} />
+                    <CopyButton label="Copy body" text={email.body} />
+                </ControlRow>
             </PaneToolbar>
             <Canvas align="sheet">
-                <EmailSheet>
+                <EmailSheet key={email.template.name}>
                     <EmailLine kind="subject">
                         <EmailText parts={email.subjectParts} />
                     </EmailLine>

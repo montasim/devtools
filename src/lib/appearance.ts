@@ -5,7 +5,7 @@ export function paintAppearance(changes: Record<string, unknown>, deviceReduces:
         if (value === undefined) root.removeAttribute(`data-${name}`);
         else root.setAttribute(`data-${name}`, value);
     };
-    const accent = get('Accent colour');
+    const accent = get('Accent color') ?? get('Accent colour');
     const custom =
         typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent) && accent !== '#21804f';
     mark('accent', custom ? '' : undefined);
@@ -15,7 +15,10 @@ export function paintAppearance(changes: Record<string, unknown>, deviceReduces:
     mark('size', ['90', '110', '125'].includes(size) ? size : undefined);
     mark('density', get('Density') === 'Compact' ? 'compact' : undefined);
     mark('contrast', get('Contrast') === 'More' ? 'more' : undefined);
-    mark('group-colours', get('Group colours') === false ? 'off' : undefined);
+    mark(
+        'group-colours',
+        (get('Group colors') ?? get('Group colours')) === false ? 'off' : undefined,
+    );
     const motion = get('Motion');
     mark('motion', motion === 'Full' || (motion !== 'Reduced' && !deviceReduces) ? 'on' : 'off');
 }

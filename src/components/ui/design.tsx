@@ -59,7 +59,7 @@ function ColorField({
         <span
             role="textbox"
             aria-label={label}
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground phone:h-9"
         >
             <Swatch color={color} outlined={outlined} />
             {name ?? color}
@@ -179,13 +179,24 @@ const svgStageVariants = cva(
     },
 );
 
+const withNamespace = (svg: string) =>
+    /<svg[^>]*\sxmlns=/.test(svg)
+        ? svg
+        : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+
+console.assert(
+    withNamespace('<svg viewBox="0 0 1 1"/>').includes('xmlns=') &&
+        withNamespace('<svg xmlns="x"/>') === '<svg xmlns="x"/>',
+    'a pasted SVG without a namespace is still drawn',
+);
+
 function SvgStage({ svg, background }: { svg: string } & VariantProps<typeof svgStageVariants>) {
     return (
         <div className={svgStageVariants({ background })}>
             <img
                 alt="SVG preview"
                 className="max-h-full max-w-full"
-                src={`data:image/svg+xml,${encodeURIComponent(svg)}`}
+                src={`data:image/svg+xml,${encodeURIComponent(withNamespace(svg))}`}
             />
         </div>
     );

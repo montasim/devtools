@@ -32,9 +32,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { SCROLL_FADE, useScrollFade } from '@/hooks/use-scroll-fade';
 import { splitFormat } from '@/lib/file-extension';
 import { PanelRightIcon } from '@/lib/icons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useZoom, zoomPercent, zoomStep } from '@/hooks/use-zoom';
 
@@ -56,11 +56,12 @@ function WorkspaceFrame({
     return (
         <div
             ref={ref}
+            data-slot="workspace-frame"
             data-restoring={restoring ? '' : undefined}
             aria-busy={restoring || undefined}
             className={cn(
                 '@container flex h-full min-h-0 flex-col overflow-hidden bg-card text-base text-foreground',
-                !measured && '@max-[899px]:*:invisible',
+                !measured && '@max-[739px]:*:invisible',
             )}
         >
             {children}
@@ -78,7 +79,10 @@ function WorkspaceStack({ children }: Children) {
 
 function WorkspaceMain({ children }: Children) {
     return (
-        <div data-slot="workspace-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div
+            data-slot="workspace-main"
+            className="@container/main flex min-h-0 min-w-0 flex-1 flex-col"
+        >
             {children}
         </div>
     );
@@ -89,7 +93,7 @@ function TaskBar({ children, external = false }: { external?: boolean } & Childr
         <header
             data-slot="task-bar"
             className={cn(
-                'sticky top-0 z-30 flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2',
+                'sticky top-0 z-30 flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 phone:[&_[data-slot=toggle-group]]:h-9 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 phone:[&_[data-variant]]:h-9 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2',
                 external && 'z-30',
             )}
         >
@@ -98,8 +102,32 @@ function TaskBar({ children, external = false }: { external?: boolean } & Childr
     );
 }
 
+function WideOnly({ children }: Children) {
+    return <span className="contents phone:hidden">{children}</span>;
+}
+
 function BarSpacer() {
-    return <span aria-hidden className="flex-1" />;
+    return <span aria-hidden data-slot="bar-spacer" className="flex-1" />;
+}
+
+function WorkNote({ children }: Children) {
+    return (
+        <span data-slot="work-note" className="flex items-center gap-2.5 @max-[739px]:sr-only">
+            <BarDivider />
+            {children}
+        </span>
+    );
+}
+
+function BarActions({ children }: Children) {
+    return (
+        <div
+            data-slot="bar-actions"
+            className="flex min-w-[311.5px] items-center gap-2 [&>:last-child]:flex-1 [&>:last-child>:first-child]:flex-1"
+        >
+            {children}
+        </div>
+    );
 }
 
 function BarDivider() {
@@ -116,7 +144,11 @@ function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] 
     const items = given?.filter((item) => item.onSelect || item.label === title);
     if (!items || items.length < 2)
         return (
-            <span data-slot="task-title" className="min-w-12 truncate text-md font-semibold">
+            <span
+                data-slot="task-title"
+                title={title}
+                className="min-w-12 truncate text-md font-semibold phone:line-clamp-2 phone:text-base phone:leading-tight phone:whitespace-normal"
+            >
                 {title}
             </span>
         );
@@ -125,7 +157,7 @@ function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] 
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="-mx-1 flex flex-none cursor-pointer items-center gap-1 rounded-md px-1 text-md font-semibold whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-primary"
+                    className="-mx-1 flex flex-none cursor-pointer items-center gap-1 rounded-md px-1 text-md font-semibold whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-primary phone:shrink phone:text-left phone:text-base phone:leading-tight phone:whitespace-normal"
                 >
                     {title}
                     <HugeiconsIcon
@@ -302,7 +334,7 @@ function OptionsStrip({ children }: Children) {
         <div
             data-copy="skip"
             data-slot="options-strip"
-            className="flex flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-5 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
+            className="flex min-h-[43px] flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-5 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
         >
             {children}
         </div>
@@ -445,12 +477,12 @@ const canvasVariants = cva('relative flex min-h-0 flex-1 [scrollbar-width:none]'
             card: 'bg-card',
         },
         align: {
-            center: 'items-center justify-center overflow-hidden p-5',
+            center: 'items-center-safe justify-center-safe overflow-auto p-5',
             top: 'items-start overflow-auto p-5',
             document: 'items-start justify-center overflow-auto p-5',
             sheet: 'items-start justify-center overflow-auto p-5',
-            stack: 'flex-col items-stretch justify-center gap-2.5 overflow-auto p-5',
-            column: 'flex-col items-center justify-center gap-3.5 overflow-auto p-5',
+            stack: 'flex-col items-stretch justify-center-safe gap-2.5 overflow-auto p-5',
+            column: 'flex-col items-center justify-center-safe gap-3.5 overflow-auto p-5',
         },
         gap: { md: 'gap-4', lg: 'gap-[18px]' },
         pad: { lg: 'p-5' },
@@ -574,6 +606,7 @@ function Thumb({
             </div>
             {caption ? (
                 <span
+                    title={caption}
                     className={cn('truncate text-muted-foreground', row ? 'text-sm' : 'text-2xs')}
                 >
                     {caption}
@@ -590,7 +623,7 @@ function InspectorField({
 }: { label: string; inline?: boolean } & Children) {
     if (inline)
         return (
-            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-28! [&_[data-slot=input]]:flex-none">
+            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none phone:[&_[data-slot=input]]:w-44!">
                 <span>{label}</span>
                 {children}
             </label>
@@ -603,23 +636,8 @@ function InspectorField({
     );
 }
 
-const inspectorVariants = cva(
-    'flex flex-none flex-col overflow-hidden border-l border-border bg-card',
-    {
-        variants: {
-            placement: {
-                docked: '',
-                overlay:
-                    'w-[300px] absolute top-0 right-0 bottom-0 z-5 shadow-[-12px_0_32px_-12px_rgb(0_0_0/0.25)]',
-            },
-        },
-        defaultVariants: { placement: 'docked' },
-    },
-);
-
 function Inspector({
     label,
-    placement,
     shown = true,
     animate = false,
     onToggle,
@@ -631,25 +649,23 @@ function Inspector({
     animate?: boolean;
     onToggle?: () => void;
     toggleKeys?: string;
-} & VariantProps<typeof inspectorVariants> &
-    Children) {
-    const fade = useScrollFade<HTMLElement>();
-    const open = placement === 'overlay' || shown;
+} & Children) {
+    const open = shown;
     const action = open ? 'Hide' : 'Show';
     return (
         <div
             data-slot="inspector-frame"
             data-state={open ? 'open' : 'closed'}
             className={cn(
-                inspectorVariants({ placement }),
-                placement !== 'overlay' && (open ? 'w-[300px]' : 'w-10'),
+                'flex flex-none flex-col overflow-hidden border-l border-border bg-card',
+                open ? 'w-[348px]' : 'w-10',
                 animate && 'ease-out motion-safe:transition-[width] motion-safe:duration-200',
             )}
         >
             {onToggle ? (
                 <header
                     className={cn(
-                        'flex h-[34px] flex-none items-center gap-2 border-b border-border',
+                        'flex h-[34px] flex-none items-center gap-2 border-b border-border phone:h-11',
                         open ? 'px-5' : 'justify-center',
                     )}
                 >
@@ -670,13 +686,11 @@ function Inspector({
             ) : null}
             {open ? (
                 <aside
-                    ref={fade}
                     aria-label={label}
                     data-slot="inspector"
                     className={cn(
-                        'flex min-h-0 w-[300px] flex-1 [scrollbar-width:none] flex-col overflow-y-auto',
+                        'flex min-h-0 w-[348px] flex-1 [scrollbar-color:var(--border-strong)_transparent] flex-col overflow-x-hidden overflow-y-auto [&>*]:w-[348px]',
                         '[&>[data-slot=inspector-settings]+[data-slot=inspector-settings]]:pt-0',
-                        SCROLL_FADE,
                     )}
                 >
                     {children}
@@ -688,12 +702,16 @@ function Inspector({
 
 function InspectorSection({
     title,
+    action,
     children,
-}: { title?: string; defaultOpen?: boolean } & Children) {
+}: { title?: string; action?: ReactNode; defaultOpen?: boolean } & Children) {
     if (!title) return <InspectorSettings>{children}</InspectorSettings>;
     return (
         <section className="group/section">
-            <h3 className="flex h-[38px] w-full items-center px-5 text-sm font-bold">{title}</h3>
+            <div className="flex h-[38px] items-center gap-2 pr-3 pl-5">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-bold">{title}</h3>
+                {action}
+            </div>
             <div className="grid gap-2 px-5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
                 {children}
             </div>
@@ -705,7 +723,7 @@ function InspectorSettings({ children }: Children) {
     return (
         <div
             data-slot="inspector-settings"
-            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]"
+            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit] [&>[data-slot=bar-divider]]:hidden"
         >
             {children}
         </div>
@@ -740,7 +758,7 @@ function CopyValue({
                             )
                         }
                         className={cn(
-                            'group flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 text-foreground hover:bg-secondary [&_svg]:size-[13px] [&_svg]:flex-none',
+                            'group tap-area flex min-h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 text-foreground hover:bg-secondary [&_svg]:size-[13px] [&_svg]:flex-none',
                             mono && 'font-mono',
                         )}
                     >
@@ -857,7 +875,7 @@ function ZoomControl() {
         <div
             role="group"
             aria-label="Zoom"
-            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs"
+            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs phone:h-9"
         >
             <button
                 type="button"
@@ -880,7 +898,7 @@ function ZoomControl() {
                 aria-live="polite"
                 className="inline-flex h-full w-12 items-center justify-center border-l border-border-strong text-foreground tabular-nums"
             >
-                {percent}%
+                {percent ? `${percent}%` : <Skeleton width="3ch" />}
             </span>
             <button
                 type="button"
@@ -909,7 +927,7 @@ function StatusBar({ split = false, children }: { split?: boolean } & Children) 
             data-slot="status-bar"
             data-copy="skip"
             className={cn(
-                'relative flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0',
+                'relative flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground phone:h-auto phone:min-h-[33px] phone:flex-wrap phone:justify-between phone:gap-y-1 phone:py-2 phone:whitespace-normal [&_[data-slot=input]]:h-6 phone:[&_[data-slot=input]]:h-9 [&_[data-slot=select-trigger]]:h-6 phone:[&_[data-slot=select-trigger]]:h-9 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 phone:[&_[data-slot=toggle-group]]:h-9 [&>*]:shrink-0 phone:[&>*]:max-w-full phone:[&>*]:shrink [&>[data-slot=bar-spacer]]:order-2 phone:[&>[data-slot=bar-spacer]]:hidden [&>[data-slot=bar-spacer]~:not([data-slot=work-note])]:order-2 [&>[data-slot=bar-spacer]~[data-slot=status-note]]:shrink-[99] [&>[data-slot=status-note]]:shrink',
                 split &&
                     "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:border-l after:border-border after:content-['']",
             )}
@@ -929,16 +947,22 @@ const NEXT_HEIGHT: Record<SheetHeight, SheetHeight> = {
 
 function SettingsSheet({
     title = 'Settings',
+    picked,
     options,
     details,
 }: {
     title?: string;
+    picked?: object;
     options?: ReactNode;
     details?: ReactNode;
 }) {
     const [height, setHeight] = useState<SheetHeight>('options');
+    const [seen, setSeen] = useState(picked);
+    if (picked !== seen) {
+        setSeen(picked);
+        setHeight('full');
+    }
     const grow = () => setHeight(NEXT_HEIGHT[height]);
-    const fade = useScrollFade<HTMLDivElement>(height !== 'closed');
     return (
         <section
             aria-label={title}
@@ -964,18 +988,16 @@ function SettingsSheet({
             </button>
             {height === 'closed' ? null : (
                 <div
-                    ref={fade}
                     className={cn(
                         '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground',
-                        SCROLL_FADE,
                         height === 'options' ? 'max-h-[120px]' : 'max-h-[360px]',
                     )}
                 >
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-2 [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&_[data-slot=form-heading]]:text-foreground [&>:has([data-slot=input],[data-slot=select-trigger],[data-slot=textarea])]:basis-full [&>[data-setting]]:basis-full [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-2 [&>[data-slot=form-field]]:basis-full [&>[data-slot=form-group]]:basis-full [&>[data-slot=form-heading]]:basis-full [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
                         {options}
                     </div>
                     {height === 'full' && details ? (
-                        <div className="-mx-3.5 mt-2.5 border-t border-border">{details}</div>
+                        <div className="-mx-5 mt-2.5 border-t border-border">{details}</div>
                     ) : null}
                 </div>
             )}
@@ -988,10 +1010,13 @@ export {
     InspectorField,
     Thumb,
     ThumbGrid,
+    BarActions,
     BarDivider,
     SettingsSheet,
     BarSpacer,
+    WideOnly,
     Canvas,
+    WorkNote,
     FileChip,
     HistoryItem,
     HistoryList,

@@ -42,7 +42,7 @@ export function SupportMenu({ rail }: { rail: boolean }) {
                     {rail ? null : 'Support'}
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side={rail ? 'right' : 'top'} align="start">
+            <DropdownMenuContent fit side={rail ? 'right' : 'top'} align="start">
                 {LINKS.map((link) => (
                     <DropdownMenuItem
                         key={link.label}

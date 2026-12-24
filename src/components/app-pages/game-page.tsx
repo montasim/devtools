@@ -203,7 +203,7 @@ export default function GamePage({
                 const side = (
                     <GameSide full={phone}>
                         <GameSideHeader game={game} tags={game.tags} host={game.host} />
-                        {game.played ? (
+                        {game.played && !live ? (
                             <GameSideSection title="Your play" aside="on this device">
                                 <GameStats items={playStats(game.played)} />
                             </GameSideSection>

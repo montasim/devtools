@@ -1,3 +1,4 @@
+import type { PathFile } from '@/lib/file-paths';
 import { ToolError } from '@/tools/define';
 import { ENGINES } from '@/tools/images/engine';
 import { imageJob, reading } from '@/tools/images/options';
@@ -50,6 +51,37 @@ const MEDIA_JOBS = MEDIA_TOOL_IDS.map((id): [string, WorkerTool] => [
     },
 ]);
 
+const lazyJob = (
+    id: string,
+    load: () => Promise<Pick<WorkerTool, 'run'>>,
+): [string, WorkerTool] => [
+    id,
+    {
+        options: { parse: (values) => values },
+        run: async (input, values, context) => (await load()).run(input, values as never, context),
+    },
+];
+
+const PARQUET_JOBS = [
+    lazyJob(
+        'csv-to-parquet',
+        async () => (await import('@/tools/data/parquet')).csvToParquet as unknown as AnyTool,
+    ),
+    lazyJob(
+        'parquet-viewer',
+        async () => (await import('@/tools/data/parquet')).parquetViewer as unknown as AnyTool,
+    ),
+    lazyJob('parquet-viewer:export', async () => ({
+        run: async (input, values, context) => {
+            const [{ parquetFile, parquetSource }, { exportParquet, openParquet }] =
+                await Promise.all([import('@/tools/data/parquet'), import('@/lib/parquet-read')]);
+            const file = await openParquet(parquetSource(parquetFile(input as PathFile[])));
+            const { format } = values as { format: 'CSV' | 'JSON' };
+            return exportParquet(file, format, context.progress);
+        },
+    })),
+];
+
 const saveSound: WorkerTool = {
     options: { parse: (values) => values },
     run: async (input, values, context) => {
@@ -79,6 +111,7 @@ const TOOLS: Record<string, WorkerTool | undefined> = Object.fromEntries([
     ...IMAGE_JOBS,
     ...PDF_JOBS,
     ...MEDIA_JOBS,
+    ...PARQUET_JOBS,
     [SOUND_JOB, saveSound],
     [SPEECH_JOB, speechSound],
     ...[

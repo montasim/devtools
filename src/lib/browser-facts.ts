@@ -261,8 +261,8 @@ async function readFacts(): Promise<Record<string, Fact[]>> {
                 'screen.orientation.type',
                 screen.orientation ? { Angle: `${screen.orientation.angle}°` } : {},
             ],
-            ['bit', 'Colour depth', `${screen.colorDepth}-bit`, 'screen.colorDepth'],
-            ['gam', 'Colour range', gamut, "matchMedia('(color-gamut: p3)').matches"],
+            ['bit', 'Color depth', `${screen.colorDepth}-bit`, 'screen.colorDepth'],
+            ['gam', 'Color range', gamut, "matchMedia('(color-gamut: p3)').matches"],
             [
                 'HDR',
                 'High dynamic range',
@@ -271,7 +271,7 @@ async function readFacts(): Promise<Record<string, Fact[]>> {
             ],
         ],
         Preferences: [
-            ['sch', 'Colour scheme', scheme, "matchMedia('(prefers-color-scheme: dark)').matches"],
+            ['sch', 'Color scheme', scheme, "matchMedia('(prefers-color-scheme: dark)').matches"],
             [
                 'mot',
                 'Reduced motion',
@@ -281,7 +281,7 @@ async function readFacts(): Promise<Record<string, Fact[]>> {
             ['con', 'Contrast', contrast, "matchMedia('(prefers-contrast: more)').matches"],
             [
                 'fc',
-                'Forced colours',
+                'Forced colors',
                 media('(forced-colors: active)') ? 'On' : 'Off',
                 "matchMedia('(forced-colors: active)').matches",
             ],

@@ -38,6 +38,7 @@ import {
 } from '@/lib/text-import';
 import { ART_HUES } from '@/lib/tool-art';
 import type { TextMark } from '@/lib/text-marks';
+import { useTouchText } from '@/hooks/use-phone';
 import { cn } from '@/lib/utils';
 
 const FILE_LABELS: Record<string, string> = { Markdown: 'MD', HTML: 'HTML' };
@@ -180,6 +181,7 @@ function TextSource({
     marks?: TextMark[];
 }) {
     const picker = useRef<HTMLInputElement>(null);
+    const worded = useTouchText();
     const depth = useRef(0);
     const [dragging, setDragging] = useState(false);
     const [linking, setLinking] = useState(false);
@@ -269,10 +271,13 @@ function TextSource({
                 </div>
             ) : null}
             {value || file ? null : (
-                <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
+                <div
+                    data-slot="source-empty"
+                    className="@container-size pointer-events-none absolute inset-0 grid place-items-center p-5"
+                >
                     <div
                         className={cn(
-                            'grid justify-items-center text-center',
+                            'grid justify-items-center text-center [@container(height<280px)]:gap-2 [@container(height<280px)]:[&>[data-slot=art]]:hidden',
                             compact ? 'gap-2' : 'gap-4',
                         )}
                     >
@@ -291,7 +296,7 @@ function TextSource({
                             />
                         )}
                         <span className="text-sm font-medium text-foreground">
-                            {sourcePrompt(what)}
+                            {worded(sourcePrompt(what))}
                         </span>
                         <span className="text-xs text-muted-foreground">{limit}</span>
                         {compact ? null : (
@@ -315,7 +320,7 @@ function TextSource({
             )}
             {error ? (
                 <div className="absolute inset-x-3 bottom-3 rounded-lg border border-destructive/40 bg-destructive-soft px-2.5 py-2">
-                    <ImportError>{error}</ImportError>
+                    <ImportError>{worded(error)}</ImportError>
                 </div>
             ) : null}
             <div

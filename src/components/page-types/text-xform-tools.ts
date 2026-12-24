@@ -720,7 +720,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
                 'Found lists the styles in it, with how many words each; point at one to see its words',
                 'Copy the plain text from Plain text',
             ],
-            tip: 'Unrecognised words keep characters the decoder could not match: check those by hand.',
+            tip: 'Unrecognized words keep characters the decoder could not match: check those by hand.',
         },
         input: FANCY,
         result: [],

@@ -9,7 +9,7 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { TakeItem, TakeList } from '@/components/ui/media';
 import { DropZone } from '@/components/ui/state';
-import { SettingControl } from '@/components/ui/tool-settings';
+import { SettingFields } from '@/components/ui/tool-settings';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -48,7 +48,7 @@ const SIGNALS: Record<string, SignalKind> = {
 
 const SIGNAL_GUIDE = {
     steps: [
-        'Set the sound in the bar above; the plot and status follow',
+        'Set the sound in the settings; the plot and status follow',
         'Press Play to hear it',
         'Download it as WAV',
     ],
@@ -325,16 +325,8 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
             }}
             fields={fields}
             guide={signal ? SIGNAL_GUIDE : capture.guide}
-            sheetTitle="Recording"
-            options={
-                fields ? (
-                    <>
-                        {fields.map((field) => (
-                            <SettingControl key={field.key} field={field} place="strip" />
-                        ))}
-                    </>
-                ) : undefined
-            }
+            sheetTitle="Settings"
+            options={fields ? <SettingFields fields={fields} /> : undefined}
             main={(size) => (
                 <Canvas align="column">
                     {signal ? (
@@ -364,7 +356,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                     </Text>
                 </>
             }
-            inspectorLabel={signal ? 'Sound' : capture.takesTitle}
+            inspectorLabel="Settings"
             inspector={
                 signal ? (
                     <SignalPlayer kind={signal} part="side" />

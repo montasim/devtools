@@ -1,15 +1,21 @@
-import { CodeBlock, CodeSurface, CopyButton, Pane, Placeholder } from '@/components/ui/code';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+
+import { CodeBlock, CodeSurface, CopyButton, Pane } from '@/components/ui/code';
 import { DataTable } from '@/components/ui/data-table';
+import { DiffLines } from '@/components/ui/diff-lines';
+import { NoMatch } from '@/components/ui/launcher';
 import type { FilesReport } from '@/tools/files/report';
 
 const SHOWN_ROWS = 2000;
 
 export function FilesReportMain({
     report,
+    diff,
     query,
     phone,
 }: {
     report: FilesReport;
+    diff?: boolean;
     query: string;
     phone: boolean;
 }) {
@@ -17,7 +23,11 @@ export function FilesReportMain({
         return (
             <Pane title={report.paneTitle ?? report.name} titleSize="xs" actions={<CopyButton />}>
                 <CodeSurface>
-                    <CodeBlock lines={report.lines} numbered={false} wrap />
+                    {diff ? (
+                        <DiffLines lines={report.lines} numbered={false} wrap />
+                    ) : (
+                        <CodeBlock lines={report.lines} numbered={false} wrap />
+                    )}
                 </CodeSurface>
             </Pane>
         );
@@ -27,13 +37,19 @@ export function FilesReportMain({
         : report.rows;
     if (!report.rows.length)
         return (
-            <Placeholder tone="centered">{report.status.filter(Boolean).join(' · ')}</Placeholder>
+            <NoMatch
+                icon={Search01Icon}
+                title={report.status[0] ?? 'Nothing found'}
+                detail={report.status[1] ?? ''}
+            />
         );
     if (!rows.length)
         return (
-            <Placeholder tone="centered">
-                Nothing matches “{query.trim()}”. Try part of a name, a folder or a type.
-            </Placeholder>
+            <NoMatch
+                icon={Search01Icon}
+                title={`Nothing matches “${query.trim()}”`}
+                detail="Try part of a name, a folder or a type."
+            />
         );
     const shown = rows.slice(0, SHOWN_ROWS);
     return (

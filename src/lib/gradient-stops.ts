@@ -49,4 +49,4 @@ console.assert(
         '#000000 0%, #808080 50%, #ffffff 100%',
     'a new stop fills the widest gap',
 );
-console.assert(readStops('red').length === 3, 'a broken list falls back to the start colours');
+console.assert(readStops('red').length === 3, 'a broken list falls back to the start colors');

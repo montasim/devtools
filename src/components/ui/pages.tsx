@@ -241,6 +241,7 @@ function DocumentLines({ children }: Children) {
 function MissingMark({ children, color }: Children & { color?: string }) {
     return (
         <span
+            data-slot="missing-mark"
             className="w-max max-w-full truncate rounded-sm border-[1.5px] border-dashed border-[#f59e0b] bg-[#fffaeb] px-1.5 py-1 text-[#93370d]"
             style={color ? { borderColor: color, color } : undefined}
         >

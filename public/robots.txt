@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /s/
+
+Sitemap: https://devtoolsn.vercel.app/sitemap.xml

@@ -9,15 +9,14 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { CodeBlock } from '@/components/ui/code';
+import { ChangeMark, DiffLines } from '@/components/ui/diff-lines';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { motionAllowed } from '@/lib/appearance';
+import type { DiffTone } from '@/lib/diff-look';
 import { changedOps, changedRows, type DiffRow, type DiffSide } from '@/lib/diff-rows';
 import { cn } from '@/lib/utils';
 
 export type DiffLayout = 'unified' | 'side';
-
-type Tone = 'added' | 'removed' | undefined;
 
 const CURRENT =
     'outline-2 -outline-offset-2 outline-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500';
@@ -100,17 +99,9 @@ function DiffCell({
                         {side.parts
                             ? side.parts.map((part, index) =>
                                   part.changed ? (
-                                      <mark
-                                          key={index}
-                                          className={cn(
-                                              'rounded-[2px] text-inherit',
-                                              which === 'left'
-                                                  ? 'bg-destructive/25'
-                                                  : 'bg-primary/25',
-                                          )}
-                                      >
+                                      <ChangeMark key={index} which={which}>
                                           {part.text}
-                                      </mark>
+                                      </ChangeMark>
                                   ) : (
                                       part.text
                                   ),
@@ -178,7 +169,7 @@ function DiffView({
     layout: DiffLayout;
     onLayout: (next: DiffLayout) => void;
     rows: DiffRow[];
-    unified: { lines: ReactNode[]; tones: Tone[]; starts?: number[] };
+    unified: { lines: string[]; tones: DiffTone[]; starts?: number[] };
     wrap?: boolean;
 }) {
     const side = layout === 'side';
@@ -279,7 +270,7 @@ function DiffView({
                     data-layout="unified"
                     className="min-h-0 flex-1 overflow-auto bg-card p-5"
                 >
-                    <CodeBlock
+                    <DiffLines
                         lines={unified.lines}
                         tones={unified.tones}
                         wrap={wrap}

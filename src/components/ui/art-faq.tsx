@@ -12,6 +12,7 @@ import {
     ArtText,
     INK,
 } from '@/components/ui/art-parts';
+import { EMAIL_FAQ_SCENES } from '@/components/ui/art-email-answers';
 import { MORE_FAQ_SCENES } from '@/components/ui/art-faq-more';
 import { FILE_FAQ_SCENES } from '@/components/ui/art-file-answers';
 import { STEP_SCENES, StepArt } from '@/components/ui/art-post-steps';
@@ -252,6 +253,7 @@ const SCENES: Record<string, (props: { uid: string }) => React.JSX.Element> = {
     save: SaveScene,
     ...MORE_FAQ_SCENES,
     ...FILE_FAQ_SCENES,
+    ...EMAIL_FAQ_SCENES,
 };
 
 function FaqScene({ kind, uid, dims }: { kind: string; uid: string; dims?: Dims }) {

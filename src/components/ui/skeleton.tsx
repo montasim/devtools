@@ -25,9 +25,31 @@ function Skeleton({
         <span
             aria-hidden
             data-slot="skeleton"
+            suppressHydrationWarning
             className={cn(skeletonVariants({ shape }))}
             style={width === undefined ? undefined : { width }}
         />
+    );
+}
+
+function TextSkeleton({ width }: { width: React.CSSProperties['width'] }) {
+    return (
+        <span className="flex h-[1lh] max-w-full items-center indent-0">
+            <Skeleton width={width} />
+        </span>
+    );
+}
+
+function ValueSkeleton({ like }: { like: string }) {
+    return (
+        <span
+            aria-hidden
+            data-slot="value-skeleton"
+            suppressHydrationWarning
+            className="text-transparent select-none [text-decoration-skip-ink:none] [text-decoration:line-through_0.78em_var(--border-strong)] motion-safe:animate-pulse"
+        >
+            {like}
+        </span>
     );
 }
 
@@ -56,4 +78,4 @@ function LinesSkeleton() {
     );
 }
 
-export { LinesSkeleton, Skeleton, SkeletonRegion };
+export { LinesSkeleton, Skeleton, SkeletonRegion, TextSkeleton, ValueSkeleton };

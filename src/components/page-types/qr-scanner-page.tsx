@@ -15,7 +15,7 @@ export function QrScannerPage({ title = 'QR code scanner', tasks, state }: PageT
     return (
         <ToolWorkspace
             history={[{ label: 'Scan a QR image', kind: 'open', minutesAgo: 1 }]}
-            state={state ?? (file ? 'ready' : 'empty')}
+            state={state && state !== 'ready' ? state : file ? 'ready' : 'empty'}
             states={{
                 drop: {
                     icon: ImageUploadIcon,

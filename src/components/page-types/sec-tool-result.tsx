@@ -1,31 +1,20 @@
 import { RefreshIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
+import { SecToolSkeleton } from '@/components/page-types/sec-tool-skeleton';
 import type { SecToolSetup } from '@/components/page-types/sec-tool-setups';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/code';
 import { ControlRow, Meter, ResultCard, SecretValue } from '@/components/ui/figures';
 import { KeyBlock } from '@/components/ui/key-block';
 import { ResultEmpty } from '@/components/ui/result-empty';
-import { LinesSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/typography';
 import { ValueList } from '@/components/ui/value-list';
 import { Canvas, KeyValue } from '@/components/ui/workspace';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { labelOf, strengthOf } from '@/lib/secret-summary';
 import type { TotpResult } from '@/tools/security/totp';
-
-const STRONG_BITS = 128;
-
-const strengthOf = (summary: string[]) => {
-    const found = summary.map((part) => /^(\d+) bits · (.+)$/.exec(part)).find(Boolean);
-    if (!found) return undefined;
-    const bits = Number(found[1]);
-    return {
-        value: `${bits} bits · ${found[2]}`,
-        percent: Math.max(4, Math.min(100, Math.round((bits / STRONG_BITS) * 100))),
-    };
-};
 
 const spaced = (code: string) =>
     code.length > 4 ? `${code.slice(0, code.length / 2)} ${code.slice(code.length / 2)}` : code;
@@ -56,7 +45,7 @@ export function SecToolResult({
         return run.status === 'error' ? (
             <ResultEmpty title="Nothing made yet" hint={run.error?.detail} />
         ) : (
-            <LinesSkeleton />
+            <SecToolSkeleton setup={setup} size={card} options={run.options} />
         );
     const summary = run.status === 'ready' ? run.summary : [];
     const fresh = (
@@ -116,7 +105,7 @@ export function SecToolResult({
     }
     const lines = String(shown).split('\n');
     const strength = strengthOf(summary);
-    const detail = summary.filter((part) => !/^\d+ bits · /.test(part)).join(' · ');
+    const detail = labelOf(summary);
     return (
         <Canvas align="column" gap="lg" pad="lg">
             <ResultCard size={card}>

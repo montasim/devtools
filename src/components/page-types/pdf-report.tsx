@@ -9,17 +9,25 @@ export type PdfDetails = {
     onChange: (key: string, value: string) => void;
 };
 
-const LABELS = ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer'];
+const EXAMPLES = {
+    Title: 'Quarterly report',
+    Author: 'Alex Morgan',
+    Subject: 'What it is about',
+    Keywords: 'report, sales, 2026',
+    Creator: 'The app that wrote it',
+    Producer: 'The app that made the PDF',
+};
 
 export function PdfReport({ table, details }: { table?: PdfTable; details?: PdfDetails }) {
     if (details)
         return (
             <ResultPanel>
-                {LABELS.map((label) => (
+                {Object.entries(EXAMPLES).map(([label, example]) => (
                     <FormField key={label} label={label}>
                         <Input
                             width="full"
                             aria-label={label}
+                            placeholder={example}
                             value={details.values[label.toLowerCase()] ?? ''}
                             onChange={(event) =>
                                 details.onChange(label.toLowerCase(), event.target.value)

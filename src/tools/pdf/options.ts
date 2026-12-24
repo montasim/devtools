@@ -36,6 +36,8 @@ export const markSchema = areaSchema.extend({
     path: z.array(z.tuple([z.number(), z.number()])).optional(),
     by: z.enum(['find', 'face']).optional(),
     was: wasSchema.optional(),
+    label: z.string().max(200).optional(),
+    size: z.number().positive().optional(),
 });
 
 export type PdfMark = z.infer<typeof markSchema>;
@@ -45,6 +47,7 @@ const EXTRAS: Record<string, z.ZodType> = {
     fields: z.record(z.string(), z.string()).default({}),
     crops: z.record(z.string(), areaSchema).default({}),
     turns: z.record(z.string(), z.number()).default({}),
+    flatten: z.boolean().default(false),
 };
 
 const ORDER: Record<string, z.ZodType> = {

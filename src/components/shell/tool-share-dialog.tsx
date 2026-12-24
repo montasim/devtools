@@ -16,6 +16,7 @@ import {
     ShareLinkPreview,
 } from '@/components/ui/overlays';
 import type { ToolRun } from '@/hooks/use-tool-run';
+import { formatProblem } from '@/lib/field-rules';
 import { qrImage } from '@/lib/qr';
 import { openAssistant, openEmail } from '@/lib/share-actions';
 import { createShare, revokeShare } from '@/server/share.functions';
@@ -170,6 +171,7 @@ export function ToolShareDialog({
                     placeholder="At least 4 characters"
                     value={password}
                     onChange={setPassword}
+                    problem={formatProblem('linkPassword', password)}
                 />
             ) : null}
         </>
@@ -191,6 +193,7 @@ export function ToolShareDialog({
                 <>
                     <OverlayInput
                         label="What should the AI do?"
+                        placeholder="Explain this and point out problems"
                         value={prompt}
                         onChange={setPrompt}
                     />
@@ -232,6 +235,7 @@ export function ToolShareDialog({
                             placeholder="name@example.com"
                             value={to}
                             onChange={setTo}
+                            problem={formatProblem('email', to)}
                         />
                     </OverlayField>
                     <OverlayField label="Message (optional)">
@@ -250,7 +254,7 @@ export function ToolShareDialog({
                         <OverlayText kind="spacer" />
                         <Button
                             variant="primary"
-                            disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim()) || !carried}
+                            disabled={!to.trim() || Boolean(formatProblem('email', to)) || !carried}
                             onClick={() => {
                                 openEmail(
                                     to,

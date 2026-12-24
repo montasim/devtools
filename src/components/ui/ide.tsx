@@ -97,7 +97,7 @@ function LivePreview({
 }: { toolbar: ReactNode; narrow?: boolean } & VariantProps<typeof previewVariants> & Children) {
     return (
         <section aria-label="Preview" className={previewVariants({ width, hidden })}>
-            <div className="flex flex-none items-center gap-1.5 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground">
+            <div className="flex flex-none items-center gap-2 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground">
                 {toolbar}
             </div>
             <div
@@ -127,13 +127,16 @@ function SandboxFrame({
     ref,
     page,
     fit,
-}: { ref: Ref<HTMLIFrameElement>; page: string } & VariantProps<typeof sandboxVariants>) {
+    forms = false,
+}: { ref?: Ref<HTMLIFrameElement>; page: string; forms?: boolean } & VariantProps<
+    typeof sandboxVariants
+>) {
     const unseen = fit === 'unseen';
     return (
         <iframe
             ref={ref}
             title={unseen ? 'Script sandbox' : 'Page preview'}
-            sandbox="allow-scripts"
+            sandbox={forms ? 'allow-scripts allow-forms' : 'allow-scripts'}
             referrerPolicy="no-referrer"
             srcDoc={page}
             tabIndex={unseen ? -1 : undefined}

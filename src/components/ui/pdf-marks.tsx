@@ -10,20 +10,32 @@ type MarkLook = {
     url?: string;
     points?: [number, number][];
     font?: string;
+    label?: string;
+    most?: number;
 };
 
 const SCRIPT = 'italic 100px "Times New Roman", serif';
 const PLAIN = '100px Arial, Helvetica, sans-serif';
 
-function MarkWords({ text, color, script }: { text: string; color: string; script?: boolean }) {
+function MarkWords({
+    text,
+    color,
+    script,
+    most = 1,
+}: {
+    text: string;
+    color: string;
+    script?: boolean;
+    most?: number;
+}) {
     const lines = text.split(/\r?\n/);
     const widest = Math.max(0.01, ...lines.map((line) => emWidth(line, script ? SCRIPT : PLAIN)));
     const style: CSSProperties = {
         color,
         fontFamily: script ? '"Times New Roman", serif' : 'Arial, Helvetica, sans-serif',
         fontStyle: script ? 'italic' : undefined,
-        fontSize: `min(${78 / lines.length}cqh, ${100 / widest}cqw)`,
-        lineHeight: `${100 / lines.length}cqh`,
+        fontSize: `min(${Math.min(78 / lines.length, most * 100)}cqh, ${100 / widest}cqw)`,
+        lineHeight: `${Math.min(100 / lines.length, most * 130)}cqh`,
     };
     return (
         <span className="[container-type:size] absolute inset-0 text-left">
@@ -34,7 +46,17 @@ function MarkWords({ text, color, script }: { text: string; color: string; scrip
     );
 }
 
-function MarkContent({ kind, color, text, url, points, font }: MarkLook) {
+function MarkContent({ kind, color, text, url, points, font, label, most }: MarkLook) {
+    if (label !== undefined)
+        return (
+            <span className="absolute inset-0 rounded-xs bg-primary/10">
+                <MarkWords
+                    text={text || label}
+                    color={text ? color : 'var(--muted-foreground)'}
+                    most={most}
+                />
+            </span>
+        );
     if (kind === 'Edit text')
         return (
             <span className="[container-type:size] absolute inset-0 text-left">

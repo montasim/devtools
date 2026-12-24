@@ -22,6 +22,7 @@ import {
 } from '@/lib/editor-keys';
 import { markedLines, type TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
+import { usePhone } from '@/hooks/use-phone';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
 
@@ -104,6 +105,7 @@ export function CodeEditor({
     const pairs = setting<boolean>('Close brackets and quotes', true);
     const jsonPaste = setting<boolean>('Format JSON on paste', false);
     const bindings = setting<string>('Key bindings', 'Default');
+    const phone = usePhone();
     const field = useRef<HTMLTextAreaElement>(null);
     const backdrop = useRef<HTMLDivElement>(null);
     const kill = useRef('');
@@ -126,7 +128,7 @@ export function CodeEditor({
     const vimOn = bindings === 'Vim';
     const look: CSSProperties = {
         fontFamily: FONTS[font] ?? FONTS['JetBrains Mono'],
-        fontSize: `${parseInt(fontSize, 10) || 14}px`,
+        fontSize: `${Math.max(parseInt(fontSize, 10) || 14, phone ? 16 : 0)}px`,
         lineHeight: LINE_HEIGHTS[lineHeight] ?? 1.75,
         fontVariantLigatures: ligatures ? 'normal' : 'none',
         tabSize,
@@ -243,7 +245,7 @@ export function CodeEditor({
                                     {numbers ? (
                                         <span
                                             className={cn(
-                                                'sticky left-0 z-10 w-(--gutter) flex-none bg-card pr-3 text-right text-muted-foreground opacity-60',
+                                                'sticky left-0 z-10 w-(--gutter) flex-none bg-card pr-3 text-right text-muted-foreground opacity-80',
                                                 highlight && index === caretLine && 'opacity-100',
                                             )}
                                         >

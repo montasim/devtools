@@ -65,10 +65,3 @@ export function LinkResultCard({
         </KeepLinkCard>
     );
 }
-
-export function newLinkId() {
-    const letters = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    return Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) =>
-        letters.charAt(byte % letters.length),
-    ).join('');
-}

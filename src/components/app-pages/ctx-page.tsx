@@ -290,7 +290,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 'separator',
                 {
                     icon: ColorPickerIcon,
-                    label: 'Pick this colour',
+                    label: 'Pick this color',
                     shortcut: PICKED_COLOUR,
                     onSelect: () => copyText(PICKED_COLOUR),
                 },
@@ -330,7 +330,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 },
                 {
                     icon: PaintBoardIcon,
-                    label: 'Extract colours',
+                    label: 'Extract colors',
                     onSelect: tool('image-color-extractor'),
                 },
             ],

@@ -44,7 +44,7 @@ const keepLayoutVariants = cva('', {
             'library-actions': 'grid gap-2',
             'library-group': 'grid gap-0.5',
             'library-nav':
-                'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-r border-border bg-background py-2.5 max-[1320px]:w-[196px]',
+                'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-r border-border bg-background py-2.5 max-[1320px]:w-[216px]',
             'library-inspector':
                 'flex w-[320px] flex-none flex-col overflow-y-auto border-l border-border bg-card max-[1320px]:w-[288px]',
             inspector:
@@ -68,7 +68,7 @@ const keepLayoutVariants = cva('', {
             'editor-hint': 'grid gap-2.5 pt-1.5 text-muted-foreground',
             'warning-slot': 'mx-3 mb-2',
             'phone-bar':
-                'absolute right-0 bottom-0 left-0 z-41 flex flex-none flex-row items-center gap-2 rounded-t-[18px] border-t border-border bg-card px-3 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
+                'absolute right-0 bottom-0 left-0 z-41 flex flex-none flex-row items-center gap-2 rounded-t-[18px] border-t border-border bg-card px-5 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
             'phone-sheet':
                 'absolute right-0 bottom-0 left-0 z-41 flex flex-none flex-col gap-2 rounded-t-[18px] border-t border-border bg-card px-3 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
             'center-stage': 'flex flex-1 flex-col items-center justify-center gap-3.5 bg-card p-5',
@@ -105,7 +105,7 @@ const keepLayoutVariants = cva('', {
             'table-wrap': 'overflow-hidden px-5',
             'cards-phone': 'grid gap-2 px-5',
             'top-bar':
-                'flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-3.5',
+                'flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-3.5 phone:px-5',
             stage: 'relative flex-1 overflow-hidden bg-card',
             'stage-note':
                 'absolute right-0 bottom-[18px] left-0 text-center text-xs text-muted-foreground',
@@ -258,10 +258,13 @@ function KeepNavItem({
                 <HugeiconsIcon
                     icon={icon}
                     size={17}
-                    className={current ? 'text-primary-text' : 'text-muted-foreground'}
+                    className={cn(
+                        'flex-none',
+                        current ? 'text-primary-text' : 'text-muted-foreground',
+                    )}
                 />
             ) : null}
-            {label}
+            <span className="min-w-0 truncate">{label}</span>
             <span className="ml-auto text-label font-normal text-muted-foreground">{count}</span>
         </Tag>
     );
@@ -289,7 +292,7 @@ function KeepSectionLabel({
 }
 
 const keepFieldVariants = cva(
-    'inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-[9px] text-sm whitespace-nowrap text-foreground [&_svg]:size-[17px] [&_svg]:flex-none',
+    'inline-flex h-7 phone:h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 text-sm whitespace-nowrap text-foreground [&_svg]:size-[17px] [&_svg]:flex-none',
     {
         variants: {
             width: {
@@ -348,7 +351,7 @@ function KeepField({
                     onKeyDown={(event) => {
                         if (event.key === 'Enter' && onEnter) onEnter();
                     }}
-                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-foreground [&::-webkit-search-cancel-button]:hidden"
+                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
                 />
             ) : (
                 children
@@ -467,7 +470,7 @@ function KeepCodeEditor({
         void file.text().then(onValueChange);
     };
     return (
-        <div className="grid h-full min-h-0 overflow-auto [&>*]:[grid-area:1/1]">
+        <div className="grid h-full min-h-0 overflow-auto phone:[&_*]:text-[16px]! [&>*]:[grid-area:1/1]">
             <div aria-hidden="true" className="pointer-events-none">
                 {value ? <CodeBlock lines={lines} /> : hint}
             </div>
@@ -982,7 +985,8 @@ function KeepLinkTable({
                                 icon={copyIcon}
                                 label={`Copy ${row.short}`}
                                 onClick={onCopy ? () => onCopy(row) : undefined}
-                            />{' '}
+                            />
+                            <span className="inline-block w-2" />
                             <DropdownMenu>
                                 <DropdownMenuTrigger
                                     aria-label={`More for ${row.short}`}

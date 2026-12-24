@@ -10,6 +10,8 @@ import {
     timestamp,
 } from 'drizzle-orm/pg-core';
 
+import type { CaughtRequest } from '@/tools/dev-net/caller';
+
 export const jsonTools = pgSchema('json_tools');
 
 export const sharedLinks = jsonTools.table(
@@ -57,6 +59,42 @@ export const toolVisits = jsonTools.table(
         visits: integer('visits').notNull().default(0),
     },
     (table) => [primaryKey({ columns: [table.tool, table.day] })],
+);
+
+export const linkClicks = jsonTools.table(
+    'link_clicks',
+    {
+        code: text('code')
+            .notNull()
+            .references(() => sharedLinks.code, { onDelete: 'cascade' }),
+        day: date('day').notNull(),
+        clicks: integer('clicks').notNull().default(0),
+    },
+    (table) => [primaryKey({ columns: [table.code, table.day] })],
+);
+
+export const rateLimits = jsonTools.table('rate_limits', {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    resetAt: timestamp('reset_at', { withTimezone: true }).notNull(),
+});
+
+export const hookInboxes = jsonTools.table('hook_inboxes', {
+    id: text('id').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+export const hookRequests = jsonTools.table(
+    'hook_requests',
+    {
+        id: text('id').primaryKey(),
+        inbox: text('inbox')
+            .notNull()
+            .references(() => hookInboxes.id, { onDelete: 'cascade' }),
+        caughtAt: timestamp('caught_at', { withTimezone: true }).notNull().defaultNow(),
+        request: jsonb('request').$type<CaughtRequest>().notNull(),
+    },
+    (table) => [index('hook_requests_inbox_idx').on(table.inbox, table.caughtAt)],
 );
 
 export type SharedLink = typeof sharedLinks.$inferSelect;

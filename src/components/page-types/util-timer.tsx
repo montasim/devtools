@@ -10,7 +10,7 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { downloadBlob } from '@/lib/download';
 import { timerFile } from '@/lib/timer-downloads';
 import { EXAMPLE_TOOLS, ownFields } from '@/lib/tool-settings';
-import { SettingControl } from '@/components/ui/tool-settings';
+import { SettingFields } from '@/components/ui/tool-settings';
 
 const STATES: ToolStates = {
     work: { title: 'Starting', steps: [{ label: 'Start the clock', seconds: 0.5 }] },
@@ -56,9 +56,7 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
             }}
             sheetTitle="Settings"
             fields={fields}
-            options={fields?.map((field) => (
-                <SettingControl key={field.key} field={field} place="panel" />
-            ))}
+            options={fields ? <SettingFields fields={fields} /> : undefined}
             main={(size) => <TimerFace id={id} clock={clock} phone={size === 'phone'} />}
             status={<TimerStatus id={id} clock={clock} />}
             inspectorLabel="Details"

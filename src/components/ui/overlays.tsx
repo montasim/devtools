@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Kbd } from '@/components/ui/kbd';
+import { FieldProblem } from '@/components/ui/valid-input';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -154,13 +155,13 @@ function OverlaySegments({
             onValueChange={(next) => {
                 if (next) onChange?.(next);
             }}
-            className="inline-flex h-7 w-full min-w-0 overflow-hidden rounded-lg border border-border-strong"
+            className="inline-flex h-7 w-full min-w-0 overflow-hidden rounded-lg border border-border-strong phone:h-9"
         >
             {options.map((option) => (
                 <ToggleGroup.Item
                     key={option}
                     value={option}
-                    className="inline-flex cursor-pointer items-center px-[9px] text-sm whitespace-nowrap text-muted-foreground outline-none not-first:border-l not-first:border-border-strong data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text"
+                    className="inline-flex cursor-pointer items-center px-[9px] text-sm whitespace-nowrap text-muted-foreground outline-none not-first:border-l not-first:border-border-strong data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text phone:flex-1 phone:justify-center"
                 >
                     {option}
                 </ToggleGroup.Item>
@@ -194,7 +195,7 @@ function OverlayPills({
                 <ToggleGroup.Item
                     key={option}
                     value={option}
-                    className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap outline-none data-[state=on]:border-primary data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text"
+                    className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap outline-none data-[state=on]:border-primary data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text phone:h-9"
                 >
                     {option}
                 </ToggleGroup.Item>
@@ -213,7 +214,7 @@ function OverlayField({ label, children }: { label: string } & Children) {
 }
 
 const overlayInputVariants = cva(
-    'h-7 w-full min-w-0 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground outline-none focus-visible:border-primary',
+    'h-7 phone:h-9 w-full min-w-0 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground outline-none focus-visible:border-primary',
     {
         variants: {
             kind: {
@@ -234,16 +235,20 @@ function OverlayInput({
     kind,
     icon,
     type,
+    problem,
     onChange,
 }: {
     label: string;
     value?: string;
+    problem?: string;
     placeholder?: string;
     icon?: IconSvgElement;
     type?: 'text' | 'password' | 'email';
     onChange?: (value: string) => void;
 } & VariantProps<typeof overlayInputVariants>) {
     const [shown, setShown] = useState(false);
+    const [left, setLeft] = useState(false);
+    const wrong = left && Boolean(problem);
     if (kind === 'area') {
         return (
             <textarea
@@ -259,6 +264,8 @@ function OverlayInput({
     const field = (
         <input
             aria-label={label}
+            aria-invalid={wrong || undefined}
+            onBlur={() => setLeft(true)}
             type={type === 'password' && shown ? 'text' : type}
             placeholder={placeholder}
             {...(onChange
@@ -266,27 +273,38 @@ function OverlayInput({
                 : { defaultValue: value })}
             className={cn(
                 overlayInputVariants({ kind }),
+                'aria-invalid:border-destructive',
                 type === 'password' &&
                     'bg-[color-mix(in_srgb,var(--primary-text)_6%,var(--card))] pr-8 font-mono',
             )}
         />
     );
+    const note = wrong ? <FieldProblem>{problem}</FieldProblem> : null;
     if (type === 'password')
         return (
-            <span className="relative flex min-w-0">
-                {field}
-                <button
-                    type="button"
-                    aria-label={shown ? 'Hide the password' : 'Show the password'}
-                    aria-pressed={shown}
-                    onClick={() => setShown(!shown)}
-                    className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
-                >
-                    <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
-                </button>
-            </span>
+            <>
+                <span className="relative flex min-w-0">
+                    {field}
+                    <button
+                        type="button"
+                        aria-label={shown ? 'Hide the password' : 'Show the password'}
+                        aria-pressed={shown}
+                        onClick={() => setShown(!shown)}
+                        className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+                    >
+                        <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+                    </button>
+                </span>
+                {note}
+            </>
         );
-    if (!icon) return field;
+    if (!icon)
+        return (
+            <>
+                {field}
+                {note}
+            </>
+        );
     return (
         <span className="relative flex min-w-0">
             <HugeiconsIcon
@@ -588,7 +606,7 @@ function Toast({
             {action ? (
                 <button
                     type="button"
-                    className="inline-flex h-7 cursor-pointer items-center self-center rounded-lg border border-border-strong px-2.5 text-sm font-semibold"
+                    className="inline-flex h-7 cursor-pointer items-center self-center rounded-lg border border-border-strong px-2.5 text-sm font-semibold phone:h-9"
                 >
                     {action}
                 </button>
@@ -625,7 +643,7 @@ export type ContextMenuEntry =
       };
 
 const CONTEXT_ROW =
-    'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-left whitespace-nowrap outline-none data-[highlighted]:bg-secondary data-[state=open]:bg-secondary [&>svg]:size-[17px] [&>svg]:flex-none [&>svg:first-child]:text-muted-foreground';
+    'flex h-8 phone:h-10 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-left whitespace-nowrap outline-none data-[highlighted]:bg-secondary data-[state=open]:bg-secondary [&>svg]:size-[17px] [&>svg]:flex-none [&>svg:first-child]:text-muted-foreground';
 const CONTEXT_SMART =
     'mb-1 flex w-full cursor-pointer items-center gap-2.5 rounded-lg bg-[color-mix(in_srgb,#3e63dd_9%,transparent)] px-2.5 py-2 text-left outline-none';
 

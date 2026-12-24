@@ -18,12 +18,13 @@ export function SignatureGallery({
 }) {
     return (
         <StyleGrid>
-            {TEMPLATE_IDS.map((template) => (
+            {TEMPLATE_IDS.map((template, order) => (
                 <SignatureTile
                     key={template}
                     name={TEMPLATES[template].name}
                     detail={TEMPLATES[template].style}
                     html={buildSignature(forThumbnail(signature, template), '')}
+                    order={order}
                     selected={template === signature.template}
                     onClick={() => onPick(template)}
                 />

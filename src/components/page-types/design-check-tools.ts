@@ -39,7 +39,7 @@ export const svgReport = (facts: SvgFacts) =>
         `Size: ${facts.size}`,
         `viewBox: ${facts.viewBox}`,
         `File: ${facts.bytes.toLocaleString('en')} bytes`,
-        `Colours: ${facts.colors.join(', ') || 'none set'}`,
+        `Colors: ${facts.colors.join(', ') || 'none set'}`,
         '',
         'Elements',
         ...facts.elements.map(([tag, count]) => `${tag}: ${count}`),
@@ -82,5 +82,5 @@ export const contrastReport = (text: string, background: string, ratio: number) 
 console.assert(shownRatio(4.499) === '4.49', 'a ratio is never rounded up to a pass');
 console.assert(
     contrastAdvice('#777777', '#ffffff', 4.47).color !== undefined,
-    'a failing pair gets a colour that passes',
+    'a failing pair gets a color that passes',
 );

@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import {
     ArrowExpandIcon,
     AudioWave01Icon,
@@ -251,7 +252,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
     ],
     appear: [
-        group('Colour'),
+        group('Color'),
         row(
             'Theme',
             'Light, dark, or follow this device.',
@@ -265,7 +266,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             ),
         ),
         row(
-            'Accent colour',
+            'Accent color',
             'Buttons, selections and focus rings.',
             {
                 kind: 'swatches',
@@ -274,8 +275,8 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             NEW,
         ),
         row(
-            'Group colours',
-            'Each group’s own colour on its icons, on Home and in search.',
+            'Group colors',
+            'Each group’s own color on its icons, on Home and in search.',
             toggle(true),
             NEW,
         ),
@@ -491,7 +492,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         }),
     ],
     keys: [
-        group('Behaviour'),
+        group('Behavior'),
         row(
             'Single-key shortcuts',
             'D, L, H and [ work when you’re not typing. Turn off if you use speech input or press keys by accident.',
@@ -566,7 +567,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         }),
         row('Server address', '', {
             kind: 'address',
-            value: 'https://devtoolsn.vercel.app/api/mcp',
+            value: `${SITE}/api/mcp`,
         }),
     ],
     about: [

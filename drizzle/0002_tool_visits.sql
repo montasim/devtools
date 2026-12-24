@@ -1,4 +1,4 @@
-CREATE TABLE "json_tools"."tool_visits" (
+CREATE TABLE IF NOT EXISTS "json_tools"."tool_visits" (
 	"tool" text NOT NULL,
 	"day" date NOT NULL,
 	"visits" integer DEFAULT 0 NOT NULL,

@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export const TEXT_FILE_TYPES = [
     '.txt',
     '.md',
@@ -67,16 +69,14 @@ export async function readTextFile(file: File) {
     return text;
 }
 
-export function urlProblem(address: string) {
-    try {
-        const url = new URL(address.trim());
-        return /^https?:$/.test(url.protocol)
-            ? undefined
-            : 'Enter a web address that starts with https://';
-    } catch {
-        return 'Enter a full web address, like https://example.com/notes.txt';
-    }
-}
+const webAddress = z
+    .string()
+    .trim()
+    .pipe(z.url('Enter a full web address, like https://example.com/notes.txt'))
+    .refine((text) => /^https?:/i.test(text), 'Enter a web address that starts with https://');
+
+export const urlProblem = (address: string) =>
+    webAddress.safeParse(address).error?.issues[0]?.message;
 
 export async function fetchText(address: string, fetcher: typeof fetch = fetch) {
     const problem = urlProblem(address);

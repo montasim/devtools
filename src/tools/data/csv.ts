@@ -180,7 +180,7 @@ function flatRow(node: JsonNode, path: string, into: Map<string, JsonNode>) {
     return into;
 }
 
-function rowsOf(text: string) {
+export function rowsOf(text: string) {
     const { node } = parseJson(text);
     let list = node.kind === 'array' ? node.items : [node];
     let from = '';

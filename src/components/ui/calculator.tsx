@@ -15,7 +15,7 @@ function CalcSurface({ phone, children }: Children & { phone: boolean }) {
             className={cn(
                 'flex min-w-0 flex-wrap content-start items-start justify-center gap-4 bg-canvas',
                 'min-h-0 flex-1 overflow-auto',
-                phone ? 'p-3' : 'p-6',
+                phone ? 'p-5' : 'p-6',
             )}
         >
             {children}

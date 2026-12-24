@@ -7,6 +7,11 @@
 @import './icon-motion.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant phone {
+    @media (width < 640px), ((pointer: coarse) and (height < 500px)) {
+        @slot;
+    }
+}
 @custom-variant motion-safe (&:where([data-motion='on'], [data-motion='on'] *));
 @custom-variant motion-reduce (&:where([data-motion='off'], [data-motion='off'] *));
 
@@ -291,6 +296,13 @@
     }
 }
 
+@media (width < 640px), ((pointer: coarse) and (height < 500px)) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea {
+        font-size: 16px;
+    }
+}
+
 @utility tap-area {
     position: relative;
     @media (pointer: coarse) {
@@ -306,106 +318,263 @@
     }
 }
 
-@keyframes restore-pulse {
-    50% {
+@keyframes restore-sheen {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+
+[data-slot='workspace-frame'] {
+    position: relative;
+}
+
+[data-restoring],
+[data-restoring] * {
+    pointer-events: none !important;
+}
+
+:is([data-restoring], [data-early]) {
+    --bone: color-mix(in srgb, var(--border-strong) 62%, var(--card));
+    --bone-soft: color-mix(in srgb, var(--border-strong) 30%, var(--card));
+    --canvas: color-mix(in srgb, var(--border-strong) 16%, var(--card));
+    --primary: var(--bone);
+    --primary-soft: var(--bone-soft);
+}
+
+:is([data-restoring], [data-early]) :where(*:not(svg, svg *)),
+:is([data-restoring], [data-early]) ::placeholder {
+    color: transparent !important;
+    text-shadow: none !important;
+    text-decoration: line-through 0.78em var(--bone) !important;
+    text-decoration-skip-ink: none !important;
+    caret-color: transparent;
+}
+
+:is([data-restoring], [data-early]) :is([aria-hidden='true']:empty, [data-slot='bar-divider']) {
+    text-decoration: none !important;
+}
+
+:is([data-restoring], [data-early]) svg:not([data-slot='art'] *) {
+    border-radius: 3px;
+    background: var(--bone);
+}
+
+[data-restoring] [data-slot='skeleton'] {
+    border-radius: 2px;
+    background: var(--bone);
+    animation: none;
+}
+
+:is([data-restoring], [data-early]) [data-slot='art']::before,
+:is([data-restoring], [data-early]) [data-slot='art']::after {
+    display: none;
+}
+
+:is([data-restoring], [data-early]) [style*='background'] {
+    background: var(--bone-soft) !important;
+}
+
+:is([data-restoring], [data-early]) [aria-current='true'] {
+    border-color: var(--border) !important;
+    background: var(--card) !important;
+}
+
+:is([data-restoring], [data-early]) svg > * {
+    visibility: hidden;
+}
+
+:is([data-restoring], [data-early]) [data-slot='art'],
+:is([data-restoring], [data-early]) :is(img, canvas, video, iframe) {
+    border-color: transparent !important;
+    background: var(--bone-soft) !important;
+    box-shadow: none !important;
+}
+
+:is([data-restoring], [data-early]) [data-slot='art'] > * {
+    visibility: hidden;
+}
+
+:is([data-restoring], [data-early]) :is(img, canvas, video, iframe) {
+    object-position: -9999px;
+}
+
+:is([data-restoring], [data-early])
+    :is(
+        [data-variant='primary'],
+        [data-state='on'],
+        [data-state='checked'],
+        [data-slot='slider-range'],
+        [data-slot='slider-track'],
+        [role='meter'] > *
+    ) {
+    border-color: var(--border) !important;
+    background: var(--bone-soft) !important;
+    box-shadow: none !important;
+}
+
+:is([data-restoring], [data-early]) [data-slot='slider-thumb'] {
+    border-color: var(--bone) !important;
+    background: var(--bone) !important;
+    box-shadow: none !important;
+}
+
+:is([data-restoring], [data-early])
+    :is(input, [data-slot='textarea']):not(
+        :placeholder-shown,
+        [type='date'],
+        [type='time'],
+        [type='datetime-local'],
+        [type='color'],
+        [type='range'],
+        [type='checkbox']
+    ) {
+    background-image: linear-gradient(var(--bone), var(--bone));
+    background-repeat: no-repeat;
+    background-size: min(60%, 90px) 10px;
+    background-position: 9px 8px;
+}
+
+:is([data-restoring], [data-early]) :is(input, textarea, [data-slot='missing-mark']) {
+    border-color: var(--border-strong) !important;
+    box-shadow: none !important;
+}
+
+[data-restoring] [data-slot='missing-mark'] {
+    background: none !important;
+}
+
+[data-restoring] [data-slot='slider-track'] {
+    overflow: visible;
+}
+
+[data-restoring] [data-slot='slider-range']::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bone);
+    transform: translateY(-50%);
+}
+
+[data-restoring] ::-webkit-calendar-picker-indicator {
+    opacity: 0.25;
+}
+
+[data-restoring] {
+    cursor: progress;
+}
+
+[data-restoring] > * {
+    filter: grayscale(1);
+    animation: bone-in 160ms ease-out;
+}
+
+[data-early] > * {
+    filter: grayscale(1);
+}
+
+:not([data-restoring] *)[data-early] > * {
+    animation: bone-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes bone-pulse {
+    to {
         opacity: 0.55;
     }
 }
 
-[data-restoring]
-    [data-slot='workspace-main']
-    section:has(> header):not(:has([data-slot='skeleton']))
-    > header
-    ~ * {
-    position: relative;
-    visibility: hidden;
+[data-slot='workspace-frame']:not([data-restoring]) > * {
+    animation: page-in 220ms ease-out;
 }
 
-[data-restoring]
-    [data-slot='workspace-main']
-    section:has(> header):not(:has([data-slot='skeleton']))
-    > header
-    + *::after {
+@keyframes bone-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0.35;
+    }
+}
+
+[data-restoring]::after {
     content: '';
-    visibility: visible;
     position: absolute;
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    height: 88px;
-    border-radius: 6px;
-    background:
-        linear-gradient(var(--border), var(--border)) 0 0 / 62% 12px no-repeat,
-        linear-gradient(var(--border), var(--border)) 0 25px / 88% 12px no-repeat,
-        linear-gradient(var(--border), var(--border)) 0 50px / 74% 12px no-repeat,
-        linear-gradient(var(--border), var(--border)) 0 75px / 46% 12px no-repeat;
-}
-
-[data-restoring]
-    [data-slot='options-strip']
-    :is(button, input, textarea, select, [role='combobox']) {
-    color: transparent;
-    border-color: transparent;
-    background: var(--border);
+    inset: 0;
+    z-index: 40;
     pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent 32%,
+        color-mix(in srgb, var(--card) 78%, transparent) 50%,
+        transparent 68%
+    );
+    transform: translateX(-100%);
+    animation: restore-sheen 1.4s ease-in-out infinite;
 }
 
-[data-restoring]
-    [data-slot='options-strip']
-    :is(button, input, textarea, select, [role='combobox'])
-    > *,
-[data-restoring] [data-slot='options-strip'] input::placeholder {
-    visibility: hidden;
-    color: transparent;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    [data-restoring] [data-slot='workspace-main'] section:has(> header) > header + *::after,
-    [data-restoring]
-        [data-slot='options-strip']
-        :is(button, input, textarea, select, [role='combobox']) {
-        animation: restore-pulse 1.4s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+    [data-restoring]::after,
+    [data-restoring] > *,
+    [data-early] > *,
+    [data-slot='workspace-frame'] > * {
+        animation: none !important;
     }
 }
 
-[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content'] {
-    position: relative;
-}
-
-[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content'] > * {
+[data-saved] [data-restoring] :is([data-slot='result-empty'], [data-slot='source-empty']) > *,
+[data-saved] [data-restoring] [data-slot='status-bar'] > :first-child {
     visibility: hidden;
 }
 
-[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content']::after {
+[data-saved] [data-restoring] :is([data-slot='result-empty'], [data-slot='source-empty'])::after,
+[data-saved] [data-restoring] [data-slot='status-bar']::before {
     content: '';
     position: absolute;
-    inset: 4px 14px 12px;
-    background: repeating-linear-gradient(var(--border) 0 12px, transparent 12px 26px) 0 0 / 72%
-        100% no-repeat;
 }
 
-[data-restoring] [data-slot='status-bar'] {
+[data-saved] [data-restoring] :is([data-slot='result-empty'], [data-slot='source-empty']) {
     position: relative;
 }
 
-[data-restoring] [data-slot='status-bar'] > * {
-    visibility: hidden;
+[data-saved] [data-restoring] [data-slot='source-empty'] {
+    position: absolute;
 }
 
-[data-restoring] [data-slot='status-bar']::after {
-    content: '';
-    position: absolute;
-    top: 10px;
-    left: 12px;
+[data-saved] [data-restoring] [data-slot='missing-mark'] {
+    border-color: transparent !important;
+    background: none !important;
+}
+
+[data-saved] [data-restoring] :is([data-slot='result-empty'], [data-slot='source-empty'])::after {
+    top: 26px;
+    left: 52px;
+    right: 20px;
+    height: 98px;
+    background:
+        linear-gradient(var(--bone), var(--bone)) 0 0 / 62% 10px no-repeat,
+        linear-gradient(var(--bone), var(--bone)) 0 22px / 88% 10px no-repeat,
+        linear-gradient(var(--bone), var(--bone)) 0 44px / 74% 10px no-repeat,
+        linear-gradient(var(--bone), var(--bone)) 0 66px / 46% 10px no-repeat,
+        linear-gradient(var(--bone), var(--bone)) 0 88px / 57% 10px no-repeat;
+}
+
+[data-saved] [data-restoring] [data-slot='status-bar'] {
+    position: relative;
+}
+
+[data-saved] [data-restoring] [data-slot='status-bar']::before {
+    top: calc(50% - 5px);
+    left: 20px;
     width: 180px;
-    height: 12px;
-    border-radius: 6px;
-    background: var(--border);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    [data-restoring] [data-slot='inspector'] [data-slot='collapsible-content']::after,
-    [data-restoring] [data-slot='status-bar']::after {
-        animation: restore-pulse 1.4s ease-in-out infinite;
-    }
+    height: 10px;
+    background: var(--border-strong);
 }

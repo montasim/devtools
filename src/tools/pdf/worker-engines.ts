@@ -9,7 +9,7 @@ import {
     versionChecker,
 } from '@/tools/pdf/inspect';
 import { PDF_WORKER_IDS } from '@/tools/pdf/jobs';
-import { changePages, formFields } from '@/tools/pdf/marks';
+import { blankForm, changePages, formFields } from '@/tools/pdf/marks';
 import {
     addMargins,
     arrangePages,
@@ -45,6 +45,7 @@ export const PDF_ENGINES: Record<string, PdfEngine | undefined> = {
     'open-locked': openLocked,
     'form-fields': formFields,
     'text-lines': textLines,
+    'blank-form': blankForm,
     'edit-pdf-text': changePages,
     'pdf-editor': changePages,
     'pdf-studio': changePages,

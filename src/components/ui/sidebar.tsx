@@ -127,7 +127,7 @@ function SidebarScroll({ label, children }: { label: string } & Children) {
 }
 
 const sidebarItemVariants = cva(
-    'flex min-h-8 w-full flex-none cursor-pointer items-center gap-[9px] rounded-lg px-2.5 text-left whitespace-nowrap text-foreground outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary [&>svg:first-child]:size-[17px] [&>svg:first-child]:flex-none [&>svg:first-child]:text-muted-foreground',
+    'flex min-h-8 phone:min-h-10 w-full flex-none cursor-pointer items-center gap-[9px] rounded-lg px-2.5 text-left whitespace-nowrap text-foreground outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary [&>svg:first-child]:size-[17px] [&>svg:first-child]:flex-none [&>svg:first-child]:text-muted-foreground',
     {
         variants: {
             state: {
@@ -310,8 +310,8 @@ const searchTriggerVariants = cva(
     {
         variants: {
             placement: {
-                sidebar: 'h-7 w-full flex-none',
-                bar: 'ml-auto max-w-[420px] min-w-0 flex-1',
+                sidebar: 'h-7 phone:h-9 w-full flex-none',
+                bar: 'ml-auto max-w-[420px] min-w-0 flex-1 phone:h-9',
             },
         },
     },
@@ -342,7 +342,7 @@ function SearchTrigger({
 
 function AppBar({ children }: Children) {
     return (
-        <header className="flex h-[52px] flex-none items-center gap-2 border-b border-border bg-card px-3">
+        <header className="flex h-[52px] flex-none items-center gap-2 border-b border-border bg-card px-3 phone:px-5">
             {children}
         </header>
     );
@@ -357,7 +357,9 @@ function Breadcrumb({ parent, current }: { parent?: string; current: string }) {
                     <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5 flex-none" />
                 </>
             ) : null}
-            <span className="truncate font-semibold text-foreground">{current}</span>
+            <span title={current} className="truncate font-semibold text-foreground">
+                {current}
+            </span>
         </span>
     );
 }
@@ -378,7 +380,7 @@ function AppFrame({
             onContextMenu={onContextMenu}
             className={cn(
                 '@container/app relative flex h-dvh min-h-0 overflow-hidden bg-background text-base text-foreground',
-                !measured && 'max-lg:invisible',
+                !measured && 'max-sm:invisible',
             )}
         >
             {children}
@@ -390,10 +392,15 @@ function AppColumn({ children }: Children) {
     return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>;
 }
 
+function AppMain({ children }: Children) {
+    return <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>;
+}
+
 export {
     LogoMark,
     AppBar,
     AppColumn,
+    AppMain,
     AppFrame,
     Breadcrumb,
     Logo,

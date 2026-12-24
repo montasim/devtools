@@ -172,7 +172,7 @@ const PAGE_RUNS: Record<string, Run> = {
         (await office()).htmlToPdf(files, reading(values), context),
 };
 
-const HELPERS = new Set(['open-locked', 'form-fields', 'text-lines']);
+const HELPERS = new Set(['open-locked', 'form-fields', 'text-lines', 'blank-form']);
 
 export const PDF_TOOL_IDS = [
     ...new Set([...PDF_WORKER_IDS.filter((id) => !HELPERS.has(id)), ...Object.keys(PAGE_RUNS)]),

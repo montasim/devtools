@@ -3,9 +3,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ValueSkeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-function ValueRow({ index, value }: { index: number; value: string }) {
+function ValueRow({ index, value, like }: { index: number; value: string; like: string }) {
     const [copied, setCopied] = useState(false);
     useEffect(() => {
         if (!copied) return;
@@ -19,7 +20,7 @@ function ValueRow({ index, value }: { index: number; value: string }) {
                 {index + 1}
             </span>
             <output className="min-w-0 flex-1 font-mono text-xs leading-[1.75] [overflow-wrap:anywhere] text-foreground">
-                {value}
+                {value || <ValueSkeleton like={like} />}
             </output>
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -41,14 +42,14 @@ function ValueRow({ index, value }: { index: number; value: string }) {
     );
 }
 
-function ValueList({ values }: { values: string[] }) {
+function ValueList({ values, like = '' }: { values: string[]; like?: string }) {
     return (
         <ol
             aria-label="Generated values"
             className="m-0 grid list-none gap-0.5 rounded-lg border border-border bg-muted p-1"
         >
             {values.map((value, index) => (
-                <ValueRow key={`${index}:${value}`} index={index} value={value} />
+                <ValueRow key={`${index}:${value}`} index={index} value={value} like={like} />
             ))}
         </ol>
     );

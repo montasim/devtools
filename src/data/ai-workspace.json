@@ -3,7 +3,7 @@
         "ask": "Blur the face and crop it square for Instagram",
         "steps": [
             "Found 1 face and blurred it",
-            "Cropped to 1:1, kept the face centred"
+            "Cropped to 1:1, kept the face centered"
         ],
         "tool": "Photo editor",
         "file": "IMG_0160.png",
@@ -121,7 +121,7 @@
         "bar": "Ask AI about this document…"
     },
     "text-diff": {
-        "ask": "Summarise what changed",
+        "ask": "Summarize what changed",
         "steps": [
             "Return window went from 14 to 30 days",
             "Live chat added"
@@ -143,14 +143,14 @@
         "bar": "Ask AI to adjust this…"
     },
     "design-check": {
-        "ask": "Find the closest passing text colour",
+        "ask": "Find the closest passing text color",
         "steps": [
             "#64748B passes AA at 4.8 : 1"
         ],
         "tool": "Contrast checker",
         "file": "",
         "title": "Contrast checker",
-        "bar": "Ask AI about these colours…"
+        "bar": "Ask AI about these colors…"
     },
     "social-design": {
         "ask": "Make a post announcing our spring sale",

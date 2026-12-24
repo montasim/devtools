@@ -14,6 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeEditor } from '@/components/ui/code-editor';
+import { useTouchText } from '@/hooks/use-phone';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import type { TextMark } from '@/lib/text-marks';
@@ -62,7 +63,7 @@ function CodeLine({ line, index, look }: { line: ReactNode; index: number; look:
             {look.numbered ? (
                 <span
                     data-copy="skip"
-                    className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-60 select-none"
+                    className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-80 select-none"
                 >
                     {index + 1}
                 </span>
@@ -139,7 +140,9 @@ function CodeBlock({
             data-copy-source
             className={cn(
                 'm-0 font-mono text-xs leading-[1.75] text-foreground',
-                wrap ? 'whitespace-pre-wrap' : 'overflow-auto whitespace-pre',
+                wrap
+                    ? '[overflow-wrap:anywhere] whitespace-pre-wrap'
+                    : 'overflow-auto whitespace-pre',
                 boxed && 'rounded-lg border border-border bg-muted px-2.5 py-2',
             )}
         >
@@ -204,7 +207,7 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
         <div
             className={cn(
                 'flex flex-none flex-wrap items-center border-b border-border',
-                size === 'default' ? 'gap-2.5 px-5 py-2' : 'gap-1.5 px-5 py-1.5',
+                size === 'default' ? 'gap-2 px-5 py-2' : 'gap-2 px-5 py-1.5',
             )}
         >
             {children}
@@ -406,10 +409,10 @@ function PaneRow({ divider = 'default', children }: { divider?: 'default' | 'edg
     return (
         <div
             className={cn(
-                'flex min-h-0 flex-1',
+                'flex min-h-0 flex-1 @max-[600px]/main:flex-col @max-[600px]/main:[&>*]:w-full @max-[600px]/main:[&>*]:flex-1',
                 divider === 'edge'
-                    ? '[&>*:first-child]:border-r [&>*:first-child]:border-border'
-                    : '[&>*+*]:border-l [&>*+*]:border-border',
+                    ? '[&>*:first-child]:border-r [&>*:first-child]:border-border @max-[600px]/main:[&>*:first-child]:border-r-0 @max-[600px]/main:[&>*:first-child]:border-b'
+                    : '[&>*+*]:border-l [&>*+*]:border-border @max-[600px]/main:[&>*+*]:border-t @max-[600px]/main:[&>*+*]:border-l-0',
             )}
         >
             {children}
@@ -458,7 +461,7 @@ function Pane({
     return (
         <section className={paneVariants({ width })}>
             {title || actions ? (
-                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1">
+                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1 phone:h-11">
                     <b
                         className={cn(
                             'min-w-0 truncate font-semibold text-foreground',
@@ -489,7 +492,8 @@ const placeholderVariants = cva('flex min-h-0 flex-1 text-muted-foreground', {
 });
 
 function Placeholder({ tone, children }: VariantProps<typeof placeholderVariants> & Children) {
-    return <div className={placeholderVariants({ tone })}>{children}</div>;
+    const worded = useTouchText();
+    return <div className={placeholderVariants({ tone })}>{worded(children)}</div>;
 }
 
 function TextSurface({ children }: Children) {
@@ -611,7 +615,7 @@ function ReferenceTile({
 }: {
     code: string;
     title: string;
-    detail: string;
+    detail: ReactNode;
     index: number;
     glyph?: boolean;
     selected?: boolean;
@@ -633,14 +637,16 @@ function ReferenceTile({
         >
             <b
                 className={cn(
-                    'min-w-[34px] font-mono font-semibold',
+                    'min-w-[34px] font-mono font-semibold phone:max-w-[45%] phone:wrap-break-word',
                     glyph ? 'text-[24px] leading-8' : 'text-[15px] leading-6',
                 )}
             >
                 {code}
             </b>
             <span className="grid min-w-0 flex-1 gap-0.5">
-                <b className="truncate font-semibold">{title}</b>
+                <b className="truncate font-semibold wrap-anywhere phone:whitespace-normal">
+                    {title}
+                </b>
                 <span className="line-clamp-2 text-xs text-muted-foreground">{detail}</span>
             </span>
         </button>
@@ -748,7 +754,7 @@ function FoundStyles({ found }: { found: { name: string; words: string[]; sure?:
                         <Badge
                             tabIndex={0}
                             tone={
-                                item.name === 'Unrecognised'
+                                item.name === 'Unrecognized'
                                     ? 'warning'
                                     : item.name === 'Plain'
                                       ? 'neutral'
@@ -814,27 +820,35 @@ function LineList({ lines }: { lines: string[] }) {
     );
 }
 
-const statusNoteVariants = cva('inline-flex items-center gap-1 [&>svg]:size-[17px]', {
-    variants: {
-        tone: {
-            success: 'text-primary',
-            danger: 'text-destructive',
-            warning: 'text-warning',
-            muted: 'text-muted-foreground',
+const statusNoteVariants = cva(
+    'inline-flex min-w-0 items-center gap-1 [&>svg]:size-[17px] [&>svg]:flex-none',
+    {
+        variants: {
+            tone: {
+                success: 'text-primary',
+                danger: 'text-destructive',
+                warning: 'text-warning',
+                muted: 'text-muted-foreground',
+            },
         },
+        defaultVariants: { tone: 'muted' },
     },
-    defaultVariants: { tone: 'muted' },
-});
+);
 
 function StatusNote({
     tone,
     icon,
     children,
 }: VariantProps<typeof statusNoteVariants> & { icon?: IconSvgElement } & Children) {
+    const worded = useTouchText();
     return (
-        <span className={statusNoteVariants({ tone })}>
+        <span
+            data-slot="status-note"
+            title={typeof children === 'string' ? worded(children) : undefined}
+            className={statusNoteVariants({ tone })}
+        >
             {icon ? <HugeiconsIcon icon={icon} /> : null}
-            {children}
+            <span className="truncate phone:whitespace-normal">{worded(children)}</span>
         </span>
     );
 }

@@ -328,6 +328,20 @@
         "build url with parameter",
         "make query string"
     ],
+    "form-builder": [
+        "make a form",
+        "create a form",
+        "build a form",
+        "drag and drop form",
+        "web form",
+        "contact form",
+        "registration form",
+        "survey",
+        "html form",
+        "react form",
+        "form generator",
+        "form fields"
+    ],
     "utm-link-builder": [
         "utm link",
         "add utm",

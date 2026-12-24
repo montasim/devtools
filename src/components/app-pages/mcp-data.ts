@@ -11,8 +11,8 @@ import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { type McpGroup, MCP_GROUPS } from '@/components/app-pages/mcp-tools';
 import { groupIcon, matchTools } from '@/lib/catalog';
 import { ART_HUES } from '@/lib/tool-art';
+import { formatProblem } from '@/lib/field-rules';
 
-export const MCP_URL = 'https://devtoolsn.vercel.app/api/mcp';
 export const KEY_HINT = 'dtk_…';
 
 export type McpClient = {
@@ -23,15 +23,15 @@ export type McpClient = {
     kind: string;
     where: string;
     file?: string;
-    snippet: (key: string) => string[];
+    snippet: (key: string, url: string) => string[];
 };
 
-const serverJson = (key: string, top: string, extra: string[] = []) => [
+const serverJson = (key: string, url: string, top: string, extra: string[] = []) => [
     '{',
     `  "${top}": {`,
     '    "devtools": {',
     ...extra,
-    `      "url": "${MCP_URL}",`,
+    `      "url": "${url}",`,
     `      "headers": { "Authorization": "Bearer ${key}" }`,
     '    }',
     '  }',
@@ -46,9 +46,9 @@ export const MCP_CLIENTS: McpClient[] = [
         hue: ART_HUES.orange,
         kind: 'One command',
         where: 'Run this in your project’s terminal. Claude Code picks it up at once.',
-        snippet: (key) => [
+        snippet: (key, url) => [
             'claude mcp add --transport http devtools \\',
-            `  ${MCP_URL} \\`,
+            `  ${url} \\`,
             `  --header "Authorization: Bearer ${key}"`,
         ],
     },
@@ -60,7 +60,7 @@ export const MCP_CLIENTS: McpClient[] = [
         kind: 'Config file',
         where: 'Settings → Developer → Edit config, paste this, then restart Claude.',
         file: 'claude_desktop_config.json',
-        snippet: (key) => serverJson(key, 'mcpServers'),
+        snippet: (key, url) => serverJson(key, url, 'mcpServers'),
     },
     {
         id: 'cursor',
@@ -70,7 +70,7 @@ export const MCP_CLIENTS: McpClient[] = [
         kind: 'Config file',
         where: 'Cursor Settings → MCP → Add new server, or paste this into the file.',
         file: '~/.cursor/mcp.json',
-        snippet: (key) => serverJson(key, 'mcpServers'),
+        snippet: (key, url) => serverJson(key, url, 'mcpServers'),
     },
     {
         id: 'vscode',
@@ -80,7 +80,7 @@ export const MCP_CLIENTS: McpClient[] = [
         kind: 'Workspace file',
         where: 'Paste this into the file, then press Start above the server in Copilot Chat.',
         file: '.vscode/mcp.json',
-        snippet: (key) => serverJson(key, 'servers', ['      "type": "http",']),
+        snippet: (key, url) => serverJson(key, url, 'servers', ['      "type": "http",']),
     },
     {
         id: 'other',
@@ -89,7 +89,7 @@ export const MCP_CLIENTS: McpClient[] = [
         hue: ART_HUES.violet,
         kind: 'URL and header',
         where: 'Any assistant that speaks MCP over HTTP: give it this address and header.',
-        snippet: (key) => [`URL     ${MCP_URL}`, `Header  Authorization: Bearer ${key}`],
+        snippet: (key, url) => [`URL     ${url}`, `Header  Authorization: Bearer ${key}`],
     },
 ];
 
@@ -125,12 +125,33 @@ export function matchingGroups(query: string): McpGroup[] {
     ).filter(([, tools]) => tools.length > 0);
 }
 
-export type McpCheck = 'idle' | 'checking' | 'ok' | 'no-key' | 'bad-key';
+export type McpCheck = 'idle' | 'checking' | 'ok' | 'no-key' | 'bad-key' | 'refused' | 'down';
 
 export function checkKey(key: string): McpCheck {
     const trimmed = key.trim();
     if (!trimmed) return 'no-key';
-    return /^dtk_[A-Za-z0-9_-]{8,}$/.test(trimmed) ? 'ok' : 'bad-key';
+    return formatProblem('apiKey', trimmed) ? 'bad-key' : 'ok';
+}
+
+export async function checkServer(key: string): Promise<McpCheck> {
+    const typed = checkKey(key);
+    if (typed !== 'ok') return typed;
+    try {
+        const answer = await fetch('/api/mcp', {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${key.trim()}`,
+                'Content-Type': 'application/json',
+                Accept: 'application/json, text/event-stream',
+            },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+        });
+        if (answer.status === 401) return 'refused';
+        const { result } = (await answer.json()) as { result?: { tools?: unknown[] } };
+        return result?.tools?.length ? 'ok' : 'down';
+    } catch {
+        return 'down';
+    }
 }
 
 console.assert(

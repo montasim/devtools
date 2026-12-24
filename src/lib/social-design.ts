@@ -422,7 +422,7 @@ export function badgeInk(color: string) {
 
 console.assert(
     badgeInk('#e11d48') === '#ffffff' && badgeInk('#fde047') === '#0f172a',
-    'badge text is white on strong colours and dark on pale ones',
+    'badge text is white on strong colors and dark on pale ones',
 );
 
 function drawBadge(
@@ -746,6 +746,6 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
 console.assert(presetNamed('youtube banner').width === 2560, 'presets are found by name');
 console.assert(
     isLight('#ffffff') && !isLight('#172554') && !isLight('white'),
-    'light colours are told apart from dark ones',
+    'light colors are told apart from dark ones',
 );
 console.assert(presetNamed('nope').name === 'Instagram post', 'an unknown preset falls back');

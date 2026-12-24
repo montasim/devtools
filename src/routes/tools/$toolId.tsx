@@ -1,8 +1,12 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
 import { ToolPreview } from '@/components/design/tool-preview';
+import { loadPageFor } from '@/components/page-types/registry';
 import { useVisitCount } from '@/hooks/use-visit-count';
+import { findTool, toolDescription } from '@/lib/catalog';
+import { pageHead } from '@/lib/page-head';
 import { currentToolId } from '@/lib/tool-renames';
+import { toolAbout } from '@/server/about.functions';
 
 export const Route = createFileRoute('/tools/$toolId')({
     beforeLoad: ({ params, location }) => {
@@ -19,12 +23,26 @@ export const Route = createFileRoute('/tools/$toolId')({
                 hash: location.hash,
                 statusCode: 301,
             });
+        if (!findTool(toolId)) throw notFound();
     },
+    loader: async ({ params: { toolId } }) => {
+        const about = toolAbout({ data: toolId }).catch(() => null);
+        await loadPageFor(toolId);
+        return { about: typeof window === 'undefined' ? await about : about };
+    },
+    staleTime: Infinity,
+    head: ({ params: { toolId } }) =>
+        pageHead(
+            findTool(toolId)?.tool.name ?? 'Not found',
+            `/tools/${toolId}`,
+            toolDescription(toolId),
+        ),
     component: ToolRoute,
 });
 
 function ToolRoute() {
     const { toolId } = Route.useParams();
+    const { about } = Route.useLoaderData();
     useVisitCount(toolId);
-    return <ToolPreview toolId={toolId} state="ready" live />;
+    return <ToolPreview toolId={toolId} state="ready" live about={about} />;
 }

@@ -20,7 +20,7 @@ const caseTool = (id: string, kind: string, description: string, input: string, 
 export const camelCase = caseTool(
     'camel-case',
     'camel',
-    'Turn each line into camelCase: words joined, every word after the first capitalised.',
+    'Turn each line into camelCase: words joined, every word after the first capitalized.',
     NAMES,
     'userProfileId\norderTotalEur\nisAdminFlag',
 );
@@ -28,7 +28,7 @@ export const camelCase = caseTool(
 export const pascalCase = caseTool(
     'pascal-case',
     'pascal',
-    'Turn each line into PascalCase: words joined, every word capitalised.',
+    'Turn each line into PascalCase: words joined, every word capitalized.',
     NAMES,
     'UserProfileId\nOrderTotalEur\nIsAdminFlag',
 );
@@ -133,7 +133,7 @@ export const uppercase = caseTool(
 export const titleCase = caseTool(
     'title-case',
     'title',
-    'Capitalise each word, keeping small words such as “of” and “the” lower case.',
+    'Capitalize each word, keeping small words such as “of” and “the” lower case.',
     SENTENCES,
     'The QUICK Brown Fox. It Jumps Over the Lazy Dog!\nA NEW Release Is Out Today.',
 );
@@ -141,7 +141,7 @@ export const titleCase = caseTool(
 export const sentenceCase = caseTool(
     'sentence-case',
     'sentence',
-    'Capitalise the first letter of each sentence and lower-case the rest, keeping acronyms and names such as NASA and iPhone.',
+    'Capitalize the first letter of each sentence and lower-case the rest, keeping acronyms and names such as NASA and iPhone.',
     SENTENCES,
     'The QUICK brown fox. It jumps over the lazy dog!\nA NEW release is out today.',
 );

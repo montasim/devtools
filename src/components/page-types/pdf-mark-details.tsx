@@ -35,6 +35,7 @@ export function PdfMarkDetails({
                     {written ? (
                         <Textarea
                             aria-label="Words"
+                            placeholder="The words on the page"
                             value={mark.text}
                             onChange={(event) => marks.edit(chosen, { text: event.target.value })}
                         />
@@ -55,7 +56,7 @@ export function PdfMarkDetails({
                     </Text>
                 </InspectorSection>
             ) : null}
-            <InspectorSection title={`${typing ? 'Changes' : 'Marks'} (${marks.marks.length})`}>
+            <InspectorSection title={`${typing ? 'Changes' : 'Marks'} · ${marks.marks.length}`}>
                 <ImageRows
                     rows={marks.marks.slice(0, 200).map((one, index) => ({
                         key: String(index),

@@ -68,7 +68,7 @@ export const optionsOf = <Schema extends z.ZodObject>(
 ): z.infer<Schema> => {
     const given: Record<string, unknown> = Object.fromEntries(
         Object.entries(values)
-            .map(decodeList)
+            .map((entry) => (isText(schema.shape[entry[0]]) ? entry : decodeList(entry)))
             .map(([key, value]) => [key, choiceCase(schema.shape[key], value)]),
     );
     const parsed = schema.safeParse(given);
@@ -102,10 +102,17 @@ function numberRange(field: unknown) {
     return inner?.type === 'number' ? inner : undefined;
 }
 
-function choiceCase(field: unknown, value: unknown) {
+const innerOf = (field: unknown) => {
     let inner = field;
     while (inner instanceof z.ZodDefault || inner instanceof z.ZodOptional)
         inner = inner.def.innerType;
+    return inner;
+};
+
+const isText = (field: unknown) => innerOf(field) instanceof z.ZodString;
+
+function choiceCase(field: unknown, value: unknown) {
+    const inner = innerOf(field);
     if (typeof value !== 'string' || !(inner instanceof z.ZodEnum)) return value;
     return (
         inner.options.find((option) => String(option).toLowerCase() === value.toLowerCase()) ??
@@ -122,6 +129,12 @@ function decodeList([key, value]: [string, unknown]): [string, unknown] {
         return [key, value];
     }
 }
+
+console.assert(
+    optionsOf(z.object({ days: z.string().default('') }), { days: '["2026-01-07"]' }).days ===
+        '["2026-01-07"]',
+    'a text setting that holds a list stays text',
+);
 
 console.assert(
     JSON.stringify(

@@ -124,3 +124,27 @@ test('Download all fetches the models one by one and carries on after a failure'
     });
     expect(run).toEqual({ steps: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], atOnce: 1 });
 });
+
+test('Download all keeps going while you visit another page', async ({ page }) => {
+    await stubBrowser(page);
+    await page
+        .context()
+        .route(/huggingface\.co|storage\.googleapis\.com|jsdelivr\.net/, async (route) => {
+            await new Promise((wait) => setTimeout(wait, 1500));
+            await route.abort();
+        });
+    await page.goto('/settings?section=models');
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => Object.assign(window, { samePage: true }));
+    await page.getByRole('button', { name: 'Download all · 823 MB' }).click();
+    await expect(page.getByRole('button', { name: 'Downloading 1 of 9' })).toBeVisible();
+    await page.locator('a[href="/"]').first().click();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+    await page.waitForTimeout(4000);
+    await page.goBack();
+    await expect(page.getByRole('button', { name: /^Downloading [2-9] of 9$/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(9, {
+        timeout: 60_000,
+    });
+    expect(await page.evaluate(() => 'samePage' in window), 'the page never reloaded').toBe(true);
+});

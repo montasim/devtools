@@ -35,7 +35,7 @@ const GUIDE = {
         'Give the URL to the service you’re testing, or send a request to it yourself',
         'Pick a request in the list to see its headers and body in the side panel',
     ],
-    tip: `${HOOK_LIMITS_TEXT}. They live in the server’s memory, so a restart clears them. Anyone with the address can send to it.`,
+    tip: `${HOOK_LIMITS_TEXT}. Anyone with the address can send to it.`,
 };
 
 const definition = toolDefinition('webhook-inbox');
@@ -147,13 +147,13 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                     <StatusNote>{HOOK_LIMITS_TEXT}</StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
-                        Kept in the server’s memory, never saved or shared
+                        Kept on our server for 24 hours, never shared
                     </StatusNote>
                 </>
             }
             settingsFirst
             optionsRight
-            inspectorLabel="Address and request"
+            inspectorLabel="Settings"
             inspector={
                 inbox ? (
                     <>
@@ -163,8 +163,7 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                                 {historyStamp(new Date(inbox.expires))}
                             </KeyValue>
                             <Text size="sm" tone="muted">
-                                {HOOK_LIMITS_TEXT}. A server restart clears it. Anyone with the
-                                address can send to it.
+                                {HOOK_LIMITS_TEXT}. Anyone with the address can send to it.
                             </Text>
                         </InspectorSection>
                         {request ? <WebhookRequest request={request} /> : null}
@@ -172,8 +171,8 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                 ) : (
                     <InspectorSection title="Limits">
                         <Text size="inherit" tone="muted">
-                            {HOOK_LIMITS_TEXT}. Requests live in the server’s memory: a restart
-                            clears them.
+                            {HOOK_LIMITS_TEXT}. Requests are kept on our server until the inbox
+                            ends.
                         </Text>
                     </InspectorSection>
                 )

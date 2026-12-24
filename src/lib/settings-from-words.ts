@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import SETTINGS from '@/data/tool-settings.json' with { type: 'json' };
+import { readNamed, type NamedField } from '@/lib/named-settings';
+import { fieldShown, isSecretField, type SettingField } from '@/lib/tool-settings';
 
 export type WordValue = string | number | boolean;
 export type WordSetting = {
@@ -23,7 +25,7 @@ export type OptionSpec = {
     items?: { enum?: unknown[] };
     anyOf?: { enum?: unknown[]; const?: unknown }[];
 };
-type Field = { key: string; l: string; k: string; c?: string[]; u?: string };
+type Field = SettingField;
 type Found = { index: number; words: string; negated: boolean; near: boolean; aimed: boolean };
 
 const FIELDS = SETTINGS as Record<string, { f: Field[] }>;
@@ -50,10 +52,14 @@ const VALUE_NAMES: Record<string, string[]> = {
     '.': ['dots?', 'full\\s+stops?'],
     '-': ['dash\\p{L}*', 'hyphen\\p{L}*'],
     _: ['underscores?'],
-    ' ': ['spaces'],
+    ' ': ['spaces?'],
     'ecdsa-p256': ['ecdsa', 'p-?256'],
     ed25519: ['ed-?25519'],
     JPEG: ['jpg'],
+    '\t': ['tabs?'],
+    ',': ['commas?'],
+    ';': ['semicolons?'],
+    '|': ['pipes?'],
 };
 
 const LABEL_NAMES: Record<string, string[]> = {
@@ -191,7 +197,10 @@ export const choiceLabel = (field: Field | undefined, values: unknown[], value: 
     value;
 
 function valueBody(value: string, shown: string) {
-    const symbol = /[\p{L}\p{N}]/u.test(value) ? '' : value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const symbol =
+        /[\p{L}\p{N}]/u.test(value) || !value.trim()
+            ? ''
+            : value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return [...new Set([phrase(value), phrase(shown), symbol, ...(VALUE_NAMES[value] ?? [])])]
         .filter(Boolean)
         .join('|');
@@ -419,7 +428,7 @@ function pickFlags(ask: string, spec: OptionSpec): WordSetting | undefined {
     return { key: 'flags', label: 'Flags', words: caseWords.words, value, shown: value };
 }
 
-const COLORS: Record<string, string> = {
+export const COLORS: Record<string, string> = {
     white: '#ffffff',
     black: '#000000',
     red: '#ff0000',
@@ -503,8 +512,8 @@ function pickPicture(tool: ToolShape, ask: string, specs: Record<string, OptionS
         const tall = /^(?:tall|h)/.test(side);
         method(one[0], 'Pixels', side ? 'Exact size' : 'Longest side');
         if (!side) add('longest', one[0], size);
-        add('width', one[0], tall ? 0 : size);
-        add('height', one[0], tall ? size : 0);
+        if (!design || !tall) add('width', one[0], tall ? 0 : size);
+        if (!design || tall) add('height', one[0], tall ? size : 0);
     } else if (percent && (specs.unit || specs.resize)) {
         method(percent[0], 'Percent', 'Percent');
         add('percent', percent[0], Number(percent[1]));
@@ -699,14 +708,129 @@ function pickPercent(id: string, ask: string): WordSetting[] {
     return [];
 }
 
+const blanked = (ask: string, used: string[]) =>
+    used.reduce((text, part) => text.replace(part, ' '.repeat(part.length)), ask);
+
+const UNREADABLE = new Set(['canvas', 'file', 'button', 'list', 'stops', 'range', 'password']);
+const SIZED = new Set([
+    'width',
+    'height',
+    'longest',
+    'percent',
+    'columns',
+    'rows',
+    'background',
+    'flipX',
+    'flipY',
+]);
+
+function namedField(field: SettingField, spec: OptionSpec | undefined): NamedField | undefined {
+    const values = enumValues(spec ?? {});
+    const choices = values.length ? values : (field.c ?? []);
+    const type = spec?.type;
+    if (UNREADABLE.has(field.k) || type === 'array' || type === 'object') return undefined;
+    const kind =
+        type === 'boolean' || (field.k === 'switch' && !values.length)
+            ? 'switch'
+            : choices.length && field.k !== 'text'
+              ? 'choice'
+              : type === 'number' || type === 'integer' || field.k === 'number'
+                ? 'number'
+                : field.k === 'color'
+                  ? 'color'
+                  : field.fmt === 'pages'
+                    ? 'pages'
+                    : 'text';
+    if (['text', 'pages'].includes(kind) && isSecretField(field)) return undefined;
+    return {
+        key: field.key,
+        label: field.l,
+        names: [field.l, bareLabel(field.l)],
+        kind,
+        unit: field.u,
+        whole: type === 'integer',
+        least: spec?.minimum ?? field.min,
+        most: spec?.maximum ?? (typeof field.max === 'number' ? field.max : undefined),
+        values: choices.map((value) => ({
+            value,
+            names: [value, bareLabel(value), choiceLabel(field, choices, value)],
+            pattern: VALUE_NAMES[value]?.join('|'),
+        })),
+    };
+}
+
+function modeFor(row: WordSetting, rows: WordSetting[], fields: SettingField[]): WordSetting[] {
+    const field = fields.find((each) => each.key === row.key);
+    const values = valuesOf(rows);
+    if (!field?.when || fieldShown(field, fields, values)) return [];
+    const [, label = '', wanted = ''] =
+        /^(.+?) (?:=|is) ([^(>]+?)\s*(?:\(.*\))?$/.exec(field.when) ?? [];
+    const mode = fields.find((each) => each.l.toLowerCase() === label.toLowerCase());
+    if (!mode || mode.key in values || /format/i.test(mode.l) || /^(?:not |set$)/.test(wanted))
+        return [];
+    const first = (wanted.split(/,| or /)[0] ?? '').trim().toLowerCase();
+    const value =
+        mode.k === 'switch'
+            ? first === 'on'
+            : mode.c?.find((choice) => choice.toLowerCase().startsWith(first));
+    if (value === undefined) return [];
+    const shown = typeof value === 'boolean' ? (value ? 'On' : 'Off') : value;
+    return [{ key: mode.key, label: mode.l, words: row.words, value, shown }];
+}
+
+export function namedSettings(
+    tool: { id: string; options?: z.ZodObject; input?: string },
+    ask: string,
+    listed = true,
+) {
+    const specs = tool.options ? specsOf(tool.options) : undefined;
+    const swap = pickReplace(ask, new Set(Object.keys(specs ?? {})));
+    const asked = blanked(ask, swap.used);
+    const panel = (FIELDS[tool.id]?.f ?? []).filter(
+        (field) => !(tool.input === 'text' && ['text', 'input'].includes(field.key)),
+    );
+    const own = Object.keys(specs ?? {})
+        .filter((key) => !panel.some((field) => field.key === key))
+        .map((key): SettingField => ({ key, l: humanKey(key), k: '' }));
+    const fields = [...panel, ...own].flatMap(
+        (field) => namedField(field, specs?.[field.key]) ?? [],
+    );
+    const taken = new Set(fields.flatMap((field) => field.names.map((name) => name.toLowerCase())));
+    for (const field of fields) {
+        const short = humanKey(field.key).toLowerCase();
+        if (short.length > 2 && !taken.has(short)) field.names.push(short);
+    }
+    const { rows, rest } = readNamed(fields, asked, COLORS, listed);
+    const settled: WordSetting[] = [
+        ...swap.rows,
+        ...rows.filter((row) => !swap.rows.some((other) => other.key === row.key)),
+    ];
+    for (const row of settled) settled.push(...modeFor(row, settled, panel));
+    return { rows: settled, rest };
+}
+
 export function readSettings(tool: ToolShape, ask: string): WordSetting[] {
+    const named = namedSettings(tool, ask);
+    const keys = new Set(named.rows.map((row) => row.key));
+    const guessed = guessSettings(tool, named.rest, ask, named.rows);
+    return [...named.rows, ...guessed.filter((row) => !keys.has(row.key))];
+}
+
+function guessSettings(
+    tool: ToolShape,
+    ask: string,
+    whole: string,
+    named: WordSetting[],
+): WordSetting[] {
     const specs = specsOf(tool.options);
-    const swap = pickReplace(ask, new Set(Object.keys(specs)));
-    const rest = swap.used.reduce((text, used) => text.replace(used, ' '.repeat(used.length)), ask);
-    const picture = pickPicture(tool, rest, specs);
+    const rest = ask;
+    const sized = named
+        .filter((row) => !SIZED.has(row.key))
+        .reduce((text, row) => text.replace(row.words, ' '), whole);
+    const picture = pickPicture(tool, sized, specs);
     const span = pickSpan(rest, specs);
     const percent = pickPercent(tool.id, rest);
-    const taken = new Set([...swap.rows, ...picture, ...span, ...percent].map((row) => row.key));
+    const taken = new Set([...picture, ...span, ...percent].map((row) => row.key));
     const read = Object.entries(specs).flatMap(([key, spec]) => {
         if (taken.has(key)) return [];
         const row = pickOne(tool.id, rest, key, spec, specs);
@@ -720,7 +844,7 @@ export function readSettings(tool: ToolShape, ask: string): WordSetting[] {
                     other !== row && other.at === row.at && other.words.length < row.words.length,
             ),
     );
-    return [...swap.rows, ...picture, ...span, ...percent, ...closest];
+    return [...picture, ...span, ...percent, ...closest];
 }
 
 export const valuesOf = (rows: WordSetting[]): Record<string, WordValue> =>
@@ -841,9 +965,9 @@ console.assert(
 );
 console.assert(
     JSON.stringify(requestValues(sortShape, 'sort these lines by length, descending')) ===
-        '{"order":"length","descending":true}' &&
+        '{"descending":true,"order":"length"}' &&
         JSON.stringify(requestValues(sortShape, 'sort alphabetically, not descending')) ===
-            '{"order":"alphabetical","descending":false}' &&
+            '{"descending":false,"order":"alphabetical"}' &&
         JSON.stringify(requestValues(sortShape, 'sort these lines')) === '{}',
     'choices and switches come from the words, a negation turns a switch off',
 );

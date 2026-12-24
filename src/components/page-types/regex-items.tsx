@@ -1,5 +1,4 @@
 import { CopyButton, LineList, MatchItem, MatchList } from '@/components/ui/code';
-import { ControlRow } from '@/components/ui/figures';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection } from '@/components/ui/workspace';
 import type { RegexView } from '@/lib/regex-view';
@@ -43,12 +42,12 @@ export function RegexItems({
             ) : null}
             <InspectorSection
                 title={view ? `${title} · ${view.count.toLocaleString('en')}` : title}
+                action={
+                    items.length ? <CopyButton label="Copy all" text={view?.list} /> : undefined
+                }
             >
                 {items.length ? (
                     <>
-                        <ControlRow>
-                            <CopyButton label="Copy all" text={view?.list} />
-                        </ControlRow>
                         <MatchList>
                             {items.slice(0, SHOWN).map(({ value, detail, line }, at) => (
                                 <MatchItem

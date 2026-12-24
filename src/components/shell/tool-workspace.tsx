@@ -22,9 +22,9 @@ import { FIT_PERCENT, ZoomContext, type Zoom } from '@/hooks/use-zoom';
 import {
     FORM_PAGE_TYPES,
     PANEL_PAGE_TYPES,
-    isNeeded,
     isSecretField,
     layoutSettings,
+    overflowsToolbar,
     settingsFor,
     fieldNames,
     type SettingField,
@@ -34,9 +34,9 @@ import {
     CodeResult,
     FormResult,
     SettingControl,
+    SettingFields,
     SettingsNote,
     ToolForm,
-    ToolFormSettings,
 } from '@/components/ui/tool-settings';
 import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
 import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
@@ -45,7 +45,6 @@ import { WorkOverlay, type LiveRun } from '@/components/ui/work-card';
 import { useToolHistory } from '@/hooks/use-tool-history';
 import type { HistorySeed } from '@/lib/tool-history';
 import {
-    BarDivider,
     BarSpacer,
     FileChip,
     Inspector,
@@ -58,6 +57,7 @@ import {
     StripTitle,
     ToolRail,
     WorkspaceBody,
+    WorkNote,
     WorkspaceFrame,
     WorkspaceMain,
     WorkspaceStack,
@@ -77,7 +77,6 @@ import {
     StickerIcon,
     TextFontIcon,
 } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-work-progress';
 import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
 import { libraryItemFor } from '@/lib/library-item';
@@ -117,7 +116,7 @@ export type ToolStates = {
 
 type ToolWorkspaceProps = Omit<
     ComponentProps<typeof ToolTaskBar>,
-    'size' | 'inspectorOpen' | 'onToggleInspector' | 'ready' | 'readOnly' | 'history'
+    'size' | 'ready' | 'readOnly' | 'history'
 > & {
     state?: ToolState;
     states?: ToolStates;
@@ -125,6 +124,7 @@ type ToolWorkspaceProps = Omit<
     railLabel?: string;
     options?: ReactNode;
     sheetTitle?: string;
+    opened?: object;
     main: ReactNode | ((size: WorkspaceSize) => ReactNode);
     status?: ReactNode;
     statusSplit?: boolean;
@@ -232,11 +232,12 @@ export function ToolWorkspace({
     railLabel = 'Tools',
     options,
     sheetTitle,
+    opened,
     main,
     status,
     statusSplit = false,
     inspector,
-    inspectorLabel = 'Details',
+    inspectorLabel,
     keepInspector = false,
     settingsFirst = false,
     takesCode = false,
@@ -258,7 +259,6 @@ export function ToolWorkspace({
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const taskBarHost = useToolPageScrollHost();
-    const [inspectorOpen, setInspectorOpen] = useState(settingsFirst && optionsRight);
     const hydrated = useHydrated();
     const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
@@ -349,16 +349,16 @@ export function ToolWorkspace({
     const form = Boolean(
         own && identity && FORM_PAGE_TYPES.has(identity.pageType) && run?.tool?.input !== 'text',
     );
+    const panelType =
+        PANEL_PAGE_TYPES.has(identity?.pageType ?? '') || PANEL_TOOL_IDS.has(identity?.id ?? '');
+    const sided =
+        !phone &&
+        (optionsRight ||
+            inspectorLabel !== undefined ||
+            Boolean(own && !form && overflowsToolbar(own, size)));
+    const moved = sided && !panelType;
     const laid = own
-        ? layoutSettings(
-              own,
-              size,
-              Boolean(inspector),
-              subTool,
-              values,
-              PANEL_PAGE_TYPES.has(identity?.pageType ?? '') ||
-                  PANEL_TOOL_IDS.has(identity?.id ?? ''),
-          )
+        ? layoutSettings(own, size, Boolean(inspector), subTool, values, sided || panelType)
         : undefined;
     const noSettings = Boolean(
         laid && laid.list.length + laid.views.length + laid.canvas.length === 0,
@@ -372,19 +372,19 @@ export function ToolWorkspace({
             laid.strip.length + laid.canvas.length + laid.views.length > 0) ? (
             <>
                 {laid.current ? <StripTitle>{laid.current.name}</StripTitle> : null}
-                {laid.strip.map((field) => (
-                    <SettingControl
-                        key={field.key}
-                        field={field}
-                        place={optionsRight && !phone ? 'panel' : phone ? 'form' : 'strip'}
-                    />
-                ))}
+                {phone ? (
+                    <SettingFields fields={laid.strip} place="form" />
+                ) : (
+                    laid.strip.map((field) => (
+                        <SettingControl key={field.key} field={field} place="strip" />
+                    ))
+                )}
                 {laid.canvas.length ? (
                     <CanvasHint>{laid.canvas.map((field) => field.l).join(' · ')}</CanvasHint>
                 ) : null}
                 {laid.views.length ? (
                     <>
-                        {phone || optionsRight || laid.strip.length === 0 ? null : <BarSpacer />}
+                        {phone || laid.strip.length === 0 ? null : <BarSpacer />}
                         <SettingsNote>View</SettingsNote>
                         {laid.views.map((field) => (
                             <SettingControl
@@ -396,27 +396,25 @@ export function ToolWorkspace({
                                         ? { ...field, i: field.i ?? '100%' }
                                         : field
                                 }
-                                place={optionsRight && !phone ? 'panel' : phone ? 'form' : 'strip'}
+                                place={phone ? 'form' : 'strip'}
                             />
                         ))}
                     </>
                 ) : null}
             </>
-        ) : (
+        ) : moved && laid?.rest.length ? undefined : (
             options
         );
     const otherTools = laid?.tools && laid.tools.length > 1 ? laid.tools : undefined;
     const chosenInspector = !laid ? (
         resolvedInspector
-    ) : form ? undefined : laid.rest.length ? (
+    ) : form ? undefined : laid.rest.length && !(moved && givenState === 'readonly') ? (
         <>
-            {keepInspector && !settingsFirst ? resolvedInspector : null}
+            {keepInspector && !settingsFirst && !moved ? resolvedInspector : null}
             <InspectorSettings>
-                {laid.rest.map((field) => (
-                    <SettingControl key={field.key} field={field} place="panel" />
-                ))}
+                <SettingFields fields={laid.rest} />
             </InspectorSettings>
-            {keepInspector && settingsFirst ? resolvedInspector : null}
+            {moved || (keepInspector && settingsFirst) ? resolvedInspector : null}
             {otherTools ? (
                 <InspectorSection title="Other tools" defaultOpen={false}>
                     {otherTools.slice(1, 8).map((tool) => (
@@ -464,13 +462,7 @@ export function ToolWorkspace({
                     <ToolForm
                         phone={current === 'phone'}
                         width={current === 'tablet' ? 300 : 360}
-                        needed={(laid?.list ?? []).filter((field) =>
-                            isNeeded(field, identity.pageType),
-                        )}
-                        optional={(laid?.list ?? []).filter(
-                            (field) => !isNeeded(field, identity.pageType),
-                        )}
-                        empty={(laid?.list.length ?? 0) === 0}
+                        fields={laid?.list ?? []}
                         settingsRight={settingsRight}
                         result={
                             typeof formResult === 'function' ? (
@@ -579,10 +571,9 @@ export function ToolWorkspace({
     };
     const shownOptions = empty ? undefined : readOnly &&
       (chosenOptions || (laid && !form && !noSettings)) ? (
-        <>
-            <HugeiconsIcon icon={SlidersHorizontalIcon} size={17} />
+        <SettingsNote icon={SlidersHorizontalIcon}>
             Settings used: as saved · open a copy to change them
-        </>
+        </SettingsNote>
     ) : (
         chosenOptions
     );
@@ -591,20 +582,15 @@ export function ToolWorkspace({
     const formInspector =
         !empty && !phone && settingsRight && form ? (
             <InspectorSettings>
-                <ToolFormSettings
-                    needed={(laid?.list ?? []).filter((field) =>
-                        isNeeded(field, identity?.pageType ?? ''),
-                    )}
-                    optional={(laid?.list ?? []).filter(
-                        (field) => !isNeeded(field, identity?.pageType ?? ''),
-                    )}
-                    empty={(laid?.list.length ?? 0) === 0}
-                />
+                <SettingFields fields={laid?.list ?? []} />
             </InspectorSettings>
         ) : undefined;
     const inspectorContent = formInspector ?? shownInspector;
+    const hasPanelSettings = Boolean(
+        (sided && shownOptions) || (formInspector ? laid?.list.length : laid?.rest.length),
+    );
     const panelInspector =
-        !phone && optionsRight && shownOptions ? (
+        sided && shownOptions ? (
             <>
                 <InspectorSettings>{shownOptions}</InspectorSettings>
                 {inspectorContent}
@@ -616,34 +602,32 @@ export function ToolWorkspace({
         empty || !status ? undefined : live ? (
             <>
                 {status}
-                <BarDivider />
-                {live.stage ?? live.title}
+                <WorkNote>{live.stage ?? live.title}</WorkNote>
             </>
         ) : state === 'work' && states ? (
             <>
                 {status}
-                <BarDivider />
-                {work.dismissed
-                    ? work.status === 'done'
-                        ? `${states.work.title} · done in ${formatDuration(work.total)}`
-                        : `${states.work.title} · cancelled`
-                    : `${states.work.title} · ${work.status === 'running' ? `${work.percent}%` : work.status}`}
+                <WorkNote>
+                    {work.dismissed
+                        ? work.status === 'done'
+                            ? `${states.work.title} · done in ${formatDuration(work.total)}`
+                            : `${states.work.title} · cancelled`
+                        : `${states.work.title} · ${work.status === 'running' ? `${work.percent}%` : work.status}`}
+                </WorkNote>
             </>
         ) : (
             status
         );
-    const panelOpen = size === 'desktop' ? !panelHidden : inspectorOpen;
+    const panelOpen = !panelHidden;
     const togglePanel = () => {
         setPanelMoved(true);
-        if (size === 'desktop') hidePanel(toolKey);
-        else setInspectorOpen(!inspectorOpen);
+        hidePanel(toolKey);
     };
     useAppShortcut('Show or hide the side panel', togglePanel, {
         enabled: Boolean(panelInspector) && size !== 'phone',
     });
     const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ');
-    const showInspector =
-        panelInspector && (size === 'desktop' || (size === 'tablet' && inspectorOpen));
+    const showInspector = panelInspector && size !== 'phone';
     const fields = [
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
@@ -780,9 +764,7 @@ export function ToolWorkspace({
     const taskBarNode = (
         <ToolTaskBar
             size={size}
-            inspectorOpen={panelOpen}
             sideShown={Boolean(showInspector && panelOpen)}
-            onToggleInspector={panelInspector && size === 'tablet' ? togglePanel : undefined}
             onApi={api ? () => setApiOpen(!apiOpen) : undefined}
             apiOpen={apiOpen}
             onShare={() => setPanel('share')}
@@ -840,7 +822,7 @@ export function ToolWorkspace({
                     ) : null}
                     {api && apiOpen ? null : (
                         <>
-                            {phone && closable && !readOnly ? (
+                            {size !== 'desktop' && closable && !readOnly ? (
                                 <FileChip
                                     {...closable}
                                     onRemove={chat ? undefined : closable.onRemove}
@@ -856,7 +838,7 @@ export function ToolWorkspace({
                                     />
                                 ) : null}
                                 <WorkspaceStack>
-                                    {shownOptions && !phone && !optionsRight ? (
+                                    {shownOptions && !phone && !sided ? (
                                         <OptionsStrip>{shownOptions}</OptionsStrip>
                                     ) : null}
                                     <WorkspaceBody>
@@ -873,7 +855,9 @@ export function ToolWorkspace({
                                                 run?.pending && run.runNow
                                                     ? {
                                                           title: 'Results wait for Run',
-                                                          detail: 'Press Run or ⌘↵ to update them.',
+                                                          detail: phone
+                                                              ? 'Press Run to update them.'
+                                                              : 'Press Run or ⌘↵ to update them.',
                                                           action: 'Run',
                                                           onAction: run.runNow,
                                                       }
@@ -887,8 +871,11 @@ export function ToolWorkspace({
                                         </WorkspaceMain>
                                         {showInspector ? (
                                             <Inspector
-                                                label={inspectorLabel}
-                                                placement={size === 'tablet' ? 'overlay' : 'docked'}
+                                                label={
+                                                    hasPanelSettings
+                                                        ? 'Settings'
+                                                        : (inspectorLabel ?? 'Details')
+                                                }
                                                 shown={panelOpen}
                                                 animate={panelMoved}
                                                 onToggle={togglePanel}
@@ -903,6 +890,7 @@ export function ToolWorkspace({
                             {phone && !readOnly && (shownOptions || shownInspector) ? (
                                 <SettingsSheet
                                     title={chosenSheetTitle}
+                                    picked={opened}
                                     options={shownOptions}
                                     details={shownInspector}
                                 />
@@ -957,7 +945,7 @@ export function ToolWorkspace({
                                           .slice(0, 3)
                                           .map((field) => field.l)
                                           .join(', ')}`
-                                    : optionsRight && !phone
+                                    : sided
                                       ? 'Fill in the settings in the side panel'
                                       : 'Pick the settings in the bar above the result',
                                 `${taskBar.mainAction.label} the result`,
@@ -983,8 +971,8 @@ export function ToolWorkspace({
                                 },
                                 {
                                     slot: 'inspector',
-                                    title: 'Details',
-                                    text: 'More settings and facts about the result sit in this panel.',
+                                    title: 'Side panel',
+                                    text: 'Settings and facts about the result sit in this panel.',
                                 },
                                 {
                                     button: 'History',

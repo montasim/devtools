@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues } from '@/hooks/use-tool-values';
+import { firstNow, firstZone } from '@/lib/first-paint';
 import { beep, chime } from '@/lib/beep';
 import {
     beatAt,
@@ -36,8 +38,8 @@ export type TimerView = {
 
 const fresh = (sig: string): Run => ({ sig, startedAt: null, carried: 0, laps: [], skip: 0 });
 
-function useNow(every: number) {
-    const [now, setNow] = useState(0);
+function useNow(every: number, first: number) {
+    const [now, setNow] = useState(first);
     useEffect(() => {
         const tick = () => setNow(Date.now());
         const first = setTimeout(tick, 0);
@@ -60,7 +62,9 @@ const SIG_KEYS: Record<string, string[]> = {
 export type TimerClock = { now: number; stored: Run; setRun: (run: Run) => void };
 
 export function useTimerClock(id: string): TimerClock {
-    const now = useNow(id === 'world-clock' || id === 'countdown' ? 1000 : 50);
+    const hydrated = useHydrated();
+    const live = id === 'world-clock' || id === 'countdown';
+    const now = useNow(live ? 1000 : 50, live && !hydrated ? firstNow() : 0);
     const [stored, setRun] = useState<Run>(() => fresh(''));
     return { now, stored, setRun };
 }
@@ -70,6 +74,7 @@ export function useTimerView(
     { now, stored, setRun }: TimerClock,
     audible = false,
 ): TimerView {
+    const hydrated = useHydrated();
     const ctx = useToolValues();
     const values: Record<string, Value> = Object.fromEntries(
         (ctx?.fields ?? []).map((field) => [field.key, ctx?.values[field.key] ?? field.i]),
@@ -123,10 +128,13 @@ export function useTimerView(
         const at = parseMoment(values.at);
         const moment = at ?? (now ? new Date(now) : undefined);
         const zones = parseZones(values.zones);
-        const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const { rows, bad } = moment
-            ? zoneRows(zones, moment, String(values.region ?? ''), String(values.group ?? ''))
-            : { rows: [], bad: [] };
+        const here = hydrated ? Intl.DateTimeFormat().resolvedOptions().timeZone : firstZone();
+        const { rows, bad } = zoneRows(
+            zones,
+            moment ?? new Date(0),
+            String(values.region ?? ''),
+            String(values.group ?? ''),
+        );
         const local = moment ? zoneRows([here], moment, '', '').rows[0] : undefined;
         return {
             progress: moment ? (moment.getSeconds() / 60) * 100 : 0,
@@ -137,9 +145,9 @@ export function useTimerView(
                 columns: ['City', 'Time', 'Day', 'Offset'],
                 rows: rows.map((row) => [
                     row.city,
-                    row.time,
-                    row.day,
-                    `${offsetText(row.offset)}${local ? ` · ${signed((row.offset - local.offset) / 60)} h` : ''}`,
+                    moment ? row.time : '--:--',
+                    moment ? row.day : '––– –– –––––',
+                    `${moment ? offsetText(row.offset) : 'UTC–––:––– · ––– h'}${local ? ` · ${signed((row.offset - local.offset) / 60)} h` : ''}`,
                 ]),
             },
             status: [

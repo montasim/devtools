@@ -4,17 +4,17 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 
 import { db } from '@/server/db/client.server';
 import { apiKeys } from '@/server/db/schema';
-import { rateLimit } from '@/server/rate-limit';
+import { sharedLimit } from '@/server/shared-limit.server';
 import '@/server/net.server';
 
 export const KEY_RATE_LIMIT = 300;
 const MAX_BODY_BYTES = 5_000_000;
-const KEY_PREFIX = 'dtk_';
+export const KEY_PREFIX = 'dtk_';
 const CACHE_MS = 60_000;
 
 export const CORS: Record<string, string> = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, X-API-Key, Content-Type',
     'Access-Control-Expose-Headers': 'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset',
     'Access-Control-Max-Age': '86400',
@@ -32,9 +32,9 @@ export const replyError = (
     headers: Record<string, string> = {},
 ) => reply({ error: { code, message } }, status, headers);
 
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
+export const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
-type Owner = { id: string; name: string };
+export type Owner = { id: string; name: string };
 
 const checked = new Map<string, { owner: Owner | null; until: number }>();
 
@@ -43,6 +43,8 @@ export function keyFrom(request: Request) {
     const key = bearer ?? request.headers.get('x-api-key')?.trim();
     return key?.startsWith(KEY_PREFIX) ? key : null;
 }
+
+export const forgetKey = (key: string) => void checked.delete(sha256(key));
 
 async function ownerOf(key: string) {
     const hash = sha256(key);
@@ -61,7 +63,7 @@ async function ownerOf(key: string) {
 
 export async function authorize(
     request: Request,
-): Promise<{ headers: Record<string, string> } | { response: Response }> {
+): Promise<{ headers: Record<string, string>; owner: Owner } | { response: Response }> {
     const key = keyFrom(request);
     if (!key)
         return {
@@ -90,7 +92,7 @@ export async function authorize(
         .set({ requests: sql`${apiKeys.requests} + 1`, lastUsedAt: new Date() })
         .where(eq(apiKeys.id, owner.id))
         .catch(() => undefined);
-    const limit = rateLimit(`v1:${owner.id}`, KEY_RATE_LIMIT, 60_000);
+    const limit = await sharedLimit(`v1:${owner.id}`, KEY_RATE_LIMIT, 60_000);
     const headers = {
         'X-RateLimit-Limit': String(KEY_RATE_LIMIT),
         'X-RateLimit-Remaining': String(limit.remaining),
@@ -110,7 +112,7 @@ export async function authorize(
                 },
             ),
         };
-    return { headers };
+    return { headers, owner };
 }
 
 export async function readBody(

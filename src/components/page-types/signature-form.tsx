@@ -79,7 +79,7 @@ export function SignatureForm({
                         <SettingControl key={field.key} field={field} place={place} />
                     ))
                 ) : (
-                    <ChipRow align="start">
+                    <ChipRow align="buttons">
                         <Button variant="dashed" size="field" onClick={() => setOpened(true)}>
                             <HugeiconsIcon icon={Add01Icon} />
                             Use your own icons

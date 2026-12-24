@@ -35,7 +35,7 @@ test('every tool has exactly one home group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(609);
+    expect(found.tools).toBe(612);
     expect(found.twice).toEqual([]);
     expect(found.ai).toBe(12);
     expect(found.homeless).toEqual([]);
@@ -56,7 +56,7 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
             .filter({ has: page.getByRole('heading', { name: 'Other categories', exact: true }) })
             .getByRole('button'),
     ).toHaveCount(11);
-    await expect(page.getByRole('heading', { name: 'Other developer tools' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'All tools', exact: true })).toBeVisible();
     await page.getByRole('textbox', { name: 'Filter developer tools' }).fill('camel');
     await page
         .getByRole('button', { name: /^camelCase/ })
@@ -69,8 +69,8 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
 const GROUP_TOTALS: Record<string, number> = {
     images: 104,
     pdf: 81,
-    data: 40,
-    developer: 156,
+    data: 42,
+    developer: 157,
     text: 77,
     design: 45,
     files: 17,
@@ -95,7 +95,7 @@ for (const [id, total] of Object.entries(GROUP_TOTALS)) {
         expect(new Set(titles).size).toBe(total);
         await expect(
             page.getByRole('button', { name: new RegExp(`^All · ${total}$`) }),
-        ).toHaveCount(id === 'business' ? 0 : 1);
+        ).toHaveCount(1);
         await expect(sidebarGroup(page)).toBeVisible();
         const sections = await sidebarGroup(page)
             .getByText(/ · \d+$/)
@@ -110,7 +110,9 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
     await stubBrowser(page);
     await page.goto('/browse/ai');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText(/12 tools that run a model on your device/)).toBeVisible();
+    await expect(
+        page.getByText(/Tools that run a model on your device.* · 12 tools/),
+    ).toBeVisible();
     await page
         .getByRole('button', { name: /^Remove background/ })
         .first()

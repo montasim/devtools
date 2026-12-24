@@ -144,7 +144,7 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
             settingsFirst
             optionsRight
             keepInspector
-            inspectorLabel="Settings and details"
+            inspectorLabel="Settings"
             inspector={report ? <DevNetSummary id={ID} report={report} /> : undefined}
         />
     );

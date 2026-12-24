@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,11 +17,11 @@ export function GoToLineDialog({
     onGo: (line: number) => void;
 }) {
     const [value, setValue] = useState('');
-    const line = Number(value);
-    const valid = Number.isInteger(line) && line >= 1 && line <= lines;
+    const read = z.coerce.number().int().min(1).max(lines).safeParse(value);
+    const valid = read.success;
     const go = () => {
-        if (!valid) return;
-        onGo(line);
+        if (!read.success) return;
+        onGo(read.data);
         setValue('');
         onClose();
     };
@@ -44,6 +45,7 @@ export function GoToLineDialog({
                 aria-label="Line number"
                 placeholder={`1 to ${lines}`}
                 value={value}
+                aria-invalid={(value !== '' && !valid) || undefined}
                 onChange={(event) => setValue(event.target.value.replace(/\D/g, ''))}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') go();

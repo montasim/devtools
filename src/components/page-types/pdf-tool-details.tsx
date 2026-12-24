@@ -184,7 +184,7 @@ export function PdfToolDetails({
                 </InspectorSection>
             ) : null}
             {setup.most > 1 ? (
-                <InspectorSection title={`Files (${files.length})`}>
+                <InspectorSection title={`Files · ${files.length}`}>
                     <ImageRows
                         rows={files.map((one, index) => ({
                             key: `${index}:${one.name}`,

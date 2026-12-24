@@ -14,7 +14,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { downloadResult } from '@/lib/result-downloads';
 import { saveView } from '@/lib/data-saves';
-import { dataDownloads } from '@/lib/data-views';
+import { dataDownloads, hasDataDetails } from '@/lib/data-views';
 import { DEV_LIVE_PAGES } from '@/lib/dev-guides';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { isPrivateKey } from '@/lib/private-key';
@@ -250,7 +250,10 @@ export function LiveTextPage({
                             if (
                                 result &&
                                 run.status === 'ready' &&
-                                !saveView(setup.toolId, data.kind, label, name, result, values)
+                                !saveView(setup.toolId, data.kind, label, name, result, {
+                                    ...values,
+                                    text: typed,
+                                })
                             )
                                 downloadResult(name, label, run.result, result);
                         },
@@ -258,7 +261,9 @@ export function LiveTextPage({
                 ),
             }}
             keepInspector={data.kind === 'table' || data.kind === 'tree'}
-            inspectorLabel={setup.characters ? 'Details' : undefined}
+            inspectorLabel={
+                setup.characters || hasDataDetails(setup.toolId) ? 'Details' : undefined
+            }
             inspector={
                 setup.characters ? (
                     <UnicodeDetails

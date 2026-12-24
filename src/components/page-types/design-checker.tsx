@@ -24,7 +24,8 @@ import { Button } from '@/components/ui/button';
 import { StatusNote } from '@/components/ui/code';
 import { ChipRow, ColorField, ContrastSample } from '@/components/ui/design';
 import { Text } from '@/components/ui/typography';
-import { Canvas, InspectorSection, StripField } from '@/components/ui/workspace';
+import { FormField, FormHeading } from '@/components/ui/form-fields';
+import { Canvas, InspectorSection } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { BANGLA_FONTS, fontsCss } from '@/lib/bangla-fonts';
 import { contrastRatio } from '@/lib/contrast';
@@ -41,13 +42,13 @@ const STATES: ToolStates = {
     work: {
         title: 'Checking contrast',
         steps: [
-            { label: 'Read the colours', seconds: 0.6 },
+            { label: 'Read the colors', seconds: 0.6 },
             { label: 'Check each pair', seconds: 2, total: 14, unit: 'pairs' },
         ],
     },
     error: {
-        title: 'Colour can’t be read',
-        detail: '“slate” isn’t a colour name browsers know. Use hex or rgb().',
+        title: 'Color can’t be read',
+        detail: '“slate” isn’t a color name browsers know. Use hex or rgb().',
         action: 'Reset',
     },
     warning: { title: 'Fails AA for body text', detail: '3.9 : 1. Fine for large text only.' },
@@ -202,32 +203,32 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                       }))
                     : ownDownloads(),
             }}
-            sheetTitle="Suggestions"
+            sheetTitle="Settings"
             options={
                 example ? (
                     <>
-                        <StripField label="Text">
-                            <ColorField label="Text colour" color={text} onChange={setText} />
-                        </StripField>
+                        <FormHeading title="Optional" detail="change only what you need" />
+                        <FormField inline label="Text">
+                            <ColorField label="Text color" color={text} onChange={setText} />
+                        </FormField>
                         <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Swap colours"
+                            size="sm"
                             onClick={() => {
                                 setText(background);
                                 setBackground(text);
                             }}
                         >
                             <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
+                            Swap colors
                         </Button>
-                        <StripField label="Background">
+                        <FormField inline label="Background">
                             <ColorField
-                                label="Background colour"
+                                label="Background color"
                                 color={background}
                                 outlined
                                 onChange={setBackground}
                             />
-                        </StripField>
+                        </FormField>
                     </>
                 ) : undefined
             }
@@ -271,7 +272,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                     <BanglaFontStatus />
                 ) : undefined
             }
-            inspectorLabel="Suggestions"
+            inspectorLabel={example ? 'Settings' : undefined}
             inspector={
                 example ? (
                     <InspectorSection title="Suggestions">

@@ -2,6 +2,7 @@ export const PDF_WORKER_IDS = [
     'open-locked',
     'form-fields',
     'text-lines',
+    'blank-form',
     'edit-pdf-text',
     'pdf-editor',
     'pdf-studio',

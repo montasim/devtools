@@ -49,7 +49,7 @@ export function PrimitiveGallery() {
                 <Row gap={4}>
                     <Stack gap={1}>
                         <Label htmlFor="g-name">Name</Label>
-                        <Input id="g-name" placeholder="Type here" />
+                        <Input id="g-name" placeholder="Alex Morgan" />
                     </Stack>
                     <Stack gap={1}>
                         <Label htmlFor="g-secret">Secret</Label>

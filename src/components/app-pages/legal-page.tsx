@@ -122,7 +122,7 @@ export default function LegalPage({ state }: { state: string }) {
     const switcher = (
         <ToggleGroup
             type="single"
-            width="stretch"
+            width="full"
             value={kind}
             aria-label="Document"
             onValueChange={(next) => {

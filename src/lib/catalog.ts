@@ -97,15 +97,15 @@ export function toolCount(group: CatalogGroup) {
 
 export type ToolHit = { tool: CatalogTool; group: CatalogGroup; section: CatalogSection };
 
-const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
+export const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
     group.sections.flatMap((section) => section.tools.map((tool) => ({ tool, group, section }))),
 ).reverse();
 
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
 console.assert(
-    GROUPS.length === 12 && ALL_TOOLS.length === 609,
-    'the catalogue must hold 12 groups and all 609 tools',
+    GROUPS.length === 12 && ALL_TOOLS.length === 612,
+    'the catalogue must hold 12 groups and all 612 tools',
 );
 console.assert(
     new Set(ALL_TOOLS.map((hit) => hit.tool.id)).size === ALL_TOOLS.length,
@@ -164,16 +164,24 @@ const RELATED_NAMES: Record<string, string> = {
 
 export function browseSections(group: CatalogGroup): CatalogSection[] {
     const related = relatedTools(group.id);
+    const own = [...new Set(group.sections.map((section) => section.name))].map((name) => {
+        const same = group.sections.filter((section) => section.name === name);
+        return {
+            pageType: same[0]?.pageType ?? name,
+            name,
+            tools: same.flatMap((section) => section.tools),
+        };
+    });
     return related.length
         ? [
-              ...group.sections,
+              ...own,
               {
                   pageType: `${group.id}-related`,
                   name: `Other ${RELATED_NAMES[group.id] ?? group.label.toLowerCase()} tools`,
                   tools: related.map((hit) => hit.tool),
               },
           ]
-        : group.sections;
+        : own;
 }
 
 export const browseCount = (group: CatalogGroup) =>

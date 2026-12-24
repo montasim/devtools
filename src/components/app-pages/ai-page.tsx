@@ -175,7 +175,7 @@ const BORDER_TRACE: DecisionTrace = {
         why: 'It scores 0.88, above the 0.60 a proposal needs, and leads the next by 0.22, so it runs instead of asking.',
     },
     settings: [
-        { words: '“white”', value: 'Colour · #FFFFFF' },
+        { words: '“white”', value: 'Color · #FFFFFF' },
         { words: '“20 px”', value: 'Width · 20 px' },
     ],
 };

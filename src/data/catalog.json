@@ -389,7 +389,7 @@
                 },
                 {
                     "pageType": "pdf-org",
-                    "name": "Organise pages",
+                    "name": "From PDF",
                     "tools": [
                         {
                             "id": "pdf-to-images",
@@ -570,7 +570,7 @@
                 },
                 {
                     "pageType": "pdf-org",
-                    "name": "Organise pages",
+                    "name": "Organize pages",
                     "tools": [
                         {
                             "id": "images-to-pdf",
@@ -807,6 +807,10 @@
                         {
                             "id": "csv-viewer",
                             "name": "CSV viewer"
+                        },
+                        {
+                            "id": "parquet-viewer",
+                            "name": "Parquet viewer"
                         }
                     ]
                 },
@@ -833,6 +837,10 @@
                         {
                             "id": "csv-to-tsv",
                             "name": "CSV to TSV"
+                        },
+                        {
+                            "id": "csv-to-parquet",
+                            "name": "CSV to Parquet"
                         },
                         {
                             "id": "csv-delimiter-converter",
@@ -1163,6 +1171,10 @@
                         {
                             "id": "cron-expression-helper",
                             "name": "Cron expression helper"
+                        },
+                        {
+                            "id": "form-builder",
+                            "name": "Form builder"
                         },
                         {
                             "id": "query-string-builder",
@@ -2414,7 +2426,7 @@
                 },
                 {
                     "pageType": "img-edit",
-                    "name": "Photo editor",
+                    "name": "Scanner",
                     "tools": [
                         {
                             "id": "qr-code-scanner",
@@ -3130,7 +3142,7 @@
         },
         "pdf-org": {
             "group": "pdf",
-            "name": "Organise pages"
+            "name": "Organize pages"
         },
         "media-video": {
             "group": "media",

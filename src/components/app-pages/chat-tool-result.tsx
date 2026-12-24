@@ -19,8 +19,11 @@ import { Button } from '@/components/ui/button';
 import { ChatLayout, ChatSetting, ChatShimmer, ChatText } from '@/components/ui/chat';
 import { ChatPictures } from '@/components/ui/chat-pictures';
 import { ChatTook } from '@/components/ui/chat-took';
+import { DiffLines } from '@/components/ui/diff-lines';
 import { MenuButton } from '@/components/ui/workspace';
 import { useToolRun } from '@/hooks/use-tool-run';
+import { saveParquet } from '@/lib/data-saves';
+import { isDiffTool } from '@/lib/diff-look';
 import { DOCUMENT_KINDS, documentAction, saveDocument } from '@/lib/document-export';
 import { downloadText } from '@/lib/download';
 import { downloadResult } from '@/lib/result-downloads';
@@ -33,9 +36,11 @@ import { keepChatResult } from '@/lib/chat-media';
 import { imageDownloads, madeFiles } from '@/lib/image-downloads';
 import { pdfDownloads, pdfFiles } from '@/lib/pdf-downloads';
 import { fillTool } from '@/lib/fill-tool';
+import { pageLayoutOf } from '@/lib/page-layout';
+import { choiceLabel, enumValues, specsOf } from '@/lib/settings-from-words';
 import { downloadTextAs } from '@/lib/shown-result';
 import type { AnyTool } from '@/tools';
-import { fieldShown, settingsFor } from '@/lib/tool-settings';
+import { fieldShown, pretty, settingsFor } from '@/lib/tool-settings';
 import { byteLabel } from '@/lib/text-counts';
 import { designPicture, isDesignPicture } from '@/tools/design/pictures';
 import { optionsOf } from '@/tools/define';
@@ -46,23 +51,34 @@ import { isPdfTool } from '@/tools/pdf/index';
 import type { PdfResult } from '@/tools/pdf/report';
 import { sizeOf, type ImageResult } from '@/tools/images/report';
 
+const MOST_SHOWN = 50_000;
 const NO_VALUES: Record<string, string | number | boolean> = {};
 
 const shownValue = (value: unknown) =>
     Array.isArray(value) ? value.join(', ') : typeof value === 'object' ? '…' : String(value);
 
 function shownSettings(
-    id: string,
+    tool: AnyTool,
     chosen: Record<string, string | number | boolean>,
 ): [string, unknown][] {
-    const fields = settingsFor(id, '')?.f ?? [];
+    const fields = settingsFor(tool.id, '')?.f ?? [];
+    const specs = specsOf(tool.options);
     return fields
         .filter((field) => field.k !== 'canvas' && fieldShown(field, fields, chosen))
         .flatMap((field): [string, unknown][] => {
             const value = chosen[field.key];
             if (value === undefined || value === '') return [];
             if (typeof value === 'boolean') return [[field.l, value ? 'On' : 'Off']];
-            return [[field.l, `${value}${field.u ? ` ${field.u}` : ''}`]];
+            if (field.k === 'choice')
+                return [
+                    [
+                        field.l,
+                        pretty(
+                            choiceLabel(field, enumValues(specs[field.key] ?? {}), String(value)),
+                        ),
+                    ],
+                ];
+            return [[field.l, `${shownValue(value)}${field.u ? ` ${field.u}` : ''}`]];
         });
 }
 
@@ -71,6 +87,7 @@ export function ChatToolResult({
     name,
     text,
     files,
+    source,
     values = NO_VALUES,
     compact,
     message,
@@ -80,6 +97,7 @@ export function ChatToolResult({
     name: string;
     text: string;
     files?: File[];
+    source?: string;
     values?: Record<string, string | number | boolean>;
     compact?: boolean;
     message?: string;
@@ -93,8 +111,10 @@ export function ChatToolResult({
     const design = isDesignPicture(tool.id);
     const used: [string, unknown][] =
         picture || design || pdf || media
-            ? shownSettings(tool.id, compact ? values : chosen)
-            : Object.entries(chosen);
+            ? shownSettings(tool, compact ? values : chosen)
+            : settingsFor(tool.id, '')?.f.length
+              ? shownSettings(tool, chosen)
+              : Object.entries(chosen);
     const items = useMemo(
         () =>
             files
@@ -178,6 +198,7 @@ export function ChatToolResult({
     const ready = run.status === 'ready' ? String(tool.emailText(run.result)) : '';
     const document = DOCUMENT_KINDS[tool.id]?.html ? ready : '';
     const shown = document ? '' : ready;
+    const start = shown.length > MOST_SHOWN ? `${shown.slice(0, MOST_SHOWN)}…` : shown;
     const open = () => {
         fillTool(tool.id, text, values);
         if (onOpen) onOpen(tool.id);
@@ -210,6 +231,7 @@ export function ChatToolResult({
     const ownDownloads = (tool.downloads.length ? tool.downloads : ['Text']).map((label) => ({
         label,
         onSelect: () => {
+            if (tool.id === 'csv-to-parquet') return void saveParquet(name, { ...chosen, text });
             const file =
                 run.status === 'ready'
                     ? SEC_TOOL_PAGES[tool.id]?.files?.[label]?.(run.result)
@@ -328,8 +350,8 @@ export function ChatToolResult({
                               ? `${name} · ran`
                               : `Done: ${name}`
                           : compact
-                            ? `${name} · ran on your text`
-                            : `Done: ${name} on your text`}
+                            ? `${name} · ran on ${source ? 'your file' : 'your text'}`
+                            : `Done: ${name} on ${source ?? 'your text'}`}
                 </ChatText>
                 <ChatText kind="spacer" />
                 <ChatTook since={began} />
@@ -344,7 +366,16 @@ export function ChatToolResult({
                         </ChatText>
                     ) : shown ? (
                         <ChatText kind="result" ref={resultBox}>
-                            {shown}
+                            {isDiffTool(tool.id) ? (
+                                <DiffLines lines={start.split('\n')} numbered={false} wrap />
+                            ) : (
+                                start
+                            )}
+                        </ChatText>
+                    ) : null}
+                    {shown.length > MOST_SHOWN ? (
+                        <ChatText kind="muted-sm">
+                            Only the start is shown here. Copy and Download have all of it.
                         </ChatText>
                     ) : null}
                     <ChatLayout kind="actions">
@@ -378,6 +409,7 @@ export function ChatToolResult({
                                               typed: text,
                                               output: document,
                                               kind: DOCUMENT_KINDS[tool.id],
+                                              layout: pageLayoutOf(tool.id, chosen),
                                           })
                                       }
                                   >

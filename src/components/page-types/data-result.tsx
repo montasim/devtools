@@ -1,10 +1,12 @@
+import { Search01Icon } from '@hugeicons/core-free-icons';
+
 import { Button } from '@/components/ui/button';
 import { CodeBlock, CodeSurface } from '@/components/ui/code';
 import { ChartPicture, DataTable, MoreRows } from '@/components/ui/data-table';
 import { SvgStage } from '@/components/ui/design';
 import { StackedPanels } from '@/components/ui/figures';
 import { JsonTree } from '@/components/ui/json-tree';
-import { ResultEmpty } from '@/components/ui/result-empty';
+import { NoMatch } from '@/components/ui/launcher';
 import { Canvas } from '@/components/ui/workspace';
 import type { DataViewState } from '@/hooks/use-data-view';
 
@@ -34,9 +36,10 @@ export function DataResult({
     if (view.find.trim() && !view.total)
         return (
             <CodeSurface>
-                <ResultEmpty
+                <NoMatch
+                    icon={Search01Icon}
                     title={`Nothing matches “${view.find.trim()}”`}
-                    hint="Try part of a word, a number or a date"
+                    detail="Try part of a word, a number or a date."
                 />
             </CodeSurface>
         );

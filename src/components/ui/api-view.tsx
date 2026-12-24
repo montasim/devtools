@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import {
     ArrowTurnBackwardIcon,
     Copy01Icon,
@@ -21,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { FieldProblem } from '@/components/ui/valid-input';
 import {
     API_LANGUAGES,
     apiPath,
@@ -33,9 +35,10 @@ import {
     type ApiAnswer,
     type ApiEndpoint,
 } from '@/lib/api-docs';
+import { formatProblem } from '@/lib/field-rules';
 import { cn } from '@/lib/utils';
 
-const ORIGIN = 'https://devtoolsn.vercel.app';
+const ORIGIN = SITE;
 
 function ApiCard({
     title,
@@ -134,7 +137,10 @@ function ApiView({
         setView('response');
         setAnswer(null);
     };
+    const keyProblem = key.length > 4 ? formatProblem('apiKey', key) : undefined;
+    const bodyProblem = formatProblem('json', body);
     const send = () => {
+        if (bodyProblem) return;
         if (sending) return;
         setSending(true);
         void sendApiRequest(path, body, key).then((next) => {
@@ -173,7 +179,12 @@ function ApiView({
                     <>
                         <span className="text-xs text-muted-foreground">⌘ ↵ sends</span>
                         <span className="flex-1" />
-                        <Button variant="primary" size="sm" disabled={sending} onClick={send}>
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            disabled={sending || Boolean(bodyProblem)}
+                            onClick={send}
+                        >
                             <HugeiconsIcon icon={SentIcon} />
                             {sending ? 'Sending…' : 'Send request'}
                         </Button>
@@ -220,8 +231,10 @@ function ApiView({
                         placeholder="Your API key (dtk_…)"
                         aria-label="API key"
                         autoComplete="off"
+                        aria-invalid={Boolean(keyProblem)}
                         onChange={(event) => setKey(event.target.value)}
                     />
+                    {keyProblem ? <FieldProblem>{keyProblem}</FieldProblem> : null}
                     <span className="text-xs text-muted-foreground">
                         Kept only in this tab, never saved or shared.
                     </span>
@@ -250,19 +263,24 @@ function ApiView({
                     )}
                 </span>
                 {part === 'body' ? (
-                    <Textarea
-                        aria-label="Request body"
-                        spellCheck={false}
-                        value={body}
-                        onChange={(event) => setBody(event.target.value)}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-                                event.preventDefault();
-                                send();
-                            }
-                        }}
-                        className="max-h-[190px] min-h-[110px] font-mono text-xs"
-                    />
+                    <>
+                        <Textarea
+                            aria-label="Request body"
+                            placeholder={'{"input": "…"}'}
+                            aria-invalid={Boolean(bodyProblem)}
+                            spellCheck={false}
+                            value={body}
+                            onChange={(event) => setBody(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                                    event.preventDefault();
+                                    send();
+                                }
+                            }}
+                            className="max-h-[190px] min-h-[110px] font-mono text-xs"
+                        />
+                        {bodyProblem ? <FieldProblem>{bodyProblem}</FieldProblem> : null}
+                    </>
                 ) : (
                     <ApiCode>
                         {part === 'schema'

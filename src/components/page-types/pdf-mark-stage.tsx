@@ -43,12 +43,14 @@ export function PdfMarkStage({
     marks,
     touch,
     onPage,
+    onOpen,
 }: {
     file: File;
     page: number;
     marks: PdfMarks;
     touch: PdfTouch;
     onPage: (page: number) => void;
+    onOpen?: (index: number) => void;
 }) {
     const urls = useBlobUrls(useMemo(() => marks.pictures, [marks.pictures]));
     const typing = touch.mode === 'mark' && touch.kind === 'Edit text';
@@ -93,6 +95,8 @@ export function PdfMarkStage({
                         kind={mark.kind}
                         color={mark.color}
                         text={mark.text}
+                        label={mark.label}
+                        most={mark.size ? mark.size / mark.height : undefined}
                         points={within(mark)}
                         url={mark.asset === undefined ? undefined : urls[mark.asset]}
                         font={mark.was?.font}
@@ -100,6 +104,10 @@ export function PdfMarkStage({
                 ))}
                 chosen={own.findIndex(({ at }) => at === marks.chosen)}
                 onChoose={(at) => marks.choose(own[at]?.at)}
+                onOpen={(place) => {
+                    const at = own[place]?.at;
+                    if (at !== undefined) onOpen?.(at);
+                }}
                 onTap={(x, y) =>
                     typing
                         ? retype(index, { x, y, width: 0, height: 0 })

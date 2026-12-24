@@ -9,6 +9,7 @@ import {
     PDFTextField,
     rgb,
     StandardFonts,
+    type PDFDocument,
     type PDFForm,
     type PDFPage,
 } from 'pdf-lib';
@@ -17,11 +18,19 @@ import { z } from 'zod';
 import { ToolError } from '@/tools/define';
 import { areaSchema, type Area } from '@/tools/images/options';
 import { count } from '@/tools/images/report';
-import { inkOf, setCrop, turnsOf, visibleSize, visualPoint } from '@/tools/pdf/layout';
+import { inkOf, setCrop, turnsOf, visibleSize, visualBox, visualPoint } from '@/tools/pdf/layout';
 import { openFirst, type PdfEngine } from '@/tools/pdf/pages';
 import { isPicture, pdfMade, stemOf } from '@/tools/pdf/report';
 import { retype } from '@/tools/pdf/retype';
-import { centred, drawWords, embedPicture, penFor, textWidth } from '@/tools/pdf/stamps';
+import {
+    centred,
+    covers,
+    drawWords,
+    embedPicture,
+    penFor,
+    textWidth,
+    type Pen,
+} from '@/tools/pdf/stamps';
 import type { PdfMark } from '@/tools/pdf/options';
 
 export type FormField = {
@@ -64,15 +73,61 @@ export function readFields(form: PDFForm): FormField[] {
     });
 }
 
-function fillFields(form: PDFForm, values: Record<string, string>) {
+const FIELD_SIZE = 12;
+
+async function drawField(doc: PDFDocument, field: PDFTextField, text: string, pen: Pen) {
+    const lines = text.split(/\r?\n/);
+    const widths = await Promise.all(lines.map((line) => textWidth(pen, line, '#000000')));
+    for (const widget of field.acroField.getWidgets()) {
+        const rect = widget.getRectangle();
+        const page = doc.getPages().find(
+            (one) =>
+                one.ref === widget.P() ||
+                one.node
+                    .Annots()
+                    ?.asArray()
+                    .some((ref) => doc.context.lookup(ref) === widget.dict),
+        );
+        if (!page) continue;
+        const box = visualBox(page, rect);
+        const size = Math.max(
+            1,
+            Math.min(
+                FIELD_SIZE,
+                (box.height / lines.length) * 0.78,
+                (box.width - 4) / Math.max(0.01, ...widths),
+            ),
+        );
+        const leading = Math.min(box.height / lines.length, FIELD_SIZE * 1.3);
+        const spare = field.isMultiline() ? 0 : (box.height - leading) / 2;
+        for (const [index, line] of lines.entries())
+            if (line)
+                await drawWords(page, pen, line, {
+                    x: box.x + 2,
+                    y: box.y + box.height - spare - leading * (index + 0.5) - size * 0.36,
+                    size,
+                    color: '#000000',
+                });
+    }
+}
+
+async function fillFields(doc: PDFDocument, values: Record<string, string>, pen: Pen) {
+    const form = doc.getForm();
     let filled = 0;
     for (const field of form.getFields()) {
         const name = field.getName();
         if (!Object.hasOwn(values, name) || field.isReadOnly()) continue;
         const value = values[name] ?? '';
         filled += 1;
-        if (field instanceof PDFTextField) field.setText(value);
-        else if (field instanceof PDFCheckBox) {
+        if (field instanceof PDFTextField) {
+            if (value.split(/\r?\n/).every((line) => covers(pen.font, line))) field.setText(value);
+            else {
+                await drawField(doc, field, value, pen);
+                field.setText('');
+                field.defaultUpdateAppearances(pen.font);
+                form.removeField(field);
+            }
+        } else if (field instanceof PDFCheckBox) {
             if (value === 'true') field.check();
             else field.uncheck();
         } else if (
@@ -118,9 +173,9 @@ export const changePages: PdfEngine = async (files, o) => {
     const crops = z.record(z.string(), areaSchema).catch({}).parse(o.values.crops);
     const turns = z.record(z.string(), z.number()).catch({}).parse(o.values.turns);
     const pictures = files.filter(isPicture);
-    const filled = Object.keys(fields).length ? fillFields(doc.getForm(), fields) : 0;
-    const retyped = await retype(doc, marks, o);
     const pen = await penFor(doc);
+    const filled = Object.keys(fields).length ? await fillFields(doc, fields, pen) : 0;
+    const retyped = await retype(doc, marks, o);
     const script = await penFor(
         doc,
         StandardFonts.TimesRomanItalic,
@@ -208,7 +263,8 @@ export const changePages: PdfEngine = async (files, o) => {
         const lines = words.split(/\r?\n/);
         const widths = await Promise.all(lines.map((line) => textWidth(used, line, mark.color)));
         const widest = Math.max(0.01, ...widths);
-        const size = Math.max(1, Math.min((h / lines.length) * 0.78, w / widest));
+        const most = mark.size ? mark.size * down : Infinity;
+        const size = Math.max(1, Math.min((h / lines.length) * 0.78, w / widest, most));
         if (mark.kind === 'Watermark') {
             const place = centred(page, widest * size, size * 0.7, 30, {
                 x: x + w / 2,
@@ -223,7 +279,7 @@ export const changePages: PdfEngine = async (files, o) => {
             });
             continue;
         }
-        const leading = h / lines.length;
+        const leading = Math.min(h / lines.length, most * 1.3);
         for (const [index, line] of lines.entries())
             if (line)
                 await drawWords(page, used, line, {
@@ -247,18 +303,33 @@ export const changePages: PdfEngine = async (files, o) => {
         page.setRotation(degrees((turnsOf(page) + turn) % 360));
     }
     const redacted = marks.filter((mark) => mark.kind === 'Redact').length;
-    if (redacted) doc.getForm().flatten();
-    const drawn = marks.filter((mark) => mark.kind !== 'Edit text').length;
+    const flatten = o.values.flatten === true;
+    if (redacted || flatten) doc.getForm().flatten();
+    const blanks = marks.filter((mark) => mark.label !== undefined);
+    const written = blanks.filter((mark) => mark.text?.trim()).length;
+    const drawn = marks.filter((mark) => mark.kind !== 'Edit text').length - blanks.length;
     const changed =
-        retyped.lines + drawn + filled + Object.keys(crops).length + Object.keys(turns).length;
+        retyped.lines +
+        drawn +
+        written +
+        filled +
+        Object.keys(crops).length +
+        Object.keys(turns).length;
     return {
-        files: [pdfMade(await doc.save(), `${stemOf(file.name)}-edited`, total)],
+        files: [
+            pdfMade(
+                await doc.save(),
+                `${stemOf(file.name)}-${flatten ? 'filled' : 'edited'}`,
+                total,
+            ),
+        ],
         status: [
             changed
                 ? [
                       retyped.lines ? `${count(retyped.lines, 'line')} edited` : '',
                       drawn ? count(drawn, 'mark') : '',
                       filled ? `${count(filled, 'field')} filled` : '',
+                      written ? `${written} of ${count(blanks.length, 'blank')} filled` : '',
                       Object.keys(crops).length
                           ? `${count(Object.keys(crops).length, 'page')} cropped`
                           : '',
@@ -272,5 +343,44 @@ export const changePages: PdfEngine = async (files, o) => {
         ],
         tone: retyped.missed || retyped.past ? 'warning' : changed ? 'success' : 'muted',
         sections: retyped.facts.length ? [{ title: 'Text', facts: retyped.facts }] : [],
+    };
+};
+
+export const blankForm: PdfEngine = async (files, o) => {
+    const { file, doc } = await openFirst(files);
+    const total = doc.getPageCount();
+    const marks = z.array(z.custom<PdfMark>()).catch([]).parse(o.values.marks);
+    const form = doc.getForm();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const taken = new Set(form.getFields().map((field) => field.getName()));
+    for (const mark of marks) {
+        if (mark.page >= total) continue;
+        const page = doc.getPage(mark.page);
+        const { x, y, w, h, down } = boxOf(page, mark);
+        const stem = (mark.label ?? '').replaceAll('.', ' ').trim() || 'Blank';
+        let name = stem;
+        for (let next = 2; taken.has(name); next++) name = `${stem} ${next}`;
+        taken.add(name);
+        const size = Math.max(4, Math.min((mark.size ?? 1) * down, h * 0.78));
+        const field = form.createTextField(name);
+        if (h > size * 2.6) field.enableMultiline();
+        const a = visualPoint(page, x, y);
+        const b = visualPoint(page, x + w, y + h);
+        field.addToPage(page, {
+            x: Math.min(a.x, b.x),
+            y: Math.min(a.y, b.y),
+            width: Math.abs(b.x - a.x),
+            height: Math.abs(b.y - a.y),
+            borderWidth: 0,
+            font,
+        });
+        const [widget] = field.acroField.getWidgets();
+        widget?.getOrCreateAppearanceCharacteristics().setRotation(turnsOf(page));
+        field.setFontSize(size);
+    }
+    return {
+        files: [pdfMade(await doc.save(), `${stemOf(file.name)}-form`, total)],
+        status: [count(marks.length, 'blank'), count(total, 'page')],
+        sections: [],
     };
 };

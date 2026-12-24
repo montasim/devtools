@@ -14,5 +14,5 @@ console.assert(
         decodeURIComponent(faviconFrame('red;"/><script', true)).includes(DEFAULT_ACCENT) &&
         decodeURIComponent(faviconFrame('#123abc', true)).includes('M17.5 21.5H23') &&
         !decodeURIComponent(faviconFrame('#123abc', false)).includes('M17.5 21.5H23'),
-    'favicon frames take the accent colour and show or hide the cursor',
+    'favicon frames take the accent color and show or hide the cursor',
 );

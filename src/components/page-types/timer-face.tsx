@@ -46,7 +46,7 @@ export function TimerFace({ id, clock, phone }: { id: string; clock: TimerClock;
                 </ControlRow>
             ) : null}
             {view.table?.rows.length ? (
-                <DataTable columns={view.table.columns} rows={view.table.rows} />
+                <DataTable fit columns={view.table.columns} rows={view.table.rows} />
             ) : null}
         </Canvas>
     );

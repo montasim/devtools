@@ -269,17 +269,17 @@ test.describe('General', () => {
 });
 
 test.describe('Appearance', () => {
-    test('Accent colour changes the primary colour', async ({ page }) => {
+    test('Accent color changes the primary color', async ({ page }) => {
         await seed(page, {});
         await page.goto('/');
         expect(await colourOf(page, 'var(--primary)')).toBe('rgb(33, 128, 79)');
-        await write(page, { 'Appearance: Accent colour': '#3e63dd' });
+        await write(page, { 'Appearance: Accent color': '#3e63dd' });
         expect(await colourOf(page, 'var(--primary)')).toBe('rgb(62, 99, 221)');
         expect(await colourOf(page, 'var(--ring)')).toBe('rgb(62, 99, 221)');
     });
 
-    test('Group colours off makes icons neutral', async ({ page }) => {
-        await seed(page, { 'Appearance: Group colours': false });
+    test('Group colors off makes icons neutral', async ({ page }) => {
+        await seed(page, { 'Appearance: Group colors': false });
         await page.goto('/');
         const glyph = page.locator('[style*="--h:"]').first();
         await expect(glyph).toBeAttached();

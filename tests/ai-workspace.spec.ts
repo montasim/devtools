@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { stubBrowser } from './support';
+import { awake, stubBrowser } from './support';
 
 const UPPER = 'make this text to uppercase "uppercase"';
 
@@ -21,6 +21,7 @@ async function openChat(page: Page, changes: Record<string, unknown> = {}) {
     await seed(page, changes);
     await page.goto('/ai');
     await page.waitForLoadState('networkidle');
+    await awake(page);
     return page.getByRole('textbox', { name: 'Message' });
 }
 
@@ -91,6 +92,7 @@ test.describe('AI workspace answers', () => {
         );
         await page.reload();
         await page.waitForLoadState('networkidle');
+        await awake(page);
         await send(page, UPPER);
         await expect(
             page.getByText(/UPPERCASE · ran on your text|Done: UPPERCASE/).last(),

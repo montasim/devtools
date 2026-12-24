@@ -102,7 +102,7 @@ export function ImageToolDetails({
                 </InspectorSection>
             ))}
             {setup.most > 1 ? (
-                <InspectorSection title={`Images (${files.length})`}>
+                <InspectorSection title={`Images · ${files.length}`}>
                     <ImageRows
                         rows={files.map((file, index) => ({
                             key: `${index}:${file.name}`,

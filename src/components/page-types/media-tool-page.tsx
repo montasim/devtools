@@ -330,7 +330,9 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                                   ? 'Set it up, then press Download to make it'
                                   : run.error?.consent
                                     ? 'Download the model to start'
-                                    : 'Working')}
+                                    : run.status === 'error'
+                                      ? 'Not made yet'
+                                      : 'Working')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote>

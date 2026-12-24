@@ -25,7 +25,7 @@ function sampleStyle({ family, size, weight }: SampleLook) {
 
 function FontGallery({ children }: Children) {
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto bg-canvas p-3.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto bg-canvas p-5">
             {children}
         </div>
     );
@@ -102,7 +102,7 @@ function FontMissing({ href, publisher }: { href?: string; publisher: string }) 
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary-text underline-offset-2 hover:underline"
+                    className="tap-area text-primary-text underline-offset-2 hover:underline"
                 >
                     Get it from {publisher}
                 </a>

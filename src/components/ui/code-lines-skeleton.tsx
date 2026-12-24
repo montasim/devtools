@@ -9,7 +9,7 @@ function CodeLinesSkeleton({ count }: { count: number }) {
         <div className="m-0 font-mono text-xs leading-[1.75] text-foreground">
             {Array.from({ length: count }, (_, index) => (
                 <div key={index} data-skeleton-line={index + 1} className="flex items-center">
-                    <span className="inline-block w-[2.2em] flex-none text-muted-foreground opacity-60 select-none">
+                    <span className="inline-block w-[2.2em] flex-none text-muted-foreground opacity-80 select-none">
                         {index + 1}
                     </span>
                     <Skeleton shape="line" width={WIDTHS[index % WIDTHS.length]} />

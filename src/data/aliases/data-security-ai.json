@@ -183,6 +183,17 @@
         "malformed csv",
         "csv valid"
     ],
+    "parquet-viewer": [
+        "parquet",
+        "parquet file",
+        "open parquet",
+        "read parquet",
+        "parquet to csv",
+        "parquet to json",
+        "parquet reader",
+        "apache parquet",
+        "parquet schema"
+    ],
     "csv-viewer": [
         "view csv",
         "open csv",
@@ -190,6 +201,21 @@
         "show csv",
         "read csv",
         "display csv"
+    ],
+    "csv-to-parquet": [
+        "csv text into parquet",
+        "rows into parquet",
+        "parquet file from",
+        "parquet from csv",
+        "save as parquet",
+        "csv to parquet",
+        "csv into parquet",
+        "json into parquet",
+        "json to parquet",
+        "convert to parquet",
+        "make a parquet file",
+        "create parquet",
+        "export parquet"
     ],
     "csv-to-json": [
         "csv to json",

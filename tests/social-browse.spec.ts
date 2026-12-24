@@ -8,7 +8,9 @@ const section = (page: Page, name: string) =>
 test.beforeEach(async ({ page }) => {
     await stubBrowser(page);
     await page.goto('/browse/social');
-    await expect(page.getByRole('heading', { level: 1, name: 'Social media tools' })).toBeVisible();
+    await expect(
+        page.getByRole('heading', { level: 1, name: 'Social', exact: true }),
+    ).toBeVisible();
 });
 
 test('Social highlights open tools and keep the recommended order', async ({ page }) => {
@@ -27,7 +29,7 @@ test('Social highlights open tools and keep the recommended order', async ({ pag
     await expect(page).toHaveURL(/\/tools\/caption-formatter$/);
     await expect(page.locator('nav').getByRole('region', { name: 'Social tools' })).toBeVisible();
     await page.goBack();
-    const all = section(page, 'All Social tools');
+    const all = section(page, 'All tools');
     const titles = all.locator('button b');
     await expect(titles.first()).toHaveText('Social image maker');
     await popular.filter({ hasText: 'QR code generator' }).click();
@@ -35,14 +37,16 @@ test('Social highlights open tools and keep the recommended order', async ({ pag
 });
 
 test('Social filters cover all 33 tools including tools from other groups', async ({ page }) => {
-    const all = section(page, 'All Social tools');
-    const titles = all.locator('button b');
+    const titles = page
+        .locator('section')
+        .filter({ has: page.getByText('Choose a tool to open it.') })
+        .locator('button b');
     const search = page.getByRole('textbox', { name: /Filter social tools/i });
     await expect(titles).toHaveCount(33);
     expect(new Set(await titles.allTextContents()).size).toBe(33);
-    await page.getByRole('button', { name: /Works with Image.*14/ }).click();
+    await page.getByRole('button', { name: /Works with image.*14/ }).click();
     await expect(titles).toHaveCount(14);
-    await page.getByRole('button', { name: /Works with Text.*7/ }).click();
+    await page.getByRole('button', { name: /Works with text.*7/ }).click();
     await expect(titles).toHaveCount(7);
     await page.getByRole('button', { name: 'All · 33' }).click();
     await search.fill('extract');

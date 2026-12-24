@@ -15,6 +15,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useState, type ReactNode } from 'react';
 
 import { AppShell } from '@/components/shell/app-shell';
@@ -22,6 +23,7 @@ import { TOOL_TOTAL } from '@/lib/catalog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeBlock, Token } from '@/components/ui/code';
+import { DiffLines } from '@/components/ui/diff-lines';
 import {
     KeepArticle,
     KeepCard,
@@ -45,6 +47,7 @@ import {
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
+import { isDiffTool } from '@/lib/diff-look';
 import { goneText, sharedContent } from '@/lib/shared-view';
 import { useSharedResult } from '@/hooks/use-shared-result';
 import { fileNameFor } from '@/lib/shown-result';
@@ -108,9 +111,9 @@ function download(name: string, type: string, text: string) {
     URL.revokeObjectURL(url);
 }
 
-const askAgain = (link?: SharedView) =>
+const askAgain = (link: SharedView | undefined, hydrated: boolean) =>
     link
-        ? `Hi, the link you sent me (${typeof window === 'undefined' ? '' : window.location.href}) doesn’t work any more. Could you share it again?`
+        ? `Hi, the link you sent me${hydrated ? ` (${window.location.href})` : ''} doesn’t work any more. Could you share it again?`
         : EXPIRED_MESSAGE;
 
 function copyText(text: string) {
@@ -119,12 +122,13 @@ function copyText(text: string) {
 
 export default function SharedPage({ state, link: given }: { state: string; link?: SharedView }) {
     const navigate = useNavigate();
+    const hydrated = useHydrated();
     const [link, setLink] = useState(given);
     const shownResult = useSharedResult(link?.status === 'open' ? link : undefined);
     const real = link?.status === 'open' ? sharedContent(link, shownResult ?? '') : undefined;
     const working = link?.status === 'open' && shownResult === undefined;
     const gone =
-        link && link.status !== 'open' && link.status !== 'locked'
+        link && link.status !== 'open' && link.status !== 'locked' && link.status !== 'away'
             ? goneText(link.status)
             : undefined;
     const toolName = real?.name ?? 'JSON formatter';
@@ -293,7 +297,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                                 onValueChange={setPassword}
                                                 onEnter={password && tries < 5 ? unlock : undefined}
                                             >
-                                                Password
+                                                The password you were given
                                             </KeepField>
                                             {tries > 0 ? (
                                                 <KeepErrorLine icon={AlertCircleIcon} size="xs">
@@ -359,10 +363,12 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         )}
                                         <KeepLayout kind="ask-box">
                                             <KeepText kind="label">Ask for a new one</KeepText>
-                                            <KeepText kind="sm">“{askAgain(link)}”</KeepText>
+                                            <KeepText kind="sm">
+                                                “{askAgain(link, hydrated)}”
+                                            </KeepText>
                                             <Button
                                                 size="sm"
-                                                onClick={() => copyText(askAgain(link))}
+                                                onClick={() => copyText(askAgain(link, hydrated))}
                                             >
                                                 <HugeiconsIcon icon={Copy01Icon} />
                                                 Copy this message
@@ -553,6 +559,8 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             <KeepText kind="label">Result</KeepText>
                                             {working ? (
                                                 <KeepSkeleton width="60%" height={14} />
+                                            ) : real && isDiffTool(real.toolId) ? (
+                                                <DiffLines lines={real.result} />
                                             ) : (
                                                 <CodeBlock lines={real?.result ?? RESULT} />
                                             )}

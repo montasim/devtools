@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { Upload04Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Fragment, useState } from 'react';
 
 import { BizForm } from '@/components/page-types/biz-form';
+import { BizOwnPdf } from '@/components/page-types/biz-own-pdf';
 import { BizPreview } from '@/components/page-types/biz-preview';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
+import { Button } from '@/components/ui/button';
 import { Pane, PhoneTabs, StatusNote } from '@/components/ui/code';
 import { FormPanel } from '@/components/ui/figures';
 import { FormField } from '@/components/ui/form-fields';
@@ -18,7 +22,9 @@ import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSettings } from '@/components/ui/workspace';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
 import {
     bizHtml,
     bizPaper,
@@ -30,7 +36,9 @@ import {
     TEMPLATES,
 } from '@/lib/biz-paper';
 import { downloadBlob, downloadText, printDocument } from '@/lib/download';
+import { dayIn, firstNow, firstZone } from '@/lib/first-paint';
 import { ownFields } from '@/lib/tool-settings';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { useShellStore } from '@/stores/shell';
 import { useToolValuesStore } from '@/stores/tool-values';
 
@@ -51,6 +59,9 @@ const PAPER_TITLES: Record<string, string> = {
     'timesheet-to-invoice': 'Invoice',
 };
 const MENU_CLOSES = 250;
+const OWN_PDF = 'invoice-generator';
+
+const isPdfFile = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
 const today = () => {
     const now = new Date();
@@ -66,8 +77,13 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
     const size = useToolValuesStore((store) => store.tools[id]?.paper);
     const set = useToolValuesStore((store) => store.set);
     const [phoneView, setPhoneView] = useState('edit');
+    const own = useOpenedFiles(id).find(isPdfFile);
+    const setOwn = (file?: File) => useChosenFiles.getState().choose(id, file ? [file] : []);
     const fields = ownFields(id);
-    const draft = readDraft(hydrated ? saved : undefined, hydrated ? today() : '');
+    const draft = readDraft(
+        hydrated ? saved : undefined,
+        hydrated ? today() : dayIn(firstNow(), firstZone()),
+    );
     const paper = bizPaper(
         id,
         PAPER_TITLES[id] ?? title.replace(/ generator$/i, ''),
@@ -117,15 +133,19 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
         },
     ];
     const form = (inline: boolean) => (
-        <BizForm
-            id={id}
-            fields={fields}
-            draft={draft}
-            paper={paper}
-            inline={inline}
-            onChange={change}
-        />
+        <>
+            <BizForm
+                id={id}
+                fields={fields}
+                draft={draft}
+                paper={paper}
+                inline={inline}
+                onChange={change}
+            />
+        </>
     );
+    if (id === OWN_PDF && own)
+        return <BizOwnPdf id={id} title={title} tasks={tasks} file={own} onFile={setOwn} />;
     return (
         <ToolWorkspace
             history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
@@ -164,20 +184,39 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                 ],
             }}
             options={choices.map((choice) => (
-                <FormField key={choice.label} label={choice.label} inline>
-                    <Select value={choice.value} onValueChange={choice.pick}>
-                        <SelectTrigger aria-label={choice.label}>
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {choice.items.map((item) => (
-                                <SelectItem key={item} value={item}>
-                                    {item}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </FormField>
+                <Fragment key={choice.label}>
+                    <FormField label={choice.label} inline>
+                        <Select value={choice.value} onValueChange={choice.pick}>
+                            <SelectTrigger aria-label={choice.label}>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {choice.items.map((item) => (
+                                    <SelectItem key={item} value={item}>
+                                        {item}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </FormField>
+                    {id === OWN_PDF && choice.label === 'Template' ? (
+                        <FormField label="Or your own form" inline>
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    pickFile(
+                                        ([file]) => setOwn(file),
+                                        false,
+                                        '.pdf,application/pdf',
+                                    )
+                                }
+                            >
+                                <HugeiconsIcon icon={Upload04Icon} />
+                                Use my own PDF
+                            </Button>
+                        </FormField>
+                    ) : null}
+                </Fragment>
             ))}
             main={(at) =>
                 at === 'phone' ? (

@@ -50,7 +50,7 @@ export const PRIVACY: LegalDoc = {
                 'this browser keeps your Library, settings and recent work; our server sees normal request data.',
             blocks: [
                 p(
-                    'DevTools keeps Library items, favourites, settings, drafts, recent activity and the records you need to manage your links in this browser’s storage. It sets no cookies of its own and runs no advertising trackers.',
+                    'DevTools keeps Library items, favorites, settings, drafts, recent activity and the records you need to manage your links in this browser’s storage. It sets no cookies of its own and runs no advertising trackers.',
                 ),
                 p(
                     'To show which tools are used most, the server counts how many times each tool is opened: the tool’s name, the day and a total. The count holds no IP address, account or identifier, and nothing you type or open. This browser remembers which tools it has counted until you close the tab. If Do Not Track or Global Privacy Control is on, your visits aren’t counted.',
@@ -80,7 +80,7 @@ export const PRIVACY: LegalDoc = {
                 ),
                 h('Webhook inboxes'),
                 p(
-                    'A webhook inbox captures the requests sent to it: method, query, headers, body, source IP and time. Captures are held in server memory, can be cleared from the inbox, are removed after 24 hours without activity and may disappear sooner when the server restarts.',
+                    'A webhook inbox captures the requests sent to it: method, query, headers, body, source IP and time. Captures are stored in our database and can be cleared from the inbox. An inbox works for 24 hours; its captures are deleted after that, when the next inbox is made.',
                 ),
             ],
         },
@@ -103,7 +103,7 @@ export const PRIVACY: LegalDoc = {
             summary: 'other services receive data only when they help deliver a feature.',
             blocks: [
                 list(
-                    'Vercel hosts DevTools. A PostgreSQL database stores share links, short links, API key records and daily totals of how often each tool is opened.',
+                    'Vercel hosts DevTools. A PostgreSQL database stores share links, short links with their clicks per day, API key records, webhook captures, short-lived request counts kept under a scrambled form of the address, and daily totals of how often each tool is opened.',
                     'Resend delivers the emails DevTools sends. It receives the recipient’s address and the message, which can be a confirmation link, a share link, a result or a note.',
                     'Work with AI opens ChatGPT, Claude or another assistant you pick with the text you chose to send. Opening an email draft hands the text to your own mail app. Those services handle it under their own privacy policies.',
                     'Saving to Google Drive, Dropbox or OneDrive downloads the file to your device and opens the service, where you upload it yourself.',
@@ -205,7 +205,7 @@ export const TERMS: LegalDoc = {
                         label: 'MIT License',
                         href: 'https://github.com/montasim/devtools/blob/main/LICENSE',
                     },
-                    '. Fonts, icons and AI models used by the tools keep their own licences.',
+                    '. Fonts, icons and AI models used by the tools keep their own licenses.',
                 ),
             ],
         },

@@ -19,6 +19,7 @@ function DataTable({
     clip,
     footer,
     report,
+    fit,
 }: {
     columns: string[];
     rows: string[][];
@@ -33,9 +34,16 @@ function DataTable({
     clip?: number;
     footer?: ReactNode;
     report?: boolean;
+    fit?: boolean;
 }) {
     return (
-        <div className={cn('min-h-0 flex-1 overflow-auto bg-card', separated && 'mt-1')}>
+        <div
+            className={cn(
+                'min-h-0 overflow-auto bg-card',
+                fit ? 'max-w-full flex-initial rounded-lg border border-border' : 'flex-1',
+                separated && 'mt-1',
+            )}
+        >
             <table className="w-full border-collapse bg-card text-sm">
                 <thead>
                     <tr>

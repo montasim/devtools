@@ -16,6 +16,7 @@ export const TEXT_INPUT_TOOLS = [
     'json-schema-generator',
     'tsv-to-csv',
     'csv-to-tsv',
+    'csv-to-parquet',
     'csv-delimiter-converter',
     'yaml-to-json',
     'json-minifier',

@@ -27,6 +27,10 @@ async function streamFor(kind: CaptureKind, settings: Settings) {
     if (kind === 'photo') return navigator.mediaDevices.getUserMedia({ video: true });
     if (kind === 'camera')
         return navigator.mediaDevices.getUserMedia({ video: true, audio: settings.mic });
+    if (!('getDisplayMedia' in navigator.mediaDevices))
+        throw new Error(
+            'This browser can’t record the screen; browsers on phones don’t allow it. Open this tool on a computer, or use your phone’s own screen recorder.',
+        );
     const screen = await navigator.mediaDevices.getDisplayMedia({
         video: true,
         audio: settings.systemAudio,

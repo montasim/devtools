@@ -61,7 +61,7 @@ const kindFacts = (kind: FileKind, name: string): Fact[] => [
               ? 'The files inside it'
               : kind.by === 'text'
                 ? 'Its text'
-                : 'Nothing recognisable',
+                : 'Nothing recognizable',
     ],
     ['Extension', extensionOf(name) ? `.${extensionOf(name)}` : 'None'],
 ];

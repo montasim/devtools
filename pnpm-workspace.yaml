@@ -2,3 +2,5 @@ allowBuilds:
     onnxruntime-node: false
     protobufjs: false
     tesseract.js: false
+minimumReleaseAgeExclude:
+    - '@electric-sql/pglite-socket@0.3.5'

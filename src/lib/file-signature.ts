@@ -73,7 +73,7 @@ const RULES: Rule[] = [
     {
         at: 36,
         bytes: ascii('acsp'),
-        kind: kind('ICC colour profile', 'application/vnd.iccprofile', ['icc', 'icm'], 'Data'),
+        kind: kind('ICC color profile', 'application/vnd.iccprofile', ['icc', 'icm'], 'Data'),
     },
     {
         bytes: [...ascii('RIFF'), null, null, null, null, ...ascii('AVI ')],

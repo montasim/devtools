@@ -435,7 +435,7 @@ const chatComposerVariants = cva('flex-none', {
     variants: {
         width: {
             centered: 'px-[max(16px,calc((100%-720px)/2))] py-2.5',
-            phone: 'p-2.5',
+            phone: 'px-5 py-2.5',
         },
     },
     defaultVariants: { width: 'centered' },

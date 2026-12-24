@@ -10,7 +10,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SettingsFrame } from '@/components/app-pages/settings-frame';
 import { Button } from '@/components/ui/button';
@@ -27,52 +27,91 @@ import {
     ConnText,
     ConnTitle,
 } from '@/components/ui/conn';
+import { useSiteOrigin } from '@/hooks/use-site-origin';
+import { formatProblem } from '@/lib/field-rules';
+import { requestKeyInput } from '@/server/key-inputs';
+import { askForKey, makeKey, stopKey } from '@/server/keys.functions';
 
 const STEPS = ['1 · Ask with your email', '2 · Open the link we send', '3 · Call any tool'];
 
-const CALL = [
-    'curl -X POST https://devtoolsn.vercel.app/api/v1/tools/json/format \\',
+const callLines = (origin: string) => [
+    `curl -X POST ${origin}/api/v1/tools/json/format \\`,
     '  -H "Authorization: Bearer $DEVTOOLS_KEY" \\',
+    '  -H "Content-Type: application/json" \\',
     '  -d \'{"input":"{\\"a\\":1}"}\'',
 ];
 
 const SAMPLE_KEY = 'dtk_live_8f2c0000000000000000000000000000';
 
-const makeKey = () =>
-    `dtk_live_${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-        byte.toString(16).padStart(2, '0'),
-    ).join('')}`;
+const said = (error: unknown, otherwise: string) =>
+    error instanceof Error && error.message ? error.message : otherwise;
+
+const tokenInAddress = () => /^#confirm=([\w-]{20,64})$/.exec(window.location.hash)?.[1] ?? '';
 
 export default function KeysPage({ state }: { state: string }) {
     const navigate = useNavigate();
+    const origin = useSiteOrigin();
     const [key, setKey] = useState(state === 'empty' ? '' : SAMPLE_KEY);
     const [shown, setShown] = useState(false);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [sentTo, setSentTo] = useState('');
+    const [busy, setBusy] = useState(false);
     const [formNote, setFormNote] = useState('');
     const [revoking, setRevoking] = useState('');
     const [revokeNote, setRevokeNote] = useState('');
     const ready = key !== '';
-    const request = () => {
-        if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-            setFormNote('Enter the email to send the key to.');
+    useEffect(() => {
+        const token = tokenInAddress();
+        if (!token) return;
+        window.history.replaceState(
+            window.history.state,
+            '',
+            window.location.pathname + window.location.search,
+        );
+        void makeKey({ data: token })
+            .then((made) => {
+                if (made) setKey(made.key);
+                else setFormNote('This link was already used or has expired. Ask for a new key.');
+            })
+            .catch((error: unknown) => setFormNote(said(error, 'The key couldn’t be made.')));
+    }, []);
+    const request = async () => {
+        const asked = requestKeyInput.safeParse({ name, email });
+        if (!asked.success) {
+            setFormNote(asked.error.issues[0]?.message ?? 'Check the name and email.');
             return;
         }
         setFormNote('');
-        setShown(false);
-        setKey(makeKey());
+        setBusy(true);
+        try {
+            await askForKey({ data: asked.data });
+            setSentTo(asked.data.email);
+        } catch (error) {
+            setFormNote(said(error, 'The email couldn’t be sent.'));
+        } finally {
+            setBusy(false);
+        }
     };
-    const revoke = () => {
+    const revoke = async () => {
         const typed = revoking.trim();
-        if (!typed) {
-            setRevokeNote('Paste a key first.');
+        const wrong = typed ? formatProblem('apiKey', typed) : 'Paste a key first.';
+        if (wrong) {
+            setRevokeNote(wrong);
             return;
         }
-        if (typed === key) setKey('');
-        setRevoking('');
-        setRevokeNote(
-            typed === key ? 'Revoked. It stopped working at once.' : 'No key of yours matches it.',
-        );
+        try {
+            const stopped = await stopKey({ data: typed });
+            if (stopped && typed === key) setKey('');
+            setRevoking('');
+            setRevokeNote(
+                stopped
+                    ? 'Revoked. Calls with it stop within a minute.'
+                    : 'This key is unknown or already revoked.',
+            );
+        } catch (error) {
+            setRevokeNote(said(error, 'The key couldn’t be revoked.'));
+        }
     };
     return (
         <SettingsFrame
@@ -94,7 +133,7 @@ export default function KeysPage({ state }: { state: string }) {
                 <>
                     <ConnBox kind="wrap">
                         {STEPS.map((step, index) => (
-                            <ConnPill key={step} on={index === (ready ? 2 : 0)}>
+                            <ConnPill key={step} on={index === (ready ? 2 : sentTo ? 1 : 0)}>
                                 {step}
                             </ConnPill>
                         ))}
@@ -116,13 +155,31 @@ export default function KeysPage({ state }: { state: string }) {
                                 />
                             </ConnSecret>
                             <ConnText kind="amber">Copy it now. It won’t be shown again.</ConnText>
-                            <ConnCode lines={CALL} />
+                            <ConnCode lines={callLines(origin)} />
                             <ConnBox kind="wrap">
                                 <Button onClick={() => void navigate({ to: '/mcp' })}>
                                     <HugeiconsIcon icon={AiComputerIcon} />
                                     Connect your AI assistant
                                 </Button>
-                                <Button onClick={() => setKey('')}>Ask for another key</Button>
+                                <Button
+                                    onClick={() => {
+                                        setKey('');
+                                        setSentTo('');
+                                    }}
+                                >
+                                    Ask for another key
+                                </Button>
+                            </ConnBox>
+                        </ConnCard>
+                    ) : sentTo ? (
+                        <ConnCard gap={10} accent>
+                            <ConnTitle icon={Mail01Icon}>Check your email</ConnTitle>
+                            <ConnText kind="muted">
+                                If {sentTo} can have another key, a link is on its way. It works
+                                once, for 30 minutes, and shows your key.
+                            </ConnText>
+                            <ConnBox kind="wrap">
+                                <Button onClick={() => setSentTo('')}>Use another email</Button>
                             </ConnBox>
                         </ConnCard>
                     ) : (
@@ -155,7 +212,12 @@ export default function KeysPage({ state }: { state: string }) {
                             </ConnBox>
                             {formNote ? <ConnText kind="amber">{formNote}</ConnText> : null}
                             <ConnBox kind="wrap">
-                                <Button variant="primary" size="sm" onClick={request}>
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    disabled={busy}
+                                    onClick={() => void request()}
+                                >
                                     <HugeiconsIcon icon={Mail01Icon} />
                                     Email me a key
                                 </Button>
@@ -164,7 +226,7 @@ export default function KeysPage({ state }: { state: string }) {
                     )}
                     <ConnCard gap={8}>
                         <ConnTitle>Revoke a key</ConnTitle>
-                        <ConnText kind="muted">Paste a key to stop it working at once.</ConnText>
+                        <ConnText kind="muted">Paste a key to stop it working.</ConnText>
                         <ConnBox kind="line">
                             <ConnField
                                 grow
@@ -181,7 +243,7 @@ export default function KeysPage({ state }: { state: string }) {
                                     action: 'Revoke',
                                 }}
                                 variant="outline-danger"
-                                onClick={revoke}
+                                onClick={() => void revoke()}
                             >
                                 Revoke key
                             </ConfirmButton>
