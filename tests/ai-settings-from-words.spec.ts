@@ -120,6 +120,16 @@ const CASES: Case[] = [
         },
     },
     {
+        tool: 'text-redactor',
+        ask: 'redact this text, hide names and emails',
+        rows: ['Emails · On', 'Full names · On'],
+        check: {
+            kind: 'result',
+            input: 'Ada Lovelace: ann@site.com',
+            options: { emails: true, fullNames: true },
+        },
+    },
+    {
         tool: 'find-and-replace',
         ask: "find and replace 'cat' with dog, ignore case",
         rows: ['Pattern · cat', 'Replace · dog', 'Flags · gi'],
@@ -335,10 +345,6 @@ test.describe('settings by meaning with the real model', () => {
         {
             ask: "find and replace 'a' with b, treat it as plain text:\na.a",
             row: 'Literal · On',
-        },
-        {
-            ask: 'redact this text, hide names and emails:\nmail ann@site.com',
-            row: 'Personal data · On',
         },
     ];
 
