@@ -72,7 +72,7 @@ export function PlaygroundOutput({
                     </ConsoleLine>
                 ))
             ) : (
-                <Placeholder>
+                <Placeholder tone="inline">
                     {only
                         ? 'No warnings or errors'
                         : run?.status === 'running'

@@ -30,25 +30,23 @@ function DialogOverlay({
     return (
         <DialogPrimitive.Overlay
             data-slot="dialog-overlay"
-            className={cn(
-                'fixed inset-0 isolate z-50 bg-[rgb(15_23_42/0.45)] duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-                className,
-            )}
+            data-pop="scrim"
+            className={cn('fixed inset-0 isolate z-50 bg-[rgb(15_23_42/0.45)]', className)}
             {...props}
         />
     );
 }
 
 const dialogContentVariants = cva(
-    'fixed z-50 grid gap-3 border border-border-strong bg-popover p-4 text-base text-popover-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+    'fixed z-50 grid gap-3 border border-border-strong bg-popover p-4 text-base text-popover-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] outline-none',
     {
         variants: {
             placement: {
-                center: 'top-[12%] left-1/2 w-full max-w-[min(92%,var(--dialog-width,480px))] -translate-x-1/2 rounded-2xl data-open:zoom-in-95 data-closed:zoom-out-95',
-                top: 'inset-x-0 top-0 max-h-dvh rounded-b-2xl data-open:slide-in-from-top',
-                bottom: 'inset-x-0 bottom-0 max-h-dvh rounded-t-2xl data-open:slide-in-from-bottom',
-                left: 'inset-y-0 left-0 w-[min(300px,84%)] grid-rows-[minmax(0,1fr)] rounded-none border-y-0 border-l-0 p-0 data-open:slide-in-from-left',
-                right: 'inset-y-0 right-0 w-[min(300px,84%)] grid-rows-[minmax(0,1fr)] rounded-none border-y-0 border-r-0 p-0 data-open:slide-in-from-right',
+                center: 'top-[12%] left-1/2 w-full max-w-[min(92%,var(--dialog-width,480px))] -translate-x-1/2 rounded-2xl',
+                top: 'inset-x-0 top-0 max-h-(--screen-height) rounded-b-2xl',
+                bottom: 'inset-x-0 bottom-0 max-h-(--screen-height) rounded-t-2xl',
+                left: 'inset-y-0 left-0 w-[min(300px,84%)] grid-rows-[minmax(0,1fr)] rounded-none border-y-0 border-l-0 p-0',
+                right: 'inset-y-0 right-0 w-[min(300px,84%)] grid-rows-[minmax(0,1fr)] rounded-none border-y-0 border-r-0 p-0',
             },
             width: { default: '', wide: '[--dialog-width:640px]' },
         },
@@ -72,6 +70,7 @@ function DialogContent({
             <DialogOverlay />
             <DialogPrimitive.Content
                 data-slot="dialog-content"
+                data-pop={placement ?? 'center'}
                 className={cn(dialogContentVariants({ placement, width }), className)}
                 {...props}
             >

@@ -38,6 +38,7 @@ import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
 import { toolLook } from '@/lib/tool-look';
 import { ASSISTANT_NAMES, readSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { uiZoom } from '@/lib/appearance';
 
 export type ContextTarget =
     | { kind: 'selection'; text: string; x: number; y: number }
@@ -54,7 +55,7 @@ export function contextTarget(event: {
     clientX: number;
     clientY: number;
 }): ContextTarget {
-    const at = { x: event.clientX, y: event.clientY };
+    const at = { x: event.clientX / uiZoom(), y: event.clientY / uiZoom() };
     const element = event.target instanceof Element ? event.target : null;
     const field = element?.closest<HTMLElement>(FIELDS);
     const text = window.getSelection()?.toString().trim() ?? '';

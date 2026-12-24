@@ -7,6 +7,7 @@ import type { SecToolSetup } from '@/components/page-types/sec-tool-setups';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
@@ -37,7 +38,7 @@ export function SecToolPage({
 }: PageTypeProps & { id: string; setup: SecToolSetup }) {
     const tool = toolDefinition(id);
     const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [secrets, setSecrets] = useTypedSecrets(id);
     const [now, setNow] = useState(0);
     const totp = setup.kind === 'totp';
     const secret = typeof secrets.secret === 'string' ? secrets.secret.trim() : '';
@@ -123,7 +124,7 @@ export function SecToolPage({
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
                         {tool?.effects === 'secret'
-                            ? 'Never saved, shared or emailed'
+                            ? 'Never saved; hidden when shared unless you include it'
                             : 'Save keeps the settings and the result'}
                     </StatusNote>
                 </>

@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 612 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 613 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -141,11 +141,11 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Image splitter                | `image-splitter`             | `image-workflow-split`             |                                                    |
 | Image combiner                | `image-combiner`             | `image-workflow-combine`           |                                                    |
 | Contact sheet                 | `contact-sheet`              | `image-contact-sheet`              | Shown as "Contact sheet" and "Image contact sheet" |
-| Rotate, flip & crop (Batch)   | `batch-rotate-flip-crop`     | `image-workflow-batch-transform`   | Brackets and commas in the name                    |
+| Rotate, flip & crop (batch)   | `batch-rotate-flip-crop`     | `image-workflow-batch-transform`   | Brackets and commas in the name                    |
 | Batch rotate                  | `batch-rotate`               | `image-workflow-batch-rotate`      |                                                    |
 | Batch crop to ratio           | `batch-crop-to-ratio`        | `image-workflow-batch-crop`        |                                                    |
-| Stitch screenshots (Vertical) | `stitch-screenshots`         | `image-workflow-stitch-vertical`   | Shorter; brackets in the name                      |
-| Stitch images (Side by Side)  | `stitch-images-side-by-side` | `image-workflow-stitch-horizontal` |                                                    |
+| Stitch screenshots (vertical) | `stitch-screenshots`         | `image-workflow-stitch-vertical`   | Shorter; brackets in the name                      |
+| Stitch images (side by side)  | `stitch-images-side-by-side` | `image-workflow-stitch-horizontal` |                                                    |
 | JPG to PNG                    | `jpg-to-png`                 | `image-workflow-jpg-to-png`        |                                                    |
 | PNG to JPG                    | `png-to-jpg`                 | `image-workflow-png-to-jpg`        |                                                    |
 | JPG to WebP                   | `jpg-to-webp`                | `image-workflow-jpg-to-webp`       |                                                    |
@@ -269,7 +269,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | PDF to JPG                 | `pdf-to-jpg`                 | `pdf-workflow-to-jpg`            |                              |
 | PDF to PNG                 | `pdf-to-png`                 | `pdf-workflow-to-png`            |                              |
 | Extract odd or even pages  | `extract-odd-or-even-pages`  | `pdf-workflow-odd-even`          |                              |
-| N-up PDF (Pages per Sheet) | `n-up-pdf`                   | `pdf-workflow-n-up`              | Brackets in the name         |
+| N-up PDF (pages per sheet) | `n-up-pdf`                   | `pdf-workflow-n-up`              | Brackets in the name         |
 | PDF booklet maker          | `pdf-booklet-maker`          | `pdf-workflow-booklet`           |                              |
 | Resize PDF pages           | `resize-pdf-pages`           | `pdf-workflow-resize`            |                              |
 | Add margins to PDF         | `add-margins-to-pdf`         | `pdf-workflow-margins`           |                              |
@@ -730,71 +730,72 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Calculator
 
-| Name on screen                  | Address                     | Today                      | Why it differs from the name           |
-| ------------------------------- | --------------------------- | -------------------------- | -------------------------------------- |
-| Scientific calculator           | `scientific-calculator`     | `utility-scientific`       |                                        |
-| Scientific calculator Pro       | `scientific-calculator-pro` | New                        |                                        |
-| Unix timestamp                  | `unix-timestamp`            | New                        |                                        |
-| ISO 8601 formatter              | `iso-8601-formatter`        | New                        |                                        |
-| Viewport unit calculator        | `viewport-unit-calculator`  | New                        |                                        |
-| Unit converter                  | `unit-converter`            | `utility-measure`          |                                        |
-| Length converter                | `length-converter`          | `utility-length`           |                                        |
-| Weight converter                | `weight-converter`          | `utility-weight`           |                                        |
-| Temperature converter           | `temperature-converter`     | `utility-temperature`      |                                        |
-| Speed converter                 | `speed-converter`           | `utility-speed`            |                                        |
-| Area converter                  | `area-converter`            | `utility-area`             |                                        |
-| Volume converter                | `volume-converter`          | `utility-volume`           |                                        |
-| Bytes converter                 | `bytes-converter`           | `unit-data`                |                                        |
-| Percentage calculator           | `percentage-calculator`     | `utility-percentage`       |                                        |
-| Percentage change               | `percentage-change`         | `utility-percent-change`   |                                        |
-| Ratio calculator                | `ratio-calculator`          | `utility-ratio`            |                                        |
-| Compound interest               | `compound-interest`         | `utility-compound`         |                                        |
-| CAGR calculator                 | `cagr-calculator`           | `utility-cagr`             |                                        |
-| Loan calculator                 | `loan-calculator`           | `utility-loan`             |                                        |
-| EMI calculator                  | `emi-calculator`            | `utility-emi`              |                                        |
-| Discount calculator             | `discount-calculator`       | `utility-discount`         |                                        |
-| Tip calculator                  | `tip-calculator`            | `utility-tip`              |                                        |
-| Time calculator                 | `time-calculator`           | `utility-time-calculator`  |                                        |
-| Date difference                 | `date-difference`           | `timestamp-diff`           |                                        |
-| Time zone converter             | `time-zone-converter`       | `unit-timezone`            |                                        |
-| Resolution calculator           | `resolution-calculator`     | `utility-resolution`       |                                        |
-| Simple interest                 | `simple-interest`           | `utility-simple-interest`  |                                        |
-| SIP calculator                  | `sip-calculator`            | `utility-sip`              |                                        |
-| Inflation calculator            | `inflation-calculator`      | `utility-inflation`        |                                        |
-| Savings goal calculator         | `savings-goal-calculator`   | `utility-savings-goal`     |                                        |
-| Rule of 72                      | `rule-of-72`                | `utility-rule-of-72`       |                                        |
-| Unit price comparison           | `unit-price-comparison`     | `utility-unit-price`       |                                        |
-| VAT / GST / sales tax           | `sales-tax-calculator`      | `utility-sales-tax`        | The slashes in "VAT / GST / sales tax" |
-| Average calculator              | `average-calculator`        | `utility-average`          |                                        |
-| Weighted average                | `weighted-average`          | `utility-weighted-average` |                                        |
-| Prime number checker            | `prime-number-checker`      | `utility-prime`            |                                        |
-| GCD & LCM calculator            | `gcd-and-lcm-calculator`    | `utility-gcd-lcm`          |                                        |
-| Factorial calculator            | `factorial-calculator`      | `utility-factorial`        |                                        |
-| Exponent & root calculator      | `exponent-calculator`       | `utility-power-root`       | Shorter                                |
-| Logarithm calculator            | `logarithm-calculator`      | `utility-logarithm`        |                                        |
-| Modulo calculator               | `modulo-calculator`         | `utility-modulo`           |                                        |
-| Quadratic equation solver       | `quadratic-equation-solver` | `utility-quadratic`        |                                        |
-| Fraction calculator             | `fraction-calculator`       | `utility-fraction`         |                                        |
-| Split bill calculator           | `split-bill-calculator`     | `utility-split-bill`       |                                        |
-| Proportion calculator           | `proportion-calculator`     | `utility-proportion`       |                                        |
-| Mortgage calculator             | `mortgage-calculator`       | `utility-mortgage`         |                                        |
-| Week number                     | `week-number`               | `utility-week-number`      |                                        |
-| Relative time                   | `relative-time`             | `utility-relative-time`    |                                        |
-| Duration calculator             | `duration-calculator`       | `utility-duration`         |                                        |
-| Working days calculator         | `working-days-calculator`   | `utility-working-days`     |                                        |
-| Add / subtract days             | `add-subtract-days`         | `timestamp-add`            |                                        |
-| Roman numeral converter         | `roman-numeral-converter`   | `utility-roman`            |                                        |
-| Number to words                 | `number-to-words`           | `utility-number-words`     |                                        |
-| Amount in words (Cheque Writer) | `amount-in-words`           | `utility-amount-words`     | Brackets in the name                   |
-| BMI calculator                  | `bmi-calculator`            | `utility-bmi`              |                                        |
-| Calorie calculator (TDEE)       | `tdee-calculator`           | `utility-tdee`             | Brackets in the name                   |
-| Age calculator                  | `age-calculator`            | `utility-age`              |                                        |
-| Fuel cost calculator            | `fuel-cost-calculator`      | `utility-fuel`             |                                        |
-| Electricity cost calculator     | `electricity-cost`          | `utility-electricity`      | Shorter                                |
-| Running pace calculator         | `running-pace-calculator`   | `utility-running-pace`     |                                        |
-| Hourly ↔ annual salary          | `salary-converter`          | `utility-salary`           | The ↔ sign                             |
-| ROI calculator                  | `roi-calculator`            | `utility-roi`              |                                        |
-| Freelance rate calculator       | `freelance-rate-calculator` | `utility-freelance`        |                                        |
+| Name on screen                 | Address                     | Today                      | Why it differs from the name           |
+| ------------------------------ | --------------------------- | -------------------------- | -------------------------------------- |
+| Scientific calculator          | `scientific-calculator`     | `utility-scientific`       |                                        |
+| Scientific calculator Pro      | `scientific-calculator-pro` | New                        |                                        |
+| Unix timestamp                 | `unix-timestamp`            | New                        |                                        |
+| ISO 8601 formatter             | `iso-8601-formatter`        | New                        |                                        |
+| Viewport unit calculator       | `viewport-unit-calculator`  | New                        |                                        |
+| Unit converter                 | `unit-converter`            | `utility-measure`          |                                        |
+| Length converter               | `length-converter`          | `utility-length`           |                                        |
+| Weight converter               | `weight-converter`          | `utility-weight`           |                                        |
+| Temperature converter          | `temperature-converter`     | `utility-temperature`      |                                        |
+| Speed converter                | `speed-converter`           | `utility-speed`            |                                        |
+| Area converter                 | `area-converter`            | `utility-area`             |                                        |
+| Volume converter               | `volume-converter`          | `utility-volume`           |                                        |
+| Bytes converter                | `bytes-converter`           | `unit-data`                |                                        |
+| Percentage calculator          | `percentage-calculator`     | `utility-percentage`       |                                        |
+| Percentage change              | `percentage-change`         | `utility-percent-change`   |                                        |
+| Ratio calculator               | `ratio-calculator`          | `utility-ratio`            |                                        |
+| Compound interest              | `compound-interest`         | `utility-compound`         |                                        |
+| CAGR calculator                | `cagr-calculator`           | `utility-cagr`             |                                        |
+| Loan calculator                | `loan-calculator`           | `utility-loan`             |                                        |
+| EMI calculator                 | `emi-calculator`            | `utility-emi`              |                                        |
+| Discount calculator            | `discount-calculator`       | `utility-discount`         |                                        |
+| Tip calculator                 | `tip-calculator`            | `utility-tip`              |                                        |
+| Time calculator                | `time-calculator`           | `utility-time-calculator`  |                                        |
+| Date difference                | `date-difference`           | `timestamp-diff`           |                                        |
+| Time zone converter            | `time-zone-converter`       | `unit-timezone`            |                                        |
+| Resolution calculator          | `resolution-calculator`     | `utility-resolution`       |                                        |
+| Simple interest                | `simple-interest`           | `utility-simple-interest`  |                                        |
+| SIP calculator                 | `sip-calculator`            | `utility-sip`              |                                        |
+| Inflation calculator           | `inflation-calculator`      | `utility-inflation`        |                                        |
+| Savings goal calculator        | `savings-goal-calculator`   | `utility-savings-goal`     |                                        |
+| Rule of 72                     | `rule-of-72`                | `utility-rule-of-72`       |                                        |
+| Unit price comparison          | `unit-price-comparison`     | `utility-unit-price`       |                                        |
+| VAT / GST / sales tax          | `sales-tax-calculator`      | `utility-sales-tax`        | The slashes in "VAT / GST / sales tax" |
+| Average calculator             | `average-calculator`        | `utility-average`          |                                        |
+| Weighted average               | `weighted-average`          | `utility-weighted-average` |                                        |
+| Prime number checker           | `prime-number-checker`      | `utility-prime`            |                                        |
+| GCD & LCM calculator           | `gcd-and-lcm-calculator`    | `utility-gcd-lcm`          |                                        |
+| Factorial calculator           | `factorial-calculator`      | `utility-factorial`        |                                        |
+| Exponent & root calculator     | `exponent-calculator`       | `utility-power-root`       | Shorter                                |
+| Logarithm calculator           | `logarithm-calculator`      | `utility-logarithm`        |                                        |
+| Modulo calculator              | `modulo-calculator`         | `utility-modulo`           |                                        |
+| Quadratic equation solver      | `quadratic-equation-solver` | `utility-quadratic`        |                                        |
+| Fraction calculator            | `fraction-calculator`       | `utility-fraction`         |                                        |
+| Split bill calculator          | `split-bill-calculator`     | `utility-split-bill`       |                                        |
+| Proportion calculator          | `proportion-calculator`     | `utility-proportion`       |                                        |
+| Mortgage calculator            | `mortgage-calculator`       | `utility-mortgage`         |                                        |
+| Week number                    | `week-number`               | `utility-week-number`      |                                        |
+| Relative time                  | `relative-time`             | `utility-relative-time`    |                                        |
+| Duration calculator            | `duration-calculator`       | `utility-duration`         |                                        |
+| Working days calculator        | `working-days-calculator`   | `utility-working-days`     |                                        |
+| Add / subtract days            | `add-subtract-days`         | `timestamp-add`            |                                        |
+| Roman numeral converter        | `roman-numeral-converter`   | `utility-roman`            |                                        |
+| Number to words                | `number-to-words`           | `utility-number-words`     |                                        |
+| Amount in words (check writer) | `amount-in-words`           | `utility-amount-words`     | Brackets in the name                   |
+| BMI calculator                 | `bmi-calculator`            | `utility-bmi`              |                                        |
+| Calorie calculator (TDEE)      | `tdee-calculator`           | `utility-tdee`             | Brackets in the name                   |
+| Age calculator                 | `age-calculator`            | `utility-age`              |                                        |
+| Life countdown                 | `life-countdown`            |                            |                                        |
+| Fuel cost calculator           | `fuel-cost-calculator`      | `utility-fuel`             |                                        |
+| Electricity cost calculator    | `electricity-cost`          | `utility-electricity`      | Shorter                                |
+| Running pace calculator        | `running-pace-calculator`   | `utility-running-pace`     |                                        |
+| Hourly ↔ annual salary         | `salary-converter`          | `utility-salary`           | The ↔ sign                             |
+| ROI calculator                 | `roi-calculator`            | `utility-roi`              |                                        |
+| Freelance rate calculator      | `freelance-rate-calculator` | `utility-freelance`        |                                        |
 
 ### Timer
 
@@ -954,7 +955,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Change audio volume       | `change-audio-volume`    | `media-workflow-audio-volume`    |                              |
 | Audio fade in / out       | `audio-fade`             | `media-workflow-audio-fade`      | The slash in "in / out"      |
 | Change audio speed        | `change-audio-speed`     | `media-workflow-audio-speed`     |                              |
-| Change tempo (Keep Pitch) | `change-tempo`           | `media-workflow-tempo`           | Brackets in the name         |
+| Change tempo (keep pitch) | `change-tempo`           | `media-workflow-tempo`           | Brackets in the name         |
 | Pitch shifter             | `pitch-shifter`          | `media-workflow-pitch`           |                              |
 | Reverse audio             | `reverse-audio`          | `media-workflow-audio-reverse`   |                              |
 | Normalize audio           | `normalize-audio`        | `media-workflow-normalize`       |                              |

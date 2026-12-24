@@ -3,14 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { stubBrowser } from './support';
 
 const mics = (page: Page) => ({
-    home: page.getByRole('button', { name: 'Search by voice' }),
+    home: page.locator('main').getByRole('button', { name: 'Search by voice' }),
     search: page.getByRole('dialog').getByRole('button', { name: 'Search by voice' }),
     chat: page.getByRole('button', { name: 'Speak instead' }),
 });
 
 async function openSearch(page: Page) {
     await expect(async () => {
-        await page.keyboard.press('Control+k');
+        await page.keyboard.press('Control+Shift+P');
         await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
     }).toPass();
 }

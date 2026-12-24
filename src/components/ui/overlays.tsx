@@ -15,6 +15,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Kbd } from '@/components/ui/kbd';
 import { FieldProblem } from '@/components/ui/valid-input';
+import { uiZoom } from '@/lib/appearance';
+import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -35,8 +37,8 @@ const overlayDialogVariants = cva(
     {
         variants: {
             placement: {
-                center: 'top-[12%] left-1/2 max-h-[84dvh] max-w-[92%] -translate-x-1/2 overflow-y-auto rounded-2xl',
-                sheet: 'inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-3xl',
+                center: 'top-[12%] left-1/2 max-h-[calc(var(--screen-height)*0.84)] max-w-[92%] -translate-x-1/2 overflow-y-auto rounded-2xl',
+                sheet: 'inset-x-0 bottom-0 max-h-[calc(var(--screen-height)*0.92)] overflow-y-auto rounded-t-3xl',
                 right: 'inset-y-0 right-0 w-[380px] content-start rounded-none',
                 'right-sheet': 'inset-x-0 top-[60px] bottom-0 content-start rounded-none',
             },
@@ -63,10 +65,11 @@ function OverlayDialog({
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className={overlayScrimVariants()} />
+                <DialogPrimitive.Overlay data-pop="scrim" className={overlayScrimVariants()} />
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
                     onOpenAutoFocus={(event) => event.preventDefault()}
+                    data-pop={placement ?? 'center'}
                     className={overlayDialogVariants({ placement })}
                     style={placement === 'center' || !placement ? { width } : undefined}
                 >
@@ -312,14 +315,27 @@ function OverlayInput({
                 className="pointer-events-none absolute top-1/2 left-[9px] size-[17px] -translate-y-1/2 text-foreground"
             />
             {field}
+            {onChange ? (
+                <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center rounded-md bg-card">
+                    <VoiceSearch value={value ?? ''} onValueChange={onChange} label={label} />
+                </span>
+            ) : null}
         </span>
     );
 }
 
-function OverlaySwitch({ label, onChange }: { label: string; onChange?: (on: boolean) => void }) {
+function OverlaySwitch({
+    label,
+    checked,
+    onChange,
+}: {
+    label: string;
+    checked?: boolean;
+    onChange?: (on: boolean) => void;
+}) {
     return (
         <label className="inline-flex items-center gap-1.5">
-            <Switch onCheckedChange={onChange} />
+            <Switch checked={checked} onCheckedChange={onChange} />
             {label}
         </label>
     );
@@ -434,13 +450,14 @@ const tourCardVariants = cva(
 type TourSpot = { top: number; left: number; width: number; height: number };
 
 function tourCardPlace(spot: TourSpot) {
-    const left = Math.max(16, Math.min(spot.left, window.innerWidth - 336));
+    const left = Math.max(16, Math.min(spot.left, window.innerWidth / uiZoom() - 336));
     const below = spot.top + spot.height + 12;
-    return below + 200 < window.innerHeight
+    const height = window.innerHeight / uiZoom();
+    return below + 200 < height
         ? { top: below, left }
         : spot.top > 220
-          ? { bottom: window.innerHeight - spot.top + 12, left }
-          : { top: Math.max(16, window.innerHeight - 220), left };
+          ? { bottom: height - spot.top + 12, left }
+          : { top: Math.max(16, height - 220), left };
 }
 
 function TourCard({
@@ -474,11 +491,15 @@ function TourCard({
                         }}
                     />
                 ) : (
-                    <DialogPrimitive.Overlay className={overlayScrimVariants({ tone: 'dark' })} />
+                    <DialogPrimitive.Overlay
+                        data-pop="scrim"
+                        className={overlayScrimVariants({ tone: 'dark' })}
+                    />
                 )}
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
                     onOpenAutoFocus={(event) => event.preventDefault()}
+                    data-pop="card"
                     className={cn(
                         tourCardVariants({
                             placement: spot && placement !== 'phone' ? 'spot' : placement,
@@ -589,6 +610,7 @@ function Toast({
     return (
         <div
             role="status"
+            data-pop="toast"
             style={{ '--hue': hue } as CSSProperties}
             className={cn(
                 'relative flex items-start gap-3 overflow-hidden rounded-2xl border border-border-strong bg-card p-3 pb-3.5 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.05)]',
@@ -730,6 +752,7 @@ function menuRows(entries: ContextMenuEntry[], submenu?: ContextMenuEntry[], sub
                         <MenuPrimitive.SubContent
                             sideOffset={1}
                             alignOffset={-6}
+                            data-slot="context-menu"
                             className={contextMenuVariants()}
                         >
                             {menuRows(entry.items)}
@@ -842,7 +865,7 @@ function sheetRows(entries: ContextMenuEntry[], open: SheetOpen, prefix = ''): R
 }
 
 const contextMenuVariants = cva(
-    'z-[45] grid min-w-[250px] content-start rounded-xl border border-border bg-card p-[5px] text-base text-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] outline-none',
+    'z-[45] grid min-w-[250px] content-start rounded-xl border border-border bg-card p-[5px] text-base text-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 origin-(--radix-dropdown-menu-content-transform-origin)',
 );
 
 function ContextMenuPanel({
@@ -894,6 +917,7 @@ function ContextMenuPanel({
                     avoidCollisions={onClose !== undefined}
                     collisionPadding={8}
                     onCloseAutoFocus={(event) => event.preventDefault()}
+                    data-slot="context-menu"
                     className={contextMenuVariants()}
                 >
                     {menuRows(entries, submenu, { current: openSub, set: setOpenSub })}
@@ -926,10 +950,14 @@ function ContextMenuSheet({
             }}
         >
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className={overlayScrimVariants({ tone: 'light' })} />
+                <DialogPrimitive.Overlay
+                    data-pop="scrim"
+                    className={overlayScrimVariants({ tone: 'light' })}
+                />
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
                     onOpenAutoFocus={(event) => event.preventDefault()}
+                    data-pop="sheet"
                     className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 rounded-t-[18px] border-t border-border bg-card px-2 pt-2 pb-3.5 text-base text-foreground shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)] outline-none"
                 >
                     <span className="h-1 w-9 flex-none rounded-xs bg-border-strong" />

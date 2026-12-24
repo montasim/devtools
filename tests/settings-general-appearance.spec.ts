@@ -202,6 +202,32 @@ test.describe('General', () => {
         });
     }
 
+    test('a problem inside a tool stays as long as the setting says', async ({ page }) => {
+        await seed(page, { 'General: Keep notices longer': true });
+        await openTool(page, 'sort-lines');
+        await page.locator('body').press('Control+Shift+C');
+        const notice = page
+            .getByRole('region', { name: 'Notifications' })
+            .getByText('Nothing to copy yet');
+        await expect(notice).toBeVisible();
+        await page.waitForTimeout(7000);
+        await expect(notice).toBeVisible();
+    });
+
+    for (const on of [true, false]) {
+        test(`Single-key shortcuts ${on ? 'on' : 'off'}`, async ({ page }) => {
+            await seed(page, { 'Keyboard shortcuts: Single-key shortcuts': on });
+            await openTool(page, 'sort-lines');
+            await page.locator('body').press('?');
+            const list = page.getByRole('dialog');
+            if (on) await expect(list).toBeVisible();
+            else {
+                await page.waitForTimeout(600);
+                await expect(list).toBeHidden();
+            }
+        });
+    }
+
     test('Sound when long work finishes plays a beep in the background', async ({ page }) => {
         await seed(page, { 'General: Sound when long work finishes': true });
         await page.addInitScript(() => {
@@ -269,6 +295,18 @@ test.describe('General', () => {
 });
 
 test.describe('Appearance', () => {
+    test('Theme picked in Settings stays on every page', async ({ page }) => {
+        await page.goto('/settings?section=appear');
+        await page.waitForLoadState('networkidle');
+        for (const theme of ['Dark', 'Light']) {
+            await page.getByRole('radio', { name: theme }).click();
+            await expect.poll(() => html(page, 'data-theme')).toBe(theme.toLowerCase());
+        }
+        await page.getByRole('radio', { name: 'Dark' }).click();
+        await openTool(page, 'sort-lines');
+        await expect.poll(() => html(page, 'data-theme')).toBe('dark');
+    });
+
     test('Accent color changes the primary color', async ({ page }) => {
         await seed(page, {});
         await page.goto('/');
@@ -276,6 +314,124 @@ test.describe('Appearance', () => {
         await write(page, { 'Appearance: Accent color': '#3e63dd' });
         expect(await colourOf(page, 'var(--primary)')).toBe('rgb(62, 99, 221)');
         expect(await colourOf(page, 'var(--ring)')).toBe('rgb(62, 99, 221)');
+    });
+
+    test('Background color tints the whole app in both themes, and any color works', async ({
+        page,
+    }) => {
+        await seed(page, { 'Appearance: Theme': 'Light' });
+        await page.goto('/settings?section=appear');
+        await page.waitForLoadState('networkidle');
+        const luminance = () =>
+            page.evaluate(() => {
+                const canvas = document.createElement('canvas').getContext('2d');
+                const rgb = (name: string) => {
+                    const probe = document.body.appendChild(document.createElement('i'));
+                    probe.style.color = `var(--${name})`;
+                    const color = getComputedStyle(probe).color;
+                    probe.remove();
+                    if (!canvas) return [0, 0, 0];
+                    canvas.fillStyle = color;
+                    canvas.fillRect(0, 0, 1, 1);
+                    return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+                };
+                const light = (name: string) => {
+                    const [r = 0, g = 0, b = 0] = rgb(name).map((part) => {
+                        const value = part / 255;
+                        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+                    });
+                    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                };
+                const contrast = (a: string, b: string) => {
+                    const [x, y] = [light(a), light(b)];
+                    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+                };
+                return {
+                    card: rgb('card').join(),
+                    text: Math.min(
+                        ...['card', 'background', 'secondary'].flatMap((surface) => [
+                            contrast('foreground', surface),
+                            contrast('muted-foreground', surface),
+                            contrast('primary-text', surface),
+                        ]),
+                    ),
+                };
+            });
+        const plain = await luminance();
+        expect(plain.card).toBe('255,255,255');
+        for (const name of ['Amber', 'Green', 'Blue', 'Violet', 'Pink']) {
+            await page
+                .getByRole('radiogroup', { name: 'Background color' })
+                .getByRole('radio', { name })
+                .click();
+            for (const theme of ['Light', 'Dark']) {
+                await page.getByRole('radio', { name: theme, exact: true }).click();
+                await expect.poll(() => html(page, 'data-theme')).toBe(theme.toLowerCase());
+                await expect.poll(async () => (await luminance()).card).not.toBe(plain.card);
+                await expect
+                    .poll(async () => (await luminance()).text, `${name} ${theme}`)
+                    .toBeGreaterThanOrEqual(4.5);
+            }
+        }
+        for (const color of ['#000000', '#ffff00', '#0000ff', '#ff0000', '#00ff00']) {
+            await page.getByLabel('Background color: any color').fill(color);
+            for (const theme of ['Light', 'Dark']) {
+                await page.getByRole('radio', { name: theme, exact: true }).click();
+                await expect.poll(() => html(page, 'data-theme')).toBe(theme.toLowerCase());
+                await expect
+                    .poll(async () => (await luminance()).text, `${color} ${theme}`)
+                    .toBeGreaterThanOrEqual(4.5);
+            }
+        }
+        await page.goto('/');
+        expect(await html(page, 'data-tint')).toBe('');
+        await page.goto('/settings?section=appear');
+        await page.getByRole('button', { name: 'Restore default for Background color' }).click();
+        await expect.poll(() => html(page, 'data-tint')).toBeNull();
+    });
+
+    test('Any accent color works, and its circles show the color the app uses', async ({
+        page,
+    }) => {
+        await seed(page, { 'Appearance: Theme': 'Light' });
+        await page.goto('/settings?section=appear');
+        await page.waitForLoadState('networkidle');
+        const circle = (name: string, setting: string) =>
+            page
+                .getByRole('radiogroup', { name: setting })
+                .getByRole('radio', { name })
+                .evaluate((element) => getComputedStyle(element).backgroundColor);
+        for (const theme of ['Light', 'Dark']) {
+            await page.getByRole('radio', { name: theme, exact: true }).click();
+            expect(await circle('Blue', 'Background color')).toBe('rgb(62, 99, 221)');
+            await page
+                .getByRole('radiogroup', { name: 'Accent color' })
+                .getByRole('radio', { name: 'Pink' })
+                .click();
+            await expect.poll(() => html(page, 'data-accent')).toBe('');
+            expect(await circle('Pink', 'Accent color')).toBe(
+                await colourOf(page, 'var(--primary)'),
+            );
+        }
+        await page.getByRole('radio', { name: 'Light', exact: true }).click();
+        for (const color of ['#ffff00', '#ffffff', '#00ff00', '#000000']) {
+            await page.getByLabel('Accent color: any color').fill(color);
+            await expect.poll(() => html(page, 'data-accent')).toBe('any');
+            const contrast = await page.evaluate(() => {
+                const canvas = document.createElement('canvas').getContext('2d');
+                const probe = document.body.appendChild(document.createElement('i'));
+                probe.style.color = 'var(--primary)';
+                if (!canvas) return 0;
+                canvas.fillStyle = getComputedStyle(probe).color;
+                probe.remove();
+                canvas.fillRect(0, 0, 1, 1);
+                const [r = 0, g = 0, b = 0] = [...canvas.getImageData(0, 0, 1, 1).data].map(
+                    (part) => (part / 255) ** 2.2,
+                );
+                return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+            });
+            expect(contrast, color).toBeGreaterThanOrEqual(4.5);
+        }
     });
 
     test('Group colors off makes icons neutral', async ({ page }) => {
@@ -295,6 +451,73 @@ test.describe('Appearance', () => {
             '1.25',
         );
     });
+
+    test('Interface font changes the whole app at once and stays', async ({ page }) => {
+        await page.goto('/settings?section=appear');
+        await page.waitForLoadState('networkidle');
+        for (const [name, family] of [
+            ['System', /^system-ui/],
+            ['Monospace', /^"JetBrains Mono Variable"/],
+            ['Serif', /^Georgia/],
+        ] as const) {
+            await page
+                .getByRole('radiogroup', { name: 'Interface font' })
+                .or(page.getByRole('group', { name: 'Interface font' }))
+                .getByText(name, { exact: true })
+                .click();
+            await expect(page.locator('body')).toHaveCSS('font-family', family);
+        }
+        for (const path of ['/', '/library', '/ai', '/tools/sort-lines', '/tools/font-pairing']) {
+            await page.goto(path);
+            await page.waitForLoadState('networkidle');
+            const button = page.getByRole('button').first();
+            await expect(button).toHaveCSS('font-family', /^Georgia/);
+            await expect(page.locator('body')).toHaveCSS('font-family', /^Georgia/);
+        }
+    });
+
+    test('Interface font leaves previews of the user’s own files alone', async ({ page }) => {
+        await seed(page, { 'Appearance: Interface font': 'Serif' });
+        for (const [path, words] of [
+            ['invoice-generator', 'Bill to'],
+            ['type-scale', /quick brown fox/],
+            ['css-button-generator', 'Continue'],
+            ['email-templates', /^Hi Recipient/],
+        ] as const) {
+            await openTool(page, path);
+            await expect(main(page).getByText(words).first()).toHaveCSS(
+                'font-family',
+                /^"Inter Variable"/,
+            );
+        }
+    });
+
+    for (const size of ['90%', '110%', '125%'])
+        test(`Interface size ${size} fits the window and opens menus in place`, async ({
+            page,
+        }) => {
+            await seed(page, { 'Appearance: Interface size': size });
+            await openTool(page, 'font-pairing');
+            const bottom = await main(page).evaluate((area) => area.getBoundingClientRect().bottom);
+            expect(Math.abs(bottom - 900)).toBeLessThan(2);
+            for (const name of ['Heading font', 'Body font']) {
+                const field = page.getByRole('combobox', { name }).first();
+                await field.click();
+                const list = page.locator('[data-radix-popper-content-wrapper]');
+                await expect(list).toBeVisible();
+                await page.waitForTimeout(300);
+                const [from, to] = [await field.boundingBox(), await list.boundingBox()];
+                expect(Math.abs((from?.x ?? 0) - (to?.x ?? 999))).toBeLessThan(4);
+                expect(
+                    Math.abs((to?.y ?? 999) - (from?.y ?? 0) - (from?.height ?? 0)),
+                ).toBeLessThan(10);
+                await page.keyboard.press('Escape');
+            }
+            await page.mouse.click(500, 500, { button: 'right' });
+            await page.waitForTimeout(300);
+            const menu = await page.getByRole('menu').boundingBox();
+            expect(Math.abs((menu?.x ?? 999) - 500)).toBeLessThan(6);
+        });
 
     test('Density Compact tightens spacing', async ({ page }) => {
         await seed(page, {});

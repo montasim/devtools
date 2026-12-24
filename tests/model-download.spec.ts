@@ -43,11 +43,11 @@ test('voice typing shows its download, then what went wrong', async ({ page }) =
 
 test('search by meaning shows its download, then what went wrong', async ({ page }) => {
     await slowBrokenModels(page);
-    await page.goto('/');
+    await page.goto('/library');
     await until(page, async () => {
-        if (!(await page.getByRole('dialog').isVisible())) await page.keyboard.press('Control+k');
-        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
-        await page.getByRole('dialog').getByRole('combobox').fill('tidy up my writing please');
+        await page
+            .getByRole('combobox', { name: 'Search everything' })
+            .fill('tidy up my writing please');
         await page.getByRole('option', { name: /^Search by meaning/ }).click();
     });
     await watchDownload(page, /Downloading the meaning model/);

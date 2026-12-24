@@ -1,12 +1,15 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
 import { ToolPreview } from '@/components/design/tool-preview';
-import { loadPageFor } from '@/components/page-types/registry';
+import { loadPageFor, loadPagesNear } from '@/components/page-types/registry';
 import { useVisitCount } from '@/hooks/use-visit-count';
 import { findTool, toolDescription } from '@/lib/catalog';
 import { pageHead } from '@/lib/page-head';
 import { currentToolId } from '@/lib/tool-renames';
 import { toolAbout } from '@/server/about.functions';
+
+const PAGE_WAIT_MS = 250;
 
 export const Route = createFileRoute('/tools/$toolId')({
     beforeLoad: ({ params, location }) => {
@@ -27,7 +30,10 @@ export const Route = createFileRoute('/tools/$toolId')({
     },
     loader: async ({ params: { toolId } }) => {
         const about = toolAbout({ data: toolId }).catch(() => null);
-        await loadPageFor(toolId);
+        const page = loadPageFor(toolId);
+        await (typeof window === 'undefined'
+            ? page
+            : Promise.race([page, new Promise((done) => setTimeout(done, PAGE_WAIT_MS))]));
         return { about: typeof window === 'undefined' ? await about : about };
     },
     staleTime: Infinity,
@@ -44,5 +50,9 @@ function ToolRoute() {
     const { toolId } = Route.useParams();
     const { about } = Route.useLoaderData();
     useVisitCount(toolId);
+    useEffect(() => {
+        const timer = setTimeout(() => void loadPagesNear(toolId), 1500);
+        return () => clearTimeout(timer);
+    }, [toolId]);
     return <ToolPreview toolId={toolId} state="ready" live about={about} />;
 }

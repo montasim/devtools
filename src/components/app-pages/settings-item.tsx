@@ -10,8 +10,10 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { ModelList } from '@/components/app-pages/model-list';
+import { SettingsCodePreview } from '@/components/app-pages/settings-code-preview';
 import { SettingsControl } from '@/components/app-pages/settings-control';
 import { sizeText, type SettingItem, type Settings } from '@/components/app-pages/settings-data';
 import { ShortcutSearch } from '@/components/app-pages/shortcut-search';
@@ -91,6 +93,7 @@ export function SettingsItem({
     settings: Settings;
 }) {
     const navigate = useNavigate();
+    const [note, setNote] = useState('');
     const key = settings.key(category, item.type === 'row' ? item.name : '');
     switch (item.type) {
         case 'group':
@@ -99,20 +102,9 @@ export function SettingsItem({
             return (
                 <PrefsRow
                     title={item.name}
-                    isNew={item.isNew}
                     modified={settings.isModified(key)}
-                    description={
-                        (item.control.kind === 'buttons'
-                            ? typeof settings.get(key) === 'string'
-                                ? String(settings.get(key))
-                                : settings.get(key) === true
-                                  ? item.control.buttons.find((button) => button.clearedDescription)
-                                        ?.clearedDescription
-                                  : undefined
-                            : undefined) ??
-                        settings.live(key) ??
-                        item.description
-                    }
+                    onRestore={() => settings.restore(key)}
+                    description={note || (settings.live(key) ?? item.description)}
                 >
                     <SettingsControl
                         control={item.control}
@@ -120,6 +112,8 @@ export function SettingsItem({
                         value={settings.get(key)}
                         onChange={(value) => settings.set(key, value)}
                         onReset={settings.reset}
+                        onNote={setNote}
+                        nothingToClear={settings.nothingToClear}
                     />
                 </PrefsRow>
             );
@@ -163,6 +157,8 @@ export function SettingsItem({
                     }))}
                 />
             );
+        case 'code-preview':
+            return <SettingsCodePreview />;
         case 'callout':
             return (
                 <KeepCallout icon={Shield01Icon}>

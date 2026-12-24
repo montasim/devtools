@@ -1,4 +1,5 @@
 import { ChmodGrid } from '@/components/page-types/chmod-grid';
+import { LifeCountdown } from '@/components/page-types/life-countdown';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ScientificCalculator } from '@/components/page-types/scientific-calculator';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
@@ -27,6 +28,7 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
     const pro = id === 'scientific-calculator-pro';
     const scientific = pro || id === 'scientific-calculator';
     const chmod = id === 'chmod-calculator';
+    const life = id === 'life-countdown';
     const schedule = SCHEDULES.has(id);
     return (
         <ToolWorkspace
@@ -58,15 +60,25 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
                       }
                     : chmod
                       ? undefined
-                      : {
-                            steps: [
-                                `Enter ${fields.map((field) => field.l.toLowerCase()).join(', ')}`,
-                                'The result updates as you type',
-                                schedule
-                                    ? 'Copy the result, or download the table as CSV'
-                                    : 'Copy the result, or download it as text',
-                            ],
-                        }
+                      : life
+                        ? {
+                              steps: [
+                                  'Enter your birth date',
+                                  'Pick UN average and choose your country and sex, or pick My own and enter the years',
+                                  'Watch the days, hours, minutes and seconds count down; time after your own estimate counts up as bonus time',
+                                  'Set As of to see the days left on one date instead of the live clock',
+                              ],
+                              tip: 'The UN average is for everyone your age in that country. It knows nothing about your health.',
+                          }
+                        : {
+                              steps: [
+                                  `Enter ${fields.map((field) => field.l.toLowerCase()).join(', ')}`,
+                                  'The result updates as you type',
+                                  schedule
+                                      ? 'Copy the result, or download the table as CSV'
+                                      : 'Copy the result, or download it as text',
+                              ],
+                          }
             }
             formResult={
                 scientific
@@ -77,7 +89,9 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
                                 <ChmodGrid />
                             </FormResult>
                         )
-                      : undefined
+                      : life
+                        ? (size) => <LifeCountdown phone={size === 'phone'} />
+                        : undefined
             }
             mainAction={{
                 label: 'Download',

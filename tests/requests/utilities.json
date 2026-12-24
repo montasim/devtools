@@ -105,6 +105,8 @@
     ["tdee-calculator", "maintenance calories"],
     ["age-calculator", "how old am i if i was born in 1990"],
     ["age-calculator", "exact age from date of birth"],
+    ["life-countdown", "death clock"],
+    ["life-countdown", "how many days do i have left to live"],
     ["fuel-cost-calculator", "gas cost for a road trip"],
     ["fuel-cost-calculator", "how much petrol cost for 300 km"],
     ["electricity-cost", "how much does my heater add to the power bill"],

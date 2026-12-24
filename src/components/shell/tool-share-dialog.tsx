@@ -18,7 +18,9 @@ import {
 import type { ToolRun } from '@/hooks/use-tool-run';
 import { formatProblem } from '@/lib/field-rules';
 import { qrImage } from '@/lib/qr';
+import { SECRET_MASK } from '@/lib/secret-mask';
 import { openAssistant, openEmail } from '@/lib/share-actions';
+import { shareCopy } from '@/lib/share-secrets';
 import { createShare, revokeShare } from '@/server/share.functions';
 import { EXPIRIES, type Expiry } from '@/server/share-inputs';
 import { ASSISTANT_NAMES, useSetting, WORK_WITH_KEY } from '@/stores/settings';
@@ -37,7 +39,14 @@ const ASSISTANTS = [
     { name: 'Gemini', icon: GoogleGeminiIcon },
 ];
 
-type Made = { url: string; code: string; ownerToken: string; qr: string; note: string };
+type Made = {
+    url: string;
+    code: string;
+    ownerToken: string;
+    qr: string;
+    note: string;
+    secrets: boolean;
+};
 
 const lasts = (expiry: Expiry) => (expiry === 'Never' ? 'never expires' : `expires in ${expiry}`);
 
@@ -47,17 +56,22 @@ export function ToolShareDialog({
     open,
     onClose,
     run,
+    fullRun,
+    hiddenSecrets,
 }: {
     title: string;
     phone: boolean;
     open: boolean;
     onClose: () => void;
     run?: ToolRun;
+    fullRun?: ToolRun;
+    hiddenSecrets?: string;
 }) {
     const [way, setWay] = useState('Link');
     const [prompt, setPrompt] = useState(ASKS['Explain this'] ?? '');
     const [locked, setLocked] = useState(false);
     const [password, setPassword] = useState('');
+    const [withSecrets, setWithSecrets] = useState(false);
     const [expiry, setExpiry] = useState<Expiry>('7 days');
     const [to, setTo] = useState('');
     const [message, setMessage] = useState('');
@@ -71,14 +85,39 @@ export function ToolShareDialog({
     const workWith = useSetting<string[]>(WORK_WITH_KEY, ASSISTANT_NAMES);
     const offered = ASSISTANTS.filter((assistant) => workWith.includes(assistant.name));
     const tool = run?.tool;
-    const ready = Boolean(tool && run?.status === 'ready' && tool.effects !== 'secret');
-    const resultText = ready && tool && run ? tool.emailText(run.result) : '';
-    const carried = made?.url ?? resultText;
+    const ready = Boolean(tool && run?.status === 'ready');
+    const copyOf = (from: ToolRun | undefined, include: boolean) =>
+        open && ready && tool && from
+            ? shareCopy(
+                  tool,
+                  {
+                      content:
+                          typeof from.input === 'string'
+                              ? from.input
+                              : JSON.stringify(from.input ?? null),
+                      options: from.options,
+                      result: from.result,
+                  },
+                  include,
+                  fullRun ? hiddenSecrets : undefined,
+              )
+            : undefined;
+    const safe = copyOf(run, false);
+    const shared = withSecrets && safe?.has ? copyOf(fullRun ?? run, true) : safe;
+    const emailed =
+        shared?.secrets?.shown && shared.secrets.items.length
+            ? [
+                  shared.text,
+                  '',
+                  ...shared.secrets.items.map(({ label, value }) => `${label}: ${value}`),
+              ].join('\n')
+            : (shared?.text ?? '');
+    const carried = made?.url ?? emailed;
+    const forAssistant = made && !made.secrets ? made.url : (safe?.text ?? '');
+    const secretNames = shared?.names.join(', ') ?? '';
     const why = !run
         ? 'What this tool makes stays on this device, so there’s no link to share. Download it and send the file.'
-        : tool?.effects === 'secret'
-          ? 'Results with secrets are never shared.'
-          : 'Paste or type something first. There’s nothing to share yet.';
+        : 'Paste or type something first. There’s nothing to share yet.';
 
     const copy = (url: string) =>
         void navigator.clipboard.writeText(url).then(
@@ -87,7 +126,7 @@ export function ToolShareDialog({
         );
 
     const create = async () => {
-        if (!tool || !run) return;
+        if (!tool || !shared) return;
         setBusy(true);
         setProblem('');
         try {
@@ -95,20 +134,16 @@ export function ToolShareDialog({
                 data: {
                     tool: tool.id,
                     title,
-                    content:
-                        tool.input === 'files'
-                            ? resultText
-                            : typeof run.input === 'string'
-                              ? run.input
-                              : JSON.stringify(run.input ?? null),
-                    options: run.options,
+                    content: shared.content,
+                    options: shared.options,
                     expiry,
                     password: locked ? password : undefined,
+                    secrets: shared.secrets,
                 },
             });
             const qr = await qrImage(link.url);
-            const note = `${locked ? 'needs the password' : 'anyone with the link'} · ${lasts(expiry)}`;
-            setMade({ ...link, qr, note });
+            const note = `${locked ? 'needs the password' : 'anyone with the link'} · ${lasts(expiry)}${shared.has ? (withSecrets ? ' · secrets included' : ' · secrets hidden') : ''}`;
+            setMade({ ...link, qr, note, secrets: withSecrets && shared.has });
             addLink({
                 id: link.code,
                 url: link.url,
@@ -144,6 +179,21 @@ export function ToolShareDialog({
         }
     };
 
+    const secretsChoice = safe?.has ? (
+        <>
+            <OverlaySwitch
+                label="Include secrets"
+                checked={withSecrets}
+                onChange={setWithSecrets}
+            />
+            <OverlayText kind="muted-xs">
+                {withSecrets
+                    ? `Everyone who gets this can see: ${secretNames || 'the secret values'}.${way === 'Link' && !locked ? ' Require a password to be safer.' : ''}`
+                    : `Hidden: ${secretNames || 'the secret values'}. People see ${SECRET_MASK} instead.`}
+            </OverlayText>
+        </>
+    ) : null;
+
     const linkTab = !ready ? (
         <OverlayText kind="muted-xs">{why}</OverlayText>
     ) : made ? (
@@ -163,7 +213,8 @@ export function ToolShareDialog({
                 value={expiry}
                 onChange={(next) => setExpiry(next as Expiry)}
             />
-            <OverlaySwitch label="Require a password" onChange={setLocked} />
+            {secretsChoice}
+            <OverlaySwitch label="Require a password" checked={locked} onChange={setLocked} />
             {locked ? (
                 <OverlayInput
                     label="Password"
@@ -208,9 +259,9 @@ export function ToolShareDialog({
                         {offered.map((assistant) => (
                             <Button
                                 key={assistant.name}
-                                disabled={!prompt.trim() || !carried}
+                                disabled={!prompt.trim() || !forAssistant}
                                 onClick={() => {
-                                    openAssistant(assistant.name, prompt, carried);
+                                    openAssistant(assistant.name, prompt, forAssistant);
                                     onClose();
                                 }}
                             >
@@ -225,6 +276,11 @@ export function ToolShareDialog({
                         </OverlayText>
                     )}
                     {!ready ? <OverlayText kind="muted-xs">{why}</OverlayText> : null}
+                    {safe?.has ? (
+                        <OverlayText kind="muted-xs">
+                            Secrets are always hidden from AI assistants.
+                        </OverlayText>
+                    ) : null}
                 </>
             ) : way === 'Email' ? (
                 <>
@@ -247,6 +303,7 @@ export function ToolShareDialog({
                             onChange={setMessage}
                         />
                     </OverlayField>
+                    {made ? null : secretsChoice}
                     <OverlayLayout>
                         <OverlayText kind="muted-xs">
                             {made ? 'Sends the link' : 'Sends the result as text'}

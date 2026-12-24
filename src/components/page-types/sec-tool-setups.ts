@@ -17,7 +17,7 @@ const sshFile = (type: string) =>
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 const VALUE_TIP =
-    'made on this device with a secure random source. It is never saved, shared, emailed or kept in history.';
+    'made on this device with a secure random source. It is never saved or kept in history, and shared or emailed only if you turn on Include secrets.';
 
 export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
     'password-generator': {
@@ -145,7 +145,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Set Digits, Period and Algorithm to match the service; an otpauth:// address sets them for you',
                 'The code changes when the period ends; the bar shows the seconds left',
             ],
-            tip: 'the secret stays in this tab only: it is never saved, shared, emailed or kept in history.',
+            tip: 'the secret stays in this tab only: it is never saved or kept in history, and shared or emailed only if you turn on Include secrets.',
         },
     },
     'key-pair-generator': {
@@ -157,7 +157,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Copy the public key, or download the private key from Download in the task bar',
                 'Press Show to see the private key on screen',
             ],
-            tip: 'the same key is given as PEM (SPKI and PKCS #8), JWK and OpenSSH. The private key is never saved, shared or emailed.',
+            tip: 'the same key is given as PEM (SPKI and PKCS #8), JWK and OpenSSH. The private key is never saved, and shared or emailed only if you turn on Include secrets.',
         },
         parts: (value) => {
             const result = value as KeyPairResult;
@@ -204,7 +204,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Add the public key line to the server’s authorized_keys',
                 'Download the private key to ~/.ssh and protect it: ssh-keygen -p adds a passphrase',
             ],
-            tip: 'the fingerprint is the SHA256 one ssh-keygen -l shows. The private key is never saved, shared or emailed.',
+            tip: 'the fingerprint is the SHA256 one ssh-keygen -l shows. The private key is never saved, and shared or emailed only if you turn on Include secrets.',
         },
         parts: (value) => {
             const result = value as SshKeyResult;
@@ -233,7 +233,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Pick the Format: PEM files, or the DER bytes as one Base64 line',
                 'Copy the public key, or download either key from Download in the task bar',
             ],
-            tip: 'larger keys take longer: 4096 bits can take several seconds. The private key is never saved, shared or emailed.',
+            tip: 'larger keys take longer: 4096 bits can take several seconds. The private key is never saved, and shared or emailed only if you turn on Include secrets.',
         },
         parts: (value) => {
             const result = value as RsaKeyResult;

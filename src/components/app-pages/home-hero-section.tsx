@@ -16,13 +16,15 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { matchTools, TOOL_TOTAL } from '@/lib/catalog';
+import { PAGE_PATHS } from '@/lib/app-routes';
 import { dropQuery, opensFile } from '@/lib/drop-query';
 import { sizeText } from '@/lib/files-browse';
 import { handFile } from '@/lib/hand-file';
 import { clipboardFile } from '@/lib/pasted-file';
 import { useState, type Ref } from 'react';
 
-import { hitRows, rows, toolRows } from '@/components/shell/search-dialog';
+import { hitRows, rows, toolRows } from '@/components/shell/search-results';
+import { SearchPages } from '@/components/shell/search-pages';
 import { SearchMore } from '@/components/shell/search-more';
 import { CommandEmpty, CommandFooter, CommandGroup, CommandList } from '@/components/ui/command';
 import {
@@ -140,6 +142,15 @@ export function HomeHeroSection({
                                 <CommandEmpty
                                     title={`Nothing matches “${query.trim()}”`}
                                     hint="Try a tool name like “resize”, or describe the job in the AI workspace."
+                                />
+                            )}
+                            {held ? null : (
+                                <SearchPages
+                                    query={query}
+                                    onPage={(label) => {
+                                        onQuery('');
+                                        void navigate({ to: PAGE_PATHS[label] });
+                                    }}
                                 />
                             )}
                             {found.length ? (

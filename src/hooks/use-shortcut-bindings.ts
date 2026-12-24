@@ -1,19 +1,41 @@
+import { noteSettingChange } from '@/stores/settings-history';
 import { useShortcutsStore } from '@/stores/shortcuts';
+
+const SECTION = 'Keyboard shortcuts: ';
+
+const keysNow = (label: string) =>
+    useShortcutsStore.getState().overrides[label]?.map((keys) => keys.join(' '));
 
 export function useShortcutBindings() {
     return useShortcutsStore((state) => state.overrides);
 }
 
 export function saveShortcut(label: string, keys: string[][]) {
+    const before = keysNow(label);
     useShortcutsStore.getState().save(label, keys);
+    noteSettingChange(SECTION + label, before, keysNow(label));
 }
 
 export function resetShortcut(label: string) {
+    const before = keysNow(label);
     useShortcutsStore.getState().reset(label);
+    noteSettingChange(SECTION + label, before);
 }
 
 export function resetShortcuts() {
-    useShortcutsStore.getState().resetAll();
+    Object.keys(useShortcutsStore.getState().overrides).forEach(resetShortcut);
+}
+
+export function putShortcutBack(key: string, keys?: string[]) {
+    if (!key.startsWith(SECTION) || (keys !== undefined && !Array.isArray(keys))) return false;
+    const label = key.slice(SECTION.length);
+    if (keys)
+        saveShortcut(
+            label,
+            keys.map((one) => one.split(' ')),
+        );
+    else resetShortcut(label);
+    return true;
 }
 
 export function pressedKeys(

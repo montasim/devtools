@@ -31,6 +31,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Expand } from '@/components/ui/expand';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { splitFormat } from '@/lib/file-extension';
 import { PanelRightIcon } from '@/lib/icons';
@@ -497,7 +498,11 @@ function Canvas({
     surface,
     children,
 }: VariantProps<typeof canvasVariants> & Children) {
-    return <div className={cn(canvasVariants({ align, gap, pad, surface }))}>{children}</div>;
+    return (
+        <div data-slot="canvas" className={cn(canvasVariants({ align, gap, pad, surface }))}>
+            {children}
+        </div>
+    );
 }
 
 const THUMB_COLOURS = ['#9fe1cb', '#fac775', '#b5d4f4', '#f4c0d1', '#c0dd97', '#cecbf6'];
@@ -623,7 +628,7 @@ function InspectorField({
 }: { label: string; inline?: boolean } & Children) {
     if (inline)
         return (
-            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none phone:[&_[data-slot=input]]:w-44!">
+            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-44! [&_[data-slot=input]]:flex-none">
                 <span>{label}</span>
                 {children}
             </label>
@@ -723,7 +728,7 @@ function InspectorSettings({ children }: Children) {
     return (
         <div
             data-slot="inspector-settings"
-            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit] [&>[data-slot=bar-divider]]:hidden"
+            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=bar-divider]]:hidden [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]"
         >
             {children}
         </div>
@@ -875,7 +880,7 @@ function ZoomControl() {
         <div
             role="group"
             aria-label="Zoom"
-            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs phone:h-9"
+            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs phone:h-[38px]"
         >
             <button
                 type="button"
@@ -982,15 +987,18 @@ function SettingsSheet({
             >
                 {title}
                 <HugeiconsIcon
-                    icon={height === 'full' ? ArrowDown01Icon : ArrowUp01Icon}
-                    className="size-[17px]"
+                    icon={ArrowUp01Icon}
+                    className={cn(
+                        'size-[17px] motion-safe:transition-transform motion-safe:duration-200',
+                        height === 'full' && 'rotate-180',
+                    )}
                 />
             </button>
-            {height === 'closed' ? null : (
+            <Expand open={height !== 'closed'}>
                 <div
                     className={cn(
-                        '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground',
-                        height === 'options' ? 'max-h-[120px]' : 'max-h-[360px]',
+                        '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground ease-out motion-safe:transition-[max-height] motion-safe:duration-250',
+                        height === 'full' ? 'max-h-[360px]' : 'max-h-[120px]',
                     )}
                 >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&_[data-slot=form-heading]]:text-foreground [&>:has([data-slot=input],[data-slot=select-trigger],[data-slot=textarea])]:basis-full [&>[data-setting]]:basis-full [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-2 [&>[data-slot=form-field]]:basis-full [&>[data-slot=form-group]]:basis-full [&>[data-slot=form-heading]]:basis-full [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
@@ -1000,7 +1008,7 @@ function SettingsSheet({
                         <div className="-mx-5 mt-2.5 border-t border-border">{details}</div>
                     ) : null}
                 </div>
-            )}
+            </Expand>
         </section>
     );
 }

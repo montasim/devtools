@@ -1,0 +1,427 @@
+:root {
+    --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes start-mark {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.82);
+    }
+}
+
+@keyframes start-draw {
+    from {
+        stroke-dashoffset: 17;
+    }
+}
+
+@keyframes start-word {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+}
+
+@keyframes start-sweep {
+    from {
+        transform: translateX(-110%);
+    }
+    to {
+        transform: translateX(245%);
+    }
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--rise, 10px));
+    }
+}
+
+@keyframes slide-next {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+}
+
+@keyframes slide-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-14px);
+    }
+}
+
+@keyframes scrim-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes scrim-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+    }
+}
+
+@keyframes dialog-out {
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+}
+
+@keyframes edge-in {
+    from {
+        transform: translate(var(--edge-x, 0), var(--edge-y, 0));
+    }
+}
+
+@keyframes edge-out {
+    to {
+        transform: translate(var(--edge-x, 0), var(--edge-y, 0));
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+}
+
+@keyframes toast-out {
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+}
+
+@keyframes expand-in {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes expand-out {
+    from {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes expand-clip {
+    from,
+    to {
+        overflow: hidden;
+    }
+}
+
+@keyframes tick-in {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+[data-slot='start-screen'] {
+    visibility: hidden;
+    opacity: 0;
+    background:
+        radial-gradient(
+            ellipse min(22rem, 85vw) 17rem at 50% 48%,
+            color-mix(in oklab, var(--primary) 13%, transparent),
+            transparent
+        ),
+        var(--card);
+}
+
+:root[data-starting] [data-slot='start-screen'] {
+    visibility: visible;
+    opacity: 1;
+}
+
+[data-slot='expand'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+}
+
+[data-slot='expand'][data-state='closed'] {
+    grid-template-rows: 0fr;
+}
+
+[data-slot='expand-body'] {
+    min-height: 0;
+}
+
+[data-slot='expand'][data-state='closed'] > [data-slot='expand-body'] {
+    overflow: hidden;
+}
+
+:root[data-motion='on'] {
+    [data-slot='start-screen'] {
+        transition:
+            opacity 260ms ease-out,
+            visibility 260ms step-end;
+    }
+    [data-slot='start-brand'] {
+        transform: scale(1.14);
+        transition: transform 260ms var(--ease-settle);
+    }
+    &[data-starting] {
+        [data-slot='start-screen'],
+        [data-slot='start-brand'] {
+            transition: none;
+        }
+        [data-slot='start-brand'] {
+            transform: none;
+        }
+        [data-slot='start-brand'] svg {
+            animation: start-mark 400ms var(--ease-settle) both;
+        }
+        [data-slot='start-brand'] path:first-of-type {
+            stroke-dasharray: 17;
+            animation: start-draw 260ms ease-out 120ms both;
+        }
+        [data-slot='start-brand'] path:last-of-type {
+            animation: start-word 120ms ease-out 350ms both;
+        }
+        [data-slot='start-name'],
+        [data-slot='start-line'] {
+            animation: start-word 320ms var(--ease-settle) 200ms both;
+        }
+        [data-slot='start-more'] {
+            animation: start-word 360ms var(--ease-settle) 320ms both;
+        }
+        [data-slot='start-line'] > * {
+            animation: start-sweep 1100ms ease-in-out 150ms infinite both;
+        }
+        [data-slot='app-main'],
+        [data-slot='app-main'] [data-slot='home-column'] > *,
+        [data-slot='app-main'] [data-slot='launcher-body'] > * {
+            animation-play-state: paused;
+        }
+    }
+
+    [data-slot='app-main'] {
+        --rise: 0px;
+        animation: rise-in 240ms ease-out backwards;
+    }
+    [data-slot='launcher-body'] > :not([data-slot='home-column']),
+    [data-slot='home-column'] > * {
+        --rise: 10px;
+        animation: rise-in 420ms var(--ease-settle) backwards;
+    }
+    [data-slot='launcher-body'] > :nth-child(2),
+    [data-slot='home-column'] > :nth-child(2) {
+        animation-delay: 50ms;
+    }
+    [data-slot='launcher-body'] > :nth-child(3),
+    [data-slot='home-column'] > :nth-child(3) {
+        animation-delay: 100ms;
+    }
+    [data-slot='launcher-body'] > :nth-child(4),
+    [data-slot='home-column'] > :nth-child(4) {
+        animation-delay: 150ms;
+    }
+    [data-slot='launcher-body'] > :nth-child(n + 5) {
+        animation-delay: 200ms;
+    }
+    [data-slot='home-column'] > :nth-child(n + 5) {
+        animation-delay: 200ms;
+    }
+
+    [data-slide='next'] > * {
+        animation: slide-next 240ms var(--ease-settle) var(--already, 0ms) backwards;
+    }
+    [data-slide='prev'] > * {
+        animation: slide-prev 240ms var(--ease-settle) var(--already, 0ms) backwards;
+    }
+
+    [data-pop='scrim'][data-state='open'] {
+        animation: scrim-in 220ms ease-out;
+    }
+    [data-pop='scrim'][data-state='closed'] {
+        animation: scrim-out 160ms ease-in forwards;
+    }
+    [data-pop='center'][data-state='open'],
+    [data-pop='card'][data-state='open'] {
+        animation: dialog-in 340ms var(--ease-spring);
+    }
+    [data-pop='center'][data-state='closed'],
+    [data-pop='card'][data-state='closed'] {
+        animation: dialog-out 150ms ease-in forwards;
+    }
+    [data-pop='center'][data-state='open'] > * {
+        animation: rise-in 320ms var(--ease-settle) backwards;
+        --rise: 6px;
+    }
+    [data-pop='center'][data-state='open'] > :nth-child(1) {
+        animation-delay: 40ms;
+    }
+    [data-pop='center'][data-state='open'] > :nth-child(2) {
+        animation-delay: 75ms;
+    }
+    [data-pop='center'][data-state='open'] > :nth-child(3) {
+        animation-delay: 110ms;
+    }
+    [data-pop='center'][data-state='open'] > :nth-child(n + 4) {
+        animation-delay: 145ms;
+    }
+
+    [data-pop='left'] {
+        --edge-x: -100%;
+    }
+    [data-pop='right'],
+    [data-pop='right-sheet'] {
+        --edge-x: 100%;
+    }
+    [data-pop='top'] {
+        --edge-y: -100%;
+    }
+    [data-pop='bottom'],
+    [data-pop='sheet'] {
+        --edge-y: 100%;
+    }
+    [data-pop]:is(
+        [data-pop='left'],
+        [data-pop='right'],
+        [data-pop='right-sheet'],
+        [data-pop='top'],
+        [data-pop='bottom'],
+        [data-pop='sheet']
+    ) {
+        &[data-state='open'] {
+            animation: edge-in 320ms var(--ease-spring);
+        }
+        &[data-state='closed'] {
+            animation: edge-out 190ms ease-in forwards;
+        }
+    }
+
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='select-content'],
+    [data-slot='search-box-results'],
+    [data-slot='context-menu'],
+    [data-slot='search-select-content'] {
+        animation-duration: 180ms;
+        animation-timing-function: var(--ease-settle);
+        &[data-state='closed'] {
+            animation-duration: 110ms;
+            animation-timing-function: ease-in;
+            animation-fill-mode: forwards;
+        }
+    }
+
+    [data-pop='toast'] {
+        animation: toast-in 300ms var(--ease-spring);
+    }
+    [data-leaving] [data-pop='toast'] {
+        animation: toast-out 160ms ease-in forwards;
+    }
+
+    [data-slot='expand'][data-moved] {
+        animation-duration: 240ms;
+        animation-timing-function: var(--ease-settle);
+        animation-delay: var(--already, 0ms);
+        &[data-state='open'] {
+            animation-name: expand-in;
+        }
+        &[data-state='closed'] {
+            animation-name: expand-out;
+            animation-duration: 180ms;
+            animation-fill-mode: forwards;
+        }
+        > [data-slot='expand-body'] {
+            animation: expand-clip 240ms var(--already, 0ms);
+        }
+    }
+
+    details {
+        interpolate-size: allow-keywords;
+        &::details-content {
+            height: 0;
+            opacity: 0;
+            overflow: clip;
+            transition:
+                height 240ms var(--ease-settle),
+                opacity 200ms ease-out,
+                content-visibility 240ms allow-discrete;
+        }
+        &[open]::details-content {
+            height: auto;
+            opacity: 1;
+        }
+    }
+
+    [data-variant][data-size]:is(button, a),
+    [data-slot='toggle-group-item'],
+    [data-press] {
+        transition-property:
+            color, background-color, border-color, outline-color, box-shadow, opacity, translate,
+            scale;
+        transition-duration: 160ms;
+        transition-timing-function: ease-out;
+    }
+    [data-variant][data-size]:is(button, a):active:not(:disabled) {
+        scale: 0.96;
+        transition-duration: 60ms;
+    }
+    [data-press]:active {
+        scale: 0.985;
+        transition-duration: 60ms;
+    }
+
+    [data-slot='switch'] {
+        transition: background-color 180ms ease-out;
+    }
+    [data-slot='switch-thumb'] {
+        transition: translate 200ms var(--ease-settle);
+    }
+    [data-slot='checkbox-indicator'] {
+        animation: tick-in 180ms var(--ease-settle);
+    }
+
+    [data-slot='canvas']:not([data-restoring] *) > * {
+        transition: opacity 220ms ease-out;
+        @starting-style {
+            opacity: 0;
+        }
+    }
+    [data-moved] > [role='treeitem'] {
+        transition:
+            opacity 200ms ease-out,
+            translate 200ms var(--ease-settle);
+        @starting-style {
+            opacity: 0;
+            translate: 0 -5px;
+        }
+    }
+
+    @media screen {
+        @supports (animation-timeline: view()) {
+            [data-slot='home-column'] > :nth-child(n + 6),
+            [data-slot='about-column'] > * {
+                --rise: 16px;
+                animation: rise-in linear backwards;
+                animation-timeline: view();
+                animation-range: entry 0px entry 130px;
+            }
+        }
+    }
+}

@@ -62,7 +62,8 @@ import {
     KeepTileIcon,
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { ArtStage, ToolArt } from '@/components/ui/tool-art';
+import { ArtStage } from '@/components/ui/art-stage';
+import { ToolArt } from '@/components/ui/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
 

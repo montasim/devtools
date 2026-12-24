@@ -3,8 +3,10 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/fira-code';
 @import './art.css';
 @import './icon-motion.css';
+@import './motion.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant phone {
@@ -92,7 +94,34 @@
     scroll-behavior: auto !important;
 }
 
-:root[data-accent] {
+[data-swatch$='accent'] {
+    --accent-colour: var(--swatch);
+    --swatch-ring: var(--primary);
+    background: var(--primary);
+}
+
+[data-swatch='plain-accent'] {
+    --primary: light-dark(#21804f, #4cb880);
+}
+
+[data-swatch$='tint'] {
+    --swatch-ring: var(--swatch);
+    background: var(--swatch);
+}
+
+[data-swatch='plain-tint'] {
+    border: 1px solid var(--border-strong);
+    --swatch-ring: var(--border-strong);
+    background: linear-gradient(135deg, #ffffff 50%, #0b0f0d 50%);
+}
+
+[data-swatch='rainbow'] {
+    background: conic-gradient(#e54d2e, #ffc53d, #21804f, #3e63dd, #8e4ec6, #d6409f, #e54d2e);
+}
+
+:root[data-accent],
+[data-swatch='accent'],
+[data-swatch='any-accent'] {
     --primary: light-dark(
         var(--accent-colour),
         color-mix(in oklab, var(--accent-colour) 72%, white)
@@ -107,16 +136,120 @@
     );
 }
 
+:root[data-accent='any'],
+[data-swatch='any-accent'] {
+    --primary: light-dark(
+        oklch(from var(--accent-colour) min(l, 0.51) c h),
+        oklch(from color-mix(in oklab, var(--accent-colour) 72%, white) max(l, 0.7) c h)
+    );
+    --primary-text: light-dark(
+        oklch(from var(--accent-colour) min(l, 0.45) c h),
+        oklch(from color-mix(in oklab, var(--accent-colour) 55%, white) max(l, 0.78) c h)
+    );
+}
+
+:root[data-tint] {
+    --background: light-dark(
+        color-mix(in oklab, var(--tint) 10%, white),
+        color-mix(in oklab, var(--tint) 13%, #0c0e0d)
+    );
+    --card: light-dark(
+        color-mix(in oklab, var(--tint) 7%, white),
+        color-mix(in oklab, var(--tint) 18%, #0c0e0d)
+    );
+    --secondary: light-dark(
+        color-mix(in oklab, var(--tint) 12%, white),
+        color-mix(in oklab, var(--tint) 24%, #0c0e0d)
+    );
+    --canvas: light-dark(
+        color-mix(in oklab, var(--tint) 22%, white),
+        color-mix(in oklab, var(--tint) 16%, #0c0e0d)
+    );
+    --border: light-dark(
+        color-mix(in oklab, var(--tint) 24%, white),
+        color-mix(in oklab, var(--tint) 32%, #0c0e0d)
+    );
+    --border-strong: light-dark(
+        color-mix(in oklab, var(--tint) 36%, white),
+        color-mix(in oklab, var(--tint) 42%, #0c0e0d)
+    );
+    --primary-soft: color-mix(in oklab, var(--primary) 12%, var(--card));
+}
+
+:root {
+    --code-font: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --code-size: 12px;
+    --code-leading: 1.75;
+    --code-ligatures: none;
+    --code-tab: 2;
+    --code-gutter: 2.2em;
+}
+
+:root {
+    --app-font: 'Inter Variable', system-ui, sans-serif;
+}
+
+:root[data-app-font='system'] {
+    --app-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-app-font='serif'] {
+    --app-font: Georgia, 'Noto Serif', 'Times New Roman', serif;
+}
+
+:root[data-app-font='monospace'] {
+    --app-font: var(--code-font);
+}
+
+:root[data-code-font='fira'] {
+    --code-font: 'Fira Code Variable', 'Fira Code', ui-monospace, monospace;
+}
+
+:root[data-code-font='system'] {
+    --code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+:root[data-code-numbers='off'] {
+    --code-gutter: 0px;
+
+    [data-line-number] {
+        display: none;
+    }
+}
+
+@utility code-text {
+    font-family: var(--code-font);
+    font-size: var(--code-size);
+    line-height: var(--code-leading);
+    font-variant-ligatures: var(--code-ligatures);
+    tab-size: var(--code-tab);
+}
+
+:root {
+    --ui-zoom: 1;
+    --screen-height: calc(100dvh / var(--ui-zoom));
+    --screen-width: calc(100vw / var(--ui-zoom));
+    zoom: var(--ui-zoom);
+}
+
 :root[data-size='90'] {
-    zoom: 0.9;
+    --ui-zoom: 0.9;
 }
 
 :root[data-size='110'] {
-    zoom: 1.1;
+    --ui-zoom: 1.1;
 }
 
 :root[data-size='125'] {
-    zoom: 1.25;
+    --ui-zoom: 1.25;
+}
+
+[data-radix-popper-content-wrapper] {
+    zoom: calc(1 / var(--ui-zoom));
+
+    > * {
+        zoom: var(--ui-zoom);
+    }
 }
 
 :root[data-density='compact'] {
@@ -138,9 +271,10 @@
     --animate-voice-ring: voice-ring 1.6s ease-out infinite;
     --animate-logo-blink: logo-blink 1s step-end infinite;
     --animate-logo-shimmer: logo-shimmer 3s ease-in-out infinite;
-    --font-sans: 'Inter Variable', system-ui, sans-serif;
+    --font-sans: var(--app-font);
     --font-heading: var(--font-sans);
-    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --font-mono: var(--code-font);
+    --font-output: 'Inter Variable', system-ui, sans-serif;
 
     --text-2xs: 11px;
     --text-2xs--line-height: 1.4;

@@ -174,7 +174,7 @@ function DocumentPage({
         <div
             className={cn(
                 documentPageVariants({ size }),
-                serif && 'font-serif',
+                serif ? 'font-serif' : 'font-output',
                 'origin-top transition-[scale] duration-200',
             )}
             style={{ scale: scale === 1 ? undefined : String(scale) }}

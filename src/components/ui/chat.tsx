@@ -31,6 +31,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Expand } from '@/components/ui/expand';
 import { SpeechConsent } from '@/components/ui/speech-consent';
 import { VoiceButton } from '@/components/ui/voice-button';
 import { VoiceSearch } from '@/components/ui/voice-search';
@@ -824,7 +825,9 @@ function ChatThink({
             ) : (
                 <div className={THINK_HEAD}>{header}</div>
             )}
-            {open ? <ol className="relative grid px-3 pt-3 pb-1">{children}</ol> : null}
+            <Expand open={Boolean(open)}>
+                <ol className="relative grid px-3 pt-3 pb-1">{children}</ol>
+            </Expand>
             {footer ? (
                 <div className="flex items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground [&>svg]:size-[17px]">
                     {footer}

@@ -5,6 +5,7 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import { useState } from 'react';
 
 import { SELECT_TRIGGER } from '@/components/ui/select';
+import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
 type Option = { value: string; label: string; hint?: string };
@@ -29,13 +30,20 @@ function SearchSelect({
     placeholder?: string;
 }) {
     const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
     const [own, setValue] = useState(defaultValue ?? options[0]?.value ?? '');
     const value = controlled ?? own;
     const chosen = picked ? undefined : options.find((option) => option.value === value);
     const ticked = (option: Option) =>
         picked ? picked.includes(option.value) : option.value === value;
     return (
-        <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+        <PopoverPrimitive.Root
+            open={open}
+            onOpenChange={(next) => {
+                setQuery('');
+                setOpen(next);
+            }}
+        >
             <PopoverPrimitive.Trigger
                 type="button"
                 role="combobox"
@@ -60,10 +68,11 @@ function SearchSelect({
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
                 <PopoverPrimitive.Content
+                    data-slot="search-select-content"
                     align="start"
                     sideOffset={4}
                     className={cn(
-                        'z-50 w-(--radix-popover-trigger-width) overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+                        'z-50 w-[calc(var(--radix-popover-trigger-width)/var(--ui-zoom))] origin-(--radix-popover-content-transform-origin) overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
                         options.some((option) => option.hint) ? 'min-w-80' : 'min-w-48',
                     )}
                 >
@@ -74,8 +83,15 @@ function SearchSelect({
                                 className="size-3.5 flex-none text-muted-foreground"
                             />
                             <CommandPrimitive.Input
+                                value={query}
+                                onValueChange={setQuery}
                                 placeholder={`Search ${label.toLowerCase()}`}
                                 className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+                            />
+                            <VoiceSearch
+                                value={query}
+                                onValueChange={setQuery}
+                                label={`Search ${label.toLowerCase()}`}
                             />
                         </span>
                         <CommandPrimitive.List className="max-h-64 [scrollbar-width:thin] overflow-y-auto overscroll-contain p-1">

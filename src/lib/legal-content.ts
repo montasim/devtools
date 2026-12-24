@@ -73,7 +73,7 @@ export const PRIVACY: LegalDoc = {
                     'When you create a share link, DevTools stores the content, its title and the tool settings needed to show it. When you shorten a URL, it stores the destination. The server counts views and clicks in total, not per person. Anyone with a live link can open it.',
                 ),
                 p(
-                    'For a password-protected share, the server keeps a hash of the password and checks it before returning the content. Passwords, private keys and other secrets typed into the tools are never included in a save, share or email.',
+                    'For a password-protected share, the server keeps a hash of the password and checks it before returning the content. Passwords, private keys and other secrets typed into the tools are never included in a save. When you share or email a result, they are replaced with dots unless you turn on Include secrets. If you do, the server stores them with that link, and anyone who opens it can read them; they are deleted when you stop the link, or when it is opened after it has expired.',
                 ),
                 p(
                     'Expiring or stopping a link ends access through DevTools; its record may stay in the database. Clearing this browser’s data also removes what you need to stop your links, so stop them in My Library first.',

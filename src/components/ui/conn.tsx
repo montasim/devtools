@@ -20,6 +20,7 @@ import {
 import { PrefsKeyCap } from '@/components/ui/prefs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { VoiceSearch } from '@/components/ui/voice-search';
+import { colorName } from '@/lib/setting-colors';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -248,35 +249,71 @@ function ConnIconButton({
     );
 }
 
+const SWATCH =
+    'block size-[22px] cursor-pointer rounded-full outline-offset-2 focus-visible:ring-3 focus-visible:ring-primary-soft';
+
+const swatchOutline = (on: boolean) => (on ? '2px solid var(--swatch-ring)' : 'none');
+
 function ConnSwatches({
+    label,
+    paints,
     colors,
     selected,
     onSelect,
+    custom,
 }: {
+    label?: string;
+    paints: 'accent' | 'tint';
+    custom?: { value: string; onChange: (color: string) => void };
     colors: string[];
     selected: number;
     onSelect: (index: number) => void;
 }) {
     return (
-        <span className="flex gap-2.5" role="radiogroup">
+        <span className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={label}>
             {colors.map((colour, index) => (
                 <button
                     type="button"
                     role="radio"
                     aria-checked={index === selected}
                     key={colour}
-                    aria-label={colour}
+                    aria-label={colorName(colour)}
+                    title={colorName(colour)}
                     onClick={() => onSelect(index)}
-                    className="block size-[22px] cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-primary-soft"
-                    style={{
-                        background: colour,
-                        boxShadow:
-                            index === selected
-                                ? `0 0 0 2px var(--card),0 0 0 4px ${colour}`
-                                : undefined,
-                    }}
+                    data-swatch={index ? paints : `plain-${paints}`}
+                    className={SWATCH}
+                    style={
+                        {
+                            '--swatch': colour,
+                            outline: swatchOutline(index === selected),
+                        } as CSSProperties
+                    }
                 />
             ))}
+            {custom ? (
+                <label
+                    title="Any color"
+                    data-swatch={selected < 0 ? `any-${paints}` : 'rainbow'}
+                    className={cn(
+                        SWATCH,
+                        'relative focus-within:ring-3 focus-within:ring-primary-soft',
+                    )}
+                    style={
+                        {
+                            '--swatch': custom.value,
+                            outline: swatchOutline(selected < 0),
+                        } as CSSProperties
+                    }
+                >
+                    <input
+                        type="color"
+                        aria-label={`${label}: any color`}
+                        value={custom.value}
+                        onChange={(event) => custom.onChange(event.target.value)}
+                        className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    />
+                </label>
+            ) : null}
         </span>
     );
 }
@@ -620,7 +657,7 @@ function ConnSecret({ children }: Children) {
 
 function ConnCode({ lines }: { lines: string[] }) {
     return (
-        <div className="font-mono text-xs leading-[1.75] whitespace-pre text-foreground">
+        <div className="code-text whitespace-pre text-foreground">
             {lines.map((line, index) => (
                 <div key={index}>
                     <span className="inline-block w-[2.2em] text-muted-foreground opacity-60 select-none">

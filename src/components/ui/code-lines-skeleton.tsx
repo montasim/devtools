@@ -6,10 +6,13 @@ const WIDTHS = ['42%', '30%', '68%', '36%', '55%', '48%'];
 
 function CodeLinesSkeleton({ count }: { count: number }) {
     return (
-        <div className="m-0 font-mono text-xs leading-[1.75] text-foreground">
+        <div className="m-0 code-text text-foreground">
             {Array.from({ length: count }, (_, index) => (
                 <div key={index} data-skeleton-line={index + 1} className="flex items-center">
-                    <span className="inline-block w-[2.2em] flex-none text-muted-foreground opacity-80 select-none">
+                    <span
+                        data-line-number
+                        className="inline-block w-(--code-gutter) flex-none text-muted-foreground opacity-80 select-none"
+                    >
                         {index + 1}
                     </span>
                     <Skeleton shape="line" width={WIDTHS[index % WIDTHS.length]} />

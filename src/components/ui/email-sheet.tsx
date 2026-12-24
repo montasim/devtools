@@ -36,7 +36,7 @@ function SignatureDrawing({ html, fit }: { html: string } & VariantProps<typeof 
 
 function EmailSheet({ children }: { children: ReactNode }) {
     return (
-        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)] motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
+        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 font-output text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)] motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
             {children}
         </div>
     );

@@ -75,6 +75,7 @@ function QuickTile({ glyph, children, onClick }: { glyph: ReactNode } & Press & 
         <button
             type="button"
             onClick={onClick}
+            data-press
             className="flex min-h-14 min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl border border-border bg-card px-3 py-2 text-left text-[13.5px] leading-[1.3] font-semibold shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-offset-2 hover:border-border-strong hover:shadow-[0_16px_32px_-18px_rgb(0_0_0/.38)] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[border-color,box-shadow,translate] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5"
         >
             {glyph}

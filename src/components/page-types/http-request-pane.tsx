@@ -103,7 +103,8 @@ export function HttpRequestPane({
                         </InspectorField>
                     )}
                     <Text size="sm" tone="muted">
-                        Stays on this page: never saved, shared or put in History.
+                        Stays on this page: never saved or put in History, and shared only if you
+                        turn on Include secrets.
                     </Text>
                 </InspectorSettings>
             ) : part === 'body' && !takesBody(fields.method) ? (

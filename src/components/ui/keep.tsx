@@ -248,7 +248,7 @@ function KeepNavItem({
             onClick={onSelect}
             aria-current={current ? 'page' : undefined}
             className={cn(
-                'mx-3 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-2.5 text-left text-ellipsis whitespace-nowrap',
+                'mx-3 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-2.5 text-left text-ellipsis whitespace-nowrap phone:min-h-10',
                 onSelect &&
                     'cursor-pointer outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
                 current && 'bg-primary-soft font-semibold text-primary-text',
@@ -481,7 +481,7 @@ function KeepCodeEditor({
                 wrap="off"
                 onChange={(event) => onValueChange(event.target.value)}
                 onDrop={drop}
-                className="field-sizing-content min-h-full w-full resize-none overflow-hidden bg-transparent pl-[2.2em] font-mono text-xs leading-[1.75] whitespace-pre text-transparent caret-foreground outline-none selection:bg-primary-soft"
+                className="field-sizing-content min-h-full w-full resize-none overflow-hidden bg-transparent pl-(--code-gutter) code-text whitespace-pre text-transparent caret-foreground outline-none selection:bg-primary-soft"
             />
         </div>
     );

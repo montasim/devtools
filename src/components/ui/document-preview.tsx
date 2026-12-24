@@ -8,6 +8,7 @@ import { useZoom, zoomPercent } from '@/hooks/use-zoom';
 import { renderWord, WORD_FRAME_CSS } from '@/lib/docx-view';
 import { drawPdfPage, pdfMessage, pdfPageSize, type PdfDocument } from '@/lib/pdf-view';
 import { cn } from '@/lib/utils';
+import { uiZoom } from '@/lib/appearance';
 
 const POINTS_TO_PIXELS = 96 / 72;
 const NO_ZOOM_FIT = 75;
@@ -47,7 +48,9 @@ function usePageScroll(
         reported.current = page;
         const before = box.scrollTop;
         box.scrollBy({
-            top: target.getBoundingClientRect().top - box.getBoundingClientRect().top - 16,
+            top:
+                (target.getBoundingClientRect().top - box.getBoundingClientRect().top) / uiZoom() -
+                16,
         });
         if (box.scrollTop !== before) skip.current = true;
     }, [scrollerRef, pages, count, page]);

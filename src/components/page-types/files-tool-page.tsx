@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { FilesReportMain } from '@/components/page-types/files-report-main';
 import type { FilesToolSetup } from '@/components/page-types/files-tool-setups';
@@ -7,6 +7,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
@@ -31,7 +32,7 @@ export function FilesToolPage({
 }: PageTypeProps & { id: string; setup: FilesToolSetup }) {
     const tool = toolDefinition(id);
     const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [secrets, setSecrets] = useTypedSecrets(id);
     const opened = useOpenedFiles(id);
     const savedReport = useSavedReports((store) => store.reports[id]);
     const items = useMemo(() => (opened.length ? withPaths(opened) : undefined), [opened]);
@@ -68,7 +69,12 @@ export function FilesToolPage({
         work: { title: setup.work, steps: [{ label: setup.work, seconds: 2 }] },
         error:
             setup.two && opened.length === 1
-                ? { ...message, action: 'Choose file', onAction: () => void chooseMore() }
+                ? {
+                      ...message,
+                      tone: 'info' as const,
+                      action: 'Choose file',
+                      onAction: () => void chooseMore(),
+                  }
                 : message,
         warning: { title: 'Check the files', detail: 'Some of them can’t be used.' },
     };

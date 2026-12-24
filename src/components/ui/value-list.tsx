@@ -16,10 +16,13 @@ function ValueRow({ index, value, like }: { index: number; value: string; like: 
     const label = copied ? 'Copied' : `Copy ${index + 1}`;
     return (
         <li className="group flex items-center gap-2 rounded-md py-0.5 pr-1 pl-2.5 hover:bg-secondary">
-            <span className="w-5 flex-none font-mono text-xs text-muted-foreground opacity-60 select-none">
+            <span
+                data-line-number
+                className="w-5 flex-none font-mono text-xs text-muted-foreground opacity-60 select-none"
+            >
                 {index + 1}
             </span>
-            <output className="min-w-0 flex-1 font-mono text-xs leading-[1.75] [overflow-wrap:anywhere] text-foreground">
+            <output className="min-w-0 flex-1 code-text [overflow-wrap:anywhere] text-foreground">
                 {value || <ValueSkeleton like={like} />}
             </output>
             <Tooltip>

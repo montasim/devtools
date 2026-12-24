@@ -9,7 +9,8 @@ import {
 
 import { ToolBackdrop } from '@/components/app-pages/tool-backdrop';
 import { AppShell } from '@/components/shell/app-shell';
-import { SearchDialog, type SearchRow } from '@/components/shell/search-dialog';
+import { SearchDialog } from '@/components/shell/search-dialog';
+import type { SearchRow } from '@/components/shell/search-results';
 
 type SearchPageState = 'ready' | 'empty' | 'err';
 

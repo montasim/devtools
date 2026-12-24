@@ -1,5 +1,4 @@
 import {
-    Alert02Icon,
     ArrowDown01Icon,
     ArrowUp01Icon,
     ComputerTerminal01Icon,
@@ -7,8 +6,6 @@ import {
     Link01Icon,
     Tick02Icon,
     Mail01Icon,
-    RefreshIcon,
-    Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { useState, type ReactNode } from 'react';
@@ -35,211 +32,8 @@ function BareTopBar({ children }: { children?: ReactNode }) {
     );
 }
 
-function FaultCentre({ children }: Children) {
-    return (
-        <div className="flex flex-1 items-center justify-center bg-background p-5">{children}</div>
-    );
-}
-
-function FaultCard({ wide, children }: { wide?: boolean } & Children) {
-    return (
-        <div
-            role="alert"
-            className={cn(
-                'flex flex-col gap-3 rounded-[10px] border border-border bg-card p-[22px]',
-                wide ? 'w-[min(480px,100%)]' : 'w-[min(460px,100%)]',
-            )}
-        >
-            <span className="grid size-10 flex-none place-items-center rounded-lg bg-[#fdecea] text-[#b42318]">
-                <HugeiconsIcon icon={Alert02Icon} className="size-[17px]" />
-            </span>
-            {children}
-        </div>
-    );
-}
-
-function FaultTitle({ children }: Children) {
-    return <h1 className="m-0 text-[18px] font-semibold">{children}</h1>;
-}
-
-function FaultText({ children }: Children) {
-    return <span className="text-base text-muted-foreground">{children}</span>;
-}
-
 function FaultStrong({ children }: Children) {
     return <b className="font-semibold text-foreground">{children}</b>;
-}
-
-function FaultDetails({
-    open,
-    lines,
-    children,
-}: {
-    open?: boolean;
-    lines: string[];
-    children?: ReactNode;
-}) {
-    return (
-        <details open={open} className="grid gap-2 text-sm">
-            <summary className="cursor-pointer text-muted-foreground">Error details</summary>
-            <div className="font-mono text-[11.5px] leading-[1.75] break-words whitespace-pre-wrap text-foreground">
-                {lines.join('\n')}
-            </div>
-            {children ? <span className="flex gap-2">{children}</span> : null}
-        </details>
-    );
-}
-
-function FaultNote({ children }: Children) {
-    return <span className="text-xs text-muted-foreground">{children}</span>;
-}
-
-function FaultLink({ children, onClick }: { onClick?: () => void } & Children) {
-    return (
-        <button type="button" onClick={onClick} className="tap-area cursor-pointer underline">
-            {children}
-        </button>
-    );
-}
-
-function NotFoundColumn({ compact, children }: { compact?: boolean } & Children) {
-    return (
-        <div className="flex flex-1 justify-center overflow-hidden bg-card">
-            <div
-                className={cn(
-                    'grid w-[min(620px,100%)] content-start gap-4',
-                    compact ? 'px-5 py-6' : 'px-5 py-16',
-                )}
-            >
-                {children}
-            </div>
-        </div>
-    );
-}
-
-function NotFoundTitle({ compact, children }: { compact?: boolean } & Children) {
-    return (
-        <h1
-            className={cn(
-                'm-0 font-semibold tracking-[-0.02em]',
-                compact ? 'text-[24px]' : 'text-[30px]',
-            )}
-        >
-            {children}
-        </h1>
-    );
-}
-
-function NotFoundAddress({ children }: Children) {
-    return (
-        <code className="rounded-[5px] bg-secondary px-1.5 py-px font-[monospace] text-base text-foreground">
-            {children}
-        </code>
-    );
-}
-
-function FaultLabel({ children }: Children) {
-    return (
-        <span className="text-label font-semibold tracking-[0.04em] text-muted-foreground uppercase">
-            {children}
-        </span>
-    );
-}
-
-function KeyHint({ children }: Children) {
-    return (
-        <kbd className="rounded-sm border border-border-strong px-1.5 py-px font-sans text-2xs leading-[14px] text-muted-foreground phone:hidden">
-            {children}
-        </kbd>
-    );
-}
-
-function SuggestionList({ children }: Children) {
-    return (
-        <div className="flex flex-col rounded-[10px] border border-border bg-card p-1">
-            {children}
-        </div>
-    );
-}
-
-function SuggestionRow({
-    icon,
-    title,
-    detail,
-    selected,
-    shortcut,
-    onSelect,
-}: {
-    icon: IconSvgElement;
-    title: string;
-    detail: string;
-    selected?: boolean;
-    shortcut?: string;
-    onSelect?: () => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onSelect}
-            className={cn(
-                'flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary',
-                selected && 'bg-primary-soft',
-            )}
-        >
-            <HugeiconsIcon icon={icon} className="size-[17px] flex-none" />
-            <span className="min-w-0 flex-1">
-                <b className="font-medium">{title}</b>{' '}
-                <span className="text-muted-foreground">{detail}</span>
-            </span>
-            {shortcut ? <KeyHint>{shortcut}</KeyHint> : null}
-        </button>
-    );
-}
-
-function SearchEcho({ query, onClick }: { query: string; onClick?: () => void }) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className="flex h-11 w-full cursor-pointer items-center gap-2 rounded-xl border border-border-strong bg-card pr-1.5 pl-3.5 text-left text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-        >
-            <HugeiconsIcon icon={Search01Icon} className="size-[17px] flex-none" />
-            <span className="flex-1">{query}</span>
-            <KeyHint>⌘K</KeyHint>
-        </button>
-    );
-}
-
-function UpdateNotice({
-    title,
-    detail,
-    progress,
-}: {
-    title: string;
-    detail: string;
-    progress: number;
-}) {
-    return (
-        <div
-            role="status"
-            className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
-        >
-            <span className="text-[28px] leading-[1.4] text-primary">
-                <HugeiconsIcon
-                    icon={RefreshIcon}
-                    className="inline-block size-[17px] align-[-2.55px]"
-                />
-            </span>
-            <b className="text-lg font-semibold text-foreground">{title}</b>
-            <span className="max-w-[360px]">{detail}</span>
-            <span className="mt-1.5 h-1.5 w-[200px] overflow-hidden rounded-[3px] bg-secondary">
-                <span
-                    className="block h-full rounded-[3px] bg-primary"
-                    style={{ width: `${progress}%` }}
-                />
-            </span>
-        </div>
-    );
 }
 
 function LegalProgress({ value }: { value: number }) {
@@ -343,7 +137,7 @@ function LegalContentsRow({
 
 function LegalContentsMenu({ children }: Children) {
     return (
-        <div className="absolute inset-x-0 top-0 z-5 grid gap-0.5 border-b border-border bg-card px-2.5 py-2 shadow-[0_16px_30px_-16px_rgb(0_0_0/0.35)]">
+        <div className="absolute inset-x-0 top-0 z-5 grid gap-0.5 border-b border-border bg-card px-2.5 py-2 shadow-[0_16px_30px_-16px_rgb(0_0_0/0.35)] motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-2">
             {children}
         </div>
     );
@@ -573,16 +367,7 @@ function LegalLink({ href, children }: { href: string } & Children) {
 
 export {
     BareTopBar,
-    FaultCard,
-    FaultCentre,
-    FaultDetails,
-    FaultLabel,
-    FaultLink,
-    FaultNote,
     FaultStrong,
-    FaultText,
-    FaultTitle,
-    KeyHint,
     LegalArticle,
     LegalBody,
     LegalCallout,
@@ -601,12 +386,5 @@ export {
     LegalPhoneBar,
     LegalProgress,
     LegalSection,
-    NotFoundAddress,
-    NotFoundColumn,
-    NotFoundTitle,
     PlainPageBody,
-    SearchEcho,
-    SuggestionList,
-    SuggestionRow,
-    UpdateNotice,
 };

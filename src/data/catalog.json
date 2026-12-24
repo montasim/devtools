@@ -277,7 +277,7 @@
                         },
                         {
                             "id": "batch-rotate-flip-crop",
-                            "name": "Rotate, flip & crop (Batch)"
+                            "name": "Rotate, flip & crop (batch)"
                         },
                         {
                             "id": "batch-rotate",
@@ -289,11 +289,11 @@
                         },
                         {
                             "id": "stitch-screenshots",
-                            "name": "Stitch screenshots (Vertical)"
+                            "name": "Stitch screenshots (vertical)"
                         },
                         {
                             "id": "stitch-images-side-by-side",
-                            "name": "Stitch images (Side by Side)"
+                            "name": "Stitch images (side by side)"
                         },
                         {
                             "id": "jpg-to-png",
@@ -694,7 +694,7 @@
                         },
                         {
                             "id": "n-up-pdf",
-                            "name": "N-up PDF (Pages per Sheet)"
+                            "name": "N-up PDF (pages per sheet)"
                         },
                         {
                             "id": "pdf-booklet-maker",
@@ -2329,6 +2329,10 @@
                             "name": "Age calculator"
                         },
                         {
+                            "id": "life-countdown",
+                            "name": "Life countdown"
+                        },
+                        {
                             "id": "fuel-cost-calculator",
                             "name": "Fuel cost calculator"
                         },
@@ -2585,7 +2589,7 @@
                         },
                         {
                             "id": "amount-in-words",
-                            "name": "Amount in words (Cheque Writer)"
+                            "name": "Amount in words (check writer)"
                         }
                     ]
                 },
@@ -2956,7 +2960,7 @@
                         },
                         {
                             "id": "change-tempo",
-                            "name": "Change tempo (Keep Pitch)"
+                            "name": "Change tempo (keep pitch)"
                         },
                         {
                             "id": "pitch-shifter",

@@ -41,9 +41,8 @@ import type { Expiry } from '@/server/share-inputs';
 import { useSharedLinks } from '@/stores/shared-links';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { formatProblem } from '@/lib/field-rules';
-
-const SECRET_LINE =
-    /^(\s*(?:export\s+)?[\w.-]*(?:pass(?:word|wd)?|secret|token|api[_-]?key)[\w.-]*\s*[=:]\s*)(\S.*)$/i;
+import { SECRET_MASK } from '@/lib/secret-mask';
+import { maskSecretText, secretLine } from '@/lib/share-secrets';
 
 const EXPIRY = ['1 hour', '1 day', '7 days', '30 days', 'Always'];
 
@@ -77,6 +76,7 @@ export default function SharePage() {
     const [format, setFormat] = useState('Auto');
     const [expiry, setExpiry] = useState('7 days');
     const [password, setPassword] = useState(false);
+    const [withSecrets, setWithSecrets] = useState(false);
     const [secretWord, setSecretWord] = useState('');
     const [sharedText, setSharedText] = useState('');
     const share = useShareLink('share-text', 'Share');
@@ -85,15 +85,15 @@ export default function SharePage() {
 
     const typing = text.trim() !== '';
     const rows = text.split('\n');
-    const secretAt = rows.findIndex((row) => SECRET_LINE.test(row));
-    const secret = secretAt >= 0;
+    const masked = maskSecretText(text);
+    const secret = masked !== text;
     const title =
         rows
             .find((row) => row.startsWith('# '))
             ?.slice(2)
             .trim() || 'Untitled';
     const lines: ReactNode[] = rows.map((row) => {
-        const match = SECRET_LINE.exec(row);
+        const match = secretLine(row);
         return match ? (
             <>
                 {match[1]}
@@ -114,10 +114,11 @@ export default function SharePage() {
         setSharedText(text);
         void share.create({
             title: title === 'Untitled' ? '' : title.slice(0, 80),
-            content: text,
+            content: withSecrets ? text : masked,
             options: { format: FORMAT_KEYS[format] ?? 'auto' },
             expiry: serverExpiry(expiry),
             password: password ? secretWord : undefined,
+            secrets: secret && withSecrets ? { shown: true, items: [] } : undefined,
         });
     };
     const stop = () => void share.stop();
@@ -125,25 +126,24 @@ export default function SharePage() {
         if (share.busy) return;
         if (await share.stop()) create();
     };
-    const removeSecret = () => setText(rows.filter((_, index) => index !== secretAt).join('\n'));
 
-    const warning = (
-        <KeepCallout tone="warning" icon={Alert02Icon}>
-            <KeepText kind="strong">Line {secretAt + 1} looks like a password.</KeepText> Anyone
-            with the link would see it.{' '}
-            <ConfirmButton
-                size="sm"
-                variant="outline-danger"
-                confirmation={{
-                    title: `Remove line ${secretAt + 1} from the shared text?`,
-                    action: 'Remove line',
-                }}
-                onClick={removeSecret}
-            >
-                Remove the line
-            </ConfirmButton>{' '}
-            or share anyway.
-        </KeepCallout>
+    const secretsChoice = (
+        <KeepLayout kind="option-row">
+            <KeepText kind="grow">
+                <KeepText kind="medium">Include secrets</KeepText>
+                <KeepLineBreak />
+                <KeepText kind="muted-xs">
+                    {withSecrets
+                        ? 'Anyone with the link can read the marked passwords and keys.'
+                        : `The marked passwords and keys show as ${SECRET_MASK}.`}
+                </KeepText>
+            </KeepText>
+            <Switch
+                aria-label="Include secrets"
+                checked={withSecrets}
+                onCheckedChange={setWithSecrets}
+            />
+        </KeepLayout>
     );
     const recentList = (
         <KeepLayout kind="recent">
@@ -287,7 +287,7 @@ export default function SharePage() {
                 const createButton = (
                     <Button variant="primary" disabled={!ready} onClick={create}>
                         <HugeiconsIcon icon={Link01Icon} />
-                        {secret ? 'Share anyway' : 'Create link'}
+                        Create link
                     </Button>
                 );
                 if (phone) {
@@ -295,7 +295,7 @@ export default function SharePage() {
                         <KeepLayout kind="column">
                             {editor}
                             {secret && !link ? (
-                                <KeepLayout kind="warning-slot">{warning}</KeepLayout>
+                                <KeepLayout kind="warning-slot">{secretsChoice}</KeepLayout>
                             ) : null}
                             {link ? (
                                 <KeepLayout kind="phone-sheet">
@@ -409,7 +409,7 @@ export default function SharePage() {
                                         Anyone with the link can read it. Nobody can change it.
                                     </KeepLayout>
                                     {password ? passwordField : null}
-                                    {secret ? warning : null}
+                                    {secret ? secretsChoice : null}
                                     {createButton}
                                     {notes}
                                     {typing ? null : (

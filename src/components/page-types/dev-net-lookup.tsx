@@ -1,6 +1,6 @@
 import { RefreshIcon, SquareLock02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { DevNetResult } from '@/components/page-types/dev-net-result';
 import { DevNetSummary } from '@/components/page-types/dev-net-summary';
@@ -10,11 +10,12 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { Button } from '@/components/ui/button';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
 import { NO_VALUES, useNetRun } from '@/hooks/use-net-run';
 import { runMessage } from '@/hooks/use-tool-run';
 import { reportDownloads } from '@/lib/net-downloads';
 import { historyTime } from '@/lib/tool-history';
-import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { useToolValuesStore } from '@/stores/tool-values';
 import type { NetReport } from '@/tools/dev-net/report';
 
 export function DevNetLookup({
@@ -25,7 +26,7 @@ export function DevNetLookup({
     state,
 }: PageTypeProps & { id: string; setup: DevNetSetup }) {
     const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [secrets, setSecrets] = useTypedSecrets(id);
     const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
     const { run, ready, start, ranAt, changed } = useNetRun(id, values, setup);
     const report = run.status === 'ready' ? (run.result as NetReport) : undefined;

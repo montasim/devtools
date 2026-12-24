@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 
 import type { PageTypeComponent, PageTypeProps } from '@/components/page-types/page-type-props';
+import { OpeningPage } from '@/components/page-types/opening-page';
 import { findTool } from '@/lib/catalog';
 
 type LoadedPage = PageTypeComponent & { load: () => Promise<PageTypeComponent> };
@@ -13,7 +14,7 @@ function pageOf(fetchPage: () => Promise<PageTypeComponent>): LoadedPage {
         const [{ Page }] = useState(() => ({ Page: ready ?? Later }));
         if (Page !== Later) return <Page {...props} />;
         return (
-            <Suspense fallback={null}>
+            <Suspense fallback={<OpeningPage title={props.title ?? ''} />}>
                 <Page {...props} />
             </Suspense>
         );
@@ -131,4 +132,9 @@ export const PAGE_TYPES: Partial<Record<string, LoadedPage>> = {
 
 export async function loadPageFor(toolId: string) {
     await PAGE_TYPES[findTool(toolId)?.section.pageType ?? '']?.load();
+}
+
+export async function loadPagesNear(toolId: string) {
+    const types = new Set(findTool(toolId)?.group.sections.map((section) => section.pageType));
+    for (const type of types) await PAGE_TYPES[type]?.load().catch(() => undefined);
 }

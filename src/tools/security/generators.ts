@@ -83,7 +83,7 @@ function onePassword(kinds: string[], length: number) {
 export const passwordGenerator = defineTool<typeof passwordOptions, unknown, string>({
     id: 'password-generator',
     description:
-        'New random passwords from the kinds of characters you pick, with at least one of each kind when the length allows. Made on this device from a secure random source; never saved, shared or kept.',
+        'New random passwords from the kinds of characters you pick, with at least one of each kind when the length allows. Made on this device from a secure random source; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: passwordOptions,
@@ -151,7 +151,7 @@ export const passphraseBits = (words: number, number: boolean) =>
 
 export const passphraseGenerator = defineTool<typeof passphraseOptions, unknown, string>({
     id: 'passphrase-generator',
-    description: `New passphrases of random words picked from ${PASSPHRASE_WORDS.toLocaleString('en')}, with the separator and case you choose. Made on this device; never saved, shared or kept.`,
+    description: `New passphrases of random words picked from ${PASSPHRASE_WORDS.toLocaleString('en')}, with the separator and case you choose. Made on this device; never saved, and shared only if you turn on Include secrets.`,
     input: 'none',
     output: 'text',
     options: passphraseOptions,
@@ -206,7 +206,7 @@ const randomStringOptions = z.object({
 export const randomStringGenerator = defineTool<typeof randomStringOptions, unknown, string>({
     id: 'random-string-generator',
     description:
-        'A random string of the length you choose, each character picked evenly from the characters you type (letters, symbols or emoji). Made on this device; never saved, shared or kept.',
+        'A random string of the length you choose, each character picked evenly from the characters you type (letters, symbols or emoji). Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: randomStringOptions,
@@ -254,7 +254,7 @@ const secretKeyOptions = z.object({
 export const secretKeyGenerator = defineTool<typeof secretKeyOptions, unknown, string>({
     id: 'secret-key-generator',
     description:
-        'A random secret key for signing tokens, sessions or API secrets, as hex, Base64 or URL-safe Base64. Made on this device; never saved, shared or kept.',
+        'A random secret key for signing tokens, sessions or API secrets, as hex, Base64 or URL-safe Base64. Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: secretKeyOptions,
@@ -293,7 +293,7 @@ const hexOptions = z.object({
 export const randomHexGenerator = defineTool<typeof hexOptions, unknown, string>({
     id: 'random-hex-generator',
     description:
-        'Random bytes written as lowercase hexadecimal, two digits per byte. Made on this device; never saved, shared or kept.',
+        'Random bytes written as lowercase hexadecimal, two digits per byte. Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: hexOptions,
@@ -330,7 +330,7 @@ const base64Options = z.object({
 export const randomBase64Generator = defineTool<typeof base64Options, unknown, string>({
     id: 'random-base64-generator',
     description:
-        'Random bytes written as Base64 or URL-safe Base64, with or without padding, for keys and tokens. Made on this device; never saved, shared or kept.',
+        'Random bytes written as Base64 or URL-safe Base64, with or without padding, for keys and tokens. Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: base64Options,
@@ -360,7 +360,7 @@ const pinOptions = z.object({
 export const pinGenerator = defineTool<typeof pinOptions, unknown, string>({
     id: 'pin-generator',
     description:
-        'A random numeric PIN; leading zeros are kept. Made on this device; never saved, shared or kept.',
+        'A random numeric PIN; leading zeros are kept. Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'text',
     options: pinOptions,

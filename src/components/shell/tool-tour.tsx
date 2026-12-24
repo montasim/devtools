@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { uiZoom } from '@/lib/appearance';
 import { OverlayLayout, OverlayText, TourCard } from '@/components/ui/overlays';
 
 export type TourStep = { slot?: string; button?: string; title: string; text: string };
@@ -26,7 +27,9 @@ const targetOf = (root: Element | null, step: TourStep) =>
 const spotOf = (root: Element | null, step: TourStep) => {
     const box = targetOf(root, step)?.getBoundingClientRect();
     return box && box.width > 0 && box.height > 0
-        ? [box.top, box.left, box.width, box.height].map(Math.round).join(',')
+        ? [box.top, box.left, box.width, box.height]
+              .map((value) => Math.round(value / uiZoom()))
+              .join(',')
         : '';
 };
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { idleContext, ToolError } from '@/tools/define';
+import { choiceCase, idleContext, ToolError } from '@/tools/define';
 import type { AnyTool } from '@/tools/index';
 
 export type ApiAnswer =
@@ -24,7 +24,16 @@ export async function runApi(tool: AnyTool, body: unknown): Promise<ApiAnswer> {
                 },
             },
         };
-    const options = tool.options.strict().safeParse(request.data.options);
+    const options = tool.options
+        .strict()
+        .safeParse(
+            Object.fromEntries(
+                Object.entries(request.data.options).map(([key, value]) => [
+                    key,
+                    choiceCase(tool.options.shape[key], value),
+                ]),
+            ),
+        );
     if (!options.success)
         return {
             status: 400,

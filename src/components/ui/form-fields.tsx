@@ -16,7 +16,7 @@ function FormField({
         return (
             <div
                 data-slot="form-field"
-                className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground has-[[data-slot=field-problem]]:flex-wrap [&_*]:text-xs [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none phone:[&_[data-slot=input]]:w-44! [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0! phone:[&_[data-slot=select-trigger]]:w-44! [&>[data-slot=button]]:min-w-36"
+                className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground has-[[data-slot=field-problem]]:flex-wrap [&_*]:text-xs [&_[data-slot=input]]:w-44! [&_[data-slot=input]]:flex-none [&_[data-slot=select-trigger]]:w-44! [&_[data-slot=select-trigger]]:min-w-0! [&>[data-slot=button]]:min-w-44"
             >
                 <span>{label}</span>
                 {children}

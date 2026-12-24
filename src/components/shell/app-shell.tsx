@@ -10,19 +10,14 @@ import {
     type ContextTarget,
 } from '@/components/shell/app-context-menu';
 import { AppSidebar } from '@/components/shell/app-sidebar';
+import { focusSearchBox } from '@/lib/focus-search';
+import { SearchField } from '@/components/shell/search-field';
 import { SearchDialog } from '@/components/shell/search-dialog';
 import { ToolNotice } from '@/components/shell/tool-notice';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import {
-    AppBar,
-    AppColumn,
-    AppFrame,
-    AppMain,
-    Breadcrumb,
-    Logo,
-    SearchTrigger,
-} from '@/components/ui/sidebar';
+import { Linger } from '@/components/ui/linger';
+import { AppBar, AppColumn, AppFrame, AppMain, Breadcrumb, Logo } from '@/components/ui/sidebar';
 import { OpenSearchContext } from '@/hooks/use-open-search';
 import { useAppShortcut } from '@/hooks/use-app-shortcut';
 import { ShortcutSheet } from '@/components/shell/shortcut-sheet';
@@ -71,6 +66,11 @@ export function AppShell({
     const { theme, cycle } = useTheme();
     const collapsed = useShellStore((state) => state.collapsed);
     const setCollapsed = useShellStore((state) => state.setCollapsed);
+    const [moved, setMoved] = useState(false);
+    const toggleCollapsed = () => {
+        setMoved(true);
+        setCollapsed(!collapsed);
+    };
     const folded = Boolean(rail) || collapsed;
     const [drawer, setDrawer] = useState(false);
     const favouritesOpen = useShellStore((state) => state.favouritesOpen);
@@ -98,7 +98,7 @@ export function AppShell({
     useAppShortcut('Show this list', () => setShortcuts(true));
     useAppShortcut('Switch theme', () => cycle());
     useAppShortcut('Show or hide the sidebar', () => {
-        if (size === 'desktop' && !rail) setCollapsed(!collapsed);
+        if (size === 'desktop' && !rail) toggleCollapsed();
         else setDrawer(!drawer);
     });
     useAppShortcut('Command palette', () => openSearch());
@@ -130,6 +130,7 @@ export function AppShell({
                 return;
             if (pressedKeys(event).join('') === searchKeys) {
                 event.preventDefault();
+                if (focusSearchBox()) return;
                 setSearchQuery('');
                 setSearch(true);
             }
@@ -140,8 +141,8 @@ export function AppShell({
 
     const sidebar = (mode: 'open' | 'rail' | 'drawer') => (
         <AppSidebar
-            searchKeys={searchKeys}
             mode={mode}
+            animate={moved}
             level={level}
             groupId={shownGroup}
             toolId={toolId}
@@ -159,7 +160,7 @@ export function AppShell({
                 setDrawer(false);
                 setSearch(true);
             }}
-            onToggle={() => (rail ? setDrawer(true) : setCollapsed(!collapsed))}
+            onToggle={() => (rail ? setDrawer(true) : toggleCollapsed())}
             onClose={() => setDrawer(false)}
             onTheme={cycle}
             onPage={(label) => {
@@ -213,11 +214,12 @@ export function AppShell({
                                     current={toolName}
                                 />
                             )}
-                            <SearchTrigger
+                            <SearchField
                                 placement="bar"
-                                label={phone ? 'Search' : 'Search tools and files'}
-                                shortcut={searchKeys}
-                                onClick={() => setSearch(true)}
+                                label="Search tools and pages"
+                                placeholder={phone ? 'Search' : 'Search tools and pages'}
+                                onTool={openTool}
+                                onPage={openPage}
                             />
                             {phone ? menu : null}
                             {phone || page !== undefined ? null : (
@@ -250,16 +252,18 @@ export function AppShell({
                         onClose={() => setContextMenu(null)}
                     />
                 ) : null}
-                {menuNote ? (
-                    <ToolNotice
-                        key={menuNote.at}
-                        title={menuNote.title}
-                        detail={menuNote.detail}
-                        failed={menuNote.failed}
-                        phone={phone}
-                        onDismiss={() => setMenuNote(null)}
-                    />
-                ) : null}
+                <Linger>
+                    {menuNote ? (
+                        <ToolNotice
+                            key={menuNote.at}
+                            title={menuNote.title}
+                            detail={menuNote.detail}
+                            failed={menuNote.failed}
+                            phone={phone}
+                            onDismiss={() => setMenuNote(null)}
+                        />
+                    ) : null}
+                </Linger>
                 <ShortcutSheet
                     open={shortcuts}
                     phone={size === 'phone'}

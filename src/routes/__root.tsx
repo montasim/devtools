@@ -11,6 +11,7 @@ import { APPEARANCE_SCRIPT } from '@/lib/appearance';
 import { EARLY_CLICK_SCRIPT } from '@/lib/early-clicks';
 import { LAYOUT_SCRIPT, SAVED_SCRIPT } from '@/lib/first-paint';
 import { tidyOnStart } from '@/stores/housekeeping';
+import { endIntro, START_SCRIPT } from '@/lib/start-screen';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import appCss from '@/styles/app.css?url';
 
@@ -32,6 +33,7 @@ export const Route = createRootRoute({
             { children: LAYOUT_SCRIPT },
             { children: THEME_SCRIPT },
             { children: APPEARANCE_SCRIPT },
+            { children: START_SCRIPT },
             { children: SAVED_SCRIPT },
             { children: EARLY_CLICK_SCRIPT },
         ],
@@ -46,6 +48,7 @@ function RootComponent() {
     useFavicon();
     useStartPage();
     useEffect(() => tidyOnStart(), []);
+    useEffect(() => endIntro(), []);
     return (
         <Document>
             <Outlet />

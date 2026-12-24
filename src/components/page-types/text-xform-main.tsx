@@ -64,11 +64,13 @@ export function TextXformMain({
     const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
     const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
     const empty = editor && !typed && !editor.file;
+    const blank = !shown.result.some((line) => line.trim());
+    const nothing = Boolean(empty || (problem && blank));
     const resultView = empty ? (
         <CodeSurface>
             <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
         </CodeSurface>
-    ) : problem && !shown.result.length ? (
+    ) : problem && blank ? (
         <CodeSurface>
             <ResultEmpty title={problem.title} hint={problem.detail} />
         </CodeSurface>
@@ -107,6 +109,7 @@ export function TextXformMain({
     const copy = tool?.cards ? (
         <CopyButton
             label="Copy all"
+            disabled={nothing}
             get={() =>
                 fullCards()
                     .map((card) => card.text)
@@ -114,7 +117,7 @@ export function TextXformMain({
             }
         />
     ) : (
-        <CopyButton text={view?.copy} />
+        <CopyButton text={view?.copy} disabled={nothing} />
     );
     const source = (bare: boolean) =>
         editor ? (

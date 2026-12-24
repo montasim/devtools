@@ -298,6 +298,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                     : capture.history
             }
             state={state}
+            idle={!signal && !latest}
             states={capture.states}
             title={title}
             tasks={tasks ?? [{ label: title }]}

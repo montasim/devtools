@@ -104,7 +104,11 @@ export function SecToolSkeleton({
                                 <SecretSkeleton look="value" lines={[line]} />
                             )}
                             <ControlRow>
-                                <CopyButton label={many > 1 ? 'Copy all' : 'Copy'} text="" />
+                                <CopyButton
+                                    label={many > 1 ? 'Copy all' : 'Copy'}
+                                    text=""
+                                    disabled={false}
+                                />
                                 {setup.kind === 'value' ? fresh : null}
                             </ControlRow>
                             {strength ? (

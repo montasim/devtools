@@ -7,9 +7,17 @@ export const missingFile = (error: unknown) =>
         error.message,
     );
 
+export function justReloaded(now = Date.now()) {
+    try {
+        return now - Number(sessionStorage.getItem(RELOADED) ?? 0) < PAUSE;
+    } catch {
+        return true;
+    }
+}
+
 export function reloadOnce(now = Date.now()) {
     try {
-        if (now - Number(sessionStorage.getItem(RELOADED) ?? 0) < PAUSE) return false;
+        if (justReloaded(now)) return false;
         sessionStorage.setItem(RELOADED, String(now));
     } catch {
         return false;

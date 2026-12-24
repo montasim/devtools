@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 
-const typedSoFar = () =>
-    typeof document === 'undefined'
-        ? ''
-        : (document.querySelector<HTMLInputElement>('input[data-slot=command-search]')?.value ??
-          '');
+const started = new Set<string>();
 
-export function useEarlyTyping(onText: (text: string) => void) {
-    const [early] = useState(typedSoFar);
+const typedSoFar = (box: string) =>
+    typeof document === 'undefined' || started.has(box)
+        ? ''
+        : (document.querySelector<HTMLInputElement>(box)?.value ?? '');
+
+export function useEarlyTyping(
+    onText: (text: string) => void,
+    box = 'input[data-slot=command-search]',
+) {
+    const [early] = useState(() => typedSoFar(box));
     useEffect(() => {
+        started.add(box);
         if (early) onText(early);
-    }, [early, onText]);
+    }, [box, early, onText]);
 }

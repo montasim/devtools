@@ -167,7 +167,15 @@ function SecretValue({ size, children }: VariantProps<typeof secretValueVariants
     );
 }
 
-function Meter({ label, value, percent }: { label: string; value: string; percent: number }) {
+function Meter({
+    label,
+    value,
+    percent,
+}: {
+    label: string;
+    value: React.ReactNode;
+    percent: number;
+}) {
     return (
         <div className="grid gap-1">
             <div className="flex justify-between">
@@ -189,7 +197,11 @@ function Meter({ label, value, percent }: { label: string; value: string; percen
 }
 
 function ControlRow({ children }: Children) {
-    return <div className="flex flex-wrap gap-2">{children}</div>;
+    return (
+        <div className="flex flex-wrap gap-2 has-[>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-[7px]">
+            {children}
+        </div>
+    );
 }
 
 export {

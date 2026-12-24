@@ -188,7 +188,15 @@ export default function ShortPage({ state }: { state: string }) {
                             </ToggleGroup>
                             <KeepText kind="spacer" />
                             {phone ? (
-                                <HugeiconsIcon icon={Search01Icon} size={17} />
+                                <KeepField
+                                    icon={Search01Icon}
+                                    width="stretch"
+                                    label="Search links"
+                                    value={query}
+                                    onValueChange={setQuery}
+                                >
+                                    Search links
+                                </KeepField>
                             ) : (
                                 <KeepField
                                     icon={Search01Icon}

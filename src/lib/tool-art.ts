@@ -655,6 +655,7 @@ const RULES: [string, string][] = [
     ['fuel cost', 'calc money fuel - !car #amber'],
     ['electricity', 'calc money kWh - !flash #amber'],
     ['running pace', 'calc health /km - #green'],
+    ['life countdown', 'calc health days - !clock #pink'],
     ['countdown', 'clock countdown'],
     ['stopwatch', 'clock stopwatch'],
     ['pomodoro', 'clock pomodoro'],

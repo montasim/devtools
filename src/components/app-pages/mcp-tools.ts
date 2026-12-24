@@ -1609,7 +1609,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'units_speed',
                 'Speed Converter',
-                'Convert speed between kilometres per hour, miles per hour, metres per second and knots.',
+                'Convert speed between kilometers per hour, miles per hour, meters per second and knots.',
                 '/api/v1/tools/units/speed',
             ],
             [
@@ -1941,9 +1941,15 @@ export const MCP_GROUPS: McpGroup[] = [
             ],
             [
                 'daily_tools_amount_words',
-                'Amount in Words (Cheque Writer)',
+                'Amount in Words (check writer)',
                 'Write amounts in English with currency units.',
                 '/api/v1/tools/daily-tools/amount-words',
+            ],
+            [
+                'daily_tools_life_countdown',
+                'Life countdown',
+                'Count down the days you may have left, from UN life expectancy or your own estimate.',
+                '/api/v1/tools/daily-tools/life-countdown',
             ],
         ],
     ],

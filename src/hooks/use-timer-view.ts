@@ -38,7 +38,7 @@ export type TimerView = {
 
 const fresh = (sig: string): Run => ({ sig, startedAt: null, carried: 0, laps: [], skip: 0 });
 
-function useNow(every: number, first: number) {
+export function useNow(every: number, first: number) {
     const [now, setNow] = useState(first);
     useEffect(() => {
         const tick = () => setNow(Date.now());

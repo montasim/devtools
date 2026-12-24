@@ -64,6 +64,12 @@ function describe(field: SettingField): AboutSetting {
             kind: 'text',
             detail: 'Searches names, types or folders. The placeholder says “name, type or folder”.',
         };
+    if (field.k === 'choice' && (field.c?.length ?? 0) > 100)
+        return {
+            ...base,
+            kind: 'text',
+            detail: `${first} at first. Search a list of ${field.c?.length} choices.`,
+        };
     if (field.k === 'choice')
         return { ...base, kind: 'choice', detail: '', choices: field.c ?? [] };
     if (field.k === 'color') return { ...base, kind: 'color', detail: first };
@@ -85,7 +91,12 @@ function describe(field: SettingField): AboutSetting {
                 : limit.charAt(0).toUpperCase() + limit.slice(1);
         return { ...base, kind: 'text', detail };
     }
-    if (field.k === 'password') return { ...base, kind: 'text', detail: 'Never saved or shared' };
+    if (field.k === 'password')
+        return {
+            ...base,
+            kind: 'text',
+            detail: 'Never saved; hidden when shared unless you include it',
+        };
     if (field.k === 'list')
         return {
             ...base,

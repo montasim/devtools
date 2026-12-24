@@ -50,7 +50,7 @@ function EditorTabs({ children }: Children) {
         <div
             role="tablist"
             aria-label="Open files"
-            className="flex flex-none overflow-x-auto border-b border-border bg-secondary text-[12.5px]"
+            className="flex min-h-[34px] flex-none overflow-x-auto border-b border-border bg-secondary text-[12.5px] phone:min-h-11"
         >
             {children}
         </div>
@@ -97,7 +97,7 @@ function LivePreview({
 }: { toolbar: ReactNode; narrow?: boolean } & VariantProps<typeof previewVariants> & Children) {
     return (
         <section aria-label="Preview" className={previewVariants({ width, hidden })}>
-            <div className="flex flex-none items-center gap-2 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground">
+            <div className="flex min-h-[34px] flex-none items-center gap-2 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground phone:min-h-11">
                 {toolbar}
             </div>
             <div
@@ -199,20 +199,17 @@ function OutputTab({
     );
 }
 
-const consoleLineVariants = cva(
-    'flex gap-3 border-b border-border font-mono text-xs leading-[1.75]',
-    {
-        variants: {
-            level: {
-                log: 'text-foreground',
-                info: 'text-foreground',
-                warn: 'text-warning',
-                error: 'text-destructive',
-            },
+const consoleLineVariants = cva('code-text flex gap-3 border-b border-border', {
+    variants: {
+        level: {
+            log: 'text-foreground',
+            info: 'text-foreground',
+            warn: 'text-warning',
+            error: 'text-destructive',
         },
-        defaultVariants: { level: 'log' },
     },
-);
+    defaultVariants: { level: 'log' },
+});
 
 function ConsoleLine({
     level,

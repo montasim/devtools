@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { base32Bytes, totp } from '@/lib/totp';
+import { SECRET_MASK } from '@/lib/secret-mask';
 import { defineTool, ToolError } from '@/tools/define';
 
 const HASHES = ['SHA1', 'SHA256', 'SHA512'] as const;
@@ -103,7 +104,7 @@ function readSetup(settings: z.infer<typeof options>): Setup {
 export const totpGenerator = defineTool<typeof options, unknown, TotpResult>({
     id: 'totp-generator',
     description:
-        'The current two-factor code (TOTP, RFC 6238) for a Base32 secret or an otpauth:// address, with the codes before and after and the seconds left. Worked out on this device; the secret is never saved, shared or kept.',
+        'The current two-factor code (TOTP, RFC 6238) for a Base32 secret or an otpauth:// address, with the codes before and after and the seconds left. Worked out on this device; the secret is never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'json',
     options,
@@ -149,6 +150,8 @@ export const totpGenerator = defineTool<typeof options, unknown, TotpResult>({
     ],
     downloads: [],
     emailText: () => '',
+    shareText: (result, withSecrets) =>
+        `Code ${withSecrets ? result.code : SECRET_MASK} · a new one every ${result.period} s`,
     effects: 'secret',
     runsIn: 'page',
     api: { group: 'totp', slug: 'code' },

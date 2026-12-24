@@ -1,11 +1,12 @@
 import { CpuIcon, SparklesIcon } from '@hugeicons/core-free-icons';
 
 import { GROUP_HUES } from '@/components/app-pages/home-data';
-import { hitRows, rows } from '@/components/shell/search-dialog';
+import { hitRows, rows } from '@/components/shell/search-results';
 import { Badge } from '@/components/ui/badge';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useMeaningHits } from '@/hooks/use-meaning-hits';
+import { pagesFor } from '@/lib/app-routes';
 import type { ToolHit } from '@/lib/catalog';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_NEED } from '@/lib/sentence-model';
@@ -27,6 +28,7 @@ export function SearchMore({
     const byMeaning = hitRows(useMeaningHits(typed, found), onTool);
     const model = useSearchMeaning();
     const sentence = Boolean(typed) && wantsMeaning(typed);
+    const matched = found.length + byMeaning.length + pagesFor(typed).length > 0;
     const offer = sentence && (model.status === 'off' || model.status === 'error');
     const tryAgain = () => {
         model.ask();
@@ -52,10 +54,8 @@ export function SearchMore({
                     {rows(byMeaning)}
                 </CommandGroup>
             ) : null}
-            {sentence || (typed && !found.length && !byMeaning.length) ? (
-                <CommandGroup
-                    heading={found.length || byMeaning.length ? 'Or' : `No tool matches “${typed}”`}
-                >
+            {sentence || (typed && !matched) ? (
+                <CommandGroup heading={matched ? 'Or' : `No tool matches “${typed}”`}>
                     {offer ? (
                         <CommandItem
                             value="search-by-meaning"

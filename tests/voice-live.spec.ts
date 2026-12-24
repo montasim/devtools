@@ -3,14 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { stubBrowser } from './support';
 
 const mics = (page: Page) => ({
-    home: page.getByRole('button', { name: 'Search by voice' }),
+    home: page.locator('main').getByRole('button', { name: 'Search by voice' }),
     search: page.getByRole('dialog').getByRole('button', { name: 'Search by voice' }),
     chat: page.getByRole('button', { name: 'Speak instead' }),
 });
 
 async function openSearch(page: Page) {
     await expect(async () => {
-        await page.keyboard.press('Control+k');
+        await page.keyboard.press('Control+Shift+P');
         await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
     }).toPass();
 }
@@ -73,7 +73,7 @@ for (const place of ['home', 'search', 'chat'] as const)
                 ? page.getByRole('textbox', { name: 'Message' })
                 : place === 'search'
                   ? page.getByRole('dialog').getByRole('combobox')
-                  : page.getByRole('combobox').first();
+                  : page.locator('main').getByRole('combobox').first();
         await expect(box, 'the words show while speaking').toHaveValue('make my photo smaller', {
             timeout: 10_000,
         });

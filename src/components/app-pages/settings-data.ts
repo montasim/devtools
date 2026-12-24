@@ -28,12 +28,19 @@ import { useMemo } from 'react';
 import { useStoredModels } from '@/hooks/use-stored-models';
 import { type Theme, useTheme } from '@/hooks/use-theme';
 import { ART_HUES } from '@/lib/tool-art';
+import {
+    putShortcutBack,
+    resetShortcuts,
+    useShortcutBindings,
+} from '@/hooks/use-shortcut-bindings';
 import { useKeptStorage } from '@/hooks/use-kept-storage';
 import { keptText } from '@/lib/persist-storage';
+import { ACCENTS, PLAIN_BACKGROUND } from '@/lib/setting-colors';
 import { useChatsStore } from '@/stores/chats';
 import { useLearntChoices } from '@/stores/learnt-choices';
 import { useLibraryStore } from '@/stores/library';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
+import { noteSettingChange } from '@/stores/settings-history';
 import { useSharedLinks } from '@/stores/shared-links';
 import { useToolValuesStore } from '@/stores/tool-values';
 
@@ -130,15 +137,14 @@ export type SettingControl =
     | { kind: 'seg'; options: SegOption[]; on: number }
     | { kind: 'switch'; on: boolean }
     | { kind: 'select'; value: string; options: string[]; width?: number }
-    | { kind: 'swatches'; colours: string[] }
+    | { kind: 'swatches'; paints: 'accent' | 'tint'; colours: string[]; custom?: boolean }
     | { kind: 'checks'; items: string[] }
     | {
           kind: 'buttons';
           buttons: {
               label: string;
               icon?: 'download' | 'upload' | 'trash';
-              confirmation?: { title: string; action: string };
-              clearedDescription?: string;
+              confirmation?: { title: string; action: string; description?: string };
               href?: string;
               reset?: boolean;
               action?: SettingAction;
@@ -150,7 +156,6 @@ export type SettingRow = {
     type: 'row';
     name: string;
     description?: string;
-    isNew?: boolean;
     control: SettingControl;
 };
 
@@ -158,7 +163,6 @@ export type Shortcut = {
     label: string;
     keys: string[][];
     separator?: string;
-    isNew?: boolean;
 };
 
 export type SettingItem =
@@ -168,6 +172,7 @@ export type SettingItem =
     | { type: 'models' }
     | { type: 'data-storage' }
     | { type: 'callout' }
+    | { type: 'code-preview' }
     | { type: 'key-search'; groups: { group: string; rows: Shortcut[] }[] }
     | { type: 'api-key' }
     | { type: 'about' }
@@ -182,13 +187,12 @@ const select = (value: string, options: string[], width?: number): SettingContro
     options,
     width,
 });
-const row = (
-    name: string,
-    description: string,
-    control: SettingControl,
-    flags: { isNew?: boolean } = {},
-): SettingRow => ({ type: 'row', name, description, control, ...flags });
-const NEW = { isNew: true };
+const row = (name: string, description: string, control: SettingControl): SettingRow => ({
+    type: 'row',
+    name,
+    description,
+    control,
+});
 const group = (label: string): SettingItem => ({ type: 'group', label });
 
 export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
@@ -198,57 +202,48 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'Start page',
             'What opens when you come back to DevTools.',
             seg(['Home', 'Last tool', 'AI workspace'], 0),
-            NEW,
         ),
         row(
             'Update results',
             'Most tools work as you type. Slow ones (hashing, AI, big files) always wait for Run.',
             seg(['As you type', 'After a pause', 'On Run'], 0),
-            NEW,
         ),
         row(
             'Recent tools in the sidebar',
             'How many recent tools the sidebar lists under Favorites.',
             select('5 tools', ['3 tools', '5 tools', '8 tools', '10 tools'], 120),
-            NEW,
         ),
         row(
             'A file dropped on Home',
             'Suggest the tool that fits it, or open it in the AI workspace.',
             seg(['Suggest a tool', 'AI workspace'], 0),
-            NEW,
         ),
         group('Notices'),
         row(
             'Notices',
             'Where they appear on larger screens. Phones always show them at the top.',
             seg(['Bottom right', 'Top right'], 0),
-            NEW,
         ),
         row(
             'Keep notices longer',
-            'Undo and error notices stay 10 s instead of 6 s.',
+            'Notices about a problem stay 10 s instead of 6 s.',
             toggle(false),
-            NEW,
         ),
         row(
             'Sound when long work finishes',
             'A short sound when a compress, convert or AI run is done and the tab is in the background.',
             toggle(false),
-            NEW,
         ),
         group('Reminders'),
         row(
             'Ask before leaving unsaved work',
             'Warns when you close a tool with work that isn’t in your Library.',
             toggle(false),
-            NEW,
         ),
         row(
             'Show what’s new after an update',
             'A short card on Home, once per update.',
             toggle(true),
-            NEW,
         ),
     ],
     appear: [
@@ -265,27 +260,38 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                 2,
             ),
         ),
+        row('Accent color', 'Buttons, selections and focus rings.', {
+            kind: 'swatches',
+            paints: 'accent',
+            colours: ACCENTS,
+            custom: true,
+        }),
         row(
-            'Accent color',
-            'Buttons, selections and focus rings.',
+            'Background color',
+            'Tints the whole app: pale in the light theme, deep in the dark one, so text stays easy to read.',
             {
                 kind: 'swatches',
-                colours: ['#21804f', '#3e63dd', '#8e4ec6', '#d6409f', '#e54d2e', '#ab6400'],
+                paints: 'tint',
+                colours: [PLAIN_BACKGROUND, '#ab6400', '#21804f', '#3e63dd', '#8e4ec6', '#d6409f'],
+                custom: true,
             },
-            NEW,
         ),
         row(
             'Group colors',
             'Each group’s own color on its icons, on Home and in search.',
             toggle(true),
-            NEW,
+        ),
+        group('Text'),
+        row(
+            'Interface font',
+            'Menus, buttons, headings and text in the whole app. Monospace uses the code font from Editors.',
+            seg(['Inter', 'System', 'Serif', 'Monospace'], 0),
         ),
         group('Size and layout'),
         row(
             'Interface size',
             'Text and controls everywhere, without the browser’s zoom.',
             seg(['90%', '100%', '110%', '125%'], 1),
-            NEW,
         ),
         row(
             'Density',
@@ -300,53 +306,50 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         group('Accessibility'),
         row(
             'Motion',
-            'Animations when pages and results change. Follows the device’s Reduce motion unless set here.',
+            'The opening logo, and how pages, menus and sections move. Follows the device’s Reduce motion unless set here.',
             seg(['Device', 'Full', 'Reduced'], 0),
         ),
         row(
             'Contrast',
             'Stronger borders and text for low-contrast screens.',
             seg(['Standard', 'More'], 0),
-            NEW,
         ),
     ],
     editors: [
+        group('Preview'),
+        { type: 'code-preview' },
         group('Text'),
         row(
             'Font',
-            'Code and text editors.',
+            'Code in the boxes you type in, and in results. The rest of the app uses Interface font, in Appearance.',
             select('JetBrains Mono', ['JetBrains Mono', 'Fira Code', 'System mono'], 170),
-            NEW,
         ),
-        row('Font size', '', select('14 px', ['12 px', '13 px', '14 px', '15 px', '16 px'], 100)),
-        row('Line height', '', seg(['Tight', 'Normal', 'Roomy'], 1), NEW),
-        row('Ligatures', 'Join characters like => and != into one glyph.', toggle(false), NEW),
+        row(
+            'Font size',
+            'The boxes you type in. Results are 2 px smaller.',
+            select('14 px', ['12 px', '13 px', '14 px', '15 px', '16 px'], 100),
+        ),
+        row('Line height', 'In inputs and results.', seg(['Tight', 'Normal', 'Roomy'], 1)),
+        row('Ligatures', 'Join characters like => and != into one glyph.', toggle(false)),
         group('Indentation'),
         row('Tab size', '', seg(['2', '4', '8'], 0)),
-        row('Indent with', '', seg(['Spaces', 'Tabs'], 0), NEW),
+        row('Indent with', '', seg(['Spaces', 'Tabs'], 0)),
         group('View'),
-        row('Word wrap', 'Wrap long lines instead of scrolling sideways.', toggle(true)),
-        row('Line numbers', '', toggle(true)),
-        row('Highlight the current line', '', toggle(true), NEW),
-        row('Show whitespace', '', seg(['None', 'Trailing', 'All'], 1), NEW),
-        group('Typing'),
         row(
-            'Close brackets and quotes',
-            'Typing ( [ { or " adds the closing one.',
+            'Word wrap',
+            'Wrap long lines in the boxes you type in, instead of scrolling sideways.',
             toggle(true),
-            NEW,
         ),
-        row(
-            'Format JSON on paste',
-            'Pasting into a JSON input pretty-prints it.',
-            toggle(false),
-            NEW,
-        ),
+        row('Line numbers', 'In inputs and results.', toggle(true)),
+        row('Highlight the current line', '', toggle(true)),
+        row('Show whitespace', '', seg(['None', 'Trailing', 'All'], 1)),
+        group('Typing'),
+        row('Close brackets and quotes', 'Typing ( [ { or " adds the closing one.', toggle(true)),
+        row('Format JSON on paste', 'Pasting into a JSON input pretty-prints it.', toggle(false)),
         row(
             'Key bindings',
             'Every code and text editor, such as the input of the text tools.',
             seg(['Default', 'Vim', 'Emacs'], 0),
-            NEW,
         ),
     ],
     models: [
@@ -358,13 +361,11 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'Ask before every download',
             'Every on-device model asks once before its first download. Turn off to download without asking.',
             toggle(true),
-            NEW,
         ),
         row(
             'Remove models not used for',
             'Frees space; a tool downloads the model again when it needs it.',
             select('Never', ['Never', '30 days', '90 days'], 110),
-            NEW,
         ),
     ],
     aiws: [
@@ -393,28 +394,23 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'Show how it decided',
             'The steps and scores behind each proposed tool, above the answer.',
             seg(['Folded', 'Opened', 'Hidden'], 0),
-            NEW,
         ),
-        row('Open a tool from the chat', '', seg(['Beside the chat', 'Full page'], 0), NEW),
+        row('Open a tool from the chat', '', seg(['Beside the chat', 'Full page'], 0)),
         row(
             'Voice typing',
             'Shows the microphone in the chat and search. Its model (about 63 MB) downloads the first time you use it, after you agree.',
             toggle(true),
-            NEW,
         ),
         group('History and assistants'),
         row(
             'Keep chats for',
             'Older chats are removed from this browser.',
             select('90 days', ['30 days', '90 days', '1 year', 'Forever'], 110),
-            NEW,
         ),
-        row(
-            'Work with',
-            'The assistants offered in Share and in right-click menus.',
-            { kind: 'checks', items: ['ChatGPT', 'Claude', 'Gemini'] },
-            NEW,
-        ),
+        row('Work with', 'The assistants offered in Share and in right-click menus.', {
+            kind: 'checks',
+            items: ['ChatGPT', 'Claude', 'Gemini'],
+        }),
     ],
     storage: [
         { type: 'data-storage' },
@@ -423,29 +419,22 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'Keep this data when space runs low',
             'Asks the browser not to clear your Library and models on its own.',
             toggle(true),
-            NEW,
         ),
-        row(
-            'Library',
-            '',
-            {
-                kind: 'buttons',
-                buttons: [
-                    { label: 'Export', icon: 'download', action: 'export-library' },
-                    { label: 'Import', icon: 'upload', action: 'import-library' },
-                    {
-                        label: 'Clear…',
-                        confirmation: {
-                            title: 'Clear all items from your Library?',
-                            action: 'Clear Library',
-                        },
-                        action: 'clear-library',
-                        clearedDescription: '0 items · 0 MB',
+        row('Library', '', {
+            kind: 'buttons',
+            buttons: [
+                { label: 'Export', icon: 'download', action: 'export-library' },
+                { label: 'Import', icon: 'upload', action: 'import-library' },
+                {
+                    label: 'Clear…',
+                    confirmation: {
+                        title: 'Clear all items from your Library?',
+                        action: 'Clear Library',
                     },
-                ],
-            },
-            NEW,
-        ),
+                    action: 'clear-library',
+                },
+            ],
+        }),
         row('Keep Recent for', '', select('30 days', ['7 days', '30 days', '90 days'], 110)),
         row('AI models', '', {
             kind: 'buttons',
@@ -461,35 +450,38 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                         action: 'Delete chats',
                     },
                     action: 'clear-chats',
-                    clearedDescription: '0 chats · 0 MB',
                 },
             ],
         }),
     ],
     data: [
         group('Your data'),
-        row(
-            'Your shared links',
-            'Manage them in Library → Shared.',
-            { kind: 'buttons', buttons: [{ label: 'Open', href: '/library' }] },
-            NEW,
-        ),
+        row('Your shared links', 'Manage them in Library → Shared.', {
+            kind: 'buttons',
+            buttons: [{ label: 'Open', href: '/library' }],
+        }),
         group('Privacy'),
         { type: 'callout' },
         group('Start over'),
-        row('Reset all settings', 'Puts every setting back. Your Library and models stay.', {
-            kind: 'buttons',
-            buttons: [
-                {
-                    label: 'Reset…',
-                    confirmation: {
-                        title: 'Reset all settings to their defaults?',
-                        action: 'Reset settings',
+        row(
+            'Reset all settings',
+            'Puts every setting and shortcut back, and clears what you typed in the tools. Your Library and models stay.',
+            {
+                kind: 'buttons',
+                buttons: [
+                    {
+                        label: 'Reset…',
+                        confirmation: {
+                            title: 'Reset all settings to their defaults?',
+                            description:
+                                'This also clears the text and settings the tools remember. Your Library and models stay.',
+                            action: 'Reset settings',
+                        },
+                        reset: true,
                     },
-                    reset: true,
-                },
-            ],
-        }),
+                ],
+            },
+        ),
     ],
     keys: [
         group('Behavior'),
@@ -497,7 +489,6 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'Single-key shortcuts',
             'D, L, H and [ work when you’re not typing. Turn off if you use speech input or press keys by accident.',
             toggle(true),
-            NEW,
         ),
         group('Shortcuts'),
         {
@@ -508,8 +499,8 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                     rows: [
                         { label: 'Search everything', keys: [['⌘', 'K']] },
                         { label: 'Show this list', keys: [['?']] },
-                        { label: 'Switch theme', keys: [['⌘', '⇧', 'L']], isNew: true },
-                        { label: 'Show or hide the sidebar', keys: [['[']], isNew: true },
+                        { label: 'Switch theme', keys: [['⌘', '⇧', 'L']] },
+                        { label: 'Show or hide the sidebar', keys: [['[']] },
                     ],
                 },
                 {
@@ -523,10 +514,10 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                             keys: [['Alt', '↓'], ['↑']],
                             separator: ' / ',
                         },
-                        { label: 'Open the guide', keys: [['H']], isNew: true },
-                        { label: 'Show or hide the side panel', keys: [[']']], isNew: true },
-                        { label: 'Download', keys: [['D']], isNew: true },
-                        { label: 'Copy a share link', keys: [['L']], isNew: true },
+                        { label: 'Open the guide', keys: [['H']] },
+                        { label: 'Show or hide the side panel', keys: [[']']] },
+                        { label: 'Download', keys: [['D']] },
+                        { label: 'Copy a share link', keys: [['L']] },
                     ],
                 },
                 {
@@ -655,7 +646,7 @@ console.assert(
 export function useSettings() {
     const current = useSettingsStore((state) => state.changes);
     const patch = useSettingsStore((state) => state.patch);
-    const savedTools = useToolValuesStore((state) => Object.keys(state.tools).length);
+    const shortcuts = Object.keys(useShortcutBindings()).length;
     const saved = useLibraryStore((state) => state.saved);
     const recent = useLibraryStore((state) => state.recent);
     const started = useChatsStore((state) => state.started);
@@ -673,6 +664,17 @@ export function useSettings() {
     const isModified = (key: string) => key in DEFAULTS && !same(get(key), DEFAULTS[key]);
     const setTheme = (label: SettingValue) => {
         applyTheme(THEMES.find((option) => THEME_LABELS[option] === label) ?? 'system');
+    };
+    const set = (key: string, value: SettingValue) => {
+        if (key === THEME_KEY) return setTheme(value);
+        noteSettingChange(key, get(key), value);
+        patch({ [key]: value });
+        if (key === KEEP_KEY && value === true) kept.request();
+    };
+    const modified = Object.keys(DEFAULTS).filter(isModified);
+    const restoreAll = () => {
+        for (const key of modified) set(key, DEFAULTS[key]);
+        resetShortcuts();
     };
     const active = links.filter((link) => !link.ended);
     const locked = active.filter((link) => link.password).length;
@@ -696,21 +698,28 @@ export function useSettings() {
     return {
         key: settingKey,
         get,
-        set: (key: string, value: SettingValue) => {
-            if (key === THEME_KEY) return setTheme(value);
-            patch({ [key]: value });
-            if (key === KEEP_KEY && value === true) kept.request();
+        set,
+        restore: (key: string) => set(key, DEFAULTS[key]),
+        restoreAll,
+        putBack: (key: string, value?: SettingValue) => {
+            if (!key.startsWith('Keyboard shortcuts: ') || key in DEFAULTS)
+                return value === undefined ? undefined : set(key, value);
+            putShortcutBack(key, Array.isArray(value) ? value : undefined);
         },
         reset: () => {
+            restoreAll();
             useSettingsStore.setState({
                 changes: { ...keptOnReset(useSettingsStore.getState().changes), ...DEFAULTS },
             });
             useToolValuesStore.getState().clear();
-            setTheme(DEFAULTS[THEME_KEY]);
         },
         isModified,
         live: (key: string) => live[key],
-        modifiedCount: Object.keys(DEFAULTS).filter(isModified).length + savedTools,
+        nothingToClear: (action: SettingAction | undefined) =>
+            (action === 'clear-library' && libraryCount === 0) ||
+            (action === 'clear-chats' && started.length === 0) ||
+            (action === 'clear-learnt' && learnt === 0),
+        modifiedCount: modified.length + shortcuts,
         modelsHere: {
             count: stored.models.length,
             size: Math.round(modelBytes / 1e6),

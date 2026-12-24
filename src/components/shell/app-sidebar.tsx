@@ -22,10 +22,10 @@ import { ART_HUES } from '@/lib/tool-art';
 import { useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { SearchField } from '@/components/shell/search-field';
 import { Button } from '@/components/ui/button';
 import {
     Logo,
-    SearchTrigger,
     Sidebar,
     SidebarBody,
     SidebarDivider,
@@ -39,6 +39,7 @@ import {
     SidebarSection,
 } from '@/components/ui/sidebar';
 import { SupportMenu } from '@/components/shell/support-menu';
+import { Expand } from '@/components/ui/expand';
 import { BarSpacer } from '@/components/ui/workspace';
 import type { Theme } from '@/hooks/use-theme';
 import { useFavourites } from '@/hooks/use-favourites';
@@ -72,7 +73,6 @@ const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };
 const TOOLS_SHOWN = 6;
 
 type AppSidebarProps = {
-    searchKeys: string;
     mode: 'open' | 'rail' | 'drawer';
     groupId?: string;
     toolId?: string;
@@ -84,6 +84,7 @@ type AppSidebarProps = {
     onSearch: () => void;
     onToggle?: () => void;
     onClose?: () => void;
+    animate?: boolean;
     onTheme: () => void;
     onPage: (label: string) => void;
     favouritesOpen: boolean;
@@ -92,8 +93,8 @@ type AppSidebarProps = {
 };
 
 export function AppSidebar({
-    searchKeys,
     mode,
+    animate,
     groupId,
     toolId,
     page,
@@ -143,7 +144,7 @@ export function AppSidebar({
     const sections = group ? browseSections(group) : [];
     const showGroup = !rail && level === 'group' && group;
     return (
-        <Sidebar label="Main" mode={mode}>
+        <Sidebar label="Main" mode={mode} animate={animate}>
             <SidebarHeader mode={mode}>
                 <Logo showName={!rail} onClick={onClose} />
                 {rail ? null : <BarSpacer />}
@@ -170,15 +171,22 @@ export function AppSidebar({
             </SidebarHeader>
             {rail ? null : (
                 <SidebarSearchRow>
-                    <SearchTrigger
+                    <SearchField
                         placement="sidebar"
                         label="Search everything"
-                        shortcut={searchKeys}
-                        onClick={onSearch}
+                        placeholder="Search"
+                        onTool={onTool}
+                        onPage={onPage}
                     />
                 </SidebarSearchRow>
             )}
-            <SidebarBody scroll={!showGroup}>
+            <SidebarBody
+                key={showGroup ? group.id : 'home'}
+                memory={`${mode}:level`}
+                level={showGroup ? group.id : 'home'}
+                scroll={!showGroup}
+                slide={showGroup ? 'next' : 'prev'}
+            >
                 {rail ? (
                     <SidebarItem icon={Search01Icon} label="Search" compact onClick={onSearch} />
                 ) : null}
@@ -202,37 +210,41 @@ export function AppSidebar({
                                 const open = expanded.includes(key);
                                 const current = section.tools.find((tool) => tool.id === toolId);
                                 const first = section.tools.slice(0, TOOLS_SHOWN);
-                                const shown = open
-                                    ? section.tools
-                                    : current && !first.includes(current)
-                                      ? [...first.slice(0, TOOLS_SHOWN - 1), current]
-                                      : first;
-                                const more = section.tools.length - shown.length;
+                                const rest = section.tools.slice(TOOLS_SHOWN);
+                                const shown =
+                                    !open && current && rest.includes(current)
+                                        ? [...first.slice(0, TOOLS_SHOWN - 1), current]
+                                        : first;
+                                const more = rest.length;
+                                const row = (tool: (typeof first)[number]) => {
+                                    const hit = findTool(tool.id);
+                                    const toolGroupId = hit?.group.id ?? group.id;
+                                    const toolSection = hit?.section.name ?? section.name;
+                                    return (
+                                        <SidebarItem
+                                            key={tool.id}
+                                            toolId={tool.id}
+                                            {...toolLook(tool, toolGroupId, toolSection)}
+                                            ai={isAiTool(tool.id)}
+                                            label={tool.name}
+                                            indent
+                                            state={tool.id === toolId ? 'current' : 'default'}
+                                            onClick={() => onTool(tool.id, toolGroupId)}
+                                        />
+                                    );
+                                };
                                 return (
                                     <SidebarSection key={section.pageType}>
                                         <SidebarLabel>
                                             {section.name} · {section.tools.length}
                                         </SidebarLabel>
-                                        {shown.map((tool) => {
-                                            const hit = findTool(tool.id);
-                                            const toolGroupId = hit?.group.id ?? group.id;
-                                            const toolSection = hit?.section.name ?? section.name;
-                                            return (
-                                                <SidebarItem
-                                                    key={tool.id}
-                                                    toolId={tool.id}
-                                                    {...toolLook(tool, toolGroupId, toolSection)}
-                                                    ai={isAiTool(tool.id)}
-                                                    label={tool.name}
-                                                    indent
-                                                    state={
-                                                        tool.id === toolId ? 'current' : 'default'
-                                                    }
-                                                    onClick={() => onTool(tool.id, toolGroupId)}
-                                                />
-                                            );
-                                        })}
-                                        {more > 0 || open ? (
+                                        {shown.map(row)}
+                                        {more > 0 ? (
+                                            <Expand list open={open}>
+                                                {rest.map(row)}
+                                            </Expand>
+                                        ) : null}
+                                        {more > 0 ? (
                                             <SidebarItem
                                                 indent
                                                 tone="muted"
@@ -286,20 +298,20 @@ export function AppSidebar({
                                 }}
                             />
                         ) : null}
-                        {showRecent && !rail
-                            ? recent.map((hit) => (
-                                  <SidebarItem
-                                      key={hit.tool.id}
-                                      toolId={hit.tool.id}
-                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
-                                      ai={isAiTool(hit.tool.id)}
-                                      label={hit.tool.name}
-                                      indent
-                                      state={hit.tool.id === toolId ? 'current' : 'default'}
-                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
-                                  />
-                              ))
-                            : null}
+                        <Expand list memory={`${mode}:recent`} open={showRecent && !rail}>
+                            {recent.map((hit) => (
+                                <SidebarItem
+                                    key={hit.tool.id}
+                                    toolId={hit.tool.id}
+                                    {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                    ai={isAiTool(hit.tool.id)}
+                                    label={hit.tool.name}
+                                    indent
+                                    state={hit.tool.id === toolId ? 'current' : 'default'}
+                                    onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                />
+                            ))}
+                        </Expand>
                         <SidebarItem
                             icon={StarIcon}
                             hue={ART_HUES.orange}
@@ -323,8 +335,8 @@ export function AppSidebar({
                                 }
                             }}
                         />
-                        {showFavourites && !rail ? (
-                            favourites.length === 0 ? (
+                        <Expand list memory={`${mode}:favorites`} open={showFavourites && !rail}>
+                            {favourites.length === 0 ? (
                                 <SidebarItem
                                     indent
                                     tone="muted"
@@ -343,8 +355,8 @@ export function AppSidebar({
                                         onClick={() => onTool(hit.tool.id, hit.group.id)}
                                     />
                                 ))
-                            )
-                        ) : null}
+                            )}
+                        </Expand>
                         <SidebarItem
                             icon={groupIcon(AI_ID)}
                             hue={GROUP_HUES[AI_ID]}
@@ -364,19 +376,19 @@ export function AppSidebar({
                                 }
                             }}
                         />
-                        {showAi && !rail
-                            ? aiTools.map((hit) => (
-                                  <SidebarItem
-                                      key={hit.tool.id}
-                                      toolId={hit.tool.id}
-                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
-                                      label={hit.tool.name}
-                                      indent
-                                      state={hit.tool.id === toolId ? 'current' : 'default'}
-                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
-                                  />
-                              ))
-                            : null}
+                        <Expand list memory={`${mode}:ai`} open={showAi && !rail}>
+                            {aiTools.map((hit) => (
+                                <SidebarItem
+                                    key={hit.tool.id}
+                                    toolId={hit.tool.id}
+                                    {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                    label={hit.tool.name}
+                                    indent
+                                    state={hit.tool.id === toolId ? 'current' : 'default'}
+                                    onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                />
+                            ))}
+                        </Expand>
                         {GROUPS.map((item) => (
                             <SidebarItem
                                 key={item.id}

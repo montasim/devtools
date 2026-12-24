@@ -139,6 +139,7 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
         >
             <ToolWorkspace
                 state={state}
+                idle={!started}
                 title={title}
                 tasks={tasks ?? [{ label: title }]}
                 canUndo={draft.canUndo}

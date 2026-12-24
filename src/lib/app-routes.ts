@@ -1,4 +1,13 @@
-import { Link01Icon, Share08Icon } from '@hugeicons/core-free-icons';
+import {
+    BookOpen01Icon,
+    GameController01Icon,
+    Home01Icon,
+    Link01Icon,
+    McpServerIcon,
+    Settings02Icon,
+    Share08Icon,
+    SparklesIcon,
+} from '@hugeicons/core-free-icons';
 
 import { GROUPS, matchTools } from '@/lib/catalog';
 
@@ -20,6 +29,15 @@ export function isPageLabel(label: string): label is PageLabel {
 }
 
 const PAGE_WORDS = {
+    Home: { icon: Home01Icon, words: ['home page', 'start page'] },
+    'AI workspace': { icon: SparklesIcon, words: ['ai chat', 'assistant'] },
+    Library: { icon: BookOpen01Icon, words: ['my library', 'saved items', 'saved results'] },
+    MCP: { icon: McpServerIcon, words: ['mcp server', 'connect claude'] },
+    Games: { icon: GameController01Icon, words: ['play a game'] },
+    Settings: {
+        icon: Settings02Icon,
+        words: ['preferences', 'dark mode', 'keyboard shortcuts', 'font size'],
+    },
     'URL shortener': {
         icon: Link01Icon,
         words: [
@@ -64,9 +82,11 @@ console.assert(
     pagesFor('shorten this url')[0]?.label === 'URL shortener' &&
         pagesFor('url short')[0]?.label === 'URL shortener' &&
         pagesFor('json').length === 0 &&
+        pagesFor('settings')[0]?.label === 'Settings' &&
+        pagesFor('library')[0]?.label === 'Library' &&
         pagesFor('pastebin')[0]?.label === 'Share' &&
         pagesFor('share text')[0]?.label === 'Share',
-    'the URL shortener page is found by its words',
+    'pages are found by their name and words',
 );
 
 export function toolIdFor(name: string): string | undefined {

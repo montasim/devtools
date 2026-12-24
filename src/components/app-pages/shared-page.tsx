@@ -48,7 +48,9 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
 import { isDiffTool } from '@/lib/diff-look';
+import { handSecrets } from '@/lib/share-secrets';
 import { goneText, sharedContent } from '@/lib/shared-view';
+import { SharedSecretsNote } from '@/components/app-pages/shared-secrets-note';
 import { useSharedResult } from '@/hooks/use-shared-result';
 import { fileNameFor } from '@/lib/shown-result';
 import { unlockShare, type SharedView } from '@/server/share.functions';
@@ -155,6 +157,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
         }
         if (real) {
             const { set } = useToolValuesStore.getState();
+            handSecrets(real.toolId, real.typed);
             for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
             void navigate({ to: '/tools/$toolId', params: { toolId: real.toolId } });
             return;
@@ -553,6 +556,9 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         <HugeiconsIcon icon={Download04Icon} />
                                     </Button>
                                 </KeepLayout>
+                                {real?.secrets ? (
+                                    <SharedSecretsNote secrets={real.secrets} />
+                                ) : null}
                                 <KeepLayout kind={phone ? 'panes-phone' : 'panes'}>
                                     {shownView === 'input' ? null : (
                                         <KeepCard kind="pane">

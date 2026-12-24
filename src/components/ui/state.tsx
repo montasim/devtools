@@ -118,12 +118,13 @@ function Notice({
     onAction?: () => void;
     onDismiss?: () => void;
 }) {
+    const worded = useTouchText();
     return (
         <div role={tone === 'error' ? 'alert' : 'status'} className={noticeVariants({ tone })}>
             <HugeiconsIcon icon={NOTICE_ICONS[tone ?? 'info']} />
             <div className="grid flex-1 gap-0.5">
-                <b className="font-semibold text-inherit">{title}</b>
-                <span>{detail}</span>
+                <b className="font-semibold text-inherit">{worded(title)}</b>
+                <span>{worded(detail)}</span>
             </div>
             {action ? (
                 <Button size="sm" onClick={onAction}>

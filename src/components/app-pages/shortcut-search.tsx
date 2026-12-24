@@ -1,5 +1,10 @@
 import { ShortcutEditor } from '@/components/app-pages/shortcut-editor';
-import { pressedKeys, resetShortcuts, useShortcutBindings } from '@/hooks/use-shortcut-bindings';
+import {
+    pressedKeys,
+    resetShortcut,
+    resetShortcuts,
+    useShortcutBindings,
+} from '@/hooks/use-shortcut-bindings';
 import { PencilEdit02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState, type KeyboardEvent } from 'react';
@@ -125,8 +130,8 @@ export function ShortcutSearch({
                                 <PrefsRow
                                     key={shortcut.label}
                                     title={shortcut.label}
-                                    isNew={shortcut.isNew}
                                     modified={overrides[shortcut.label] !== undefined}
+                                    onRestore={() => resetShortcut(shortcut.label)}
                                     wide={open}
                                 >
                                     {open && editing ? (

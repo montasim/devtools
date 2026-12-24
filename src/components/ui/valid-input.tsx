@@ -1,9 +1,11 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 
+import { DatePick } from '@/components/ui/date-pick';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { problemIn } from '@/lib/field-rules';
 import { placeholderFor } from '@/lib/placeholders';
+import { cn } from '@/lib/utils';
 import { valueText, type SettingField } from '@/lib/tool-settings';
 
 type Saved = string | number;
@@ -77,18 +79,31 @@ function ValidInput({
             if (!draft.trim()) setDraft(valueText(value));
         },
     };
+    const input = (
+        <Input
+            tone={needed && !draft.trim() ? 'missing' : undefined}
+            {...props}
+            {...shared}
+            className={cn(props.className, field.pick && 'pr-7')}
+            onChange={(event) => type(event.target.value)}
+        />
+    );
     return (
         <>
             {layout(
                 multiline ? (
                     <Textarea rows={2} {...shared} onChange={(event) => type(event.target.value)} />
+                ) : field.pick ? (
+                    <DatePick
+                        kind={field.pick}
+                        label={shared['aria-label'].toLowerCase()}
+                        value={draft}
+                        onPick={type}
+                    >
+                        {input}
+                    </DatePick>
                 ) : (
-                    <Input
-                        tone={needed && !draft.trim() ? 'missing' : undefined}
-                        {...props}
-                        {...shared}
-                        onChange={(event) => type(event.target.value)}
-                    />
+                    input
                 ),
             )}
             {visible ? <FieldProblem id={id}>{visible}</FieldProblem> : null}

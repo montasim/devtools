@@ -19,7 +19,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import type { TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
-import { motionAllowed } from '@/lib/appearance';
+import { motionAllowed, uiZoom } from '@/lib/appearance';
 
 type Children = { children: ReactNode };
 
@@ -54,7 +54,7 @@ function CodeLine({ line, index, look }: { line: ReactNode; index: number; look:
             data-change={look.changeOf.get(index)}
             className={cn(
                 lineVariants({ tone: look.tones?.[index] }),
-                look.wrap && look.numbered && 'pl-[2.2em] -indent-[2.2em]',
+                look.wrap && look.numbered && 'pl-(--code-gutter) -indent-(--code-gutter)',
                 look.current !== undefined &&
                     look.changeOf.get(index) === look.current &&
                     CURRENT_CHANGE,
@@ -63,7 +63,8 @@ function CodeLine({ line, index, look }: { line: ReactNode; index: number; look:
             {look.numbered ? (
                 <span
                     data-copy="skip"
-                    className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-80 select-none"
+                    data-line-number
+                    className="inline-block w-(--code-gutter) indent-0 text-muted-foreground opacity-80 select-none"
                 >
                     {index + 1}
                 </span>
@@ -139,7 +140,7 @@ function CodeBlock({
         <div
             data-copy-source
             className={cn(
-                'm-0 font-mono text-xs leading-[1.75] text-foreground',
+                'm-0 code-text text-foreground',
                 wrap
                     ? '[overflow-wrap:anywhere] whitespace-pre-wrap'
                     : 'overflow-auto whitespace-pre',
@@ -193,8 +194,8 @@ function Match({ selection, children }: { selection?: 'padded' | 'flat' } & Chil
     );
 }
 
-const codeTextVariants = cva('font-mono leading-[1.75] whitespace-pre text-foreground', {
-    variants: { size: { sm: 'text-xs', lg: 'text-[22px]' } },
+const codeTextVariants = cva('code-text whitespace-pre text-foreground', {
+    variants: { size: { sm: '', lg: 'text-[22px]' } },
     defaultVariants: { size: 'sm' },
 });
 
@@ -300,8 +301,7 @@ function CodeInput({
         const scroller = scrollerOf(field);
         if (!scroller) return;
         const top =
-            field.getBoundingClientRect().top -
-            scroller.getBoundingClientRect().top +
+            (field.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / uiZoom() +
             (scroller === field ? 0 : scroller.scrollTop) +
             offsetTop(field, offset) -
             24;
@@ -463,7 +463,14 @@ function Pane({
     return (
         <section className={paneVariants({ width })}>
             {title || actions ? (
-                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1 phone:h-11">
+                <header
+                    className={cn(
+                        'flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1',
+                        title
+                            ? 'phone:h-11'
+                            : 'phone:h-auto phone:min-h-11 phone:flex-wrap phone:py-1',
+                    )}
+                >
                     <b
                         className={cn(
                             'min-w-0 truncate font-semibold text-foreground',
@@ -484,7 +491,8 @@ function Pane({
 const placeholderVariants = cva('flex min-h-0 flex-1 text-muted-foreground', {
     variants: {
         tone: {
-            card: 'items-start bg-card p-4',
+            card: 'items-start bg-card p-5',
+            inline: 'items-start py-1.5',
             muted: 'items-center justify-center bg-secondary p-5 text-center',
             centered: 'items-center justify-center bg-card p-5 text-center',
             canvas: 'min-w-0 items-center justify-center overflow-hidden bg-canvas',
@@ -793,7 +801,7 @@ function MatchItem({
 }) {
     const body = (
         <>
-            <span className="font-mono text-xs leading-[1.75] break-words whitespace-pre-wrap text-foreground">
+            <span className="code-text break-words whitespace-pre-wrap text-foreground">
                 {value}
             </span>
             <span className="break-words">{detail}</span>
@@ -889,12 +897,14 @@ function CopyButton({
     html,
     get,
     iconOnly = false,
+    disabled = text !== undefined && !text.trim(),
 }: {
     label?: string;
     text?: string;
     html?: string;
     get?: () => string;
     iconOnly?: boolean;
+    disabled?: boolean;
 }) {
     const [note, setNote] = useState('');
     useEffect(() => {
@@ -906,6 +916,7 @@ function CopyButton({
         <Button
             variant="ghost"
             size={iconOnly ? 'icon' : 'sm'}
+            disabled={disabled}
             aria-live="polite"
             aria-label={iconOnly ? note || label : undefined}
             onClick={(event) => {

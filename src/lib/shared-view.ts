@@ -2,6 +2,9 @@ import { findTool } from '@/lib/catalog';
 import type { SharedView } from '@/server/share.functions';
 import { idleContext, optionsOf } from '@/tools/define';
 import { currentToolId } from '@/lib/tool-renames';
+import { isPrivateKey } from '@/lib/private-key';
+import { SECRET_MASK } from '@/lib/secret-mask';
+import { secretOptions, sharedText } from '@/lib/share-secrets';
 import { TOOLS } from '@/tools/index';
 
 type OpenView = Extract<SharedView, { status: 'open' }>;
@@ -49,15 +52,13 @@ console.assert(
 export function sharedResult(view: OpenView): string | Promise<string> {
     const tool = TOOLS[currentToolId(view.tool)];
     if (!tool || tool.input === 'files') return view.content;
+    if (view.secrets?.result !== undefined) return view.secrets.result;
     const options = optionsOf(tool.options, view.options);
+    const textOf = (result: unknown) =>
+        sharedText(tool, result, view.secrets?.shown === true, tool.effects === 'secret');
     try {
         const ran = runEither(view.content, (input) => tool.run(input, options, idleContext()));
-        return ran instanceof Promise
-            ? ran.then(
-                  (result) => tool.emailText(result),
-                  () => view.content,
-              )
-            : tool.emailText(ran);
+        return ran instanceof Promise ? ran.then(textOf, () => view.content) : textOf(ran);
     } catch {
         return view.content;
     }
@@ -75,6 +76,11 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
         result === view.content
             ? ''
             : view.content;
+    const openable = given === SECRET_MASK ? '' : given;
+    const typed: Record<string, string> = Object.fromEntries([
+        ...secretOptions(toolId, options).map(({ key, value }) => [key, value]),
+        ...(isPrivateKey(openable) ? [['text', openable]] : []),
+    ]);
     return {
         toolId,
         name,
@@ -86,7 +92,11 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
         expires: view.expiresAt
             ? `Expires ${new Date(view.expiresAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}`
             : 'Never expires',
-        values: { text: given, ...options } as Record<string, string | number | boolean>,
+        values: Object.fromEntries(
+            Object.entries({ text: openable, ...options }).filter(([key]) => !(key in typed)),
+        ) as Record<string, string | number | boolean>,
+        typed,
+        secrets: view.secrets,
     };
 }
 

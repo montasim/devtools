@@ -7,7 +7,7 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useChosenFiles } from '@/stores/chosen-files';
-import { calcResult, missingFields } from '@/lib/calc-results';
+import { calcResult, missingFields, type CalcResult } from '@/lib/calc-results';
 import { readStops, withNewStop, writeStops, type GradientStop } from '@/lib/gradient-stops';
 import { cn } from '@/lib/utils';
 
@@ -27,9 +27,10 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { ResultEmpty } from '@/components/ui/result-empty';
+import { ValueSkeleton } from '@/components/ui/skeleton';
 import { SearchSelect } from '@/components/ui/search-select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { placeholderFor } from '@/lib/placeholders';
+import { currentChoice } from '@/lib/american-units';
 import { ValidInput } from '@/components/ui/valid-input';
 import { isDone, isNeeded } from '@/lib/field-rules';
 import {
@@ -48,7 +49,7 @@ type Place = 'strip' | 'panel' | 'form';
 
 function Control({ field, place, needed }: { field: SettingField; place: Place; needed: boolean }) {
     const ctx = useToolValues();
-    const value = valueText(savedValue(field, ctx));
+    const value = currentChoice(field.c, valueText(savedValue(field, ctx)));
     const set = (next: ToolValue) => ctx?.set(field.key, next);
     if (isSegmented(field)) {
         const choices = field.c ?? [];
@@ -365,10 +366,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
         max - min <= 1000;
     const tall =
         ['multiline', 'list', 'file', 'textarea', 'stops'].includes(field.k) ||
-        (['text', 'password'].includes(field.k) &&
-            (field.l.length > 24 ||
-                (ctx?.hints?.[field.key] ?? placeholderFor(field) ?? '').length >
-                    (field.k === 'password' ? 15 : 19)));
+        (['text', 'password'].includes(field.k) && field.l.length > 24);
     if (place === 'panel' && !range && !tall && (!isSegmented(field) || segmentedFitsRow(field)))
         return (
             <Row
@@ -376,10 +374,10 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 data-setting={field.key}
                 data-kind={field.k}
                 className={cn(
-                    'flex min-h-7 items-center justify-between gap-2 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0! phone:[&_[data-slot=select-trigger]]:w-44!',
+                    'flex min-h-7 items-center justify-between gap-2 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=select-trigger]]:w-auto! [&_[data-slot=select-trigger]]:min-w-44! [&>span:first-child]:shrink-0 [&>span:last-child]:min-w-0',
                     field.k === 'password'
-                        ? '[&>span:last-child]:w-36 [&>span:last-child]:flex-none phone:[&>span:last-child]:w-44'
-                        : '[&_[data-slot=input]:not(.w-11)]:w-36! phone:[&_[data-slot=input]:not(.w-11)]:w-44!',
+                        ? '[&>span:last-child]:w-44'
+                        : '[&_[data-slot=input]]:max-w-full [&_[data-slot=input]:not(.w-11)]:w-44!',
                 )}
             >
                 <span className="text-xs text-muted-foreground">{field.l}</span>
@@ -520,10 +518,14 @@ function ToolForm({
 function FormResult({
     outputs,
     phone,
+    given,
+    waiting,
     children,
 }: {
     outputs?: string[];
     phone: boolean;
+    given?: CalcResult;
+    waiting?: boolean;
     children?: ReactNode;
 }) {
     const ctx = useToolValues();
@@ -534,9 +536,11 @@ function FormResult({
     const missing = missingFields(ctx?.fields ?? [], values);
     const hydrated = useHydrated();
     const result =
-        identity && !missing.length
+        given ??
+        (identity && !missing.length
             ? calcResult(identity.id, hydrated ? values : { ...values, now: firstNow() })
-            : undefined;
+            : undefined);
+    const drawn = (text: string) => (waiting ? <ValueSkeleton like={text} /> : text);
     if (missing.length)
         return (
             <ResultEmpty
@@ -557,18 +561,23 @@ function FormResult({
                     'font-bold tracking-[-0.02em] break-words',
                     phone ? 'text-[22px]' : 'text-[28px]',
                     result ? 'text-foreground' : 'text-muted-foreground',
+                    given && 'tabular-nums',
                 )}
             >
-                {result?.value ?? 'Updates as you type'}
+                {result ? drawn(result.value) : 'Updates as you type'}
             </span>
-            {result?.detail ? <span className="text-muted-foreground">{result.detail}</span> : null}
+            {result?.detail ? (
+                <span className="text-muted-foreground">{drawn(result.detail)}</span>
+            ) : null}
             {children}
             {result?.rows?.length ? (
                 <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border bg-canvas p-3">
                     {result.rows.map(([label, value]) => (
                         <Fragment key={label}>
                             <dt className="text-muted-foreground">{label}</dt>
-                            <dd className="m-0 font-mono text-[12.5px] break-all">{value}</dd>
+                            <dd className="m-0 font-mono text-[12.5px] break-all">
+                                {drawn(value)}
+                            </dd>
                         </Fragment>
                     ))}
                 </dl>

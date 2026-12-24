@@ -102,6 +102,8 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
         <ToolWorkspace
             history={[]}
             run={{ ...run, options: shared, ...(safeResult ? { result: safeResult } : {}) }}
+            fullRun={hidden ? run : undefined}
+            hiddenSecrets="Tokens and passwords"
             state={
                 state && state !== 'ready'
                     ? state

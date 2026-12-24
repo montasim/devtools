@@ -96,7 +96,7 @@ function ShadowSample({
 }
 
 const contrastSampleVariants = cva(
-    'rounded-xl px-[26px] py-[22px] shadow-[0_1px_3px_rgb(0_0_0/0.1)]',
+    'rounded-xl px-[26px] py-[22px] font-output shadow-[0_1px_3px_rgb(0_0_0/0.1)]',
     {
         variants: { size: { md: 'w-[440px]', sm: 'w-[300px]' } },
         defaultVariants: { size: 'md' },
@@ -146,7 +146,7 @@ function TypeSample({
 }) {
     return (
         <div
-            className="grid max-w-[560px] gap-3 rounded-xl px-[26px] py-[22px] shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
+            className="grid max-w-[560px] gap-3 rounded-xl px-[26px] py-[22px] font-output shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
             style={{ color, background }}
         >
             {heading ? (
@@ -237,7 +237,7 @@ function DiagramStage({
 
 function DesignPreview({ look }: { look: DesignLook }) {
     const box = (
-        <div role="img" aria-label="Design preview" style={look.box}>
+        <div role="img" aria-label="Design preview" className="font-output" style={look.box}>
             {look.text}
             {look.swatches?.map((color, index) => (
                 <span key={index} className="flex-1" style={{ background: color }} />

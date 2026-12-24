@@ -37,6 +37,15 @@ const item = (title: string, at?: number) => ({
     ...(at === undefined ? {} : { at }),
 });
 
+const message = (id: string, at: number) => ({
+    id,
+    text: id,
+    files: [],
+    time: '10:00',
+    hits: [],
+    at,
+});
+
 async function seedModels(page: Page, uses: Record<string, number>) {
     await page.evaluate(async (used) => {
         const cache = await caches.open('transformers-cache');
@@ -87,7 +96,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
             await expect(page.getByText(/^\d+ settings?$/)).toBeVisible();
             await expect(page.getByText(/· \d+ modified$/)).toHaveCount(0);
         }
-        await expect(page.getByRole('button', { name: /^Reset \d/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Restore defaults' })).toBeDisabled();
     });
 
     test('with Ask before every download off, voice typing downloads at once', async ({ page }) => {
@@ -114,7 +123,7 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         await page.waitForLoadState('networkidle');
         await expect(async () => {
             if (!(await page.getByRole('dialog').isVisible()))
-                await page.keyboard.press('Control+k');
+                await page.keyboard.press('Control+Shift+P');
             await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
             await page.getByRole('dialog').getByRole('combobox').fill('tidy up my writing please');
             await page.getByRole('option', { name: /^Search by meaning/ }).click();
@@ -221,14 +230,6 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
     test('old chats and old Recent items are removed on start', async ({ page }) => {
         await stubBrowser(page);
         const now = Date.now();
-        const message = (id: string, at: number) => ({
-            id,
-            text: id,
-            files: [],
-            time: '10:00',
-            hits: [],
-            at,
-        });
         await seed(
             page,
             { 'AI workspace: Keep chats for': '30 days', 'Storage: Keep Recent for': '7 days' },
@@ -275,6 +276,67 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
         expect(library.state.recent.map((one) => one.title)).toEqual(['new', 'undated']);
         await expect(page.getByText(/^1 chat · \d+ KB$/)).toBeVisible();
         await expect(page.getByText(/^2 items · \d+ KB$/)).toBeVisible();
+    });
+
+    test('the Library exports, clears, imports and clears again', async ({ page }) => {
+        await seed(
+            page,
+            {},
+            {
+                'devtools.library': {
+                    state: { saved: [item('one'), item('two')], recent: [] },
+                    version: 1,
+                },
+            },
+        );
+        await settingsPage(page, 'storage');
+        const clear = page.getByRole('button', { name: 'Clear…' }).first();
+        const empty = async () => {
+            await clear.click();
+            await page.getByRole('button', { name: 'Clear Library' }).click();
+            await expect(page.getByText(/^0 items · /)).toBeVisible();
+            await expect(clear).toBeDisabled();
+        };
+        const [file] = await Promise.all([
+            page.waitForEvent('download'),
+            page.getByRole('button', { name: 'Export' }).click(),
+        ]);
+        await empty();
+        const [picker] = await Promise.all([
+            page.waitForEvent('filechooser'),
+            page.getByRole('button', { name: 'Import' }).click(),
+        ]);
+        await picker.setFiles(await file.path());
+        await expect(page.getByText(/^Added 2 items from/)).toBeVisible();
+        await expect(clear).toBeEnabled();
+        await empty();
+    });
+
+    test('Clear chats works again after new chats, even with an old cleared mark', async ({
+        page,
+    }) => {
+        await seed(
+            page,
+            { 'Storage: Chats': true },
+            {
+                'devtools.chats': {
+                    state: {
+                        started: ['a chat'],
+                        threads: { 'a chat': [message('a', Date.now())] },
+                        renamed: {},
+                        hidden: [],
+                    },
+                    version: 0,
+                },
+            },
+        );
+        await settingsPage(page, 'storage');
+        await expect(page.getByText(/^1 chat · /)).toBeVisible();
+        const clear = page.getByRole('button', { name: 'Clear…' }).last();
+        await clear.click();
+        await page.getByRole('button', { name: 'Delete chats' }).click();
+        await expect(page.getByText(/^0 chats · /)).toBeVisible();
+        await expect(clear).toBeDisabled();
     });
 
     test('Work with lists only the ticked assistants', async ({ page }) => {

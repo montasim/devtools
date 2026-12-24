@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { currentChoice } from '@/lib/american-units';
 import type { ModelFallback, ModelNeed } from '@/lib/model-consent';
 
 export type ToolKind = 'none' | 'text' | 'json' | 'image' | 'pdf' | 'audio' | 'video' | 'files';
@@ -46,6 +47,8 @@ export type ToolDefinition<
     summary: (result: Result, options: z.infer<Schema>, input: Input) => string[];
     downloads: string[];
     emailText: (result: Result) => string;
+    shareText?: (result: Result, withSecrets: boolean) => string;
+    openInput?: boolean;
     effects: ToolEffects;
     runsIn: ToolPlace;
     workerFrom?: number;
@@ -111,13 +114,10 @@ const innerOf = (field: unknown) => {
 
 const isText = (field: unknown) => innerOf(field) instanceof z.ZodString;
 
-function choiceCase(field: unknown, value: unknown) {
+export function choiceCase(field: unknown, value: unknown) {
     const inner = innerOf(field);
     if (typeof value !== 'string' || !(inner instanceof z.ZodEnum)) return value;
-    return (
-        inner.options.find((option) => String(option).toLowerCase() === value.toLowerCase()) ??
-        value
-    );
+    return currentChoice(inner.options.map(String), value);
 }
 
 function decodeList([key, value]: [string, unknown]): [string, unknown] {

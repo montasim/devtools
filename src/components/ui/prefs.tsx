@@ -3,6 +3,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { KeepTileIcon } from '@/components/ui/keep';
 import { cn } from '@/lib/utils';
 
@@ -50,11 +51,19 @@ function PrefsCard({ children }: Children) {
     );
 }
 
-function PrefsNewTag() {
+function PrefsPreview({ input, result }: { input: ReactNode; result: ReactNode }) {
     return (
-        <span className="inline-flex h-[18px] items-center rounded-full bg-[color-mix(in_srgb,#3e63dd_14%,transparent)] px-1.5 text-2xs font-semibold text-[#3451b8] dark:text-[#8fa8ff]">
-            New
-        </span>
+        <div className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)] sm:grid-cols-2 [&>*+*]:border-border max-sm:[&>*+*]:border-t sm:[&>*+*]:border-l">
+            {[
+                { label: 'Type here', body: input },
+                { label: 'Result', body: result },
+            ].map(({ label, body }) => (
+                <div key={label} className="grid min-w-0 content-start gap-2 px-4 py-3">
+                    <span className="text-xs text-muted-foreground">{label}</span>
+                    <div className="h-44 min-w-0 overflow-auto">{body}</div>
+                </div>
+            ))}
+        </div>
     );
 }
 
@@ -69,16 +78,16 @@ function PrefsModifiedTag() {
 
 function PrefsRow({
     title,
-    isNew,
     modified,
+    onRestore,
     description,
     leading,
     wide,
     children,
 }: {
     title: ReactNode;
+    onRestore?: () => void;
     wide?: boolean;
-    isNew?: boolean;
     modified?: boolean;
     description?: ReactNode;
     leading?: ReactNode;
@@ -96,8 +105,17 @@ function PrefsRow({
             <span className="grid min-w-[min(100%,220px)] flex-1 basis-[260px] gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
                     <b className="font-medium tracking-[-.005em]">{title}</b>
-                    {isNew ? <PrefsNewTag /> : null}
                     {modified ? <PrefsModifiedTag /> : null}
+                    {modified && onRestore ? (
+                        <Button
+                            variant="link"
+                            size="sm"
+                            aria-label={`Restore default for ${String(title)}`}
+                            onClick={onRestore}
+                        >
+                            Restore default
+                        </Button>
+                    ) : null}
                 </span>
                 {description ? (
                     <span className="text-xs leading-normal text-muted-foreground">
@@ -343,7 +361,7 @@ export {
     PrefsLinkRow,
     PrefsMeter,
     PrefsModelCard,
-    PrefsNewTag,
+    PrefsPreview,
     PrefsRow,
     PrefsStorage,
 };

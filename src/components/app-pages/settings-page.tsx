@@ -12,6 +12,7 @@ import {
     useSettings,
 } from '@/components/app-pages/settings-data';
 import { SettingsFrame } from '@/components/app-pages/settings-frame';
+import { SettingsHistory } from '@/components/app-pages/settings-history';
 import { SettingsItem } from '@/components/app-pages/settings-item';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm-button';
@@ -77,7 +78,7 @@ export default function SettingsPage({ state }: { state: string }) {
             current={wanted ? null : category.key}
             title={wanted ? 'Search results' : category.label}
             summary={summary}
-            tools={(size) => (
+            tools={() => (
                 <>
                     <KeepField
                         icon={Search01Icon}
@@ -88,18 +89,19 @@ export default function SettingsPage({ state }: { state: string }) {
                     >
                         Search every setting
                     </KeepField>
-                    {size === 'phone' || settings.modifiedCount === 0 ? null : (
-                        <ConfirmButton
-                            confirmation={{
-                                title: 'Reset all settings to their defaults?',
-                                action: 'Reset settings',
-                            }}
-                            size="sm"
-                            onClick={settings.reset}
-                        >
-                            Reset {plural(settings.modifiedCount, 'change')}
-                        </ConfirmButton>
-                    )}
+                    <ConfirmButton
+                        confirmation={{
+                            title: `Restore ${plural(settings.modifiedCount, 'setting')} to the default?`,
+                            action: 'Restore defaults',
+                            description:
+                                'What you typed in the tools, your Library and models stay. Each change is kept in History.',
+                        }}
+                        disabled={settings.modifiedCount === 0}
+                        onClick={settings.restoreAll}
+                    >
+                        Restore defaults
+                    </ConfirmButton>
+                    <SettingsHistory settings={settings} />
                 </>
             )}
         >
@@ -129,7 +131,7 @@ export default function SettingsPage({ state }: { state: string }) {
                     )
                 ) : (
                     blocksOf(SETTINGS[category.key]).map((block, index) => (
-                        <PrefsLayout key={index} kind="block" order={index}>
+                        <PrefsLayout key={`${category.key}-${index}`} kind="block" order={index}>
                             {block.label ? (
                                 <PrefsLayout kind="heading">
                                     <KeepSectionLabel inset="group">{block.label}</KeepSectionLabel>

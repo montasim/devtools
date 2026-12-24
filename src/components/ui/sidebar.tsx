@@ -1,13 +1,20 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowRight01Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { Link, useRouterState } from '@tanstack/react-router';
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { MouseEvent, ReactNode, Ref } from 'react';
+import {
+    useEffect,
+    useRef,
+    type CSSProperties,
+    type MouseEvent,
+    type ReactNode,
+    type Ref,
+} from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import { Kbd } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ToolGlyph } from '@/components/ui/tool-glyph';
+import { useRecentChange } from '@/hooks/use-recent-change';
 import { cn } from '@/lib/utils';
 
 type Children = { children: ReactNode };
@@ -18,6 +25,7 @@ const logoMarkVariants = cva('flex-none', {
     variants: {
         size: {
             nav: 'size-[30px] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/logo:scale-[1.04] motion-safe:group-hover/logo:-rotate-4',
+            start: 'size-18 rounded-[22%] shadow-[0_0_0_6px_color-mix(in_oklab,var(--primary)_16%,transparent),0_12px_32px_color-mix(in_oklab,var(--primary)_23%,transparent)]',
             hero: 'size-[52px] text-primary drop-shadow-[0_6px_10px_color-mix(in_oklab,var(--primary)_35%,transparent)]',
         },
     },
@@ -75,9 +83,21 @@ const sidebarVariants = cva('flex h-full flex-none flex-col text-base', {
     },
 });
 
-function Sidebar({ label, mode, children }: { label: string; mode: SidebarMode } & Children) {
+function Sidebar({
+    label,
+    mode,
+    animate,
+    children,
+}: { label: string; mode: SidebarMode; animate?: boolean } & Children) {
     return (
-        <nav aria-label={label} className={cn(sidebarVariants({ mode }))}>
+        <nav
+            aria-label={label}
+            className={cn(
+                sidebarVariants({ mode }),
+                animate &&
+                    'overflow-hidden ease-out motion-safe:transition-[width] motion-safe:duration-200',
+            )}
+        >
             {children}
         </nav>
     );
@@ -101,9 +121,18 @@ function SidebarSearchRow({ children }: Children) {
     return <div className="mb-[3px] flex h-[42px] flex-none items-center px-3">{children}</div>;
 }
 
-function SidebarBody({ scroll = true, children }: { scroll?: boolean } & Children) {
+function SidebarBody({
+    scroll = true,
+    slide,
+    memory,
+    level,
+    children,
+}: { scroll?: boolean; slide: 'next' | 'prev'; memory: string; level: string } & Children) {
+    const already = useRecentChange(memory, level);
     return (
         <div
+            data-slide={already === null ? undefined : slide}
+            style={already ? ({ '--already': `-${already}ms` } as CSSProperties) : undefined}
             className={cn(
                 'flex min-h-0 flex-1 flex-col gap-px px-3 py-0.5',
                 scroll && '[scrollbar-width:none] overflow-y-auto',
@@ -305,41 +334,6 @@ function SidebarFooter({ mode, children }: { mode: SidebarMode } & Children) {
     return <div className={cn(sidebarFooterVariants({ mode }))}>{children}</div>;
 }
 
-const searchTriggerVariants = cva(
-    'flex h-[34px] cursor-pointer items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 text-muted-foreground outline-none hover:border-border-strong focus-visible:outline-2 focus-visible:outline-primary',
-    {
-        variants: {
-            placement: {
-                sidebar: 'h-7 phone:h-9 w-full flex-none',
-                bar: 'ml-auto max-w-[420px] min-w-0 flex-1 phone:h-9',
-            },
-        },
-    },
-);
-
-function SearchTrigger({
-    label,
-    shortcut,
-    placement,
-    onClick,
-}: {
-    label: string;
-    shortcut?: string;
-    onClick?: () => void;
-} & VariantProps<typeof searchTriggerVariants>) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className={cn(searchTriggerVariants({ placement }))}
-        >
-            <HugeiconsIcon icon={Search01Icon} className="size-4 flex-none" />
-            <span className="truncate">{label}</span>
-            {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
-        </button>
-    );
-}
-
 function AppBar({ children }: Children) {
     return (
         <header className="flex h-[52px] flex-none items-center gap-2 border-b border-border bg-card px-3 phone:px-5">
@@ -379,7 +373,7 @@ function AppFrame({
             ref={ref}
             onContextMenu={onContextMenu}
             className={cn(
-                '@container/app relative flex h-dvh min-h-0 overflow-hidden bg-background text-base text-foreground',
+                '@container/app relative flex h-(--screen-height) min-h-0 overflow-hidden bg-background text-base text-foreground',
                 !measured && 'max-sm:invisible',
             )}
         >
@@ -393,7 +387,24 @@ function AppColumn({ children }: Children) {
 }
 
 function AppMain({ children }: Children) {
-    return <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>;
+    const main = useRef<HTMLElement>(null);
+    const address = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+    const last = useRef(address);
+    useEffect(() => {
+        const element = main.current;
+        if (!element || last.current === address) return;
+        const first = last.current === undefined;
+        last.current = address;
+        if (first) return;
+        element.style.animation = 'none';
+        void element.offsetWidth;
+        element.style.animation = '';
+    }, [address]);
+    return (
+        <main ref={main} data-slot="app-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {children}
+        </main>
+    );
 }
 
 export {
@@ -404,7 +415,6 @@ export {
     AppFrame,
     Breadcrumb,
     Logo,
-    SearchTrigger,
     Sidebar,
     SidebarBody,
     SidebarDivider,

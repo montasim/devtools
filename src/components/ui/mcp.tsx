@@ -3,6 +3,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { Expand } from '@/components/ui/expand';
 import { KeepTileIcon } from '@/components/ui/keep';
 import { cn } from '@/lib/utils';
 
@@ -207,7 +208,7 @@ function McpCodePanel({
                 {action}
             </div>
             <div className="[scrollbar-width:thin] overflow-x-auto px-3 py-3">
-                <div className="w-max min-w-full font-mono text-xs leading-[1.75] whitespace-pre text-foreground">
+                <div className="w-max min-w-full code-text whitespace-pre text-foreground">
                     {lines.map((line, index) => (
                         <div key={index}>
                             <span className="inline-block w-[2.4em] text-muted-foreground opacity-60 select-none">
@@ -471,11 +472,9 @@ function McpToolRow({
                     )}
                 />
             </button>
-            {expanded ? (
-                <div className="grid gap-2.5 px-2 pt-0.5 pb-2.5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-1">
-                    {children}
-                </div>
-            ) : null}
+            <Expand open={Boolean(expanded)}>
+                <div className="grid gap-2.5 px-2 pt-0.5 pb-2.5">{children}</div>
+            </Expand>
         </div>
     );
 }

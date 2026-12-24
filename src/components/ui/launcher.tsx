@@ -1,7 +1,7 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { ArtStage } from '@/components/ui/tool-art';
+import { ArtStage } from '@/components/ui/art-stage';
 import { SidebarItem } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { DiffText } from '@/components/ui/diff-lines';
@@ -26,6 +26,7 @@ function LauncherBody({
     return (
         <div
             ref={ref}
+            data-slot="launcher-body"
             className={cn(
                 'flex min-h-0 flex-1 flex-col bg-card text-base text-foreground',
                 scrollable ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden',
@@ -50,7 +51,11 @@ const homeColumnVariants = cva(
 );
 
 function HomeColumn({ large, children }: VariantProps<typeof homeColumnVariants> & Children) {
-    return <div className={homeColumnVariants({ large })}>{children}</div>;
+    return (
+        <div data-slot="home-column" className={homeColumnVariants({ large })}>
+            {children}
+        </div>
+    );
 }
 
 function HomeHero({ children }: Children) {
@@ -318,7 +323,7 @@ function RecentCard({
     detail: string;
 } & Press) {
     return (
-        <button type="button" onClick={onClick} className={liftCardClass}>
+        <button type="button" onClick={onClick} data-press className={liftCardClass}>
             <ArtStage hue={hue}>{preview}</ArtStage>
             <CardText title={title} detail={detail} />
         </button>
@@ -340,7 +345,7 @@ function StarterCard({
     icon: IconSvgElement;
 } & Press) {
     return (
-        <button type="button" onClick={onClick} className={liftCardClass}>
+        <button type="button" onClick={onClick} data-press className={liftCardClass}>
             {art}
             <span className="grid min-w-0 gap-1 px-2 pt-2.5 pb-1.5">
                 <b className="text-[13.5px] font-semibold tracking-[-.005em]">{title}</b>
@@ -587,7 +592,7 @@ function GroupCard({
 } & VariantProps<typeof groupCardVariants> &
     Press) {
     return (
-        <button type="button" onClick={onClick} className={groupCardVariants({ wide })}>
+        <button type="button" onClick={onClick} data-press className={groupCardVariants({ wide })}>
             {art}
             <span className="flex min-w-0 items-center gap-2 px-2 pt-2.5">
                 {glyph}
@@ -809,7 +814,7 @@ function ToolCard({
     ai?: boolean;
 } & Press) {
     return (
-        <button type="button" onClick={onClick} className={liftCardClass}>
+        <button type="button" onClick={onClick} data-press className={liftCardClass}>
             {art}
             <span className="grid min-w-0 gap-1 px-2 pt-2.5 pb-1.5">
                 <span className="flex min-w-0 items-center gap-1.5">

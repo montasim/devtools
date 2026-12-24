@@ -59,6 +59,7 @@ function AboutColumn({ label, children }: { label: string } & WithChildren) {
     return (
         <section
             aria-label={label}
+            data-slot="about-column"
             className="grid flex-none gap-5 border-t border-border bg-card px-5 pb-12 text-foreground"
         >
             {children}

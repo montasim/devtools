@@ -132,7 +132,7 @@ function SideBySide({
         <div
             ref={scroller}
             data-layout="side"
-            className="min-h-0 flex-1 overflow-auto bg-card font-mono text-xs leading-[1.75] text-foreground"
+            className="min-h-0 flex-1 overflow-auto bg-card code-text text-foreground"
         >
             <div className="sticky top-0 z-10 grid grid-cols-2 border-b border-border bg-card font-sans text-muted-foreground">
                 <span className="truncate border-r border-border px-3 py-1">{names[0]}</span>
