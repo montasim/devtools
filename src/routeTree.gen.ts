@@ -10,62 +10,78 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AiWorkspaceRouteImport } from './routes/ai-workspace'
-import { Route as ApiKeysRouteImport } from './routes/api-keys'
-import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as DisclaimerRouteImport } from './routes/disclaimer'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as AiRouteImport } from './routes/ai'
+import { Route as DesignRouteRouteImport } from './routes/design/route'
+import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as FavouriteRouteImport } from './routes/favourite'
+import { Route as FavouritesRouteImport } from './routes/favourites'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as CodeIndexRouteImport } from './routes/$code/index'
-import { Route as CodeTaskRouteImport } from './routes/$code/$task'
+import { Route as OnDeviceAiRouteImport } from './routes/on-device-ai'
+import { Route as RecentRouteImport } from './routes/recent'
+import { Route as ShareRouteImport } from './routes/share'
+import { Route as ShortRouteImport } from './routes/short'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
-import { Route as BrowseCollectionRouteImport } from './routes/browse/$collection'
+import { Route as ApiNetRouteImport } from './routes/api/net'
+import { Route as BrowseGroupIdRouteImport } from './routes/browse/$groupId'
+import { Route as DesignIndexRouteImport } from './routes/design/index'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
-import { Route as GamesGameRouteImport } from './routes/games/$game'
-import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
-import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
-import { Route as SCodeRouteImport } from './routes/s/$code'
-import { Route as ToolsIndexRouteImport } from './routes/tools/index'
-import { Route as ApiPasswordCheckLeakedRouteImport } from './routes/api/password/check-leaked'
-import { Route as ApiSpamWordsCheckRouteImport } from './routes/api/spam-words/check'
-import { Route as ApiTempEmailCheckRouteImport } from './routes/api/temp-email/check'
-import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api/v1/openapi[.]json'
+import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
+import { Route as SIdRouteImport } from './routes/s/$id'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsKeysRouteImport } from './routes/settings/keys'
+import { Route as SettingsLicencesRouteImport } from './routes/settings/licences'
+import { Route as SettingsModelsRouteImport } from './routes/settings/models'
+import { Route as SettingsUsageRouteImport } from './routes/settings/usage'
+import { Route as ToolsToolIdRouteImport } from './routes/tools/$toolId'
 import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
-import { Route as SettingsModelsModelRouteImport } from './routes/settings_.models.$model'
-import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
-import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
-import { Route as ToolsPasswordApiRefRouteImport } from './routes/tools/password/api-ref'
-import { Route as ApiV1KeysIndexRouteImport } from './routes/api/v1/keys/index'
-import { Route as ApiV1KeysConfirmRouteImport } from './routes/api/v1/keys/confirm'
-import { Route as ApiV1KeysCurrentRouteImport } from './routes/api/v1/keys/current'
+import { Route as DesignPagesPageIdRouteImport } from './routes/design/pages/$pageId'
+import { Route as DesignToolsIndexRouteImport } from './routes/design/tools/index'
+import { Route as DesignToolsToolIdRouteImport } from './routes/design/tools/$toolId'
 import { Route as ApiV1ToolsToolSlugRouteImport } from './routes/api/v1/tools/$tool/$slug'
+import { Route as ApiIconVersionStyleColorFileRouteImport } from './routes/api/icon/$version/$style/$color/$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AiWorkspaceRoute = AiWorkspaceRouteImport.update({
-  id: '/ai-workspace',
-  path: '/ai-workspace',
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiKeysRoute = ApiKeysRouteImport.update({
-  id: '/api-keys',
-  path: '/api-keys',
+const AiRoute = AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CookiesRoute = CookiesRouteImport.update({
-  id: '/cookies',
-  path: '/cookies',
+const DesignRouteRoute = DesignRouteRouteImport.update({
+  id: '/design',
+  path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DisclaimerRoute = DisclaimerRouteImport.update({
-  id: '/disclaimer',
-  path: '/disclaimer',
+const FavoritesRoute = FavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavouriteRoute = FavouriteRouteImport.update({
+  id: '/favourite',
+  path: '/favourite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavouritesRoute = FavouritesRouteImport.update({
+  id: '/favourites',
+  path: '/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibraryRoute = LibraryRouteImport.update({
@@ -78,29 +94,29 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+const OnDeviceAiRoute = OnDeviceAiRouteImport.update({
+  id: '/on-device-ai',
+  path: '/on-device-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const RecentRoute = RecentRouteImport.update({
+  id: '/recent',
+  path: '/recent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+const ShareRoute = ShareRouteImport.update({
+  id: '/share',
+  path: '/share',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CodeIndexRoute = CodeIndexRouteImport.update({
-  id: '/$code/',
-  path: '/$code/',
+const ShortRoute = ShortRouteImport.update({
+  id: '/short',
+  path: '/short',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CodeTaskRoute = CodeTaskRouteImport.update({
-  id: '/$code/$task',
-  path: '/$code/$task',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
@@ -108,59 +124,64 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BrowseCollectionRoute = BrowseCollectionRouteImport.update({
-  id: '/browse/$collection',
-  path: '/browse/$collection',
+const ApiNetRoute = ApiNetRouteImport.update({
+  id: '/api/net',
+  path: '/api/net',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BrowseGroupIdRoute = BrowseGroupIdRouteImport.update({
+  id: '/browse/$groupId',
+  path: '/browse/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignIndexRoute = DesignIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
   path: '/games/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesGameRoute = GamesGameRouteImport.update({
-  id: '/games/$game',
-  path: '/games/$game',
+const GamesGameIdRoute = GamesGameIdRouteImport.update({
+  id: '/games/$gameId',
+  path: '/games/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
-  id: '/password-hash/',
-  path: '/password-hash/',
+const SIdRoute = SIdRouteImport.update({
+  id: '/s/$id',
+  path: '/s/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PasswordHashSplatRoute = PasswordHashSplatRouteImport.update({
-  id: '/password-hash/$',
-  path: '/password-hash/$',
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SCodeRoute = SCodeRouteImport.update({
-  id: '/s/$code',
-  path: '/s/$code',
+const SettingsKeysRoute = SettingsKeysRouteImport.update({
+  id: '/settings/keys',
+  path: '/settings/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsIndexRoute = ToolsIndexRouteImport.update({
-  id: '/tools/',
-  path: '/tools/',
+const SettingsLicencesRoute = SettingsLicencesRouteImport.update({
+  id: '/settings/licences',
+  path: '/settings/licences',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPasswordCheckLeakedRoute = ApiPasswordCheckLeakedRouteImport.update({
-  id: '/api/password/check-leaked',
-  path: '/api/password/check-leaked',
+const SettingsModelsRoute = SettingsModelsRouteImport.update({
+  id: '/settings/models',
+  path: '/settings/models',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSpamWordsCheckRoute = ApiSpamWordsCheckRouteImport.update({
-  id: '/api/spam-words/check',
-  path: '/api/spam-words/check',
+const SettingsUsageRoute = SettingsUsageRouteImport.update({
+  id: '/settings/usage',
+  path: '/settings/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTempEmailCheckRoute = ApiTempEmailCheckRouteImport.update({
-  id: '/api/temp-email/check',
-  path: '/api/temp-email/check',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
-  id: '/api/v1/openapi.json',
-  path: '/api/v1/openapi.json',
+const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
+  id: '/tools/$toolId',
+  path: '/tools/$toolId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
@@ -168,295 +189,282 @@ const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
   path: '/api/webhook/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsModelsModelRoute = SettingsModelsModelRouteImport.update({
-  id: '/settings_/models/$model',
-  path: '/settings/models/$model',
-  getParentRoute: () => rootRouteImport,
+const DesignPagesPageIdRoute = DesignPagesPageIdRouteImport.update({
+  id: '/pages/$pageId',
+  path: '/pages/$pageId',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
-const ToolsToolIndexRoute = ToolsToolIndexRouteImport.update({
-  id: '/tools/$tool/',
-  path: '/tools/$tool/',
-  getParentRoute: () => rootRouteImport,
+const DesignToolsIndexRoute = DesignToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
-const ToolsToolTaskRoute = ToolsToolTaskRouteImport.update({
-  id: '/tools/$tool/$task',
-  path: '/tools/$tool/$task',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolsPasswordApiRefRoute = ToolsPasswordApiRefRouteImport.update({
-  id: '/tools/password/api-ref',
-  path: '/tools/password/api-ref',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiV1KeysIndexRoute = ApiV1KeysIndexRouteImport.update({
-  id: '/api/v1/keys/',
-  path: '/api/v1/keys/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiV1KeysConfirmRoute = ApiV1KeysConfirmRouteImport.update({
-  id: '/api/v1/keys/confirm',
-  path: '/api/v1/keys/confirm',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiV1KeysCurrentRoute = ApiV1KeysCurrentRouteImport.update({
-  id: '/api/v1/keys/current',
-  path: '/api/v1/keys/current',
-  getParentRoute: () => rootRouteImport,
+const DesignToolsToolIdRoute = DesignToolsToolIdRouteImport.update({
+  id: '/tools/$toolId',
+  path: '/tools/$toolId',
+  getParentRoute: () => DesignRouteRoute,
 } as any)
 const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
   id: '/api/v1/tools/$tool/$slug',
   path: '/api/v1/tools/$tool/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIconVersionStyleColorFileRoute =
+  ApiIconVersionStyleColorFileRouteImport.update({
+    id: '/api/icon/$version/$style/$color/$file',
+    path: '/api/icon/$version/$style/$color/$file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ai-workspace': typeof AiWorkspaceRoute
-  '/api-keys': typeof ApiKeysRoute
-  '/cookies': typeof CookiesRoute
-  '/disclaimer': typeof DisclaimerRoute
+  '/design': typeof DesignRouteRouteWithChildren
+  '/$': typeof SplatRoute
+  '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
+  '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
-  '/privacy': typeof PrivacyRoute
-  '/settings': typeof SettingsRoute
-  '/terms': typeof TermsRoute
-  '/$code/$task': typeof CodeTaskRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
+  '/share': typeof ShareRoute
+  '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/browse/$collection': typeof BrowseCollectionRoute
-  '/games/$game': typeof GamesGameRoute
-  '/password-hash/$': typeof PasswordHashSplatRoute
-  '/s/$code': typeof SCodeRoute
-  '/$code/': typeof CodeIndexRoute
+  '/api/net': typeof ApiNetRoute
+  '/browse/$groupId': typeof BrowseGroupIdRoute
+  '/games/$gameId': typeof GamesGameIdRoute
+  '/s/$id': typeof SIdRoute
+  '/settings/keys': typeof SettingsKeysRoute
+  '/settings/licences': typeof SettingsLicencesRoute
+  '/settings/models': typeof SettingsModelsRoute
+  '/settings/usage': typeof SettingsUsageRoute
+  '/tools/$toolId': typeof ToolsToolIdRoute
+  '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
-  '/password-hash/': typeof PasswordHashIndexRoute
-  '/tools/': typeof ToolsIndexRoute
-  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
-  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
-  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
-  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/settings/': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
-  '/settings/models/$model': typeof SettingsModelsModelRoute
-  '/tools/$tool/$task': typeof ToolsToolTaskRoute
-  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
-  '/tools/$tool/': typeof ToolsToolIndexRoute
-  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
-  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
-  '/api/v1/keys/': typeof ApiV1KeysIndexRoute
+  '/design/pages/$pageId': typeof DesignPagesPageIdRoute
+  '/design/tools/$toolId': typeof DesignToolsToolIdRoute
+  '/design/tools/': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ai-workspace': typeof AiWorkspaceRoute
-  '/api-keys': typeof ApiKeysRoute
-  '/cookies': typeof CookiesRoute
-  '/disclaimer': typeof DisclaimerRoute
+  '/$': typeof SplatRoute
+  '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
+  '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
-  '/privacy': typeof PrivacyRoute
-  '/settings': typeof SettingsRoute
-  '/terms': typeof TermsRoute
-  '/$code/$task': typeof CodeTaskRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
+  '/share': typeof ShareRoute
+  '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/browse/$collection': typeof BrowseCollectionRoute
-  '/games/$game': typeof GamesGameRoute
-  '/password-hash/$': typeof PasswordHashSplatRoute
-  '/s/$code': typeof SCodeRoute
-  '/$code': typeof CodeIndexRoute
+  '/api/net': typeof ApiNetRoute
+  '/browse/$groupId': typeof BrowseGroupIdRoute
+  '/games/$gameId': typeof GamesGameIdRoute
+  '/s/$id': typeof SIdRoute
+  '/settings/keys': typeof SettingsKeysRoute
+  '/settings/licences': typeof SettingsLicencesRoute
+  '/settings/models': typeof SettingsModelsRoute
+  '/settings/usage': typeof SettingsUsageRoute
+  '/tools/$toolId': typeof ToolsToolIdRoute
+  '/design': typeof DesignIndexRoute
   '/games': typeof GamesIndexRoute
-  '/password-hash': typeof PasswordHashIndexRoute
-  '/tools': typeof ToolsIndexRoute
-  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
-  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
-  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
-  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/settings': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
-  '/settings/models/$model': typeof SettingsModelsModelRoute
-  '/tools/$tool/$task': typeof ToolsToolTaskRoute
-  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
-  '/tools/$tool': typeof ToolsToolIndexRoute
-  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
-  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
-  '/api/v1/keys': typeof ApiV1KeysIndexRoute
+  '/design/pages/$pageId': typeof DesignPagesPageIdRoute
+  '/design/tools/$toolId': typeof DesignToolsToolIdRoute
+  '/design/tools': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ai-workspace': typeof AiWorkspaceRoute
-  '/api-keys': typeof ApiKeysRoute
-  '/cookies': typeof CookiesRoute
-  '/disclaimer': typeof DisclaimerRoute
+  '/design': typeof DesignRouteRouteWithChildren
+  '/$': typeof SplatRoute
+  '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
+  '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
-  '/privacy': typeof PrivacyRoute
-  '/settings': typeof SettingsRoute
-  '/terms': typeof TermsRoute
-  '/$code/$task': typeof CodeTaskRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
+  '/share': typeof ShareRoute
+  '/short': typeof ShortRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/mcp': typeof ApiMcpRoute
-  '/browse/$collection': typeof BrowseCollectionRoute
-  '/games/$game': typeof GamesGameRoute
-  '/password-hash/$': typeof PasswordHashSplatRoute
-  '/s/$code': typeof SCodeRoute
-  '/$code/': typeof CodeIndexRoute
+  '/api/net': typeof ApiNetRoute
+  '/browse/$groupId': typeof BrowseGroupIdRoute
+  '/games/$gameId': typeof GamesGameIdRoute
+  '/s/$id': typeof SIdRoute
+  '/settings/keys': typeof SettingsKeysRoute
+  '/settings/licences': typeof SettingsLicencesRoute
+  '/settings/models': typeof SettingsModelsRoute
+  '/settings/usage': typeof SettingsUsageRoute
+  '/tools/$toolId': typeof ToolsToolIdRoute
+  '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
-  '/password-hash/': typeof PasswordHashIndexRoute
-  '/tools/': typeof ToolsIndexRoute
-  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
-  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
-  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
-  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/settings/': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
-  '/settings_/models/$model': typeof SettingsModelsModelRoute
-  '/tools/$tool/$task': typeof ToolsToolTaskRoute
-  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
-  '/tools/$tool/': typeof ToolsToolIndexRoute
-  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
-  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
-  '/api/v1/keys/': typeof ApiV1KeysIndexRoute
+  '/design/pages/$pageId': typeof DesignPagesPageIdRoute
+  '/design/tools/$toolId': typeof DesignToolsToolIdRoute
+  '/design/tools/': typeof DesignToolsIndexRoute
   '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
+  '/api/icon/$version/$style/$color/$file': typeof ApiIconVersionStyleColorFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ai-workspace'
-    | '/api-keys'
-    | '/cookies'
-    | '/disclaimer'
+    | '/design'
+    | '/$'
+    | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
+    | '/legal'
     | '/library'
     | '/mcp'
-    | '/privacy'
-    | '/settings'
-    | '/terms'
-    | '/$code/$task'
+    | '/on-device-ai'
+    | '/recent'
+    | '/share'
+    | '/short'
+    | '/sitemap.xml'
     | '/api/mcp'
-    | '/browse/$collection'
-    | '/games/$game'
-    | '/password-hash/$'
-    | '/s/$code'
-    | '/$code/'
+    | '/api/net'
+    | '/browse/$groupId'
+    | '/games/$gameId'
+    | '/s/$id'
+    | '/settings/keys'
+    | '/settings/licences'
+    | '/settings/models'
+    | '/settings/usage'
+    | '/tools/$toolId'
+    | '/design/'
     | '/games/'
-    | '/password-hash/'
-    | '/tools/'
-    | '/api/password/check-leaked'
-    | '/api/spam-words/check'
-    | '/api/temp-email/check'
-    | '/api/v1/openapi.json'
+    | '/settings/'
     | '/api/webhook/$id'
-    | '/settings/models/$model'
-    | '/tools/$tool/$task'
-    | '/tools/password/api-ref'
-    | '/tools/$tool/'
-    | '/api/v1/keys/confirm'
-    | '/api/v1/keys/current'
-    | '/api/v1/keys/'
+    | '/design/pages/$pageId'
+    | '/design/tools/$toolId'
+    | '/design/tools/'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ai-workspace'
-    | '/api-keys'
-    | '/cookies'
-    | '/disclaimer'
+    | '/$'
+    | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
+    | '/legal'
     | '/library'
     | '/mcp'
-    | '/privacy'
-    | '/settings'
-    | '/terms'
-    | '/$code/$task'
+    | '/on-device-ai'
+    | '/recent'
+    | '/share'
+    | '/short'
+    | '/sitemap.xml'
     | '/api/mcp'
-    | '/browse/$collection'
-    | '/games/$game'
-    | '/password-hash/$'
-    | '/s/$code'
-    | '/$code'
+    | '/api/net'
+    | '/browse/$groupId'
+    | '/games/$gameId'
+    | '/s/$id'
+    | '/settings/keys'
+    | '/settings/licences'
+    | '/settings/models'
+    | '/settings/usage'
+    | '/tools/$toolId'
+    | '/design'
     | '/games'
-    | '/password-hash'
-    | '/tools'
-    | '/api/password/check-leaked'
-    | '/api/spam-words/check'
-    | '/api/temp-email/check'
-    | '/api/v1/openapi.json'
+    | '/settings'
     | '/api/webhook/$id'
-    | '/settings/models/$model'
-    | '/tools/$tool/$task'
-    | '/tools/password/api-ref'
-    | '/tools/$tool'
-    | '/api/v1/keys/confirm'
-    | '/api/v1/keys/current'
-    | '/api/v1/keys'
+    | '/design/pages/$pageId'
+    | '/design/tools/$toolId'
+    | '/design/tools'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   id:
     | '__root__'
     | '/'
-    | '/ai-workspace'
-    | '/api-keys'
-    | '/cookies'
-    | '/disclaimer'
+    | '/design'
+    | '/$'
+    | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
+    | '/legal'
     | '/library'
     | '/mcp'
-    | '/privacy'
-    | '/settings'
-    | '/terms'
-    | '/$code/$task'
+    | '/on-device-ai'
+    | '/recent'
+    | '/share'
+    | '/short'
+    | '/sitemap.xml'
     | '/api/mcp'
-    | '/browse/$collection'
-    | '/games/$game'
-    | '/password-hash/$'
-    | '/s/$code'
-    | '/$code/'
+    | '/api/net'
+    | '/browse/$groupId'
+    | '/games/$gameId'
+    | '/s/$id'
+    | '/settings/keys'
+    | '/settings/licences'
+    | '/settings/models'
+    | '/settings/usage'
+    | '/tools/$toolId'
+    | '/design/'
     | '/games/'
-    | '/password-hash/'
-    | '/tools/'
-    | '/api/password/check-leaked'
-    | '/api/spam-words/check'
-    | '/api/temp-email/check'
-    | '/api/v1/openapi.json'
+    | '/settings/'
     | '/api/webhook/$id'
-    | '/settings_/models/$model'
-    | '/tools/$tool/$task'
-    | '/tools/password/api-ref'
-    | '/tools/$tool/'
-    | '/api/v1/keys/confirm'
-    | '/api/v1/keys/current'
-    | '/api/v1/keys/'
+    | '/design/pages/$pageId'
+    | '/design/tools/$toolId'
+    | '/design/tools/'
     | '/api/v1/tools/$tool/$slug'
+    | '/api/icon/$version/$style/$color/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AiWorkspaceRoute: typeof AiWorkspaceRoute
-  ApiKeysRoute: typeof ApiKeysRoute
-  CookiesRoute: typeof CookiesRoute
-  DisclaimerRoute: typeof DisclaimerRoute
+  DesignRouteRoute: typeof DesignRouteRouteWithChildren
+  SplatRoute: typeof SplatRoute
+  AiRoute: typeof AiRoute
+  FavoritesRoute: typeof FavoritesRoute
+  FavouriteRoute: typeof FavouriteRoute
+  FavouritesRoute: typeof FavouritesRoute
+  LegalRoute: typeof LegalRoute
   LibraryRoute: typeof LibraryRoute
   McpRoute: typeof McpRoute
-  PrivacyRoute: typeof PrivacyRoute
-  SettingsRoute: typeof SettingsRoute
-  TermsRoute: typeof TermsRoute
-  CodeTaskRoute: typeof CodeTaskRoute
+  OnDeviceAiRoute: typeof OnDeviceAiRoute
+  RecentRoute: typeof RecentRoute
+  ShareRoute: typeof ShareRoute
+  ShortRoute: typeof ShortRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiMcpRoute: typeof ApiMcpRoute
-  BrowseCollectionRoute: typeof BrowseCollectionRoute
-  GamesGameRoute: typeof GamesGameRoute
-  PasswordHashSplatRoute: typeof PasswordHashSplatRoute
-  SCodeRoute: typeof SCodeRoute
-  CodeIndexRoute: typeof CodeIndexRoute
+  ApiNetRoute: typeof ApiNetRoute
+  BrowseGroupIdRoute: typeof BrowseGroupIdRoute
+  GamesGameIdRoute: typeof GamesGameIdRoute
+  SIdRoute: typeof SIdRoute
+  SettingsKeysRoute: typeof SettingsKeysRoute
+  SettingsLicencesRoute: typeof SettingsLicencesRoute
+  SettingsModelsRoute: typeof SettingsModelsRoute
+  SettingsUsageRoute: typeof SettingsUsageRoute
+  ToolsToolIdRoute: typeof ToolsToolIdRoute
   GamesIndexRoute: typeof GamesIndexRoute
-  PasswordHashIndexRoute: typeof PasswordHashIndexRoute
-  ToolsIndexRoute: typeof ToolsIndexRoute
-  ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
-  ApiSpamWordsCheckRoute: typeof ApiSpamWordsCheckRoute
-  ApiTempEmailCheckRoute: typeof ApiTempEmailCheckRoute
-  ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
-  SettingsModelsModelRoute: typeof SettingsModelsModelRoute
-  ToolsToolTaskRoute: typeof ToolsToolTaskRoute
-  ToolsPasswordApiRefRoute: typeof ToolsPasswordApiRefRoute
-  ToolsToolIndexRoute: typeof ToolsToolIndexRoute
-  ApiV1KeysConfirmRoute: typeof ApiV1KeysConfirmRoute
-  ApiV1KeysCurrentRoute: typeof ApiV1KeysCurrentRoute
-  ApiV1KeysIndexRoute: typeof ApiV1KeysIndexRoute
   ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
+  ApiIconVersionStyleColorFileRoute: typeof ApiIconVersionStyleColorFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -468,32 +476,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ai-workspace': {
-      id: '/ai-workspace'
-      path: '/ai-workspace'
-      fullPath: '/ai-workspace'
-      preLoaderRoute: typeof AiWorkspaceRouteImport
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api-keys': {
-      id: '/api-keys'
-      path: '/api-keys'
-      fullPath: '/api-keys'
-      preLoaderRoute: typeof ApiKeysRouteImport
+    '/ai': {
+      id: '/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cookies': {
-      id: '/cookies'
-      path: '/cookies'
-      fullPath: '/cookies'
-      preLoaderRoute: typeof CookiesRouteImport
+    '/design': {
+      id: '/design'
+      path: '/design'
+      fullPath: '/design'
+      preLoaderRoute: typeof DesignRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/disclaimer': {
-      id: '/disclaimer'
-      path: '/disclaimer'
-      fullPath: '/disclaimer'
-      preLoaderRoute: typeof DisclaimerRouteImport
+    '/favorites': {
+      id: '/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favourite': {
+      id: '/favourite'
+      path: '/favourite'
+      fullPath: '/favourite'
+      preLoaderRoute: typeof FavouriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favourites': {
+      id: '/favourites'
+      path: '/favourites'
+      fullPath: '/favourites'
+      preLoaderRoute: typeof FavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library': {
@@ -510,39 +539,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
+    '/on-device-ai': {
+      id: '/on-device-ai'
+      path: '/on-device-ai'
+      fullPath: '/on-device-ai'
+      preLoaderRoute: typeof OnDeviceAiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
+    '/recent': {
+      id: '/recent'
+      path: '/recent'
+      fullPath: '/recent'
+      preLoaderRoute: typeof RecentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
+    '/share': {
+      id: '/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof ShareRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$code/': {
-      id: '/$code/'
-      path: '/$code'
-      fullPath: '/$code/'
-      preLoaderRoute: typeof CodeIndexRouteImport
+    '/short': {
+      id: '/short'
+      path: '/short'
+      fullPath: '/short'
+      preLoaderRoute: typeof ShortRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$code/$task': {
-      id: '/$code/$task'
-      path: '/$code/$task'
-      fullPath: '/$code/$task'
-      preLoaderRoute: typeof CodeTaskRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mcp': {
@@ -552,12 +581,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/browse/$collection': {
-      id: '/browse/$collection'
-      path: '/browse/$collection'
-      fullPath: '/browse/$collection'
-      preLoaderRoute: typeof BrowseCollectionRouteImport
+    '/api/net': {
+      id: '/api/net'
+      path: '/api/net'
+      fullPath: '/api/net'
+      preLoaderRoute: typeof ApiNetRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/browse/$groupId': {
+      id: '/browse/$groupId'
+      path: '/browse/$groupId'
+      fullPath: '/browse/$groupId'
+      preLoaderRoute: typeof BrowseGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design/': {
+      id: '/design/'
+      path: '/'
+      fullPath: '/design/'
+      preLoaderRoute: typeof DesignIndexRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/games/': {
       id: '/games/'
@@ -566,67 +609,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/$game': {
-      id: '/games/$game'
-      path: '/games/$game'
-      fullPath: '/games/$game'
-      preLoaderRoute: typeof GamesGameRouteImport
+    '/games/$gameId': {
+      id: '/games/$gameId'
+      path: '/games/$gameId'
+      fullPath: '/games/$gameId'
+      preLoaderRoute: typeof GamesGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/password-hash/': {
-      id: '/password-hash/'
-      path: '/password-hash'
-      fullPath: '/password-hash/'
-      preLoaderRoute: typeof PasswordHashIndexRouteImport
+    '/s/$id': {
+      id: '/s/$id'
+      path: '/s/$id'
+      fullPath: '/s/$id'
+      preLoaderRoute: typeof SIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/password-hash/$': {
-      id: '/password-hash/$'
-      path: '/password-hash/$'
-      fullPath: '/password-hash/$'
-      preLoaderRoute: typeof PasswordHashSplatRouteImport
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/s/$code': {
-      id: '/s/$code'
-      path: '/s/$code'
-      fullPath: '/s/$code'
-      preLoaderRoute: typeof SCodeRouteImport
+    '/settings/keys': {
+      id: '/settings/keys'
+      path: '/settings/keys'
+      fullPath: '/settings/keys'
+      preLoaderRoute: typeof SettingsKeysRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tools/': {
-      id: '/tools/'
-      path: '/tools'
-      fullPath: '/tools/'
-      preLoaderRoute: typeof ToolsIndexRouteImport
+    '/settings/licences': {
+      id: '/settings/licences'
+      path: '/settings/licences'
+      fullPath: '/settings/licences'
+      preLoaderRoute: typeof SettingsLicencesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/password/check-leaked': {
-      id: '/api/password/check-leaked'
-      path: '/api/password/check-leaked'
-      fullPath: '/api/password/check-leaked'
-      preLoaderRoute: typeof ApiPasswordCheckLeakedRouteImport
+    '/settings/models': {
+      id: '/settings/models'
+      path: '/settings/models'
+      fullPath: '/settings/models'
+      preLoaderRoute: typeof SettingsModelsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/spam-words/check': {
-      id: '/api/spam-words/check'
-      path: '/api/spam-words/check'
-      fullPath: '/api/spam-words/check'
-      preLoaderRoute: typeof ApiSpamWordsCheckRouteImport
+    '/settings/usage': {
+      id: '/settings/usage'
+      path: '/settings/usage'
+      fullPath: '/settings/usage'
+      preLoaderRoute: typeof SettingsUsageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/temp-email/check': {
-      id: '/api/temp-email/check'
-      path: '/api/temp-email/check'
-      fullPath: '/api/temp-email/check'
-      preLoaderRoute: typeof ApiTempEmailCheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/openapi.json': {
-      id: '/api/v1/openapi.json'
-      path: '/api/v1/openapi.json'
-      fullPath: '/api/v1/openapi.json'
-      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
+    '/tools/$toolId': {
+      id: '/tools/$toolId'
+      path: '/tools/$toolId'
+      fullPath: '/tools/$toolId'
+      preLoaderRoute: typeof ToolsToolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/webhook/$id': {
@@ -636,54 +672,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings_/models/$model': {
-      id: '/settings_/models/$model'
-      path: '/settings/models/$model'
-      fullPath: '/settings/models/$model'
-      preLoaderRoute: typeof SettingsModelsModelRouteImport
-      parentRoute: typeof rootRouteImport
+    '/design/pages/$pageId': {
+      id: '/design/pages/$pageId'
+      path: '/pages/$pageId'
+      fullPath: '/design/pages/$pageId'
+      preLoaderRoute: typeof DesignPagesPageIdRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
-    '/tools/$tool/': {
-      id: '/tools/$tool/'
-      path: '/tools/$tool'
-      fullPath: '/tools/$tool/'
-      preLoaderRoute: typeof ToolsToolIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/design/tools/': {
+      id: '/design/tools/'
+      path: '/tools'
+      fullPath: '/design/tools/'
+      preLoaderRoute: typeof DesignToolsIndexRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
-    '/tools/$tool/$task': {
-      id: '/tools/$tool/$task'
-      path: '/tools/$tool/$task'
-      fullPath: '/tools/$tool/$task'
-      preLoaderRoute: typeof ToolsToolTaskRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tools/password/api-ref': {
-      id: '/tools/password/api-ref'
-      path: '/tools/password/api-ref'
-      fullPath: '/tools/password/api-ref'
-      preLoaderRoute: typeof ToolsPasswordApiRefRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/keys/': {
-      id: '/api/v1/keys/'
-      path: '/api/v1/keys'
-      fullPath: '/api/v1/keys/'
-      preLoaderRoute: typeof ApiV1KeysIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/keys/confirm': {
-      id: '/api/v1/keys/confirm'
-      path: '/api/v1/keys/confirm'
-      fullPath: '/api/v1/keys/confirm'
-      preLoaderRoute: typeof ApiV1KeysConfirmRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/keys/current': {
-      id: '/api/v1/keys/current'
-      path: '/api/v1/keys/current'
-      fullPath: '/api/v1/keys/current'
-      preLoaderRoute: typeof ApiV1KeysCurrentRouteImport
-      parentRoute: typeof rootRouteImport
+    '/design/tools/$toolId': {
+      id: '/design/tools/$toolId'
+      path: '/tools/$toolId'
+      fullPath: '/design/tools/$toolId'
+      preLoaderRoute: typeof DesignToolsToolIdRouteImport
+      parentRoute: typeof DesignRouteRoute
     }
     '/api/v1/tools/$tool/$slug': {
       id: '/api/v1/tools/$tool/$slug'
@@ -692,53 +700,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ToolsToolSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/icon/$version/$style/$color/$file': {
+      id: '/api/icon/$version/$style/$color/$file'
+      path: '/api/icon/$version/$style/$color/$file'
+      fullPath: '/api/icon/$version/$style/$color/$file'
+      preLoaderRoute: typeof ApiIconVersionStyleColorFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface DesignRouteRouteChildren {
+  DesignIndexRoute: typeof DesignIndexRoute
+  DesignPagesPageIdRoute: typeof DesignPagesPageIdRoute
+  DesignToolsToolIdRoute: typeof DesignToolsToolIdRoute
+  DesignToolsIndexRoute: typeof DesignToolsIndexRoute
+}
+
+const DesignRouteRouteChildren: DesignRouteRouteChildren = {
+  DesignIndexRoute: DesignIndexRoute,
+  DesignPagesPageIdRoute: DesignPagesPageIdRoute,
+  DesignToolsToolIdRoute: DesignToolsToolIdRoute,
+  DesignToolsIndexRoute: DesignToolsIndexRoute,
+}
+
+const DesignRouteRouteWithChildren = DesignRouteRoute._addFileChildren(
+  DesignRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AiWorkspaceRoute: AiWorkspaceRoute,
-  ApiKeysRoute: ApiKeysRoute,
-  CookiesRoute: CookiesRoute,
-  DisclaimerRoute: DisclaimerRoute,
+  DesignRouteRoute: DesignRouteRouteWithChildren,
+  SplatRoute: SplatRoute,
+  AiRoute: AiRoute,
+  FavoritesRoute: FavoritesRoute,
+  FavouriteRoute: FavouriteRoute,
+  FavouritesRoute: FavouritesRoute,
+  LegalRoute: LegalRoute,
   LibraryRoute: LibraryRoute,
   McpRoute: McpRoute,
-  PrivacyRoute: PrivacyRoute,
-  SettingsRoute: SettingsRoute,
-  TermsRoute: TermsRoute,
-  CodeTaskRoute: CodeTaskRoute,
+  OnDeviceAiRoute: OnDeviceAiRoute,
+  RecentRoute: RecentRoute,
+  ShareRoute: ShareRoute,
+  ShortRoute: ShortRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiMcpRoute: ApiMcpRoute,
-  BrowseCollectionRoute: BrowseCollectionRoute,
-  GamesGameRoute: GamesGameRoute,
-  PasswordHashSplatRoute: PasswordHashSplatRoute,
-  SCodeRoute: SCodeRoute,
-  CodeIndexRoute: CodeIndexRoute,
+  ApiNetRoute: ApiNetRoute,
+  BrowseGroupIdRoute: BrowseGroupIdRoute,
+  GamesGameIdRoute: GamesGameIdRoute,
+  SIdRoute: SIdRoute,
+  SettingsKeysRoute: SettingsKeysRoute,
+  SettingsLicencesRoute: SettingsLicencesRoute,
+  SettingsModelsRoute: SettingsModelsRoute,
+  SettingsUsageRoute: SettingsUsageRoute,
+  ToolsToolIdRoute: ToolsToolIdRoute,
   GamesIndexRoute: GamesIndexRoute,
-  PasswordHashIndexRoute: PasswordHashIndexRoute,
-  ToolsIndexRoute: ToolsIndexRoute,
-  ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,
-  ApiSpamWordsCheckRoute: ApiSpamWordsCheckRoute,
-  ApiTempEmailCheckRoute: ApiTempEmailCheckRoute,
-  ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
-  SettingsModelsModelRoute: SettingsModelsModelRoute,
-  ToolsToolTaskRoute: ToolsToolTaskRoute,
-  ToolsPasswordApiRefRoute: ToolsPasswordApiRefRoute,
-  ToolsToolIndexRoute: ToolsToolIndexRoute,
-  ApiV1KeysConfirmRoute: ApiV1KeysConfirmRoute,
-  ApiV1KeysCurrentRoute: ApiV1KeysCurrentRoute,
-  ApiV1KeysIndexRoute: ApiV1KeysIndexRoute,
   ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
+  ApiIconVersionStyleColorFileRoute: ApiIconVersionStyleColorFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

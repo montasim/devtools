@@ -1,8 +1,11 @@
-import { Slot, Tooltip as TooltipPrimitive } from 'radix-ui';
-import type * as React from 'react';
+'use client';
+
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import { Tooltip as TooltipPrimitive } from 'radix-ui';
 
 function TooltipProvider({
-    delayDuration = 400,
+    delayDuration = 0,
     ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
     return (
@@ -14,35 +17,36 @@ function TooltipProvider({
     );
 }
 
-interface TooltipProps {
-    content: React.ReactNode;
-    children: React.ReactNode;
-    /** Only used for rich (non-text) content. */
-    side?: 'top' | 'bottom' | 'left' | 'right';
+function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+    return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
-/**
- * A short hint on a control. The prototype uses the browser's own tooltip (`title`), so text hints do
- * too — same delay, same look as the OS. Rich content falls back to a small floating label.
- */
-function Tooltip({ content, children, side = 'bottom' }: TooltipProps) {
-    if (typeof content === 'string' || typeof content === 'number') {
-        return <Slot.Root title={String(content)}>{children}</Slot.Root>;
-    }
+function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+    return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+}
+
+function TooltipContent({
+    className,
+    sideOffset = 0,
+    children,
+    ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
     return (
-        <TooltipPrimitive.Root>
-            <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-            <TooltipPrimitive.Portal>
-                <TooltipPrimitive.Content
-                    side={side}
-                    sideOffset={6}
-                    className="z-50 max-w-xs rounded-md bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow-lg dark:bg-slate-100 dark:text-slate-900"
-                >
-                    {content}
-                </TooltipPrimitive.Content>
-            </TooltipPrimitive.Portal>
-        </TooltipPrimitive.Root>
+        <TooltipPrimitive.Portal>
+            <TooltipPrimitive.Content
+                data-slot="tooltip-content"
+                sideOffset={sideOffset}
+                className={cn(
+                    'z-50 inline-flex w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [@media(hover:none)]:hidden',
+                    className,
+                )}
+                {...props}
+            >
+                {children}
+                <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground" />
+            </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
     );
 }
 
-export { Tooltip, TooltipProvider };
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

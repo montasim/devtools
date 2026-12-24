@@ -1,17 +1,30 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { McpPage } from '@/features/api/components/mcp-page';
+import McpPage from '@/components/app-pages/mcp-page';
+import { pageHead } from '@/lib/page-head';
 
-/** /mcp — connect an AI assistant to every tool through the MCP server. */
+type McpSearch = { view?: 'tools'; group?: string };
+
 export const Route = createFileRoute('/mcp')({
-    head: () => ({
-        meta: [
-            { title: 'MCP server · DevTools' },
-            {
-                name: 'description',
-                content: 'Use every DevTools tool from Claude, Cursor or VS Code over MCP.',
-            },
-        ],
-    }),
-    component: McpPage,
+    head: () =>
+        pageHead(
+            'MCP server',
+            '/mcp',
+            'Let Claude, Cursor or VS Code call DevTools tools with your API key.',
+        ),
+    validateSearch: (search: Record<string, unknown>): McpSearch =>
+        search.view === 'tools'
+            ? {
+                  view: 'tools',
+                  ...(typeof search.group === 'string' ? { group: search.group } : {}),
+              }
+            : {},
+    component: McpRoute,
 });
+
+function McpRoute() {
+    const { view, group } = Route.useSearch();
+    return (
+        <McpPage key={`${view ?? 'setup'}-${group ?? ''}`} state={view ?? 'ready'} group={group} />
+    );
+}

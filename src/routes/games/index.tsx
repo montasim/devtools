@@ -1,14 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { GamesPage } from '@/features/games/games-page';
+import GamesPage from '@/components/app-pages/games-page';
+import { pageHead } from '@/lib/page-head';
 
-/** /games — small browser games, one card each. */
 export const Route = createFileRoute('/games/')({
-    head: () => ({
-        meta: [
-            { title: 'Games · DevTools' },
-            { name: 'description', content: 'Small games for a break, played in your browser.' },
-        ],
-    }),
-    component: GamesPage,
+    head: () => pageHead('Games', '/games', 'Small games to play in your browser.'),
+    component: () => <GamesPage state="fresh" />,
 });

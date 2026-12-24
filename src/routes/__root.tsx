@@ -1,9 +1,17 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
-import { AppShell } from '@/components/layout/app-shell';
-import { StartupScreen, startupScript } from '@/components/layout/startup-screen';
-import { themeScript } from '@/components/layout/theme';
+import { RootFailure } from '@/components/app-pages/root-failure';
+import { Document } from '@/components/ui/document';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useFavicon } from '@/hooks/use-favicon';
+import { useStartPage } from '@/hooks/use-start-page';
+import { useTheme } from '@/hooks/use-theme';
+import { APPEARANCE_SCRIPT } from '@/lib/appearance';
+import { EARLY_CLICK_SCRIPT } from '@/lib/early-clicks';
+import { LAYOUT_SCRIPT, SAVED_SCRIPT } from '@/lib/first-paint';
+import { tidyOnStart } from '@/stores/housekeeping';
+import { THEME_SCRIPT } from '@/lib/theme-script';
 import appCss from '@/styles/app.css?url';
 
 export const Route = createRootRoute({
@@ -11,52 +19,36 @@ export const Route = createRootRoute({
         meta: [
             { charSet: 'utf-8' },
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+            { title: 'DevTools' },
             { name: 'theme-color', content: '#ffffff' },
-            { name: 'apple-mobile-web-app-title', content: 'DevTools' },
-            { title: 'JSON tools · DevTools' },
-            {
-                name: 'description',
-                content:
-                    'Format, validate, compare and convert JSON in your browser. Free, no sign-up.',
-            },
         ],
         links: [
-            { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-            {
-                rel: 'stylesheet',
-                href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap',
-            },
             { rel: 'stylesheet', href: appCss },
-            { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-            { rel: 'manifest', href: '/manifest.webmanifest' },
+            { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
             { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+            { rel: 'manifest', href: '/manifest.webmanifest' },
         ],
-        scripts: [{ children: themeScript }, { children: startupScript }],
+        scripts: [
+            { children: LAYOUT_SCRIPT },
+            { children: THEME_SCRIPT },
+            { children: APPEARANCE_SCRIPT },
+            { children: SAVED_SCRIPT },
+            { children: EARLY_CLICK_SCRIPT },
+        ],
     }),
     component: RootComponent,
+    errorComponent: RootFailure,
 });
 
 function RootComponent() {
+    useTheme();
+    useAppearance();
+    useFavicon();
+    useStartPage();
+    useEffect(() => tidyOnStart(), []);
     return (
-        <RootDocument>
-            <AppShell>
-                <Outlet />
-            </AppShell>
-        </RootDocument>
-    );
-}
-
-function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
-    return (
-        <html lang="en" suppressHydrationWarning>
-            <head>
-                <HeadContent />
-            </head>
-            <body>
-                <StartupScreen />
-                {children}
-                <Scripts />
-            </body>
-        </html>
+        <Document>
+            <Outlet />
+        </Document>
     );
 }

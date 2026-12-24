@@ -1,4 +1,4 @@
-CREATE TABLE "json_tools"."api_keys" (
+CREATE TABLE IF NOT EXISTS "json_tools"."api_keys" (
 	"id" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
 	"email" text NOT NULL,
@@ -14,4 +14,4 @@ CREATE TABLE "json_tools"."api_keys" (
 	CONSTRAINT "api_keys_key_hash_unique" UNIQUE("key_hash")
 );
 --> statement-breakpoint
-CREATE INDEX "api_keys_email_idx" ON "json_tools"."api_keys" USING btree ("email");
+CREATE INDEX IF NOT EXISTS "api_keys_email_idx" ON "json_tools"."api_keys" USING btree ("email");

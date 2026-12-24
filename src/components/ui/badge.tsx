@@ -1,56 +1,55 @@
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-/**
- * Small status pill (library rows: Active, Expired…). `outlined` adds the inset ring the prototype uses
- * on standalone pills (footer "Your data never leaves your device"); `dot` puts a status dot first.
- */
 const badgeVariants = cva(
-    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
+    'inline-flex w-fit shrink-0 items-center gap-1 rounded-full font-semibold whitespace-nowrap [&>svg]:size-[17px]',
     {
         variants: {
             tone: {
-                neutral:
-                    'bg-slate-100 text-slate-500 ring-slate-200 dark:bg-white/10 dark:text-slate-400 dark:ring-white/10',
-                brand: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30',
-                amber: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30',
-                rose: 'bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30',
-                sky: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/30',
+                neutral: 'bg-secondary text-muted-foreground',
+                success: 'bg-primary-soft text-primary-text',
+                ai: 'bg-ai-soft text-ai',
+                warning: 'bg-warning-soft text-warning',
+                danger: 'bg-destructive-soft text-destructive',
             },
-            outlined: { true: 'ring-1 ring-inset', false: '' },
+            size: {
+                default: 'h-[22px] px-2 text-label',
+                sm: 'px-1.5 py-px text-2xs',
+                lg: 'h-[30px] px-2 text-base',
+                xs: 'h-[18px] px-2 text-label',
+            },
         },
-        defaultVariants: { tone: 'neutral', outlined: false },
+        defaultVariants: { tone: 'neutral', size: 'default' },
     },
 );
-
-const DOT: Record<NonNullable<VariantProps<typeof badgeVariants>['tone']>, string> = {
-    neutral: 'bg-slate-400',
-    brand: 'bg-brand-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-500',
-    sky: 'bg-sky-500',
-};
 
 function Badge({
     className,
     tone,
-    outlined,
-    dot = false,
+    size,
+    onRemove,
+    removeLabel,
     children,
     ...props
-}: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants> & { dot?: boolean }) {
+}: React.ComponentProps<'span'> &
+    VariantProps<typeof badgeVariants> & { onRemove?: () => void; removeLabel?: string }) {
     return (
-        <span
-            data-slot="badge"
-            className={cn(badgeVariants({ tone, outlined }), className)}
-            {...props}
-        >
-            {dot && (
-                <span className={cn('size-1.5 rounded-full', DOT[tone ?? 'neutral'])} aria-hidden />
-            )}
+        <span data-slot="badge" className={cn(badgeVariants({ tone, size }), className)} {...props}>
             {children}
+            {onRemove ? (
+                <button
+                    type="button"
+                    aria-label={removeLabel}
+                    onClick={onRemove}
+                    className="tap-area inline-flex cursor-pointer items-center opacity-80 hover:opacity-100"
+                >
+                    <HugeiconsIcon icon={Cancel01Icon} className="size-[17px]" />
+                </button>
+            ) : null}
         </span>
     );
 }

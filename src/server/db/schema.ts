@@ -1,11 +1,19 @@
-import { boolean, index, integer, jsonb, pgSchema, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+    boolean,
+    date,
+    index,
+    integer,
+    jsonb,
+    pgSchema,
+    primaryKey,
+    text,
+    timestamp,
+} from 'drizzle-orm/pg-core';
 
-import type { ShareOptions } from '../../features/share/schemas';
+import type { CaughtRequest } from '@/tools/dev-net/caller';
 
-/** Everything for the JSON tools lives in its own schema, apart from the main app's tables. */
 export const jsonTools = pgSchema('json_tools');
 
-/** A read-only shared copy of a workspace (or a Compare) behind a short code. */
 export const sharedLinks = jsonTools.table(
     'shared_links',
     {
@@ -13,49 +21,80 @@ export const sharedLinks = jsonTools.table(
         task: text('task').notNull(),
         title: text('title'),
         content: text('content').notNull(),
-        /** Compare only: the changed version (B). */
         contentB: text('content_b'),
-        /** Task options at the time of sharing (indent, sort keys, compare filters…). */
-        options: jsonb('options').$type<ShareOptions>().notNull().default({}),
-        /** scrypt hash (`salt:hash`) when the link is password-protected. */
+        options: jsonb('options').$type<Record<string, unknown>>().notNull().default({}),
         passwordHash: text('password_hash'),
-        /** SHA-256 of the owner token kept in the creator's browser; needed to revoke. */
         ownerTokenHash: text('owner_token_hash').notNull(),
         views: integer('views').notNull().default(0),
         revoked: boolean('revoked').notNull().default(false),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-        /** Null = never expires. */
         expiresAt: timestamp('expires_at', { withTimezone: true }),
     },
-    (t) => [index('shared_links_expires_idx').on(t.expiresAt)],
+    (table) => [index('shared_links_expires_idx').on(table.expiresAt)],
 );
 
-/**
- * A key for the public REST API (/api/v1). Asked for with a name and an email; the email carries a
- * one-time link, and the key is made (and shown once) when that link is opened. Only hashes are kept.
- */
 export const apiKeys = jsonTools.table(
     'api_keys',
     {
         id: text('id').primaryKey(),
         name: text('name').notNull(),
         email: text('email').notNull(),
-        /** SHA-256 of the one-time confirmation token from the email; cleared once used. */
         confirmTokenHash: text('confirm_token_hash').unique(),
         confirmExpiresAt: timestamp('confirm_expires_at', { withTimezone: true }),
-        /** SHA-256 of the key; null until the email link is opened. */
         keyHash: text('key_hash').unique(),
-        /** The key's first characters, to tell keys apart ("dtk_3fA9…"). */
         keyPrefix: text('key_prefix'),
         requests: integer('requests').notNull().default(0),
         lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
         revokedAt: timestamp('revoked_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
-    (t) => [index('api_keys_email_idx').on(t.email)],
+    (table) => [index('api_keys_email_idx').on(table.email)],
 );
 
-export type ApiKey = typeof apiKeys.$inferSelect;
+export const toolVisits = jsonTools.table(
+    'tool_visits',
+    {
+        tool: text('tool').notNull(),
+        day: date('day').notNull(),
+        visits: integer('visits').notNull().default(0),
+    },
+    (table) => [primaryKey({ columns: [table.tool, table.day] })],
+);
+
+export const linkClicks = jsonTools.table(
+    'link_clicks',
+    {
+        code: text('code')
+            .notNull()
+            .references(() => sharedLinks.code, { onDelete: 'cascade' }),
+        day: date('day').notNull(),
+        clicks: integer('clicks').notNull().default(0),
+    },
+    (table) => [primaryKey({ columns: [table.code, table.day] })],
+);
+
+export const rateLimits = jsonTools.table('rate_limits', {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    resetAt: timestamp('reset_at', { withTimezone: true }).notNull(),
+});
+
+export const hookInboxes = jsonTools.table('hook_inboxes', {
+    id: text('id').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+export const hookRequests = jsonTools.table(
+    'hook_requests',
+    {
+        id: text('id').primaryKey(),
+        inbox: text('inbox')
+            .notNull()
+            .references(() => hookInboxes.id, { onDelete: 'cascade' }),
+        caughtAt: timestamp('caught_at', { withTimezone: true }).notNull().defaultNow(),
+        request: jsonb('request').$type<CaughtRequest>().notNull(),
+    },
+    (table) => [index('hook_requests_inbox_idx').on(table.inbox, table.caughtAt)],
+);
 
 export type SharedLink = typeof sharedLinks.$inferSelect;
-export type NewSharedLink = typeof sharedLinks.$inferInsert;

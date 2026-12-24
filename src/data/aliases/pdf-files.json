@@ -1,0 +1,715 @@
+{
+    "pdf-editor": [
+        "edit a pdf",
+        "edit pdf",
+        "change text in pdf",
+        "add text to pdf",
+        "type on pdf",
+        "write on pdf"
+    ],
+    "pdf-studio": [
+        "all in one pdf",
+        "pdf workspace",
+        "mark up and crop pdf",
+        "fill and split pdf"
+    ],
+    "pdf-viewer": [
+        "open a pdf",
+        "open pdf",
+        "view pdf",
+        "read pdf",
+        "search inside pdf",
+        "find word in pdf",
+        "find word inside pdf",
+        "search pdf"
+    ],
+    "pdf-annotator": [
+        "annotate pdf",
+        "highlight pdf",
+        "highlight text in pdf",
+        "comment on pdf",
+        "draw on pdf",
+        "underline pdf"
+    ],
+    "sign-pdf": [
+        "sign pdf",
+        "sign a pdf",
+        "add signature",
+        "e sign",
+        "esign",
+        "put signature on",
+        "sign document"
+    ],
+    "pdf-metadata-viewer": [
+        "pdf metadata",
+        "pdf title and author",
+        "change pdf author",
+        "document properties",
+        "pdf properties"
+    ],
+    "remove-pdf-metadata": [
+        "remove pdf metadata",
+        "strip pdf metadata",
+        "clear pdf metadata",
+        "delete pdf metadata",
+        "remove author from pdf",
+        "xmp"
+    ],
+    "pdf-size-analyzer": [
+        "why is pdf so big",
+        "what makes pdf large",
+        "pdf so large",
+        "pdf size breakdown",
+        "what takes up space"
+    ],
+    "add-watermark": [
+        "watermark pdf",
+        "watermark to pdf",
+        "watermark on pdf",
+        "stamp confidential",
+        "draft stamp",
+        "watermark every page",
+        "watermark across page"
+    ],
+    "remove-pdf-watermark": [
+        "remove watermark from pdf",
+        "delete watermark",
+        "erase watermark pdf",
+        "draft stamp"
+    ],
+    "add-page-numbers": [
+        "number the page",
+        "page number",
+        "add page number",
+        "paginate",
+        "number page"
+    ],
+    "pdf-screenshot": [
+        "screenshot of pdf",
+        "screenshot pdf",
+        "capture pdf page",
+        "snapshot of pdf page",
+        "pdf page as png"
+    ],
+    "pdf-header-and-footer": [
+        "header and footer",
+        "add header",
+        "add footer",
+        "pdf header",
+        "pdf footer",
+        "running header",
+        "footer on every page"
+    ],
+    "add-date-to-pdf": [
+        "date stamp",
+        "add date",
+        "stamp date",
+        "put date on pdf",
+        "today date on pdf"
+    ],
+    "bates-numbering": [
+        "bates",
+        "bates number",
+        "legal numbering",
+        "bates stamp",
+        "number legal document"
+    ],
+    "flatten-pdf-form": [
+        "flatten pdf",
+        "flatten form",
+        "flatten pdf form",
+        "make form not editable",
+        "lock form field"
+    ],
+    "pdf-structure-inspector": [
+        "pdf object",
+        "pdf structure",
+        "inside pdf structure",
+        "pdf internal",
+        "object tree"
+    ],
+    "pdf-page-counter": [
+        "how many page",
+        "count page",
+        "page count",
+        "number of page"
+    ],
+    "pdf-page-size": [
+        "page size",
+        "page dimension",
+        "portrait or landscape",
+        "paper size of pdf",
+        "pdf orientation"
+    ],
+    "pdf-version-checker": [
+        "pdf version",
+        "which pdf version",
+        "check pdf version",
+        "pdf 1 7"
+    ],
+    "pdf-font-inspector": [
+        "pdf font",
+        "font in pdf",
+        "fonts used in pdf",
+        "embedded font",
+        "which font"
+    ],
+    "pdf-attachment-extractor": [
+        "pdf attachment",
+        "attached file in pdf",
+        "file attached to pdf",
+        "embedded file in pdf",
+        "extract attachment"
+    ],
+    "pdf-color-space-inspector": [
+        "color space",
+        "colour space",
+        "cmyk or rgb",
+        "is pdf cmyk",
+        "pdf color mode"
+    ],
+    "pdf-word-counter": [
+        "word in pdf",
+        "word in a pdf",
+        "count word in pdf",
+        "pdf word count",
+        "how many word in pdf"
+    ],
+    "pdf-to-html": [
+        "pdf to html",
+        "pdf as html",
+        "pdf to web page",
+        "pdf into html",
+        "pdf to webpage",
+        "pdf into web page"
+    ],
+    "pdf-to-markdown": [
+        "pdf to markdown",
+        "pdf as markdown",
+        "pdf into markdown",
+        "pdf to md",
+        "pdf into md"
+    ],
+    "pdf-presentation-mode": [
+        "present pdf",
+        "presentation mode",
+        "slideshow",
+        "full screen pdf",
+        "pdf as slide",
+        "present a pdf"
+    ],
+    "unlock-pdf": [
+        "unlock pdf",
+        "remove pdf password",
+        "remove password",
+        "decrypt pdf",
+        "unprotect pdf",
+        "unlock a pdf"
+    ],
+    "protect-pdf": [
+        "password protect pdf",
+        "password protect",
+        "lock pdf",
+        "secure pdf",
+        "encrypt pdf",
+        "add password to pdf"
+    ],
+    "change-pdf-password": [
+        "change pdf password",
+        "change password",
+        "new pdf password",
+        "different password",
+        "update pdf password"
+    ],
+    "restrict-pdf-permissions": [
+        "prevent printing",
+        "stop copying",
+        "disable printing",
+        "block copy",
+        "restrict permission",
+        "no printing",
+        "owner password"
+    ],
+    "crop-pdf": [
+        "crop pdf",
+        "trim margin",
+        "cut margin",
+        "remove white border",
+        "trim white space",
+        "crop page",
+        "trim white margin"
+    ],
+    "compress-pdf": [
+        "compress pdf",
+        "shrink pdf",
+        "pdf smaller",
+        "reduce pdf size",
+        "pdf size smaller",
+        "make pdf smaller",
+        "small enough to email",
+        "reduce pdf",
+        "pdf file size",
+        "smaller pdf",
+        "reduce pdf file size"
+    ],
+    "rasterize-pdf": [
+        "rasterize",
+        "flatten into image",
+        "page into image inside pdf",
+        "rasterise",
+        "image only pdf"
+    ],
+    "pdf-to-black-and-white": [
+        "pdf to black and white",
+        "black and white pdf",
+        "pdf black and white",
+        "pdf grayscale",
+        "grayscale pdf",
+        "document grayscale",
+        "document black and white",
+        "remove color from pdf"
+    ],
+    "merge-pdf": [
+        "merge pdf",
+        "combine pdf",
+        "join pdf",
+        "combine several pdf",
+        "put pdf together",
+        "one pdf"
+    ],
+    "split-pdf": [
+        "split pdf",
+        "split a pdf",
+        "break pdf apart",
+        "separate pdf",
+        "divide pdf",
+        "split into"
+    ],
+    "extract-pages": [
+        "extract page",
+        "pull out page",
+        "pull page out",
+        "copy page into new pdf",
+        "save some page",
+        "keep page",
+        "keep the first",
+        "keep only page"
+    ],
+    "delete-pages": [
+        "delete page",
+        "remove page",
+        "drop page",
+        "get rid of page",
+        "remove a page"
+    ],
+    "reorder-pdf-pages": [
+        "reorder page",
+        "rearrange page",
+        "move page",
+        "change page order",
+        "sort page",
+        "swap page",
+        "page organizer",
+        "organize pdf",
+        "organise pdf pages"
+    ],
+    "duplicate-pages": [
+        "duplicate page",
+        "copy a page",
+        "repeat page",
+        "extra copy of page",
+        "copy of page"
+    ],
+    "rotate-pdf-pages": [
+        "rotate pdf",
+        "turn pdf pages",
+        "sideways pdf",
+        "upside down pdf",
+        "landscape pdf"
+    ],
+    "reverse-pages": [
+        "reverse page",
+        "reverse order of page",
+        "last page first",
+        "backward order",
+        "flip page order"
+    ],
+    "remove-pages-by-range": [
+        "remove page range",
+        "cut range of page",
+        "range of page",
+        "page 4 to 9",
+        "delete page range",
+        "page by range"
+    ],
+    "word-to-pdf": [
+        "word to pdf",
+        "docx to pdf",
+        "doc to pdf",
+        "word document to pdf",
+        "word file to pdf",
+        "docx into pdf"
+    ],
+    "excel-to-pdf": [
+        "excel to pdf",
+        "xlsx to pdf",
+        "spreadsheet to pdf",
+        "xls to pdf",
+        "excel file to pdf"
+    ],
+    "powerpoint-to-pdf": [
+        "powerpoint to pdf",
+        "pptx to pdf",
+        "ppt to pdf",
+        "slide to pdf",
+        "presentation to pdf",
+        "deck to pdf",
+        "slide into pdf",
+        "pptx slide"
+    ],
+    "html-to-pdf": [
+        "html to pdf",
+        "web page to pdf",
+        "webpage to pdf",
+        "html as pdf",
+        "html into pdf"
+    ],
+    "pdf-to-webp": [
+        "pdf to webp",
+        "pdf as webp",
+        "pdf page to webp",
+        "pdf into webp"
+    ],
+    "pdf-to-jpg": [
+        "pdf to jpeg",
+        "pdf as jpg",
+        "pdf page to jpg",
+        "pdf into jpg",
+        "page as jpeg",
+        "page as jpg"
+    ],
+    "pdf-to-png": [
+        "pdf to png",
+        "pdf as png",
+        "pdf page to png",
+        "pdf into png",
+        "pdf to image",
+        "lossless png",
+        "pdf pages to png",
+        "pdf pages into png"
+    ],
+    "extract-odd-or-even-pages": [
+        "odd page",
+        "even page",
+        "only odd",
+        "only even",
+        "odd or even"
+    ],
+    "n-up-pdf": [
+        "page per sheet",
+        "multiple page per sheet",
+        "n up",
+        "2 up",
+        "4 up",
+        "two page per sheet",
+        "4 page on one sheet"
+    ],
+    "pdf-booklet-maker": [
+        "booklet",
+        "make a booklet",
+        "fold and staple",
+        "saddle stitch",
+        "print as booklet",
+        "zine"
+    ],
+    "resize-pdf-pages": [
+        "resize pdf",
+        "change paper size",
+        "to a4",
+        "to letter size",
+        "fit to a4",
+        "scale page"
+    ],
+    "add-margins-to-pdf": [
+        "add margin",
+        "bigger margin",
+        "white space around",
+        "padding around page",
+        "margin to pdf"
+    ],
+    "merge-front-and-back-scans": [
+        "front and back",
+        "double sided scan",
+        "duplex scan",
+        "front side and back side",
+        "interleave scan",
+        "two sided scan"
+    ],
+    "word-to-markdown": [
+        "word to markdown",
+        "docx to markdown",
+        "docx to md",
+        "word document to markdown",
+        "word file to markdown",
+        "docx into markdown"
+    ],
+    "compare-pdfs": [
+        "compare pdf",
+        "difference between pdf",
+        "diff pdf",
+        "two pdf side by side",
+        "what changed between pdf",
+        "compare two pdf",
+        "changed between two pdf"
+    ],
+    "zip-extractor": [
+        "unzip",
+        "extract zip",
+        "open zip",
+        "unpack zip",
+        "extract archive",
+        "get file out of zip"
+    ],
+    "zip-creator": [
+        "zip file",
+        "zip folder",
+        "create zip",
+        "make zip",
+        "compress folder",
+        "pack into zip",
+        "zip up"
+    ],
+    "file-size-analyzer": [
+        "biggest file",
+        "largest file",
+        "what takes space",
+        "disk usage",
+        "file size",
+        "which file is biggest"
+    ],
+    "batch-rename": [
+        "batch rename",
+        "rename many file",
+        "bulk rename",
+        "rename file",
+        "mass rename",
+        "rename all"
+    ],
+    "duplicate-file-finder": [
+        "duplicate file",
+        "identical file",
+        "find duplicate file",
+        "same file twice",
+        "duplicate photo",
+        "dupe file"
+    ],
+    "folder-overview": [
+        "folder overview",
+        "summarize folder",
+        "folder summary",
+        "what is in folder",
+        "folder content"
+    ],
+    "archive-browser": [
+        "what is in zip",
+        "list zip content",
+        "look inside zip",
+        "peek inside zip",
+        "browse zip",
+        "zip content"
+    ],
+    "file-inspector": [
+        "inspect file",
+        "file signature",
+        "first byte",
+        "magic byte",
+        "file header",
+        "real type of file"
+    ],
+    "file-type-detector": [
+        "what file type",
+        "what type of file",
+        "file type",
+        "detect file type",
+        "wrong extension",
+        "unknown file",
+        "what format is",
+        "what kind of file",
+        "kind of file",
+        "what file is this",
+        "what is this file"
+    ],
+    "file-compare": [
+        "compare file",
+        "compare two file",
+        "are two file identical",
+        "same file",
+        "byte by byte",
+        "file identical"
+    ],
+    "encrypt-file": [
+        "encrypt file",
+        "encrypt a file",
+        "lock file with password",
+        "password protect file",
+        "aes encrypt file",
+        "secure file"
+    ],
+    "decrypt-file": [
+        "decrypt file",
+        "decrypt a file",
+        "unlock file",
+        "open enc file",
+        "enc file",
+        "unlock encrypted file"
+    ],
+    "file-checksum": [
+        "file hash",
+        "file checksum",
+        "checksum of file",
+        "hash of file",
+        "verify download",
+        "hash of this file"
+    ],
+    "edit-pdf-text": [
+        "edit text in pdf",
+        "change words in pdf",
+        "change text in pdf",
+        "fix a typo in pdf",
+        "replace text in pdf",
+        "find and replace in pdf",
+        "correct pdf text",
+        "edit existing text",
+        "fix a typo",
+        "every page of a pdf",
+        "change a name in a pdf",
+        "replace a word in my pdf",
+        "find and replace",
+        "replace a name",
+        "replace a word"
+    ],
+    "pdf-to-word": [
+        "pdf to word",
+        "pdf to docx",
+        "pdf to doc",
+        "convert pdf to word",
+        "make a pdf editable in word",
+        "pdf into word document",
+        "pdf as docx",
+        "pdf as word",
+        "word from pdf",
+        "docx from pdf",
+        "editable word",
+        "word version of this pdf"
+    ],
+    "pdf-to-excel": [
+        "pdf to excel",
+        "pdf to xlsx",
+        "pdf table to excel",
+        "extract table from pdf",
+        "pdf to spreadsheet",
+        "pdf to csv",
+        "bank statement pdf",
+        "pdf into spreadsheet",
+        "pdf into excel",
+        "excel from pdf",
+        "spreadsheet from pdf"
+    ],
+    "pdf-to-powerpoint": [
+        "pdf to powerpoint",
+        "pdf to pptx",
+        "pdf to ppt",
+        "pdf to slides",
+        "convert pdf to presentation",
+        "powerpoint from pdf",
+        "slides from pdf",
+        "editable slides",
+        "pdf into powerpoint",
+        "pdf into slides",
+        "pdf pages into slides",
+        "pdf pages into editable slides"
+    ],
+    "epub-to-pdf": [
+        "epub to pdf",
+        "ebook to pdf",
+        "convert epub",
+        "book to pdf",
+        "ebook as pdf",
+        "print an ebook",
+        "ebook into pdf",
+        "epub into pdf"
+    ],
+    "pdf-to-epub": [
+        "pdf to epub",
+        "pdf to ebook",
+        "pdf for kindle",
+        "read pdf on kindle",
+        "convert pdf to epub",
+        "make an ebook",
+        "ebook from pdf",
+        "e reader",
+        "pdf on kindle",
+        "epub from pdf",
+        "read pdf on my e reader",
+        "on my e reader"
+    ],
+    "pdf-to-pdfa": [
+        "pdf to pdf/a",
+        "pdfa",
+        "pdf/a",
+        "archive pdf",
+        "long term pdf",
+        "pdf for court filing"
+    ],
+    "repair-pdf": [
+        "repair pdf",
+        "fix pdf",
+        "corrupt pdf",
+        "damaged pdf",
+        "pdf won’t open",
+        "recover pdf",
+        "broken pdf",
+        "pdf is corrupted",
+        "corrupted pdf",
+        "pdf is damaged",
+        "pdf is broken",
+        "pdf will not open",
+        "pdf cannot be opened"
+    ],
+    "ocr-pdf": [
+        "ocr pdf",
+        "ocr",
+        "searchable pdf",
+        "make scan searchable",
+        "scanned pdf searchable",
+        "recognize text in pdf"
+    ],
+    "file-to-pdf": [
+        "convert to pdf",
+        "file to pdf",
+        "any file to pdf",
+        "rtf to pdf",
+        "several documents to pdf",
+        "csv to pdf",
+        "mix of documents",
+        "different files to pdf",
+        "documents and photos to pdf",
+        "files into one pdf",
+        "documents and photos"
+    ],
+    "file-to-images": [
+        "word to jpg",
+        "word to image",
+        "powerpoint to jpg",
+        "slides to images",
+        "docx to png",
+        "excel to image",
+        "document to image",
+        "word document into jpg",
+        "word document into picture",
+        "slides as png",
+        "slides as images",
+        "document into images",
+        "powerpoint into images"
+    ]
+}

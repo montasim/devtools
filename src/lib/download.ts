@@ -1,20 +1,45 @@
-/** Save text or a Blob as a file in the browser. */
-export function saveFile(data: string | Blob, filename: string, mime = 'application/octet-stream') {
-    const blob = typeof data === 'string' ? new Blob([data], { type: mime }) : data;
+export function downloadBlob(name: string, blob: Blob) {
     const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    URL.revokeObjectURL(url);
 }
 
-/** Make a user-typed name safe for every OS; the extension is kept separately. */
-export const cleanFileName = (name: string) =>
-    name
-        .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
-        .replace(/^[\s.]+|[\s.]+$/g, '')
-        .slice(0, 120);
+export function downloadText(name: string, text: string, type = 'text/plain') {
+    downloadBlob(name, new Blob([text], { type: `${type};charset=utf-8` }));
+}
 
-export const fileExt = (name: string) => name.match(/\.(\w+)$/)?.[1] ?? 'txt';
-export const fileBase = (name: string) => name.replace(/\.\w+$/, '');
+const GMAIL_BODY_LIMIT = 1800;
+
+export function gmailDraftUrl(subject: string, body: string) {
+    const text =
+        body.length > GMAIL_BODY_LIMIT
+            ? `${body.slice(0, GMAIL_BODY_LIMIT)}\n\n… (shortened; download the file for the rest)`
+            : body;
+    const params = new URLSearchParams({ view: 'cm', fs: '1', su: subject, body: text });
+    return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+export function openGmailDraft(subject: string, body: string) {
+    window.open(gmailDraftUrl(subject, body), '_blank', 'noopener');
+}
+
+console.assert(
+    gmailDraftUrl('Hi', 'a b').endsWith('su=Hi&body=a+b'),
+    'Gmail drafts carry the subject and body',
+);
+
+export function printDocument(html: string) {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    frame.srcdoc = html;
+    frame.addEventListener('load', () => {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+        window.setTimeout(() => frame.remove(), 60_000);
+    });
+    document.body.append(frame);
+}

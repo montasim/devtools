@@ -1,53 +1,10 @@
-# Dependencies
-/node_modules/
-
-# Build outputs (TanStack Start / Vite / Nitro)
-/.output/
-/.nitro/
-/.tanstack/
-/dist/
-
-# Testing & coverage
-/coverage/
-
-# Environment variables: secrets come from Infisical; never commit them
-.env
-.env.*
-!.env.example
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-
-# IDE & editor settings
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# TypeScript
-*.tsbuildinfo
-
-# Security: never commit keys or certificates
-*.pem
-*.key
-*.crt
-
-# Tool caches
-.cache/
-.eslintcache
-
-# Git worktrees
-.worktrees/
-
-# Vercel
-.vercel/
-src/dev/voice-bench/public/clips/
-
-# Spec check output
-/test-results/
+node_modules
+dist
+.output
+.tanstack
+.nitro
+.vinxi
+*.local
+.env*
+test-results
+playwright-report

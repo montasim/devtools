@@ -1,45 +1,60 @@
 import { Search01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Command as CommandPrimitive } from 'cmdk';
 import type * as React from 'react';
 
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
+import { ToolGlyph } from '@/components/ui/tool-glyph';
 import { cn } from '@/lib/utils';
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
     return (
         <CommandPrimitive
             data-slot="command"
-            className={cn('flex h-full w-full flex-col', className)}
+            className={cn('flex min-h-0 flex-col gap-3 text-base', className)}
             {...props}
         />
     );
 }
 
-/** Search row of the ⌘K dialog: 18px search icon, 56px tall field, Esc hint. */
 function CommandInput({
     className,
+    hint,
     action,
+    voice,
     ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input> & { action?: React.ReactNode }) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+    hint?: string;
+    action?: { icon: IconSvgElement; label: string; active?: boolean; onClick: () => void };
+    voice?: React.ReactNode;
+}) {
     return (
-        <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 dark:border-white/10 dark:bg-zinc-950/40">
-            <HugeiconsIcon
-                icon={Search01Icon}
-                size={18}
-                className="shrink-0 text-slate-600 dark:text-slate-300"
-            />
+        <div className="flex h-11 items-center gap-2.5 border-b border-border px-1 text-lg">
+            <HugeiconsIcon icon={Search01Icon} className="size-[17px] text-muted-foreground" />
             <CommandPrimitive.Input
                 data-slot="command-input"
                 className={cn(
-                    'h-14 min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden',
+                    'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
                     className,
                 )}
                 {...props}
             />
-            {action}
-            <kbd className="rounded-sm border border-slate-300 bg-white px-1.5 text-[11px] text-slate-700 dark:border-white/15 dark:bg-zinc-900 dark:text-slate-300">
-                Esc
-            </kbd>
+            {action ? (
+                <Button
+                    variant="ghost"
+                    size="bare"
+                    aria-label={action.label}
+                    aria-pressed={action.active}
+                    title={action.label}
+                    onClick={action.onClick}
+                    className={cn('flex-none', action.active && 'text-primary')}
+                >
+                    <HugeiconsIcon icon={action.icon} className="size-[17px]" />
+                </Button>
+            ) : null}
+            {voice}
+            {hint ? <Kbd>{hint}</Kbd> : null}
         </div>
     );
 }
@@ -48,41 +63,41 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     return (
         <CommandPrimitive.List
             data-slot="command-list"
-            className={cn(
-                'min-h-0 max-h-[60dvh] overflow-y-auto overscroll-contain px-2 pt-2 pb-3 sm:px-3',
-                className,
-            )}
+            className={cn('max-h-[440px] overflow-y-auto overscroll-contain', className)}
             {...props}
         />
     );
 }
 
-function CommandEmpty({
-    className,
-    ...props
-}: React.ComponentProps<typeof CommandPrimitive.Empty>) {
+function CommandEmpty({ title, hint }: { title: string; hint: string }) {
     return (
         <CommandPrimitive.Empty
             data-slot="command-empty"
-            className={cn(
-                'px-3 py-10 text-center text-sm text-slate-700 dark:text-slate-300',
-                className,
-            )}
-            {...props}
-        />
+            className="grid p-[26px] text-center text-muted-foreground"
+        >
+            <strong className="font-semibold text-foreground">{title}</strong>
+            {hint}
+        </CommandPrimitive.Empty>
     );
 }
 
-/** An optional group action such as “See all” sits beside the heading. */
+const GROUP_SCROLL = {
+    short: '[&_[cmdk-group-items]]:max-h-[190px]',
+    tall: '[&_[cmdk-group-items]]:max-h-[352px]',
+};
+
 function CommandGroup({
     className,
+    scroll,
     ...props
-}: React.ComponentProps<typeof CommandPrimitive.Group>) {
+}: React.ComponentProps<typeof CommandPrimitive.Group> & { scroll?: keyof typeof GROUP_SCROLL }) {
     return (
         <CommandPrimitive.Group
             data-slot="command-group"
             className={cn(
-                'not-first:mt-3 not-first:border-t not-first:border-slate-200 not-first:pt-2 dark:not-first:border-white/10 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-slate-700 dark:[&_[cmdk-group-heading]]:text-slate-300',
+                '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:gap-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.05em] [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase',
+                scroll &&
+                    `${GROUP_SCROLL[scroll]} [&_[cmdk-group-items]]:overflow-y-auto [&_[cmdk-group-items]]:overscroll-contain`,
                 className,
             )}
             {...props}
@@ -90,18 +105,99 @@ function CommandGroup({
     );
 }
 
-/** The selected result uses the same treatment with a pointer or the arrow keys. */
-function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
+function CommandItem({
+    className,
+    icon,
+    title,
+    detail,
+    shortcut,
+    stacked,
+    note,
+    hue,
+    ...props
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Item>, 'children' | 'title'> & {
+    icon: IconSvgElement;
+    hue?: string;
+    title: string;
+    detail?: string;
+    note?: string;
+    shortcut?: string;
+    stacked?: boolean;
+}) {
     return (
         <CommandPrimitive.Item
             data-slot="command-item"
             className={cn(
-                'group flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-2.5 py-2.5 outline-none not-first:mt-0.5 sm:px-3 data-[selected=true]:border-brand-400 data-[selected=true]:bg-brand-50 dark:data-[selected=true]:border-brand-500 dark:data-[selected=true]:bg-brand-900/45',
+                'flex cursor-pointer gap-2.5 rounded-lg p-2 outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 data-[selected=true]:bg-primary-soft',
+                stacked ? 'items-start' : 'items-center',
                 className,
             )}
             {...props}
-        />
+        >
+            {hue ? (
+                <ToolGlyph icon={icon} hue={hue} />
+            ) : (
+                <HugeiconsIcon
+                    icon={icon}
+                    className="size-[17px] flex-none text-muted-foreground"
+                />
+            )}
+            <span className="min-w-0 flex-1">
+                <span className="font-medium">{title}</span>
+                {detail && stacked ? <br /> : null}
+                {detail ? (
+                    <span className="text-muted-foreground">
+                        {stacked ? '' : ' '}
+                        {detail}
+                    </span>
+                ) : null}
+                {note ? (
+                    <span className="block truncate text-xs text-muted-foreground">{note}</span>
+                ) : null}
+            </span>
+            {shortcut ? <Kbd>{shortcut}</Kbd> : null}
+        </CommandPrimitive.Item>
     );
 }
 
-export { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList };
+function CommandFooter({
+    hints,
+    status,
+    statusIcon,
+}: {
+    hints: string[];
+    status?: string;
+    statusIcon?: IconSvgElement;
+}) {
+    return (
+        <div className="mt-1 flex items-center gap-3.5 border-t border-border px-2.5 pt-1.5 pb-[3px] text-2xs text-muted-foreground">
+            {hints.map((hint) => (
+                <span key={hint} className="phone:hidden">
+                    {hint}
+                </span>
+            ))}
+            <span className="flex-1" />
+            {status ? (
+                <span>
+                    {statusIcon ? (
+                        <HugeiconsIcon
+                            icon={statusIcon}
+                            className="inline-block size-[17px] align-[-2.55px]"
+                        />
+                    ) : null}{' '}
+                    {status}
+                </span>
+            ) : null}
+        </div>
+    );
+}
+
+export {
+    Command,
+    CommandEmpty,
+    CommandFooter,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+};

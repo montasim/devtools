@@ -1,181 +1,288 @@
-# Building a new page
+# DevTools: rules for every change
 
-Read this before adding or changing a tool page (JSON, XML, CSV, encoders, the security tools…).
-Every item is required. A page is not done until **Definition of done** at the end passes.
+This project rebuilds the DevTools interface from scratch. `pnpm check` must pass before anything is done.
+Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checked in review.
 
-Reuse what exists. Do not invent a new layout, button, state or animation when one below fits.
+## Source of truth
 
-## 0. The design spec
+- The look is `reference/design-spec.html`. Clone its measurements, colours, type and spacing into the
+  Tailwind theme in `src/styles/app.css`. Never guess a value the mockup shows.
+- The tools are `reference/tool-ui-manifest.json`: 574 tasks in 13 groups, with their settings, inputs,
+  outputs and buttons.
+- Nothing comes from the old app. No copied code, no imports.
+- The app and the spec are always in sync. A change to the app's design updates
+  `reference/design-spec.html` in the same change, and a change to the spec updates the app in the same
+  change. Neither is done until the other matches it.
 
-- `design/spec/index.html` is the approved design: every page, workspace mode and state at desktop,
-  tablet and phone, light and dark. Pages look exactly like it; where it and a rule below disagree,
-  the spec wins. `design/spec/tool-ui-manifest.json` lists every tool's settings.
-- Open one frame at full size with `design/spec/index.html?shot=<page>,<d|t|p>,<state>,<light|dark>`.
-- The plan for building it is `docs/redesign-plan.md`.
-- UI is built from components and logic from functions: never draw the same thing twice, never
-  copy logic between a page, its REST API and MCP.
+## Code
 
-## 1. Register it (routing, catalogue, search)
+- No comments of any kind, in TypeScript, JavaScript or CSS. Names and structure carry the meaning.
+- No `eslint-disable` or other inline lint config.
+- Tailwind, shadcn/ui, TypeScript and Hugeicons only. Icons come from `@hugeicons/core-free-icons`.
+- After `shadcn add`, replace `from "cn"` with `from "@/lib/utils"` and run `pnpm remove cn`.
+- New text sizes or radii in the theme are also added to `src/lib/utils.ts`, or `cn` drops colours.
 
-- **Registry** — `src/features/json/tasks/registry.ts` is the single source of truth:
-    - add the tool to `TOOL_IDS` and `TOOLS` (`name`, `icon`, `groups`, `quick`, `defaultTask`,
-      `workspace: 'security'` for security-style pages);
-    - add each task to `TASK_IDS` and `TASKS` (`id`, `tool`, `slug`, `label`, `description`,
-      `icon`, `input`).
-- **Address** — tasks live at `/tools/<tool>/<slug>`; a one-task tool lives at `/tools/<tool>`. Group a task
-  under the tool it belongs to (password hashing is `/tools/password/hash`, not `/tools/password-hash/hash`).
-  If you move a page, add a redirect route for the old address (see `src/routes/password-hash/`).
-- **Catalogue** — add a card to `src/features/catalog/tools.ts`. It feeds the Home tools list,
-  the All tools menu **and ⌘K search**: a page without a card can't be found by search.
+## Components
 
-## 2. Layout: right for this page, consistent with the rest
+- Everything visible is a component: headings, text, buttons, fields, panels and dialogs.
+- Raw HTML tags appear only in `src/components/ui`. When shadcn has a component for a purpose, use it.
+  If shadcn has none, build the primitive in `src/components/ui`.
+- Outside `src/components/ui`, components take no `className` or `style`. A new look is a variant
+  (`cva`) of the existing component.
+- One component for one purpose. A new behaviour on an existing purpose is a variant or a component
+  factory, never a second component. Two components with the same name fail the check.
+- One component per file outside `src/components/ui`. Components live only in `src/components`;
+  routes compose them.
 
-- Pick one of the two layouts, by what the page does:
-    - **Input | result** (`SPLIT` in `src/features/security/components/layout.tsx`, or the JSON
-      `Workspace`): something is pasted or typed and a result is derived from it;
-    - **One card with a settings bar** (`Card` + `Bar`): generators, lists, lookups — settings in
-      the bar, results filling the card.
-- Think from the user's side: only what this page's job needs, nothing borrowed from another page
-  because it was there. No page titles or descriptions inside the page (the navigation and the browser tab name it).
-- Full width under the task bar, like every other tool. Cards fill the height.
-- **Sizes and spacing** (measure them in the browser):
-    - action buttons are 32px (`Button variant="primary" size="sm"`, `CopyChip`, `DownloadButton`);
-      dropdowns in bars are 32px (`BarSelect`); segmented switches are 32px;
-    - 40px only for a page's one main call to action, where the spec shows it (Home and Games
-      heroes, a game's start screen);
-    - **8px between outlined buttons** (`gap-2`), the same as Save · Share in the task bar;
-    - panel headers 44px; bars use `Bar` (settings wrap on the left, actions stay together on the
-      right; on phones the actions get their own row);
-    - every password or secret field is `SecretBox` / `SecretField` (tinted box, lock, eye).
-- **Save and Share live only in the task bar** (`TaskToolbar`), never in result headers.
-- Result headers hold Copy and the split Download (all formats via `DownloadButton`).
+## Shell
 
-## 3. Motion
+- Save, Share and the main action (Download, Export, Merge…) live in the task bar, as in the
+  mockup. Copy stays in result headers.
+- Task bar order: the tool name (with its task switcher), the Favourite star right beside it, then
+  the file chip; on the right Undo, Redo, History, API, a divider, Save, Share and the main action.
+  There is no Guide button on any page, menu, tour or error state: H and ⌘K open a tool's guide.
+  On tablets only API drops its label; Save, Share and the main action keep theirs, above the panel.
+- On tools that work on the user's files, Save and Share keep only the settings, never the file.
+- No tool has a settings panel on the left. Fields, file lists and settings sit in the collapsible side
+  panel on the right. A page that has that panel has no toolbar: `ToolWorkspace` starts the panel with
+  what the toolbar held as soon as the page names a panel (`inspectorLabel`) or its settings don't fit in
+  the toolbar. A page with only a toolbar keeps it. On tablets the panel is docked as on desktop (348px, 40px when
+  hidden) and never covers the work; two panes side by side stack when the work area is under 600px. Phones, and any
+  workspace under 740px, keep the settings sheet.
+- **Changes are always red and green**: anything that shows a comparison (a tool, the AI workspace, a shared
+  page, a Home card, a report) draws it with `DiffLines`: removed red, added green, and a changed value with the
+  old one red and the new one green. A new compare tool goes in `DIFF_TOOLS` (`src/lib/diff-look.ts`).
+- **A loading tool takes no clicks**: text typed before the page is ready would be lost.
+- **On a phone** (under 640px, or a touch screen under 500px tall; the `phone:` variant and `usePhone`):
+  controls are 36px, menu rows 40px, and field text is 16px so the browser doesn't zoom in on tap. No key
+  hints, no hover labels, and no "Drop" or "Ctrl+V" wording: `touchText` turns it into "Choose" and "open".
+  The status bar wraps, a long tool name takes two lines, and the sheet is called "Settings" or "Details" with
+  no fade. Picking a reference entry opens the sheet (`opened`). Side-by-side layout switches go in `WideOnly`.
+- The side panel is 348px wide on every tool, so its left edge continues the task bar's divider (the
+  line left of Save). `BarActions` keeps Save, Share and the main action at the matching width: change
+  both together. The task bar sits inside the scrolling page (sticky), so the page scrollbar narrows both alike; the
+  panel's own scrollbar lies in its 20px right gutter. Both scrollbars stay visible, and the panel has no fade at the bottom. Tests must launch the
+  browser with real scrollbars to see any of this.
+- Every empty input shows a placeholder: a short real example (INV-001, 25.00) or what to type, never “Type here”, “…” or
+  “0”. `ValidInput` finds it by format or label in `src/data/placeholders.json`; a tool whose label means something else
+  sets `ph` on the field. Date pickers show the browser’s own format.
+- Every settings panel says what it needs: `SettingFields` (`src/components/ui/tool-settings.tsx`) draws
+  "Needed · N of M done" with progress, then "Optional". Mark a field the tool can't work without with
+  `req` in `src/data/tool-settings.json` (`1`, or a condition such as `"Security is not None"`). A
+  hand-made panel uses the same `FormHeading` pair.
+- Every input is validated with zod. Name the kind of value with `fmt` in `tool-settings.json`; the rules
+  live once in `src/lib/field-rules.ts`. Use `ValidInput` for fields and `formatProblem` in dialogs and
+  account pages; never write another email, address or date check in a component. An empty field is
+  "needed", not an error.
+- A tool page may have a section below the tool (how to, questions, related and popular tools), only
+  when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
+  every answer there is checked against the tool's code, like the guide. Build it from the
+  existing parts (`src/components/ui/about-section.tsx`, `ToolAbout`), not a new layout:
+    - section titles are `HomeSectionTitle size="large"` (22px);
+    - steps and questions are illustrated cards (`AboutCards` / `AboutCard`), each with its own
+      tool-art scene: everything readable at once, nothing hidden behind tabs, accordions or a
+      click (the user rejected both);
+    - motion never needs hover: step cards play one after another while on screen
+      (`useInView`, 4 s each, a progress line), and reduced Motion shows them still;
+    - grids have no holes: a wide first card and a last card that fills the row when needed;
+    - every step and question names its scene in `tool-about.json` (step scenes in
+      `art-post-steps.tsx`, question scenes in `art-faq.tsx` / `art-faq-more.tsx`); a tool never shows
+      the same scene twice, so add a scene rather than repeat one. The size scene draws the tool's
+      own pixel size;
+    - reference detail comes from data, not long sentences in uneven columns: "Every setting" is
+      read from `tool-settings.json`, grouped, with choices as chips, the starting one highlighted;
+    - art scenes get a fixed height (`h-[144px] w-auto max-w-full`) and a viewBox with a margin,
+      so labels at the edge never clip; look at every scene at 375, 1200 and 1440px.
+- **Only Home has a footer** (`home-footer-section.tsx`). Every other page is a workspace and ends with its
+  content; do not add a footer there.
 
-- Page entrance: `data-enter` / `data-enter-group` on the page's root (cards rise in turn). Tool
-  switches replay it because `ToolWorkspace` is keyed by tool — keep it that way.
-- New results crossfade in: wrap result areas in `Motion` (security) or `ResultTransition`.
-- Lists cascade (`sec-cascade`), changed values settle (`sec-swap`), icons hint on hover (`nudge`).
-- Everything sits inside `prefers-reduced-motion: no-preference`; reduced motion shows the plain UI.
+## Skeletons
 
-## 4. Loading: skeletons only
+A tool's skeleton is its own page drawn as shapes, so all tools have a different one. Never draw a
+generic one, and never show the readable page as the skeleton: it looks like a disabled page.
 
-- **Never** a "Loading…" text or a spinner standing in for a page or a result.
-- Page loading: add a case to `PageSkeleton` in `src/features/security/components/skeletons.tsx`
-  built from the same parts as the real page at the real sizes (`Bar`, `Btn`, `Select`, `Check`,
-  `Range`, `Field`, `Editor`, `PanelShell`, `EmptyState`…). The task bar outline is automatic.
-- Slow work (hashing, key generation, network): `WorkSkeleton` — the shape of the result coming.
-- Check: render the skeleton in place of the page and compare positions; nothing may jump.
+- The server sends the real page. Until the app starts, `[data-restoring]` in `app.css` draws
+  every word as a bar of its own width, every icon and picture as a block, and keeps the outlines of
+  buttons, fields and cards. Nothing is redrawn by hand, and nothing moves when the page is ready.
+- What a page renders before `useHydrated()` must be what it renders right after, minus values nobody
+  can know yet (random values, facts about the browser). Put a
+  `TextSkeleton` on the line that value takes, inside the real card (`SecretSkeleton`,
+  `SecToolSkeleton`, `FormResult`). A long value takes a `ValueSkeleton` of the same length and hyphens,
+  so it wraps like the real one on a phone. Never print a random value on the server.
+- A list that loads late shows its own first entries, from `src/data/first-refs.json`.
+- With saved work (`data-saved`, set before the first paint) values, results and the first status note
+  turn into bars, so the page never looks empty first.
+- The server draws the layout for the screen: `firstSizes` reads the size this browser last had (the
+  `devtools-size` cookie), then the device. `LAYOUT_SCRIPT`
+  measures a first visit before anything is painted and asks again once if the server guessed wrong.
+- Dates and clocks before hydration use `firstNow()` and `firstZone()`, never `new Date()`.
+- Running work is named by `WorkNote`, beside the left status note, so notes on the right stay put.
+- Check with scripts blocked: compare the labels and positions with the finished page.
 
-## 5. States: no section is ever blank
+## Same thing, same look
 
-- Before input: the "will appear here" state (`Empty` / `Centered`) saying what to do.
-  **No sample-data buttons**: no "Sample" in input headers and no "Try it with sample data" in
-  empty states (removed app-wide on purpose; don't add them back).
-- Search or filter with no matches: `NoMatches` with what to try instead.
-- Errors: `ToolError` in place, or the error state of the workspace; unknown addresses and crashes
-  are handled by `NotFoundPage` / `ErrorPage` (`src/components/layout/page-states.tsx`).
-- Also cover the odd inputs: `{}`, `[]`, header-only CSV, empty documents, nothing selected.
+Found by auditing all 611 tools on a large screen. Each of these had drifted between pages:
 
-## 6. Save, Share, My library, search
+- **Panel titles.** The side panel and its phone sheet are called "Settings" when they hold settings and
+  "Details" when they only show values. No page invents its own ("Address and options", "Files and settings").
+- **Copy in the panel** is a small button on the heading row of the part it copies (`InspectorSection action`),
+  never a row of its own under the text.
+- **Nothing found** is always `NoMatch` with the words searched for and what to try. `ResultEmpty` and
+  `Placeholder` are for "nothing yet".
+- **Counts** read "Files · 3": a middle dot, no brackets.
+- **Spelling is American** in everything a person reads (color, favorites, licenses, organize). Search words keep
+  both. Renaming a saved setting needs its old name in `RENAMED` (`src/stores/settings.ts`).
+- **Browse pages are one page.** Every group, Social and On-device AI use `browse-page.tsx`; what differs is data in
+  `src/data/browse.json`. Sections with the same name are joined in `browseSections`.
+- **Made-up activity is never shown as the user's.** Links, plays and counts start at none.
 
-- Save · Share: on unless the task opts out (`library: false`, only with a reason). The page hands
-  its result to the shell with `operation.run(…)` (work) or `operation.publish(…)` (live results).
-- My library: a saved item must reopen. Pages that can't re-run a saved item show it read-only
-  (`SavedReport`).
-- Share: Link, Email and Work with AI all work (`emailText` is what Email and the AI tab send).
-- **Never put secrets in a save, share or email** — passwords, private keys, the checked password.
-  A JWT the user is decoding or has made is the tool's subject, not a secret: it is kept. The key
-  or secret that signs or verifies it is left out.
-- Search: ⌘K finds the tool and each of its tasks by name.
+## Settings
 
-## 7. Guide
+- A setting that only matters with another one shows only then (`"when": "Badge is set"`,
+  `"Background = Mesh"`); it never takes space while hidden.
+- A color a drawing uses is a setting when a user would want to change it (Badge color), starting
+  at the old fixed value so existing work looks the same.
+- Text drawn on a color the user picks gets its own color by contrast (`contrastRatio` in
+  `src/lib/contrast.ts`, as `badgeInk` does), never a fixed white.
+- A new setting goes everywhere at once: `tool-settings.json` (all tools that share it), the
+  engine's defaults, the guide step, "Every setting" groups, the API if the tool has one, the spec.
 
-- Every tool has a guide in `src/features/guide/content/<area>.ts` (`tools`): one-line intro, how
-  to use it in steps, every setting by its on-screen label, and tips. Write it from the page's
-  code: nothing it doesn't do. A task that works differently gets its own entry (`tasks`).
-- Pages with real setup (several settings that interact, a connection, a server) also get a tour:
-  give those steps a `target` and put `data-guide="<target>"` on visible elements of the page. The
-  tour starts from Guide → Take the tour; only the app tour starts by itself, once.
-- When you change a page's controls, labels or layout, update its guide (and its tour targets) in
-  the same change.
+## Spacing
 
-## 8. REST API
+Two gutters, used everywhere without exceptions. Measure them in the browser at 1440 and 375px.
 
-Every tool page gets a REST API that does everything the page does (the JSON tool is the model).
+- **Navigation panels** (the main sidebar, the Library and Settings menus, any list of places to
+  go): an item's highlighted box sits 12px from both edges of the panel, and section labels start
+  at the same 12px, so labels and boxes share one edge. Icons and text sit inside the box.
+- **Content areas** (every page's title, search, filters, section labels, cards, list rows and
+  bars): everything starts 20px from the panel's left edge and ends 20px from its right edge, with
+  20px above the first line and below the last one. Phones use the same 20px.
+- A hidden control never keeps space it doesn't show (a select box appears in place of the icon,
+  not in a column of its own).
+- A new page or panel picks one of the two and matches it exactly; nothing in between.
+- Both sides match. A header or bar never uses a smaller padding on the right to make room for a
+  button (the side panel header is 20px on both sides). A divider between buttons looks the same
+  on both sides: `BarDivider` adds the inset a ghost button has to the side that isn't ghost.
 
-**Exception: the video metadata cleaner**. It inspects and rewrites local files in the browser, like the image tools.
+Inside a tool page every region lines up on the 20px gutter set by the settings bar. These were each
+found by the user, one page at a time; check all of them on every page:
 
-**Exception: Mermaid rendering and PNG export**. Diagram rendering uses the browser DOM and canvas. The REST API exposes the editable flowchart structure.
+- **Lists beside the work are content, not navigation.** A folder tree or side list inside a tool
+  starts its rows where the settings bar's first control starts (`FormPanel pad="tree"` is
+  `px-5`), not at the 12px navigation gutter.
+- **Tables start their first column on the gutter.** The first cell's text (or checkbox) sits 20px
+  from the table's left edge, in line with the settings bar's first label. `DataTable` does this
+  (`first:pl-5`); a hand-made table must do the same. A select column is only as wide as its
+  checkbox, and the header checkbox lines up with the row checkboxes.
+- **A borderless button that starts a bar** pulls left by its own padding so its icon sits on the
+  gutter (the task bar does this for the close X and the Chat back button).
+- **Neighbouring buttons are 8px apart**, plain buttons and menu buttons alike.
+- **Where actions go.** Download (with every format) is the task bar's last button, right of Share,
+  on every tool page. A page's own actions (Extract selected, Extract all…) sit together at the
+  right of its settings bar, never in place of Download.
+- **Side-panel values stay on one line.** Use `KeyValue` / `CopyValue`: a long value ends in
+  "…", shows in full on hover and has a copy button; labels never wrap. Don't hand-roll rows that
+  wrap (`overflow-wrap:anywhere`) or data that is already shortened ("9f2c…41ab").
+- **How to check:** in the browser, read `getBoundingClientRect().left` of the first control in the
+  settings bar, the first tree row, the first table cell's text, the status bar text and the task
+  bar's first icon. They must match; neighbouring buttons must differ by exactly 8px.
 
-**Exception: the image tools** (resize, compress, convert, edit, favicons, palette, EXIF) and the **QR
-reader** have no API. They work on the user's files in the browser and never upload them; an API
-would mean sending images to the server.
+## Testing a tool group
 
-**Design asset exports** use the browser canvas for PNG, JPEG, WebP and favicon packages. The Design API returns the CSS, text or SVG source for generated assets. Local fonts, SVG rasterization, image simulation and sprite sheets keep file inputs in the browser.
-A new page that only works on local files can be exempt in the same way: say so here.
+A group is done when a person can do real work with every tool, not when its pages load and give an
+output. The text group took many rounds because each round tested less than this. Every group gets
+all of it, and the report lists what was not tested.
 
-**Exception: PDF tools** reads, edits, renders and exports local files on the device. It has no REST API or Library entry for source files.
+### Why groups kept coming back
 
-**Exception: PDF to text, Image to ASCII art, browser printing and LaTeX compilation.** PDF and image sources are opened locally. Text and Markdown PDF exports use the browser’s print dialog. LaTeX compilation runs in a browser worker and keeps project files local.
+- **Testing that a tool runs, not that its answer is right.** An audit passed 68 of 70 text tools;
+  checking every option combination against independent answers then found about 60 real bugs.
+- **Expected answers taken from the code.** Examples written from the tool's own output confirm its
+  bugs (Title case "expected" NASA → Nasa). Tests then pass for the wrong reason.
+- **Engines tested apart from the page.** Correct engines still shipped a blank grid on cold load, an
+  empty-looking page after reload, misaligned icons and tooltips that differ between tools.
+- **A test runner kinder than the real loaders.** A scratch loader that accepted JSON imports
+  without `with { type: 'json' }` passed code that Node and the Playwright runner refuse. Run
+  engine checks with the same module rules as the tests, or run the tests too.
+- **Testing warm.** Waiting for network idle on a compiled dev server with a fast CPU hides cold-load,
+  slow-machine and timing bugs.
+- **Fixing the one reported case.** The same mistake lived in several places (splitting text with
+  `split('')` broke emoji in four tools; every line tool mishandled a closing line break). Fixing one
+  left the rest for the user to find.
+- **Shared parts owned by no group.** The sidebar, tooltips, skeletons, task bar and library belong to
+  every group's review.
+- **Calling it done because checks passed**, without looking at every state or saying what was
+  untested.
+- **Promises in descriptions never checked.** "A wrong password is an error, never garbage" was false
+  for AES-CTR until it was tested 200 times.
+- **Limits instead of scaling.** Slow work got a fixed length cap ("Too long to compare") instead of a
+  better algorithm, a worker or deferral, and the notice then showed while the result was drawn.
+- **Hand-typed standard data.** Unicode tables, glyph maps and code points typed by hand were wrong
+  (unassigned code points, ℳ for K, Coptic capitals from a different table).
+- **Copies that drift.** `src/data/api-docs.json`, `reference/design-spec.html` and guide text repeat
+  what the code does; a change to one must change the others in the same commit.
+- **Measuring once on an idle machine.** Speed must be measured under load too, and with a real paste:
+  Playwright's `fill` of large text is itself slow and is not the app's speed.
+- **Blaming load, or never blaming it.** A test that fails under four workers is re-run alone before it
+  is called flaky or real; an intermittent warning that can't be reproduced gets a test that fails
+  if it ever comes back.
 
-**Exception: social image tools.** The image maker, resizer, platform presets, profile pictures, memes and image captions render and export with browser Canvas. They keep source photos and generated images on the device. Social text and link tools have REST endpoints.
+### Browser tests share one machine
 
-**Exception: local file security tools.** File hashing, inspection, encryption and decryption, image redaction, and PDF privacy accept local files and keep their inputs and outputs in the browser. The random value and key pair generators have REST endpoints, with secret results excluded from Library and Share.
+Several sessions work here at once, and each browser test opens the full app. Two runs together fill
+the processor and make tests time out for no real reason.
 
-**Exception: Files tools and batch image tools.** ZIP creation, browsing and extraction, batch renaming, folder analyses, file comparison, hex viewing and detection, image batch processing and contact sheets keep their source files and results in the browser. They have no REST API or Library or Share payload.
+- **One session runs browser tests at a time.** Before starting, look for a running
+  `@playwright/test/cli.js test` process from any session, and wait for it to finish. Never stop a run
+  you didn't start.
+- **One test at a time, only for what changed**: `npx playwright test <changed specs> --workers=1`.
+  Don't split a run into parallel commands. Run the whole suite only when the user asks for it.
 
-**Exception: local image workflows.** Photo editing, image effects, composition, batch conversion, GIFs, icon packages, embedded PDF images and camera capture work with local inputs and exports. These tasks have no REST API or Library or Share payload.
+### How every group is tested
 
-**Exception: Media files and recordings.** Audio and video inspection, editing and recording keep files, streams and exports on the device. They do not have REST, Library or Share payloads. The audio generators use the same synthesis engine for the workspace and REST API, and Save and Share use the generator settings.
+1. **Every option combination against independent answers**: Unicode tables, `git apply`, openssl,
+   CommonMark/GFM, standards, hand-worked results. Never the tool's own output.
+2. **Odd input on every tool**: empty, whitespace only, `{}`, `[]`, CRLF, a closing line break, emoji
+   with skin tones and ZWJ, accents and combining marks, other scripts and right-to-left text,
+   invisible characters, one very long line and very many lines. Each gives a correct result or a
+   clear error: never a crash, a hang, garbage or a blank result.
+3. **Round trips and idempotence**: encode → decode, encrypt → decrypt, a patch → `git apply`,
+   format twice gives the same text, export → open the file.
+4. **Summaries agree with results**: counts, plurals ("1 item"), thousands separators, "nothing
+   changed" only when nothing changed.
+5. **Privacy**: redaction leaves nothing recognisable (whole names, every format of a value), and no
+   secret reaches Save, Share, email, history or the URL.
+6. **Real tasks in the browser** at 1440, 1200 and 375px, from a cold load with 4× CPU throttling,
+   with a screenshot of each state (empty, typing, result, error, odd input, reload with saved input)
+   looked at by eye and compared with neighbouring tools for alignment, icons, spacing and tooltips.
+   Measure sideways overflow, control heights, 8px button gaps, icon-to-label centring, cut-off text
+   and overlapping controls automatically as well.
+7. **The whole workflow**: cold load, reload, Save, My library and reopen, Share link and email,
+   history, send to another tool, the API with its documented examples.
+8. **Speed with real-sized input**, typing and pasting, on an idle and a busy machine.
+9. **Fix by class**: after each bug, search the whole app for the same pattern, fix every case, and
+   add a self-check or test so it can't return.
+10. **A reviewer not anchored on the first results**, given the code and the tools, not the
+    conclusions, plus a report that lists what was tested, what was found and fixed, and what was not
+    tested.
 
-**Exception: browser and keyboard inspection.** Browser capabilities and focused key events describe the current device. They have no REST endpoint or Library or Share payload. Request snippet tools have REST endpoints, but their inputs and outputs can contain credentials and are excluded from Library and Share.
+## Going live
 
-**Exception: redaction restoration** uses an in-memory map of original secrets. The REST API returns redacted text and counts. Restore stays on the device.
-
-**Exception: Email reader** opens EML and Outlook MSG files locally. It has no REST API or Library entry for messages and attachments.
-
-**Exception: on-device AI tasks.** Background removal, upscaling, portrait blur, image OCR, speech to text, translation and the text-by-meaning tasks run models in the browser and keep files and text on the device. They have no REST API; the image and media ones have no Library or Share payload, and the text ones save their result like other text tools.
-
-**Exception: the HAR viewer** works with HAR files opened on the user's device. Raw captures can
-contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.
-
-**Exception: stopwatch and standalone JavaScript execution**. Elapsed time belongs to the browser session, and arbitrary JavaScript runs only inside the isolated browser runner. Media metadata and checksum file inputs are local; checksum text and hex have a REST API.
-
-**Exception: live countdowns, Pomodoro sessions, and barcode PNG export.** The timers run in the browser and keep their in-progress state out of Library and Share. Barcode creation has an API with SVG output. The browser rasterizes PNG downloads locally.
-
-**Exception: Markdown to PDF and Markdown to Word.** They produce print output or a .docx file in the browser. The Markdown API's `to-html` endpoint returns the same rendered document.
-
-**Business documents** render from the same validated data in the browser and API. For scripts outside the embedded PDF font’s coverage, use browser printing with system fonts. The API returns printable HTML for those documents.
-
-**Exception: the hash cost tester** (`password-cost`) has no API. It times hashing on the user's
-device; timing the shared server says nothing about the user's own server, and would be an easy
-way to load it.
-
-- **Endpoints** — one list per tool in `src/features/api/<tool>-endpoints.ts` (see `json-endpoints.ts`),
-  added to `API_ENDPOINTS` in `src/features/api/endpoints.ts`: each task's slug, options as a zod schema
-  with the page's defaults, the `result` shape, the `output` language, `raws` for extra outputs, and
-  an example. Run the page's own engine (`runTask`, or `run` for pages without an input); never a
-  second copy. Shared pieces (indent, compare, runner) are in `src/features/api/endpoint.ts`.
-- **Route** — nothing to add: `src/routes/api/v1/tools/$tool/$slug.ts` serves every list in
-  `API_ENDPOINTS` (API key, rate limit, CORS, one error shape), and `openApiDocument` describes it.
-- **API tab** — a `<tool>-api` task (slug `api`, `workspace: 'security'`) in a "Use from code" group,
-  rendered by `ApiPage` (`src/features/api/components/api-page.tsx`), with an `apiGuide` entry in
-  `src/features/guide/content/data-formats.ts` and the `JsonApiSkeleton` case. Save · Share keep the
-  call, never the key typed there.
-- **Check** — add the tool to `scripts/check-api.mjs`: every documented example must give
-  exactly its documented result, plus the error cases.
-
-## Definition of done
-
-- [ ] `node node_modules/typescript/bin/tsc --noEmit -p .` and ESLint (from the repo root) are clean.
-- [ ] In the browser at 1440px, 1200px and 375px: layout, 8px button gaps, nothing overflowing.
-- [ ] The entrance plays when arriving from another tool; results crossfade.
-- [ ] The skeleton matches the page (positions measured), for the page and for slow work.
-- [ ] Empty, no-match and error states seen; no blank section (also after odd inputs).
-- [ ] Save → appears in My library → reopens; Share link and Email open with the right content.
-- [ ] ⌘K finds the tool and each task.
-- [ ] Guide opens with the right content; a tour (if any) points at every step's control.
-- [ ] Download offers every format, and the files open.
-- [ ] `pnpm check:spec --grep <page>/` passes: the page matches its spec frames (1440 × 900,
-      820 × 1060, 390 × 844) in light and dark. Add the page to `design/spec/routes.json` first.
+- `pnpm dev`, `vite preview` and the browser tests use a throwaway database on this machine
+  (`scripts/local-services.mjs`) and write email to `devtools-next-mail.json` in the temp folder. They
+  never touch the database in `.env.local`.
+- Database changes are new numbered files in `drizzle/`, written so running them twice is harmless.
+  `pnpm db:migrate` applies them to `DATABASE_URL`. Run it on the live database only when the user says so,
+  before the deploy that needs it.
+- The server needs `DATABASE_URL`, `BASE_URL` (the public address, used in key emails), `RESEND_API_KEY` and
+  `FROM_EMAIL`. Without the last two, API keys can't be requested.
+- A page type is loaded on its own (`src/components/page-types/registry.tsx`). Don't import one directly
+  from shared code: every tool would download it.
+- A page's title, description and search visibility come from `pageHead`. An unknown address throws
+  `notFound()`, so it answers 404.
+- Errors thrown by server functions reach the visitor. Write them for the visitor; database errors are
+  replaced in `src/start.ts`.
+- `pnpm check:api` fails when the MCP page and the MCP server list different tools; run
+  `node scripts/make-mcp-tools.mjs` after adding an endpoint.
+- `/design` pages exist only in development. `tests/going-live.spec.ts` covers keys, MCP, short links,
+  webhooks, 404s, headers and the crash page.

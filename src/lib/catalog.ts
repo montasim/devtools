@@ -1,0 +1,392 @@
+import {
+    Briefcase01Icon,
+    CodeIcon,
+    Folder01Icon,
+    Image01Icon,
+    PaintBoardIcon,
+    Pdf01Icon,
+    SecurityLockIcon,
+    SparklesIcon,
+    Table01Icon,
+    TextFontIcon,
+    UserGroupIcon,
+    Video01Icon,
+    Wrench01Icon,
+} from '@hugeicons/core-free-icons';
+import type { IconSvgElement } from '@hugeicons/react';
+
+import catalog from '@/data/catalog.json' with { type: 'json' };
+import aliases from '@/data/tool-aliases.json' with { type: 'json' };
+import imagesAliases from '@/data/aliases/images.json' with { type: 'json' };
+import pdfFilesAliases from '@/data/aliases/pdf-files.json' with { type: 'json' };
+import devAAliases from '@/data/aliases/dev-a.json' with { type: 'json' };
+import devBAliases from '@/data/aliases/dev-b.json' with { type: 'json' };
+import utilitiesAliases from '@/data/aliases/utilities.json' with { type: 'json' };
+import dataSecurityAiAliases from '@/data/aliases/data-security-ai.json' with { type: 'json' };
+import designSocialBusinessAliases from '@/data/aliases/design-social-business.json' with { type: 'json' };
+import mediaAliases from '@/data/aliases/media.json' with { type: 'json' };
+import descriptions from '@/data/tool-descriptions.json' with { type: 'json' };
+
+export type CatalogTool = { id: string; name: string };
+export type CatalogSection = { pageType: string; name: string; tools: CatalogTool[] };
+export type CatalogGroup = { id: string; label: string; icon: string; sections: CatalogSection[] };
+
+type CatalogEntry = CatalogGroup & { collection?: boolean; related?: string[] };
+
+const ENTRIES: CatalogEntry[] = catalog.groups;
+
+export const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+
+export const CATALOG_GROUPS = ENTRIES.filter((group) => !group.collection);
+
+export const GROUPS: CatalogGroup[] = CATALOG_GROUPS.map((group) => ({
+    ...group,
+    sections: group.sections
+        .map((section) => ({
+            ...section,
+            tools: [...section.tools].sort((a, b) => byName(a.name, b.name)),
+        }))
+        .sort((a, b) => byName(a.name, b.name)),
+})).sort((a, b) => byName(a.label, b.label));
+
+console.assert(
+    GROUPS.every(
+        (group, at) => at === 0 || byName((GROUPS[at - 1] as CatalogGroup).label, group.label) <= 0,
+    ),
+    'groups, their sections and their tools are listed A to Z',
+);
+
+export const AI_ID = 'ai';
+
+export const showcaseTools = (groupId: string) =>
+    ENTRIES.find((group) => group.id === groupId)?.sections.flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ) ?? [];
+
+const AI_TOOLS = new Set(
+    ENTRIES.find((group) => group.id === AI_ID)?.sections.flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ) ?? [],
+);
+
+export const isAiTool = (id: string) => AI_TOOLS.has(id);
+
+const GROUP_ICONS: Record<string, IconSvgElement> = {
+    ai: SparklesIcon,
+    images: Image01Icon,
+    pdf: Pdf01Icon,
+    media: Video01Icon,
+    developer: CodeIcon,
+    data: Table01Icon,
+    text: TextFontIcon,
+    design: PaintBoardIcon,
+    social: UserGroupIcon,
+    business: Briefcase01Icon,
+    utilities: Wrench01Icon,
+    files: Folder01Icon,
+    security: SecurityLockIcon,
+};
+
+export function groupIcon(groupId: string): IconSvgElement {
+    return GROUP_ICONS[groupId] ?? Wrench01Icon;
+}
+
+export function toolCount(group: CatalogGroup) {
+    return group.sections.reduce((sum, section) => sum + section.tools.length, 0);
+}
+
+export type ToolHit = { tool: CatalogTool; group: CatalogGroup; section: CatalogSection };
+
+export const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
+    group.sections.flatMap((section) => section.tools.map((tool) => ({ tool, group, section }))),
+).reverse();
+
+export const TOOL_TOTAL = ALL_TOOLS.length;
+
+console.assert(
+    GROUPS.length === 12 && ALL_TOOLS.length === 612,
+    'the catalogue must hold 12 groups and all 612 tools',
+);
+console.assert(
+    new Set(ALL_TOOLS.map((hit) => hit.tool.id)).size === ALL_TOOLS.length,
+    'every tool has exactly one home group',
+);
+console.assert(
+    [...AI_TOOLS].every((id) => findTool(id)),
+    'every AI tool has a home group',
+);
+
+export function findTool(id: string): ToolHit | undefined {
+    return ALL_TOOLS.find((hit) => hit.tool.id === id);
+}
+
+export function collectionOf(id: string, label: string, ids: string[]): CatalogGroup {
+    const hits = ids.map((tool) => findTool(tool)).filter((hit) => hit !== undefined);
+    return {
+        id,
+        label,
+        icon: '',
+        sections: GROUPS.map((group) => ({
+            pageType: '',
+            name: group.label,
+            tools: hits.filter((hit) => hit.group.id === group.id).map((hit) => hit.tool),
+        })).filter((section) => section.tools.length > 0),
+    };
+}
+
+export const AI_COLLECTION = collectionOf(AI_ID, 'On-device AI', [...AI_TOOLS]);
+
+export function findGroup(id: string): CatalogGroup | undefined {
+    return id === AI_ID ? AI_COLLECTION : GROUPS.find((group) => group.id === id);
+}
+
+export function relatedTools(groupId: string): ToolHit[] {
+    return (ENTRIES.find((group) => group.id === groupId)?.related ?? [])
+        .map((id) => findTool(id))
+        .filter((hit) => hit !== undefined);
+}
+
+const UTILITY_IDS = new Set([
+    ...(GROUPS.find((group) => group.id === 'utilities')?.sections ?? []).flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ),
+    ...(ENTRIES.find((group) => group.id === 'utilities')?.related ?? []),
+]);
+
+export const isUtilityTool = (id: string) => UTILITY_IDS.has(id);
+
+const RELATED_NAMES: Record<string, string> = {
+    images: 'image',
+    pdf: 'PDF',
+    files: 'file',
+    utilities: 'utility',
+};
+
+export function browseSections(group: CatalogGroup): CatalogSection[] {
+    const related = relatedTools(group.id);
+    const own = [...new Set(group.sections.map((section) => section.name))].map((name) => {
+        const same = group.sections.filter((section) => section.name === name);
+        return {
+            pageType: same[0]?.pageType ?? name,
+            name,
+            tools: same.flatMap((section) => section.tools),
+        };
+    });
+    return related.length
+        ? [
+              ...own,
+              {
+                  pageType: `${group.id}-related`,
+                  name: `Other ${RELATED_NAMES[group.id] ?? group.label.toLowerCase()} tools`,
+                  tools: related.map((hit) => hit.tool),
+              },
+          ]
+        : own;
+}
+
+export const browseCount = (group: CatalogGroup) =>
+    toolCount({ ...group, sections: browseSections(group) });
+
+console.assert(
+    GROUPS.every((group) => {
+        const ids = browseSections(group).flatMap((section) => section.tools.map(({ id }) => id));
+        const related = ENTRIES.find((entry) => entry.id === group.id)?.related ?? [];
+        return new Set(ids).size === ids.length && ids.length === toolCount(group) + related.length;
+    }),
+    'a group lists each of its own and shared tools once',
+);
+
+export function findToolByName(name: string): ToolHit | undefined {
+    const wanted = name.toLowerCase();
+    return ALL_TOOLS.find((hit) => hit.tool.name.toLowerCase() === wanted);
+}
+
+export const PAGE_TYPE_NAMES: Record<string, { group: string; name: string }> = catalog.pageTypes;
+
+const DESCRIPTIONS: Record<string, string> = descriptions;
+
+export function toolDescription(id: string) {
+    return DESCRIPTIONS[id] ?? '';
+}
+
+const SKIP = new Set([
+    'the',
+    'and',
+    'for',
+    'this',
+    'that',
+    'these',
+    'those',
+    'with',
+    'from',
+    'into',
+    'make',
+    'them',
+    'all',
+    'can',
+    'you',
+    'please',
+    'want',
+    'how',
+    'what',
+    'are',
+    'its',
+    'our',
+    'your',
+    'then',
+    'now',
+]);
+
+const FILLER = new Set(['the', 'this', 'these', 'those', 'that', 'my', 'a', 'an', 'your', 'it']);
+
+const SAME: Record<string, string> = {
+    photo: 'image',
+    photos: 'image',
+    picture: 'image',
+    pictures: 'image',
+    pic: 'image',
+    img: 'image',
+};
+
+const SHORT = new Set(['qr', 'ai', 'id', 'ip', 'js', 'ts', 'md', 'ui', 'db', 'os', '3d', '2d']);
+
+const stem = (word: string) =>
+    word.length < 4 || word.endsWith('ss') || FILLER.has(word) || SKIP.has(word)
+        ? word
+        : word.endsWith('ies')
+          ? `${word.slice(0, -3)}y`
+          : /(ch|sh|x|ss)es$/.test(word)
+            ? word.slice(0, -2)
+            : word.replace(/s$/, '');
+
+const stems = (text: string) =>
+    (
+        text
+            .toLowerCase()
+            .replaceAll('&', ' and ')
+            .replaceAll('pdf/a', 'pdfa')
+            .replace(/\b(\d+)([a-z]{2,})\b/g, '$1 $2')
+            .match(/[a-z0-9]+/g) ?? []
+    ).map((word) => SAME[word] ?? stem(word));
+
+const phrase = (text: string) =>
+    stems(text)
+        .filter((word) => !FILLER.has(word))
+        .join(' ');
+
+const ALIASES: Record<string, string[]> = {
+    ...aliases,
+    ...(imagesAliases as Record<string, string[]>),
+    ...(pdfFilesAliases as Record<string, string[]>),
+    ...(devAAliases as Record<string, string[]>),
+    ...(devBAliases as Record<string, string[]>),
+    ...(utilitiesAliases as Record<string, string[]>),
+    ...(dataSecurityAiAliases as Record<string, string[]>),
+    ...(designSocialBusinessAliases as Record<string, string[]>),
+    ...(mediaAliases as Record<string, string[]>),
+};
+
+export const meaningTexts = () =>
+    ALL_TOOLS.map(({ tool }) => ({
+        id: tool.id,
+        text: [tool.name, toolDescription(tool.id), ...(ALIASES[tool.id] ?? [])].join('. '),
+    }));
+
+const INDEX = ALL_TOOLS.map((hit) => ({
+    hit,
+    name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
+    about: new Set(stems(toolDescription(hit.tool.id))),
+    phrases: [...new Set((ALIASES[hit.tool.id] ?? []).map(phrase))].filter(
+        (alias) => /[a-z]/.test(alias) || alias.length > 2,
+    ),
+    exact: phrase(hit.tool.name),
+}));
+
+const ENDINGS = /^(r|er|or|tor|ter|ion|ing|ed)$/;
+
+const named = (name: Set<string>, word: string) => {
+    if (name.has(word)) return true;
+    const base = word.replace(/e$/, '');
+    return (
+        base.length > 3 &&
+        [...name].some((part) => part.startsWith(base) && ENDINGS.test(part.slice(base.length)))
+    );
+};
+
+const firstOwn = (a: boolean[], b: boolean[]) => {
+    const at = a.findIndex((own, index) => own !== b[index]);
+    return at < 0 ? 0 : a[at] ? -1 : 1;
+};
+
+const NEGATED = /\b(?:no|not|without|never|don['’]?t|dont|exclud\w*)\s+(?:any\s+|the\s+)?[\w-]+/gi;
+
+export function rankTools(request: string, limit = 3): { hit: ToolHit; score: number }[] {
+    const kept = request.replace(NEGATED, ' ');
+    const all = stems(kept);
+    const words = all.filter(
+        (word) => (word.length > 2 || SHORT.has(word)) && !SKIP.has(word) && !FILLER.has(word),
+    );
+    const last = all.at(-1) ?? '';
+    const typing =
+        last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request) ? last : '';
+    const asked = phrase(request);
+    const spaced = ` ${asked} `;
+    return INDEX.map(({ hit, name, about, phrases, exact }) => {
+        const said = phrases.filter((alias) => spaced.includes(` ${alias} `));
+        const started =
+            typing && !named(name, typing) && [...name].some((part) => part.startsWith(typing))
+                ? words.length > 1
+                    ? 1
+                    : 3
+                : 0;
+        const score =
+            (asked === exact ? 6 : 0) +
+            started +
+            words.reduce(
+                (sum, word) => sum + (named(name, word) ? 3 : about.has(word) ? 1 : 0),
+                spaced.includes(` ${exact} `) ? (exact.includes(' ') ? 8 : 2) : 0,
+            ) +
+            said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0);
+        return { hit, score, named: words.map((word) => named(name, word)) };
+    })
+        .filter((item) => item.score >= 3)
+        .sort(
+            (a, b) =>
+                b.score - a.score ||
+                firstOwn(a.named, b.named) ||
+                a.hit.tool.name.length - b.hit.tool.name.length,
+        )
+        .slice(0, limit)
+        .map(({ hit, score }) => ({ hit, score }));
+}
+
+export function matchTools(request: string, limit = 3): ToolHit[] {
+    return rankTools(request, limit).map((item) => item.hit);
+}
+
+console.assert(
+    matchTools('split into a bluesky thread')[0]?.tool.id === 'thread-splitter' &&
+        matchTools('count characters for x')[0]?.tool.id === 'social-character-counter' &&
+        matchTools('hashtags for web dev, open source')[0]?.tool.id === 'hashtag-formatter' &&
+        matchTools('make a meme that says hi')[0]?.tool.id === 'meme-generator' &&
+        matchTools('split this pdf')[0]?.tool.id === 'split-pdf',
+    'social requests reach the social tools, and PDF splitting still reaches Split PDF',
+);
+
+console.assert(
+    matchTools('merge these PDFs').some((hit) => hit.tool.name.toLowerCase().includes('merge')) &&
+        matchTools('convert csv to json')[0]?.tool.name === 'CSV to JSON' &&
+        matchTools('hello there').length === 0 &&
+        matchTools('How many lines?')[0]?.tool.id === 'line-counter' &&
+        matchTools('Pull out all the links')[0]?.tool.id === 'extract-urls' &&
+        matchTools('image resi', 5).some((hit) => hit.tool.id === 'image-resizer') &&
+        matchTools('json', 50).length > 5 &&
+        matchTools('json valid')[0]?.tool.id === 'json-validator' &&
+        matchTools('find and replace')[0]?.tool.id === 'find-and-replace',
+    'requests are matched to tools by whole words and their search phrases',
+);
+console.assert(
+    matchTools('password with no numbers')[0]?.tool.id === 'password-generator' &&
+        matchTools('generate an ssh key with rsa 4096')[0]?.tool.id === 'ssh-key-generator',
+    'negated words don’t pick a tool, and a tie goes to the tool named first',
+);

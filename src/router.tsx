@@ -1,6 +1,8 @@
 import { createRouter } from '@tanstack/react-router';
 
-import { ErrorPage, NotFoundPage } from './components/layout/page-states';
+import CrashPage from '@/components/app-pages/crash-page';
+import { UnknownAddress } from '@/components/app-pages/unknown-address';
+
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -8,9 +10,8 @@ export function getRouter() {
         routeTree,
         scrollRestoration: true,
         defaultPreload: 'intent',
-        // An address that doesn't exist, or a page that breaks: a proper state with ways forward
-        defaultNotFoundComponent: NotFoundPage,
-        defaultErrorComponent: ErrorPage,
+        defaultErrorComponent: CrashPage,
+        defaultNotFoundComponent: UnknownAddress,
     });
 }
 

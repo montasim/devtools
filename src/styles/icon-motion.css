@@ -1,0 +1,257 @@
+@keyframes icon-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes icon-lift {
+    50% {
+        transform: translateY(-1.5px);
+    }
+}
+@keyframes icon-rise {
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+@keyframes icon-dip {
+    50% {
+        transform: translateY(2px);
+    }
+}
+@keyframes icon-send {
+    50% {
+        transform: translate(2px, -2px) rotate(-8deg);
+    }
+}
+@keyframes icon-share {
+    50% {
+        transform: scale(1.12) rotate(-8deg);
+    }
+}
+@keyframes icon-gear {
+    60% {
+        transform: rotate(60deg);
+    }
+}
+@keyframes icon-sun {
+    60% {
+        transform: rotate(45deg) scale(1.08);
+    }
+}
+@keyframes icon-moon {
+    50% {
+        transform: rotate(-18deg);
+    }
+}
+@keyframes icon-pulse {
+    35% {
+        transform: scale(1.14);
+    }
+    70% {
+        transform: scale(0.96);
+    }
+}
+@keyframes icon-copy {
+    50% {
+        transform: translate(-1.5px, -1.5px);
+    }
+}
+@keyframes icon-trash {
+    30% {
+        transform: rotate(-12deg);
+    }
+    65% {
+        transform: rotate(6deg);
+    }
+}
+@keyframes icon-pop {
+    45% {
+        transform: scale(1.2);
+    }
+}
+@keyframes icon-zoom {
+    50% {
+        transform: scale(1.14);
+    }
+}
+@keyframes icon-shrink {
+    50% {
+        transform: scale(0.86);
+    }
+}
+@keyframes icon-back {
+    60% {
+        transform: rotate(-90deg);
+    }
+}
+@keyframes icon-turn {
+    60% {
+        transform: rotate(90deg);
+    }
+}
+@keyframes icon-right {
+    50% {
+        transform: translateX(2px);
+    }
+}
+@keyframes icon-left {
+    50% {
+        transform: translateX(-2px);
+    }
+}
+@keyframes icon-down {
+    50% {
+        transform: translateY(2px);
+    }
+}
+@keyframes icon-up {
+    50% {
+        transform: translateY(-2px);
+    }
+}
+@keyframes icon-swap {
+    30% {
+        transform: translateX(2px);
+    }
+    70% {
+        transform: translateX(-2px);
+    }
+}
+@keyframes icon-external {
+    50% {
+        transform: translate(1.5px, -1.5px);
+    }
+}
+@keyframes icon-quarter {
+    60% {
+        transform: rotate(90deg);
+    }
+}
+@keyframes icon-tilt {
+    50% {
+        transform: rotate(-12deg);
+    }
+}
+
+:root[data-motion='on'] {
+    :is(
+            a,
+            button,
+            summary,
+            [role='button'],
+            [role='link'],
+            [role='tab'],
+            [role='option'],
+            [role='menuitem'],
+            [role='menuitemradio'],
+            [role='menuitemcheckbox']
+        ):not(:disabled, [aria-disabled='true'], [data-disabled]):hover
+        [data-motion]:not([data-move], [class*='animate-']) {
+        transform-origin: center;
+        animation-duration: 0.35s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+        &[data-motion='draw'] [pathLength] {
+            stroke-dasharray: 1;
+            animation: icon-draw 0.55s cubic-bezier(0.65, 0, 0.35, 1) both;
+        }
+        &[data-motion='draw'] [pathLength]:nth-child(2) {
+            animation-delay: 0.07s;
+        }
+        &[data-motion='draw'] [pathLength]:nth-child(3) {
+            animation-delay: 0.14s;
+        }
+        &[data-motion='draw'] [pathLength]:nth-child(n + 4) {
+            animation-delay: 0.2s;
+        }
+        &[data-motion='lift'] {
+            animation-name: icon-lift;
+        }
+        &[data-motion='rise'] {
+            animation-name: icon-rise;
+        }
+        &[data-motion='dip'] {
+            animation-name: icon-dip;
+        }
+        &[data-motion='send'] {
+            animation-name: icon-send;
+        }
+        &[data-motion='share'] {
+            animation-name: icon-share;
+        }
+        &[data-motion='gear'] {
+            animation-name: icon-gear;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='sun'] {
+            animation-name: icon-sun;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='moon'] {
+            animation-name: icon-moon;
+        }
+        &[data-motion='pulse'] {
+            animation-name: icon-pulse;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='copy'] {
+            animation-name: icon-copy;
+            animation-duration: 0.3s;
+        }
+        &[data-motion='trash'] {
+            animation-name: icon-trash;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='pop'] {
+            animation-name: icon-pop;
+            animation-duration: 0.3s;
+        }
+        &[data-motion='zoom'] {
+            animation-name: icon-zoom;
+            animation-duration: 0.3s;
+        }
+        &[data-motion='shrink'] {
+            animation-name: icon-shrink;
+            animation-duration: 0.3s;
+        }
+        &[data-motion='back'] {
+            animation-name: icon-back;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='turn'] {
+            animation-name: icon-turn;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='right'] {
+            animation-name: icon-right;
+        }
+        &[data-motion='left'] {
+            animation-name: icon-left;
+        }
+        &[data-motion='down'] {
+            animation-name: icon-down;
+        }
+        &[data-motion='up'] {
+            animation-name: icon-up;
+        }
+        &[data-motion='swap'] {
+            animation-name: icon-swap;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='external'] {
+            animation-name: icon-external;
+            animation-duration: 0.3s;
+        }
+        &[data-motion='quarter'] {
+            animation-name: icon-quarter;
+            animation-duration: 0.4s;
+        }
+        &[data-motion='tilt'] {
+            animation-name: icon-tilt;
+        }
+    }
+}

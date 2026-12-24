@@ -1,6 +1,0 @@
-@echo off
-set "PATH=C:\Users\monta\AppData\Local\Author Software\nvm\installs\v26.13.0;%PATH%"
-if "%PORT%"=="" set "PORT=3100"
-cd /d "%~dp0.."
-rem Secrets come from Infisical (the project linked in .infisical.yaml), not a .env file
-infisical run -- node node_modules\vite\bin\vite.js dev --port %PORT% --strictPort

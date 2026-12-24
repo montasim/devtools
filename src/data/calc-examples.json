@@ -1,0 +1,895 @@
+{
+    "standard-deviation": {
+        "api": [
+            "statistics",
+            "deviation"
+        ],
+        "options": {
+            "kind": "Sample",
+            "numbers": "2 4 4 4 5 5 7 9"
+        }
+    },
+    "percentile-calculator": {
+        "api": [
+            "statistics",
+            "percentile"
+        ],
+        "options": {
+            "percentile": 90,
+            "numbers": "15, 20, 35, 40, 50"
+        }
+    },
+    "px-to-rem": {
+        "api": [
+            "css-units",
+            "convert"
+        ],
+        "options": {
+            "value": 16,
+            "unit": "px",
+            "rootFontSize": 16,
+            "viewportWidth": 1920,
+            "viewportHeight": 1080
+        }
+    },
+    "8px-grid-calculator": {
+        "api": [
+            "design",
+            "spacing"
+        ],
+        "options": {
+            "value": 37,
+            "base": 8,
+            "steps": 6
+        }
+    },
+    "golden-ratio-calculator": {
+        "api": [
+            "design",
+            "golden-ratio"
+        ],
+        "options": {
+            "base": 16,
+            "steps": 6
+        }
+    },
+    "aspect-ratio-calculator": {
+        "api": [
+            "design",
+            "aspect-ratio"
+        ],
+        "options": {
+            "width": 1200,
+            "height": 630,
+            "axis": "width",
+            "target": 640
+        }
+    },
+    "dpi-and-print-size": {
+        "api": [
+            "design",
+            "dpi"
+        ],
+        "options": {
+            "mode": "Print size",
+            "unit": "inches",
+            "width": 2400,
+            "height": 3000,
+            "printWidth": 8,
+            "printHeight": 10,
+            "dpi": 300
+        }
+    },
+    "scientific-calculator": {
+        "api": [
+            "math-tools",
+            "scientific"
+        ],
+        "options": {
+            "expression": "sin(30) + 2^3",
+            "angle": "Degrees"
+        }
+    },
+    "unit-converter": {
+        "api": [
+            "units",
+            "measure"
+        ],
+        "options": {
+            "category": "Length",
+            "value": 1,
+            "from": "Metres",
+            "to": "Feet"
+        }
+    },
+    "length-converter": {
+        "api": [
+            "units",
+            "length"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Metres",
+            "to": "Feet"
+        }
+    },
+    "weight-converter": {
+        "api": [
+            "units",
+            "weight"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Kilograms",
+            "to": "Pounds"
+        }
+    },
+    "temperature-converter": {
+        "api": [
+            "units",
+            "temperature"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Celsius",
+            "to": "Fahrenheit"
+        }
+    },
+    "speed-converter": {
+        "api": [
+            "units",
+            "speed"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Kilometres per hour",
+            "to": "Miles per hour"
+        }
+    },
+    "area-converter": {
+        "api": [
+            "units",
+            "area"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Square metres",
+            "to": "Square feet"
+        }
+    },
+    "volume-converter": {
+        "api": [
+            "units",
+            "volume"
+        ],
+        "options": {
+            "value": 1,
+            "from": "Litres",
+            "to": "US gallons"
+        }
+    },
+    "bytes-converter": {
+        "api": [
+            "units",
+            "data"
+        ],
+        "options": {
+            "value": 1,
+            "unit": "gb",
+            "system": "decimal"
+        }
+    },
+    "percentage-calculator": {
+        "api": [
+            "math-tools",
+            "percentage"
+        ],
+        "options": {
+            "mode": "Percent of",
+            "a": 60,
+            "b": 75
+        }
+    },
+    "percentage-change": {
+        "api": [
+            "math-tools",
+            "percent-change"
+        ],
+        "options": {
+            "a": 60,
+            "b": 75
+        }
+    },
+    "ratio-calculator": {
+        "api": [
+            "math-tools",
+            "ratio"
+        ],
+        "options": {
+            "a": "4",
+            "b": "6",
+            "c": "10"
+        }
+    },
+    "compound-interest": {
+        "api": [
+            "money-tools",
+            "compound"
+        ],
+        "options": {
+            "principal": 1000,
+            "rate": 5,
+            "years": 5,
+            "deposit": 100,
+            "frequency": "Monthly"
+        }
+    },
+    "cagr-calculator": {
+        "api": [
+            "money-tools",
+            "cagr"
+        ],
+        "options": {
+            "principal": 100,
+            "end": 121,
+            "years": 2
+        }
+    },
+    "loan-calculator": {
+        "api": [
+            "money-tools",
+            "loan"
+        ],
+        "options": {
+            "principal": 10000,
+            "rate": 5,
+            "months": 12
+        }
+    },
+    "emi-calculator": {
+        "api": [
+            "money-tools",
+            "emi"
+        ],
+        "options": {
+            "principal": 10000,
+            "rate": 5,
+            "months": 12
+        }
+    },
+    "discount-calculator": {
+        "api": [
+            "money-tools",
+            "discount"
+        ],
+        "options": {
+            "price": 100,
+            "discount": 20,
+            "second": 10
+        }
+    },
+    "tip-calculator": {
+        "api": [
+            "money-tools",
+            "tip"
+        ],
+        "options": {
+            "price": 100,
+            "tip": 15,
+            "people": 2
+        }
+    },
+    "time-calculator": {
+        "api": [
+            "daily-tools",
+            "time"
+        ],
+        "options": {
+            "first": "01:30:00",
+            "mode": "Add",
+            "second": "00:45:00"
+        }
+    },
+    "date-difference": {
+        "api": [
+            "timestamp",
+            "difference"
+        ],
+        "options": {
+            "start": "2026-01-01T09:00",
+            "end": "2026-03-15T17:30",
+            "includeEnd": false,
+            "holidays": "[\"2026-02-16\"]"
+        }
+    },
+    "time-zone-converter": {
+        "api": [
+            "units",
+            "timezone"
+        ],
+        "options": {
+            "time": "2026-03-15T09:00",
+            "from": "UTC",
+            "to": "America/New_York"
+        }
+    },
+    "resolution-calculator": {
+        "api": [
+            "daily-tools",
+            "resolution"
+        ],
+        "options": {
+            "width": 1920,
+            "height": 1080,
+            "diagonal": 24
+        }
+    },
+    "sip-calculator": {
+        "api": [
+            "money-tools",
+            "sip"
+        ],
+        "options": {
+            "deposit": 100,
+            "rate": 5,
+            "years": 5,
+            "when": "End of month"
+        }
+    },
+    "inflation-calculator": {
+        "api": [
+            "money-tools",
+            "inflation"
+        ],
+        "options": {
+            "price": 100,
+            "rate": 5,
+            "years": 5
+        }
+    },
+    "savings-goal-calculator": {
+        "api": [
+            "money-tools",
+            "savings-goal"
+        ],
+        "options": {
+            "target": 10000,
+            "principal": 1000,
+            "deposit": 100,
+            "rate": 5,
+            "years": 5
+        }
+    },
+    "rule-of-72": {
+        "api": [
+            "money-tools",
+            "rule-of-72"
+        ],
+        "options": {
+            "rate": 6
+        }
+    },
+    "unit-price-comparison": {
+        "api": [
+            "money-tools",
+            "unit-price"
+        ],
+        "options": {
+            "a": 3.5,
+            "qa": 500,
+            "ua": "Grams",
+            "b": 6,
+            "qb": 1,
+            "ub": "Kilograms"
+        }
+    },
+    "average-calculator": {
+        "api": [
+            "math-tools",
+            "average"
+        ],
+        "options": {
+            "list": "4, 8, 12"
+        }
+    },
+    "weighted-average": {
+        "api": [
+            "math-tools",
+            "weighted-average"
+        ],
+        "options": {
+            "pairs": "70, 1\n90, 3"
+        }
+    },
+    "prime-number-checker": {
+        "api": [
+            "math-tools",
+            "prime"
+        ],
+        "options": {
+            "value": 97
+        }
+    },
+    "gcd-and-lcm-calculator": {
+        "api": [
+            "math-tools",
+            "gcd-lcm"
+        ],
+        "options": {
+            "a": "48",
+            "b": "18"
+        }
+    },
+    "factorial-calculator": {
+        "api": [
+            "math-tools",
+            "factorial"
+        ],
+        "options": {
+            "value": 10
+        }
+    },
+    "exponent-calculator": {
+        "api": [
+            "math-tools",
+            "power-root"
+        ],
+        "options": {
+            "a": 16,
+            "b": 2,
+            "mode": "Power"
+        }
+    },
+    "logarithm-calculator": {
+        "api": [
+            "math-tools",
+            "logarithm"
+        ],
+        "options": {
+            "a": 100,
+            "b": 10
+        }
+    },
+    "modulo-calculator": {
+        "api": [
+            "math-tools",
+            "modulo"
+        ],
+        "options": {
+            "a": "-17",
+            "b": "5"
+        }
+    },
+    "quadratic-equation-solver": {
+        "api": [
+            "math-tools",
+            "quadratic"
+        ],
+        "options": {
+            "a": 1,
+            "b": -3,
+            "c": 2
+        }
+    },
+    "fraction-calculator": {
+        "api": [
+            "math-tools",
+            "fraction"
+        ],
+        "options": {
+            "a": "1/3",
+            "b": "1/6",
+            "mode": "Add"
+        }
+    },
+    "split-bill-calculator": {
+        "api": [
+            "money-tools",
+            "split-bill"
+        ],
+        "options": {
+            "price": 100,
+            "tip": 15,
+            "people": 2
+        }
+    },
+    "proportion-calculator": {
+        "api": [
+            "math-tools",
+            "proportion"
+        ],
+        "options": {
+            "a": "4",
+            "b": "6",
+            "c": "10"
+        }
+    },
+    "week-number": {
+        "api": [
+            "daily-tools",
+            "week-number"
+        ],
+        "options": {
+            "date": "2026-01-01"
+        }
+    },
+    "relative-time": {
+        "api": [
+            "daily-tools",
+            "relative-time"
+        ],
+        "options": {
+            "date": "2026-01-08T00:00",
+            "reference": "2026-01-01T00:00",
+            "style": "Long"
+        }
+    },
+    "duration-calculator": {
+        "api": [
+            "daily-tools",
+            "duration"
+        ],
+        "options": {
+            "durations": "PT1H30M\n-00:15:00\n20m"
+        }
+    },
+    "working-days-calculator": {
+        "api": [
+            "daily-tools",
+            "working-days"
+        ],
+        "options": {
+            "start": "2026-01-01",
+            "end": "2026-01-07",
+            "inclusive": "Include both"
+        }
+    },
+    "add-subtract-days": {
+        "api": [
+            "timestamp",
+            "add"
+        ],
+        "options": {
+            "start": "2026-01-01",
+            "amount": 30,
+            "unit": "days"
+        }
+    },
+    "roman-numeral-converter": {
+        "api": [
+            "daily-tools",
+            "roman"
+        ],
+        "options": {
+            "number": "MMXXVI"
+        }
+    },
+    "number-to-words": {
+        "api": [
+            "daily-tools",
+            "number-words"
+        ],
+        "options": {
+            "number": "1234.56"
+        }
+    },
+    "bmi-calculator": {
+        "api": [
+            "daily-tools",
+            "bmi"
+        ],
+        "options": {
+            "units": "Metric (cm, kg)",
+            "height": 175,
+            "weight": 70
+        }
+    },
+    "tdee-calculator": {
+        "api": [
+            "daily-tools",
+            "tdee"
+        ],
+        "options": {
+            "units": "Metric (cm, kg)",
+            "height": 175,
+            "weight": 70,
+            "age": 30,
+            "sex": "Female",
+            "activity": "Sedentary",
+            "adjustment": 0
+        }
+    },
+    "age-calculator": {
+        "api": [
+            "daily-tools",
+            "age"
+        ],
+        "options": {
+            "birth": "1990-01-01",
+            "asOf": "2026-01-01"
+        }
+    },
+    "fuel-cost-calculator": {
+        "api": [
+            "daily-tools",
+            "fuel"
+        ],
+        "options": {
+            "units": "Kilometres",
+            "distance": 300,
+            "economyUnit": "L/100 km",
+            "economy": 7.5,
+            "price": 1.5,
+            "people": 1
+        }
+    },
+    "electricity-cost": {
+        "api": [
+            "daily-tools",
+            "electricity"
+        ],
+        "options": {
+            "watts": 1000,
+            "hours": 2,
+            "count": 1,
+            "price": 0.15,
+            "days": 30
+        }
+    },
+    "running-pace-calculator": {
+        "api": [
+            "daily-tools",
+            "running-pace"
+        ],
+        "options": {
+            "mode": "Pace",
+            "units": "Kilometres",
+            "distance": 5,
+            "time": "00:25:00",
+            "pace": "5m"
+        }
+    },
+    "statistics-calculator": {
+        "api": [
+            "statistics",
+            "summary"
+        ],
+        "options": {
+            "numbers": "12, 15, 9, 22, 15, 18"
+        }
+    },
+    "profit-margin-calculator": {
+        "api": [
+            "business-calculators",
+            "margin"
+        ],
+        "options": {
+            "cost": 60,
+            "price": 100
+        }
+    },
+    "markup-calculator": {
+        "api": [
+            "business-calculators",
+            "markup"
+        ],
+        "options": {
+            "cost": 60,
+            "markup": 25
+        }
+    },
+    "break-even-calculator": {
+        "api": [
+            "business-calculators",
+            "break-even"
+        ],
+        "options": {
+            "fixed": 1000,
+            "price": 100,
+            "cost": 60
+        }
+    },
+    "revenue-calculator": {
+        "api": [
+            "business-calculators",
+            "revenue"
+        ],
+        "options": {
+            "units": 100,
+            "price": 100,
+            "growth": 5,
+            "months": 6
+        }
+    },
+    "commission-calculator": {
+        "api": [
+            "business-calculators",
+            "commission"
+        ],
+        "options": {
+            "sales": 1000,
+            "rate": 10,
+            "base": 500
+        }
+    },
+    "salary-converter": {
+        "api": [
+            "money-tools",
+            "salary"
+        ],
+        "options": {
+            "pay": 25,
+            "period": "Hourly",
+            "hours": 40,
+            "weeks": 52
+        }
+    },
+    "roi-calculator": {
+        "api": [
+            "money-tools",
+            "roi"
+        ],
+        "options": {
+            "principal": 1000,
+            "end": 1250,
+            "years": 2
+        }
+    },
+    "roas-calculator": {
+        "api": [
+            "business-calculators",
+            "roas"
+        ],
+        "options": {
+            "spend": 100,
+            "revenue": 400
+        }
+    },
+    "conversion-rate-calculator": {
+        "api": [
+            "business-calculators",
+            "conversion-rate"
+        ],
+        "options": {
+            "visitors": 1000,
+            "conversions": 25
+        }
+    },
+    "ctr-calculator": {
+        "api": [
+            "business-calculators",
+            "ctr"
+        ],
+        "options": {
+            "impressions": 1000,
+            "clicks": 50
+        }
+    },
+    "cpm-calculator": {
+        "api": [
+            "business-calculators",
+            "cpm"
+        ],
+        "options": {
+            "impressions": 1000,
+            "spend": 100
+        }
+    },
+    "cpc-calculator": {
+        "api": [
+            "business-calculators",
+            "cpc"
+        ],
+        "options": {
+            "clicks": 50,
+            "spend": 100
+        }
+    },
+    "freelance-rate-calculator": {
+        "api": [
+            "money-tools",
+            "freelance"
+        ],
+        "options": {
+            "income": 60000,
+            "cost": 5000,
+            "rate": 20,
+            "weeks": 46,
+            "hours": 25,
+            "day": 6
+        }
+    },
+    "simple-interest": {
+        "api": [
+            "money-tools",
+            "simple-interest"
+        ],
+        "options": {
+            "principal": 1000,
+            "rate": 5,
+            "years": 5
+        }
+    },
+    "sales-tax-calculator": {
+        "api": [
+            "money-tools",
+            "sales-tax"
+        ],
+        "options": {
+            "price": 100,
+            "rate": 10,
+            "mode": "Add tax"
+        }
+    },
+    "mortgage-calculator": {
+        "api": [
+            "money-tools",
+            "mortgage"
+        ],
+        "options": {
+            "price": 125000,
+            "down": 25000,
+            "rate": 4,
+            "years": 30,
+            "tax": 0,
+            "insurance": 0
+        }
+    },
+    "amount-in-words": {
+        "api": [
+            "daily-tools",
+            "amount-words"
+        ],
+        "options": {
+            "number": "1234.56",
+            "currency": "USD"
+        }
+    },
+    "scientific-calculator-pro": {
+        "api": [
+            "math-tools",
+            "scientific-pro"
+        ],
+        "options": {
+            "expression": "cosh(0) + logn(81, 3) + nCr(5, 2)",
+            "angle": "Degrees",
+            "notation": "Fixed",
+            "digits": 2
+        }
+    },
+    "unix-timestamp": {
+        "api": [
+            "timestamp",
+            "unix"
+        ],
+        "options": {
+            "value": "1767225600",
+            "unit": "Auto",
+            "zone": "UTC"
+        }
+    },
+    "iso-8601-formatter": {
+        "api": [
+            "timestamp",
+            "iso"
+        ],
+        "options": {
+            "date": "2026-01-31T09:00",
+            "zone": "Asia/Dhaka",
+            "format": "With offset"
+        }
+    },
+    "viewport-unit-calculator": {
+        "api": [
+            "css-units",
+            "viewport"
+        ],
+        "options": {
+            "value": 50,
+            "unit": "vw",
+            "viewportWidth": 1440,
+            "viewportHeight": 900,
+            "rootFontSize": 16
+        }
+    }
+}

@@ -1,0 +1,53 @@
+import { Delete02Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+
+import { LanguageChips } from '@/components/ui/language-chips';
+import { ConfirmButton } from '@/components/ui/confirm-button';
+import { PrefsModelCard } from '@/components/ui/prefs';
+import { megabytes, removeModel, usedAgo, type StoredModel } from '@/lib/model-storage';
+import { ART_HUES } from '@/lib/tool-art';
+
+export function StoredModelCard({
+    model,
+    icon,
+    hue,
+    lastUsed,
+    languages,
+    label,
+}: {
+    model: StoredModel;
+    label?: string;
+    languages?: string[];
+    lastUsed?: number;
+    icon?: IconSvgElement;
+    hue?: string;
+}) {
+    return (
+        <PrefsModelCard
+            icon={icon ?? Search01Icon}
+            hue={hue ?? ART_HUES.green}
+            name={model.name}
+            model={label ?? model.id}
+            size={megabytes(model.bytes)}
+            detail={`${usedAgo(lastUsed)} · used by ${model.use}`}
+            actions={
+                <ConfirmButton
+                    confirmation={{
+                        title: `Remove the ${model.name} from this device?`,
+                        action: 'Remove',
+                        description:
+                            'It frees the space. It can be downloaded again here, and the app asks before downloading it again.',
+                    }}
+                    size="sm"
+                    variant="outline-danger"
+                    onClick={() => void removeModel(model.id)}
+                >
+                    <HugeiconsIcon icon={Delete02Icon} />
+                    Remove
+                </ConfirmButton>
+            }
+        >
+            {languages ? <LanguageChips languages={languages} /> : null}
+        </PrefsModelCard>
+    );
+}

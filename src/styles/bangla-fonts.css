@@ -1,0 +1,72 @@
+@import '@fontsource/hind-siliguri/bengali-400.css';
+@import '@fontsource/hind-siliguri/bengali-500.css';
+@import '@fontsource/hind-siliguri/bengali-600.css';
+@import '@fontsource/hind-siliguri/bengali-700.css';
+@import '@fontsource/tiro-bangla/bengali-400.css';
+@import '@fontsource/atma/bengali-400.css';
+@import '@fontsource/atma/bengali-500.css';
+@import '@fontsource/atma/bengali-600.css';
+@import '@fontsource/atma/bengali-700.css';
+@import '@fontsource/galada/bengali-400.css';
+@import '@fontsource/mina/bengali-400.css';
+@import '@fontsource/mina/bengali-700.css';
+
+@font-face {
+    font-family: 'Noto Sans Bengali Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2')
+        format('woff2-variations');
+}
+
+@font-face {
+    font-family: 'Noto Serif Bengali Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/noto-serif-bengali/files/noto-serif-bengali-bengali-wght-normal.woff2')
+        format('woff2-variations');
+}
+
+@font-face {
+    font-family: 'Anek Bangla Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 800;
+    src: url('@fontsource-variable/anek-bangla/files/anek-bangla-bengali-wght-normal.woff2')
+        format('woff2-variations');
+}
+
+@font-face {
+    font-family: 'Baloo Da 2 Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 800;
+    src: url('@fontsource-variable/baloo-da-2/files/baloo-da-2-bengali-wght-normal.woff2')
+        format('woff2-variations');
+}
+
+@font-face {
+    font-family: 'Alkatra Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 700;
+    src: url('@fontsource-variable/alkatra/files/alkatra-bengali-wght-normal.woff2')
+        format('woff2-variations');
+}
+
+@font-face {
+    font-family: 'Kalpurush Local';
+    src: local('Kalpurush'), local('Kalpurush Regular');
+}
+
+@font-face {
+    font-family: 'SolaimanLipi Local';
+    src: local('SolaimanLipi'), local('SolaimanLipi Normal'), local('SolaimanLipi Regular');
+}
+
+@font-face {
+    font-family: 'Siyam Rupali Local';
+    src: local('Siyam Rupali'), local('SiyamRupali'), local('Siyam Rupali Regular');
+}

@@ -1,0 +1,569 @@
+{
+    "palette-generator": [
+        "color palette",
+        "color scheme",
+        "colour scheme",
+        "matching colors",
+        "shades and tints",
+        "color harmony",
+        "complementary color",
+        "colors that go together"
+    ],
+    "gradient-generator": [
+        "css gradient",
+        "color gradient",
+        "blend colors",
+        "fade between colors",
+        "linear gradient",
+        "radial gradient",
+        "gradient background"
+    ],
+    "shadow-generator": [
+        "box shadow",
+        "drop shadow",
+        "card shadow",
+        "shadow css",
+        "shadow under a box",
+        "elevation"
+    ],
+    "border-radius": [
+        "corner radius",
+        "rounded box",
+        "curved corners",
+        "top corners",
+        "corners of a box"
+    ],
+    "type-scale": [
+        "font size scale",
+        "modular scale",
+        "heading sizes",
+        "typography scale",
+        "font sizes for headings",
+        "type ramp"
+    ],
+    "spacing-calculator": [
+        "spacing scale",
+        "margin and padding",
+        "padding scale",
+        "spacing system",
+        "spacing tokens",
+        "consistent spacing"
+    ],
+    "text-shadow-generator": [
+        "text shadow",
+        "shadow on text",
+        "3d text",
+        "glowing text",
+        "text glow",
+        "shadow behind letters"
+    ],
+    "glassmorphism-generator": [
+        "frosted glass",
+        "glass effect",
+        "glass card",
+        "backdrop blur",
+        "blurred background card",
+        "glassmorphism"
+    ],
+    "neumorphism-generator": [
+        "soft ui",
+        "neumorphic",
+        "soft shadow button",
+        "extruded look",
+        "embossed button",
+        "soft ui button"
+    ],
+    "neo-brutalism-generator": [
+        "brutalist",
+        "neo brutalism",
+        "neobrutalism",
+        "thick border",
+        "hard shadow",
+        "bold flat style"
+    ],
+    "css-button-generator": [
+        "button style",
+        "style a button",
+        "design a button",
+        "button css",
+        "css for a button",
+        "outline button"
+    ],
+    "css-blob-generator": [
+        "blob shape",
+        "organic shape",
+        "wavy shape",
+        "random blob",
+        "liquid shape"
+    ],
+    "css-noise-generator": [
+        "film grain",
+        "grain texture css",
+        "noisy background css",
+        "grainy background css",
+        "noise css",
+        "noise background css",
+        "css noise background"
+    ],
+    "responsive-font-calculator": [
+        "fluid typography",
+        "font size for every screen",
+        "adjust to screen width",
+        "font size per viewport"
+    ],
+    "font-pairing": [
+        "pair fonts",
+        "font combination",
+        "fonts that go together",
+        "heading and body font",
+        "match fonts",
+        "font combo"
+    ],
+    "font-preview": [
+        "preview a font",
+        "try a font",
+        "see how a font looks",
+        "test font",
+        "sample text in a font"
+    ],
+    "bangla-fonts": [
+        "bangla font",
+        "bengali font",
+        "bangla typeface",
+        "bengali typeface",
+        "font for bangla"
+    ],
+    "svg-viewer": [
+        "view svg",
+        "open svg",
+        "see svg",
+        "show svg",
+        "display svg",
+        "svg preview",
+        "preview svg"
+    ],
+    "svg-inspector": [
+        "svg viewbox",
+        "check svg",
+        "inspect svg",
+        "analyze svg",
+        "svg safe",
+        "svg element count"
+    ],
+    "aspect-ratio-calculator": [
+        "aspect ratio",
+        "16 9",
+        "keep proportion",
+        "missing height",
+        "missing width",
+        "resize keeping proportion"
+    ],
+    "dpi-and-print-size": [
+        "print size",
+        "pixels per inch",
+        "ppi",
+        "how big can i print",
+        "print resolution",
+        "dpi"
+    ],
+    "svg-optimizer": [
+        "optimize svg",
+        "minify svg",
+        "compress svg",
+        "smaller svg",
+        "shrink svg",
+        "svgo",
+        "clean svg",
+        "svg smaller"
+    ],
+    "mermaid-renderer": [
+        "mermaid",
+        "flowchart",
+        "flow chart",
+        "sequence diagram",
+        "diagram from text",
+        "render diagram"
+    ],
+    "email-signature-generator": [
+        "email signature",
+        "gmail signature",
+        "signature for my emails",
+        "outlook signature",
+        "email footer",
+        "mail signature template",
+        "signature block",
+        "html signature",
+        "professional signature",
+        "signature maker",
+        "signature with photo"
+    ],
+    "email-templates": [
+        "email template",
+        "job application email",
+        "reply to a recruiter",
+        "interview thank you email",
+        "thank you email",
+        "follow up email",
+        "ask for a referral",
+        "decline a job offer",
+        "meeting request email",
+        "write an email",
+        "draft an email",
+        "cold email",
+        "project inquiry",
+        "turn down an offer",
+        "decline an offer",
+        "referral email",
+        "for a referral",
+        "recruiter email"
+    ],
+    "invoice-generator": [
+        "create invoice",
+        "make invoice",
+        "bill a client",
+        "invoice template",
+        "send an invoice",
+        "invoice with tax"
+    ],
+    "receipt-generator": [
+        "payment receipt",
+        "proof of payment",
+        "receipt for payment",
+        "receipt template",
+        "confirm a payment",
+        "paid receipt"
+    ],
+    "quote-generator": [
+        "price quote",
+        "estimate",
+        "quotation",
+        "cost estimate",
+        "job estimate",
+        "quote for a client"
+    ],
+    "simple-bill-generator": [
+        "simple bill",
+        "quick bill",
+        "itemized bill",
+        "bill for a customer",
+        "bill template"
+    ],
+    "expense-report": [
+        "expense report",
+        "expenses for reimbursement",
+        "reimbursement",
+        "business expense",
+        "expense claim",
+        "track expenses"
+    ],
+    "packing-slip": [
+        "packing list",
+        "packing slip",
+        "shipping list",
+        "what is in the box",
+        "shipment content",
+        "delivery note"
+    ],
+    "timesheet-to-invoice": [
+        "timesheet",
+        "hours worked",
+        "hourly invoice",
+        "bill for hours",
+        "bill by the hour",
+        "invoice from hours"
+    ],
+    "purchase-order-generator": [
+        "purchase order",
+        "order from supplier",
+        "po document",
+        "order form for supplier",
+        "buy from supplier"
+    ],
+    "proforma-invoice": [
+        "proforma",
+        "pro forma",
+        "advance invoice",
+        "customs invoice",
+        "invoice before shipping",
+        "preliminary invoice"
+    ],
+    "credit-note": [
+        "credit note",
+        "credit memo",
+        "refund against invoice",
+        "invoice correction",
+        "partial refund note",
+        "partial refund",
+        "refund against",
+        "refund on an invoice"
+    ],
+    "profit-margin-calculator": [
+        "profit margin",
+        "gross margin",
+        "how much profit",
+        "margin percent",
+        "profit per unit"
+    ],
+    "markup-calculator": [
+        "markup percent",
+        "add markup",
+        "selling price from cost",
+        "price from cost",
+        "mark up",
+        "markup on cost"
+    ],
+    "break-even-calculator": [
+        "break even",
+        "breakeven",
+        "break even point",
+        "cover my costs",
+        "how many unit to sell",
+        "fixed cost"
+    ],
+    "revenue-calculator": [
+        "revenue projection",
+        "project revenue",
+        "monthly revenue",
+        "sales forecast",
+        "revenue growth",
+        "forecast sales"
+    ],
+    "commission-calculator": [
+        "sales commission",
+        "commission rate",
+        "commission on sales",
+        "base salary plus commission",
+        "how much commission"
+    ],
+    "roas-calculator": [
+        "return on ad spend",
+        "roas",
+        "ad spend return",
+        "revenue from ads",
+        "ad revenue per dollar",
+        "revenue my ads",
+        "ads bring back",
+        "return on ads"
+    ],
+    "conversion-rate-calculator": [
+        "conversion rate",
+        "visitors converted",
+        "how many visitors bought",
+        "signup rate",
+        "percent of visitors"
+    ],
+    "ctr-calculator": [
+        "click through rate",
+        "clickthrough rate",
+        "ctr",
+        "clicks per impression",
+        "clicks divided by impressions"
+    ],
+    "cpm-calculator": [
+        "cost per thousand",
+        "cost per mille",
+        "cpm",
+        "cost per 1000 impressions",
+        "price per thousand views"
+    ],
+    "cpc-calculator": [
+        "cost per click",
+        "cpc",
+        "paid per click",
+        "price per click",
+        "pay per click"
+    ],
+    "social-image-resizer": [
+        "resize for instagram",
+        "resize for social media",
+        "fit photo to platform",
+        "social media size",
+        "image for social media",
+        "resize image for social"
+    ],
+    "instagram-post": [
+        "instagram post",
+        "instagram square",
+        "insta post",
+        "ig post",
+        "post for instagram"
+    ],
+    "instagram-story": [
+        "instagram story",
+        "insta story",
+        "ig story",
+        "reel cover",
+        "story image",
+        "vertical story"
+    ],
+    "x-post": [
+        "post on x",
+        "x post",
+        "tweet image",
+        "twitter post",
+        "image for a tweet",
+        "twitter image"
+    ],
+    "x-header": [
+        "twitter header",
+        "x header",
+        "twitter banner",
+        "x banner",
+        "twitter cover",
+        "x profile header"
+    ],
+    "linkedin-post": [
+        "linkedin post",
+        "linkedin feed",
+        "linkedin article cover",
+        "image for linkedin post"
+    ],
+    "linkedin-banner": [
+        "linkedin banner",
+        "linkedin cover",
+        "linkedin background",
+        "linkedin profile banner",
+        "linkedin header",
+        "linkedin profile background"
+    ],
+    "youtube-banner": [
+        "youtube banner",
+        "channel art",
+        "youtube channel banner",
+        "youtube cover",
+        "youtube header"
+    ],
+    "social-character-counter": [
+        "character limit",
+        "tweet length",
+        "too long for twitter",
+        "fit in a tweet",
+        "sms length",
+        "post length",
+        "characters for x",
+        "character for x",
+        "count for x",
+        "count for twitter",
+        "count for bluesky",
+        "count for threads",
+        "count for mastodon",
+        "count for linkedin",
+        "x limit",
+        "twitter limit",
+        "bluesky limit",
+        "threads limit",
+        "mastodon limit",
+        "linkedin limit"
+    ],
+    "caption-formatter": [
+        "format caption",
+        "tidy caption",
+        "clean up caption",
+        "caption spacing",
+        "hashtags at the end",
+        "instagram caption"
+    ],
+    "line-break-formatter": [
+        "line break",
+        "keep line breaks",
+        "keep paragraphs",
+        "instagram line break",
+        "spaces between paragraphs",
+        "blank lines disappear",
+        "paragraphs disappear"
+    ],
+    "hashtag-formatter": [
+        "make hashtags",
+        "turn into hashtags",
+        "create hashtags",
+        "words to hashtags",
+        "generate hashtags",
+        "hashtag case",
+        "words into hashtags",
+        "hashtags for",
+        "hashtag for",
+        "hashtags from",
+        "hashtag from",
+        "into hashtags",
+        "as hashtags",
+        "tags for my post"
+    ],
+    "thread-splitter": [
+        "split into tweets",
+        "twitter thread",
+        "tweet thread",
+        "split long post",
+        "thread on x",
+        "break into posts",
+        "numbered posts",
+        "bluesky thread",
+        "mastodon thread",
+        "threads thread",
+        "x thread",
+        "into a thread",
+        "split into a thread",
+        "thread for",
+        "sms parts",
+        "split into posts"
+    ],
+    "meme-generator": [
+        "make a meme",
+        "meme that says",
+        "meme with",
+        "top and bottom text",
+        "funny text",
+        "top and bottom text on a picture",
+        "bottom text"
+    ],
+    "bold-text-generator": [
+        "bold text",
+        "bold font",
+        "bold letters",
+        "bold for instagram",
+        "bold for linkedin",
+        "bold unicode"
+    ],
+    "italic-text-generator": [
+        "italic text",
+        "italic font",
+        "slanted text",
+        "italics for instagram",
+        "italic unicode"
+    ],
+    "cursive-text-generator": [
+        "cursive text",
+        "cursive font",
+        "script font",
+        "handwriting font",
+        "calligraphy text",
+        "fancy cursive"
+    ],
+    "strikethrough-text": [
+        "strikethrough",
+        "strike through",
+        "crossed out text",
+        "cross out text",
+        "strikeout"
+    ],
+    "upside-down-text": [
+        "upside down",
+        "flip text",
+        "turn text upside down",
+        "rotate text 180",
+        "australian text"
+    ],
+    "small-caps-text": [
+        "small caps",
+        "small capitals",
+        "tiny caps",
+        "smallcaps font"
+    ],
+    "bubble-text": [
+        "bubble text",
+        "bubble letters",
+        "circled letters",
+        "circle text",
+        "squared letters",
+        "box letters"
+    ]
+}

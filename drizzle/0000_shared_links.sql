@@ -1,6 +1,6 @@
-CREATE SCHEMA "json_tools";
+CREATE SCHEMA IF NOT EXISTS "json_tools";
 --> statement-breakpoint
-CREATE TABLE "json_tools"."shared_links" (
+CREATE TABLE IF NOT EXISTS "json_tools"."shared_links" (
 	"code" text PRIMARY KEY NOT NULL,
 	"task" text NOT NULL,
 	"title" text,
@@ -15,4 +15,4 @@ CREATE TABLE "json_tools"."shared_links" (
 	"expires_at" timestamp with time zone
 );
 --> statement-breakpoint
-CREATE INDEX "shared_links_expires_idx" ON "json_tools"."shared_links" USING btree ("expires_at");
+CREATE INDEX IF NOT EXISTS "shared_links_expires_idx" ON "json_tools"."shared_links" USING btree ("expires_at");

@@ -1,15 +1,17 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
-import { env } from '../env.server';
-import * as schema from './schema';
+import { env } from '@/server/env.server';
+import * as schema from '@/server/db/schema';
 
-/**
- * One pooled connection per server process (reused across hot reloads in dev).
- * `prepare: false` keeps it compatible with transaction poolers such as Supabase's.
- */
-const globalForDb = globalThis as unknown as { __jsonToolsSql?: ReturnType<typeof postgres> };
-const sql = globalForDb.__jsonToolsSql ?? postgres(env.DATABASE_URL, { max: 5, prepare: false });
-if (process.env.NODE_ENV !== 'production') globalForDb.__jsonToolsSql = sql;
+const shared = globalThis as unknown as { devtoolsSql?: ReturnType<typeof postgres> };
 
-export const db = drizzle(sql, { schema });
+export function db() {
+    const address = env().DATABASE_URL;
+    shared.devtoolsSql ??= postgres(address, {
+        max: Number(new URL(address).searchParams.get('max') ?? 5),
+        prepare: false,
+        connect_timeout: 5,
+    });
+    return drizzle(shared.devtoolsSql, { schema });
+}

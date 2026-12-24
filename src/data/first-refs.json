@@ -1,0 +1,663 @@
+{
+    "emoji": {
+        "tiles": [
+            [
+                "😀",
+                "Grinning face",
+                "U+1F600 · Smileys & Emotion"
+            ],
+            [
+                "😃",
+                "Grinning face with big eyes",
+                "U+1F603 · Smileys & Emotion"
+            ],
+            [
+                "😄",
+                "Grinning face with smiling eyes",
+                "U+1F604 · Smileys & Emotion"
+            ],
+            [
+                "😁",
+                "Beaming face with smiling eyes",
+                "U+1F601 · Smileys & Emotion"
+            ],
+            [
+                "😆",
+                "Grinning squinting face",
+                "U+1F606 · Smileys & Emotion"
+            ],
+            [
+                "😅",
+                "Grinning face with sweat",
+                "U+1F605 · Smileys & Emotion"
+            ],
+            [
+                "🤣",
+                "Rolling on the floor laughing",
+                "U+1F923 · Smileys & Emotion"
+            ],
+            [
+                "😂",
+                "Face with tears of joy",
+                "U+1F602 · Smileys & Emotion"
+            ],
+            [
+                "🙂",
+                "Slightly smiling face",
+                "U+1F642 · Smileys & Emotion"
+            ],
+            [
+                "🙃",
+                "Upside-down face",
+                "U+1F643 · Smileys & Emotion"
+            ],
+            [
+                "🫠",
+                "Melting face",
+                "U+1FAE0 · Smileys & Emotion"
+            ],
+            [
+                "😉",
+                "Winking face",
+                "U+1F609 · Smileys & Emotion"
+            ],
+            [
+                "😊",
+                "Smiling face with smiling eyes",
+                "U+1F60A · Smileys & Emotion"
+            ],
+            [
+                "😇",
+                "Smiling face with halo",
+                "U+1F607 · Smileys & Emotion"
+            ],
+            [
+                "🥰",
+                "Smiling face with hearts",
+                "U+1F970 · Smileys & Emotion"
+            ],
+            [
+                "😍",
+                "Smiling face with heart-eyes",
+                "U+1F60D · Smileys & Emotion"
+            ],
+            [
+                "🤩",
+                "Star-struck",
+                "U+1F929 · Smileys & Emotion"
+            ],
+            [
+                "😘",
+                "Face blowing a kiss",
+                "U+1F618 · Smileys & Emotion"
+            ],
+            [
+                "😗",
+                "Kissing face",
+                "U+1F617 · Smileys & Emotion"
+            ],
+            [
+                "☺️",
+                "Smiling face",
+                "U+263A U+FE0F · Smileys & Emotion"
+            ],
+            [
+                "😚",
+                "Kissing face with closed eyes",
+                "U+1F61A · Smileys & Emotion"
+            ],
+            [
+                "😙",
+                "Kissing face with smiling eyes",
+                "U+1F619 · Smileys & Emotion"
+            ],
+            [
+                "🥲",
+                "Smiling face with tear",
+                "U+1F972 · Smileys & Emotion"
+            ],
+            [
+                "😋",
+                "Face savoring food",
+                "U+1F60B · Smileys & Emotion"
+            ],
+            [
+                "😛",
+                "Face with tongue",
+                "U+1F61B · Smileys & Emotion"
+            ],
+            [
+                "😜",
+                "Winking face with tongue",
+                "U+1F61C · Smileys & Emotion"
+            ],
+            [
+                "🤪",
+                "Zany face",
+                "U+1F92A · Smileys & Emotion"
+            ],
+            [
+                "😝",
+                "Squinting face with tongue",
+                "U+1F61D · Smileys & Emotion"
+            ],
+            [
+                "🤑",
+                "Money-mouth face",
+                "U+1F911 · Smileys & Emotion"
+            ],
+            [
+                "🤗",
+                "Smiling face with open hands",
+                "U+1F917 · Smileys & Emotion"
+            ],
+            [
+                "🤭",
+                "Face with hand over mouth",
+                "U+1F92D · Smileys & Emotion"
+            ],
+            [
+                "🫢",
+                "Face with open eyes and hand over mouth",
+                "U+1FAE2 · Smileys & Emotion"
+            ],
+            [
+                "🫣",
+                "Face with peeking eye",
+                "U+1FAE3 · Smileys & Emotion"
+            ],
+            [
+                "🤫",
+                "Shushing face",
+                "U+1F92B · Smileys & Emotion"
+            ],
+            [
+                "🤔",
+                "Thinking face",
+                "U+1F914 · Smileys & Emotion"
+            ],
+            [
+                "🫡",
+                "Saluting face",
+                "U+1FAE1 · Smileys & Emotion"
+            ],
+            [
+                "🤐",
+                "Zipper-mouth face",
+                "U+1F910 · Smileys & Emotion"
+            ],
+            [
+                "🤨",
+                "Face with raised eyebrow",
+                "U+1F928 · Smileys & Emotion"
+            ],
+            [
+                "😐",
+                "Neutral face",
+                "U+1F610 · Smileys & Emotion"
+            ],
+            [
+                "😑",
+                "Expressionless face",
+                "U+1F611 · Smileys & Emotion"
+            ]
+        ],
+        "entry": {
+            "value": "😀",
+            "name": "Grinning face",
+            "detail": "U+1F600 · Smileys & Emotion",
+            "category": "Smileys & Emotion",
+            "facts": {
+                "Code points": "U+1F600",
+                "Group": "Smileys & Emotion",
+                "HTML": "&#x1F600;",
+                "Keywords": "grinning_face, face, smile, happy, joy, :D, grin, smiley"
+            },
+            "example": [
+                "😀"
+            ]
+        },
+        "amount": "1,914 emoji"
+    },
+    "unicode-lookup": {
+        "tiles": [
+            [
+                "NUL",
+                "U+0000",
+                "Null"
+            ],
+            [
+                "SOH",
+                "U+0001",
+                "Start of heading"
+            ],
+            [
+                "STX",
+                "U+0002",
+                "Start of text"
+            ],
+            [
+                "ETX",
+                "U+0003",
+                "End of text"
+            ],
+            [
+                "EOT",
+                "U+0004",
+                "End of transmission"
+            ],
+            [
+                "ENQ",
+                "U+0005",
+                "Enquiry"
+            ],
+            [
+                "ACK",
+                "U+0006",
+                "Acknowledge"
+            ],
+            [
+                "BEL",
+                "U+0007",
+                "Alert"
+            ],
+            [
+                "BS",
+                "U+0008",
+                "Backspace"
+            ],
+            [
+                "HT",
+                "U+0009",
+                "Character tabulation"
+            ],
+            [
+                "LF",
+                "U+000A",
+                "Line feed"
+            ],
+            [
+                "VT",
+                "U+000B",
+                "Line tabulation"
+            ],
+            [
+                "FF",
+                "U+000C",
+                "Form feed"
+            ],
+            [
+                "CR",
+                "U+000D",
+                "Carriage return"
+            ],
+            [
+                "SO",
+                "U+000E",
+                "Shift out"
+            ],
+            [
+                "SI",
+                "U+000F",
+                "Shift in"
+            ],
+            [
+                "DLE",
+                "U+0010",
+                "Data link escape"
+            ],
+            [
+                "DC1",
+                "U+0011",
+                "Device control one"
+            ],
+            [
+                "DC2",
+                "U+0012",
+                "Device control two"
+            ],
+            [
+                "DC3",
+                "U+0013",
+                "Device control three"
+            ],
+            [
+                "DC4",
+                "U+0014",
+                "Device control four"
+            ],
+            [
+                "NAK",
+                "U+0015",
+                "Negative acknowledge"
+            ],
+            [
+                "SYN",
+                "U+0016",
+                "Synchronous idle"
+            ],
+            [
+                "ETB",
+                "U+0017",
+                "End of transmission block"
+            ],
+            [
+                "CAN",
+                "U+0018",
+                "Cancel"
+            ],
+            [
+                "EM",
+                "U+0019",
+                "End of medium"
+            ],
+            [
+                "SUB",
+                "U+001A",
+                "Substitute"
+            ],
+            [
+                "ESC",
+                "U+001B",
+                "Escape"
+            ],
+            [
+                "FS",
+                "U+001C",
+                "Information separator four"
+            ],
+            [
+                "GS",
+                "U+001D",
+                "Information separator three"
+            ],
+            [
+                "RS",
+                "U+001E",
+                "Information separator two"
+            ],
+            [
+                "US",
+                "U+001F",
+                "Information separator one"
+            ],
+            [
+                "SP",
+                "U+0020",
+                "Space"
+            ],
+            [
+                "!",
+                "U+0021",
+                "Exclamation mark"
+            ],
+            [
+                "\"",
+                "U+0022",
+                "Quotation mark"
+            ],
+            [
+                "#",
+                "U+0023",
+                "Number sign"
+            ],
+            [
+                "$",
+                "U+0024",
+                "Dollar sign"
+            ],
+            [
+                "%",
+                "U+0025",
+                "Percent sign"
+            ],
+            [
+                "&",
+                "U+0026",
+                "Ampersand"
+            ],
+            [
+                "'",
+                "U+0027",
+                "Apostrophe"
+            ]
+        ],
+        "entry": {
+            "value": "NUL",
+            "name": "U+0000",
+            "detail": "Null",
+            "category": "Control",
+            "facts": {
+                "Code point": "U+0000",
+                "Decimal": "0",
+                "Category": "Control · control code (Cc)",
+                "Block": "Basic Latin",
+                "Also called": "NUL",
+                "UTF-8": "00",
+                "UTF-16": "0000",
+                "HTML": "&#x0;",
+                "CSS": "\\0",
+                "JavaScript": "\\u0000"
+            }
+        },
+        "amount": "155,063 characters · first 500 shown"
+    },
+    "browser-info": {
+        "tiles": [
+            [
+                "UA",
+                "Browser",
+                ""
+            ],
+            [
+                "eng",
+                "Engine",
+                ""
+            ],
+            [
+                "OS",
+                "Operating system",
+                ""
+            ],
+            [
+                "str",
+                "User agent",
+                "\n"
+            ],
+            [
+                "mob",
+                "Mobile browser",
+                ""
+            ],
+            [
+                "ck",
+                "Cookies",
+                ""
+            ],
+            [
+                "DNT",
+                "Do not track",
+                ""
+            ],
+            [
+                "GPC",
+                "Global Privacy Control",
+                ""
+            ],
+            [
+                "PDF",
+                "Built-in PDF viewer",
+                ""
+            ],
+            [
+                "px",
+                "Screen",
+                ""
+            ],
+            [
+                "vw",
+                "Window",
+                ""
+            ],
+            [
+                "dpr",
+                "Pixel ratio",
+                ""
+            ],
+            [
+                "rot",
+                "Orientation",
+                ""
+            ],
+            [
+                "bit",
+                "Color depth",
+                ""
+            ],
+            [
+                "gam",
+                "Color range",
+                ""
+            ],
+            [
+                "HDR",
+                "High dynamic range",
+                ""
+            ],
+            [
+                "sch",
+                "Color scheme",
+                ""
+            ],
+            [
+                "mot",
+                "Reduced motion",
+                ""
+            ],
+            [
+                "con",
+                "Contrast",
+                ""
+            ],
+            [
+                "fc",
+                "Forced colors",
+                ""
+            ],
+            [
+                "lang",
+                "Languages",
+                ""
+            ],
+            [
+                "TZ",
+                "Time zone",
+                ""
+            ],
+            [
+                "fmt",
+                "Date format",
+                ""
+            ],
+            [
+                "1,2",
+                "Number format",
+                ""
+            ],
+            [
+                "cal",
+                "Calendar and digits",
+                ""
+            ],
+            [
+                "CPU",
+                "Processor threads",
+                ""
+            ],
+            [
+                "RAM",
+                "Memory",
+                ""
+            ],
+            [
+                "GPU",
+                "Graphics",
+                "\n"
+            ],
+            [
+                "tap",
+                "Touch points",
+                ""
+            ],
+            [
+                "ptr",
+                "Main pointer",
+                ""
+            ],
+            [
+                "hov",
+                "Can hover",
+                ""
+            ],
+            [
+                "disk",
+                "Storage for this site",
+                ""
+            ],
+            [
+                "net",
+                "Online",
+                ""
+            ],
+            [
+                "Mb/s",
+                "Connection",
+                ""
+            ],
+            [
+                "TLS",
+                "Secure page",
+                ""
+            ],
+            [
+                "js",
+                "WebAssembly",
+                ""
+            ],
+            [
+                "js",
+                "WebGPU",
+                ""
+            ],
+            [
+                "js",
+                "Service workers",
+                ""
+            ],
+            [
+                "js",
+                "Passkeys (WebAuthn)",
+                ""
+            ],
+            [
+                "js",
+                "Share menu",
+                ""
+            ]
+        ],
+        "entry": {
+            "value": "UA",
+            "name": "Browser",
+            "detail": "",
+            "category": "Browser",
+            "facts": {
+                "Browser": "",
+                "Version": "",
+                "Group": "Browser"
+            },
+            "example": [
+                "navigator.userAgentData?.brands ?? navigator.userAgent"
+            ]
+        }
+    }
+}

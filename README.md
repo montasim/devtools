@@ -17,19 +17,9 @@ inside the app to jump directly to a tool.
 
 ## Tool collection
 
-| Area              | Included workflows                                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Structured data   | JSON, XML, SVG, HTML, CSS, SQL, YAML, and CSV formatting or transformation                                                                           |
-| Text and encoding | Text cleanup and diff, Base64, URL encoding, HTML entities, cURL conversion, fancy/leet text, and text art                                           |
-| Generators        | UUID/ULID/NanoID, hashes, bcrypt/Argon2, RSA keys, passwords, passphrases, QR codes, sample data, and Git branch names                               |
-| Network and APIs  | Request builder, header parser, WebSocket tester, CORS checker, DNS lookup, STUN/TURN checks, webhook inbox, certificate decoding, and IP/CIDR tools |
-| References        | Regex, HTTP status, MIME and Content-Type, Unicode, ASCII, emoji, time zones, and cron expressions                                                   |
-| Browser utilities | Code Playground, Markdown preview, PDF tools, image editing and conversion, video metadata cleaning, and email reading                               |
+612 tools in 12 groups: Images, PDF, Data, Developer, Text, Design, Files, Utilities, Business, Social, Security and Media. Some of them run AI models on your own device.
 
-The task registry in [`src/features/json/tasks/registry.ts`](src/features/json/tasks/registry.ts)
-is the source of truth for the tools and their tasks. The catalogue in
-[`src/features/catalog/tools.ts`](src/features/catalog/tools.ts) feeds the
-homepage categories, sidebar, Tools menu, and search.
+The list lives in [`src/data/catalog.json`](src/data/catalog.json), and each tool's work in [`src/tools`](src/tools).
 
 ## Using DevTools
 
@@ -62,10 +52,9 @@ their history or Library.
 
 ### Use the REST API or MCP server
 
-Get a key from [API keys](https://devtoolsn.vercel.app/api-keys). Supported REST
+Get a key from [API keys](https://devtoolsn.vercel.app/settings/keys). Supported REST
 operations use `POST /api/v1/tools/<tool>/<task>` with the key as a bearer token.
-See the [OpenAPI specification](https://devtoolsn.vercel.app/api/v1/openapi.json)
-for endpoints and request schemas.
+Each tool with an API shows its endpoint, settings and an example on its own page.
 
 The [MCP page](https://devtoolsn.vercel.app/mcp) provides setup for Claude, Cursor,
 VS Code, and other Streamable HTTP clients. The server runs at `/api/mcp`, uses
@@ -92,13 +81,12 @@ API or WebSocket request.
 | Area        | Technology                                                   |
 | ----------- | ------------------------------------------------------------ |
 | Application | TanStack Start (React 19, TanStack Router, Vite), TypeScript |
-| Interface   | Tailwind CSS 4, Radix UI, cmdk, Hugeicons                    |
+| Interface   | Tailwind CSS 4, Radix UI, Hugeicons                          |
 | Client data | Zustand, local storage                                       |
 | Server data | PostgreSQL, Drizzle ORM                                      |
 | Email       | Resend                                                       |
-| Secrets     | Infisical                                                    |
-| Quality     | ESLint, Prettier, Husky, commitlint, GitHub Actions          |
-| Deployment  | Vercel                                                       |
+| Quality     | ESLint, Prettier, Playwright, GitHub Actions                 |
+| Deployment  | Vercel (Nitro)                                               |
 
 ## Platform features
 
@@ -108,101 +96,64 @@ API or WebSocket request.
 - Expiring, optionally password-protected share links
 - URL shortening with click counts
 - Webhook request capture and inspection
-- Branded share emails, sent by DevTools or copied into your own mailbox
 - Light/dark themes and responsive layouts
 
 ## Run locally
 
-### Requirements
-
-- Node.js 26, matching [`.nvmrc`](.nvmrc)
-- pnpm 10
-- The [Infisical CLI](https://infisical.com/docs/cli/overview), logged in to
-  the project that holds the secrets (there is no `.env` file)
-- PostgreSQL for shares, short links and the webhook inbox
+You need Node.js 26 (see [`.nvmrc`](.nvmrc)) and pnpm 10. Nothing else: development uses a throwaway database on your machine and writes email to a file in the temp folder.
 
 ```bash
 git clone https://github.com/montasim/devtools.git
 cd devtools
-nvm use
 pnpm install
-infisical login
-infisical init   # pick the DevTools project, if .infisical.yaml doesn't link it for you
-pnpm db:migrate
 pnpm dev
 ```
 
-Open <http://localhost:3100>.
-
-### Configuration
-
-Secrets come from Infisical: `pnpm dev` and the `db:*` scripts run under
-`infisical run`, which passes them in as environment variables. In production
-the host provides the same variables. [`.env.example`](.env.example) lists them:
-
-| Variable         | Purpose                                                     |
-| ---------------- | ----------------------------------------------------------- |
-| `DATABASE_URL`   | PostgreSQL connection (Drizzle)                             |
-| `RESEND_API_KEY` | Resend key for share emails                                 |
-| `FROM_EMAIL`     | Verified sender address                                     |
-| `BASE_URL`       | Public site address; emails load their header image from it |
+Open <http://localhost:3300>.
 
 ## Commands
 
-| Command                                                   | Purpose                                                     |
-| --------------------------------------------------------- | ----------------------------------------------------------- |
-| `pnpm dev`                                                | Start the development server (secrets from Infisical)       |
-| `pnpm build`                                              | Create a production build                                   |
-| `pnpm start`                                              | Serve the production build                                  |
-| `pnpm lint` / `pnpm lint:fix`                             | Run ESLint / apply safe fixes                               |
-| `pnpm typecheck`                                          | Check TypeScript without emitting files                     |
-| `pnpm check:api` / `pnpm check:mcp`                       | Check the REST and MCP tool contracts                       |
-| `pnpm format` / `pnpm format:check`                       | Rewrite / check formatting with Prettier                    |
-| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations and studio                               |
-| `pnpm email:art`                                          | Redraw the animated email header (`public/email/share.gif`) |
+| Command           | Purpose                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| `pnpm dev`        | Start the development server                               |
+| `pnpm build`      | Create a production build                                  |
+| `pnpm check`      | Types, lint, project rules, API and MCP checks, formatting |
+| `pnpm db:migrate` | Apply `drizzle/*.sql` to the database in `DATABASE_URL`    |
+| `pnpm test:text`  | Run the browser tests                                      |
 
-`pnpm prepare` installs the repository's Husky hooks and normally runs as an
-install lifecycle step.
-
-The GitHub Actions workflow runs dependency installation, lint, TypeScript,
-and the production build for pushes and pull requests targeting `main`.
+GitHub Actions runs `pnpm check` and the build for pushes and pull requests targeting `main`.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Browser[Tool interface] --> Local[Local transforms and Library]
-  Browser --> API[Server functions and API routes]
-  API --> External[DNS / email / target services]
-  API --> DB[(PostgreSQL / Drizzle)]
-  DB --> Shares[Shares, short URLs, webhook inbox]
-```
-
 ```text
-src/routes/            Pages and API routes (TanStack Router file routes)
-src/features/          Each area: tools, share, library, catalog, home…
-src/features/json/tasks/registry.ts   Every tool and task
-src/legacy/            Tool logic and data carried over from the first version
-src/server/            Database, email templates, rate limiting, environment
-src/components/        Layout and UI building blocks
-drizzle/               Database migrations
-prototype/             Static design prototype the pages were ported from
+src/routes/       Pages and API routes (TanStack Router file routes)
+src/components/   Page types, app pages, shell and UI parts
+src/tools/        What each tool does, shared by the page, the API and MCP
+src/server/       Database, email, keys, limits
+src/data/         Tool list, settings, descriptions
+drizzle/          Database changes
+reference/        The design the app follows
 ```
 
 ## Documentation
 
-- [Page checklist for contributors](AGENTS.md)
-- [Tool registry](src/features/json/tasks/registry.ts)
-- [Environment variables](.env.example)
+- [Rules for every change](AGENTS.md)
+- [Tool addresses](docs/tool-addresses.md)
 - [Database schema](src/server/db/schema.ts)
 - [CI workflow](.github/workflows/ci.yml)
 
 ## Deployment
 
-The maintained deployment runs at
-[devtoolsn.vercel.app](https://devtoolsn.vercel.app). A deployment needs a
-PostgreSQL database and the variables above. Use HTTPS, set `BASE_URL` to the
-public origin, and run the Drizzle migrations before serving traffic.
+The maintained deployment runs at [devtoolsn.vercel.app](https://devtoolsn.vercel.app). A deployment needs:
+
+| Variable         | Purpose                                     |
+| ---------------- | ------------------------------------------- |
+| `DATABASE_URL`   | PostgreSQL connection                       |
+| `BASE_URL`       | Public site address, used in API key emails |
+| `RESEND_API_KEY` | Resend key for sending API keys             |
+| `FROM_EMAIL`     | Verified sender address                     |
+
+Run `pnpm db:migrate` before serving traffic.
 
 ## Limitations
 
@@ -230,7 +181,7 @@ The repository currently has no dedicated `CONTRIBUTING.md`, `SECURITY.md`,
 [Issues](https://github.com/montasim/devtools/issues) for public reports,
 [Pull Requests](https://github.com/montasim/devtools/pulls) for changes, and the
 maintainer's profile for private security reports. Contributions use
-Conventional Commits as configured by commitlint.
+Conventional Commits.
 
 Optional support through [SupportKori](https://www.supportkori.com/montasim)
 helps fund hosting and maintenance.

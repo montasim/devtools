@@ -1,0 +1,800 @@
+{
+    "photo-editor": [
+        "photo editor",
+        "edit photo",
+        "touch up photo",
+        "adjust brightness",
+        "brightness and contrast",
+        "tweak photo",
+        "enhance photo",
+        "retouch"
+    ],
+    "screenshot-studio": [
+        "beautify screenshot",
+        "screenshot on background",
+        "pretty screenshot",
+        "screenshot with padding",
+        "present screenshot",
+        "screenshot background"
+    ],
+    "image-cropper": [
+        "crop photo",
+        "trim photo",
+        "cut out part",
+        "crop to aspect ratio",
+        "crop to a square",
+        "make it square",
+        "crop to"
+    ],
+    "image-rotator": [
+        "rotate photo",
+        "turn photo",
+        "straighten photo",
+        "tilt photo",
+        "rotate by angle",
+        "rotate",
+        "rotate it",
+        "turn it left",
+        "turn it right",
+        "upside down"
+    ],
+    "exif-viewer": [
+        "view exif",
+        "photo metadata",
+        "where was photo taken",
+        "when was photo taken",
+        "camera info",
+        "gps location of photo",
+        "see metadata"
+    ],
+    "exif-remover": [
+        "remove exif",
+        "strip exif",
+        "remove metadata",
+        "strip metadata",
+        "remove gps",
+        "remove location from photo",
+        "delete metadata"
+    ],
+    "pixelate-area": [
+        "hide face",
+        "blur face",
+        "censor part",
+        "pixelate face",
+        "hide name in photo",
+        "pixelate part",
+        "censor face"
+    ],
+    "image-color-extractor": [
+        "colors from photo",
+        "color palette from photo",
+        "extract colors",
+        "dominant color",
+        "main colors",
+        "pick colors from image",
+        "what colors",
+        "which colors",
+        "palette from image"
+    ],
+    "image-dimensions": [
+        "image size",
+        "how big is photo",
+        "photo resolution",
+        "width and height",
+        "check resolution",
+        "photo dimensions",
+        "resolution of photo",
+        "what size",
+        "how big"
+    ],
+    "image-compare": [
+        "compare photos",
+        "compare two images",
+        "difference between images",
+        "before and after",
+        "spot difference",
+        "image diff"
+    ],
+    "image-watermark": [
+        "add watermark",
+        "watermark photo",
+        "protect photo",
+        "copyright text on photo",
+        "stamp text",
+        "tiled watermark",
+        "copyright text",
+        "stamp text on photo"
+    ],
+    "image-watermark-remover": [
+        "remove watermark",
+        "watermark remover",
+        "erase object",
+        "remove date stamp",
+        "remove logo from photo",
+        "clean up photo"
+    ],
+    "image-filters": [
+        "instagram filter",
+        "photo filter",
+        "noir look",
+        "warm filter",
+        "matte look",
+        "vintage look",
+        "add filter"
+    ],
+    "image-effects": [
+        "photo effects",
+        "apply effect",
+        "artistic effect",
+        "special effects"
+    ],
+    "grayscale-image": [
+        "grayscale",
+        "greyscale",
+        "black and white photo",
+        "remove color",
+        "desaturate",
+        "make black and white",
+        "photo black and white"
+    ],
+    "sepia-filter": [
+        "sepia",
+        "old photo look",
+        "brown tint",
+        "antique look",
+        "aged photo",
+        "old fashioned"
+    ],
+    "invert-colors": [
+        "invert colors",
+        "negative image",
+        "photo negative",
+        "reverse colors",
+        "opposite colors",
+        "invert image"
+    ],
+    "duotone-effect": [
+        "duotone",
+        "two color effect",
+        "two tone",
+        "spotify style",
+        "two colors"
+    ],
+    "posterize-image": [
+        "posterize",
+        "reduce colors",
+        "fewer colors",
+        "flat colors",
+        "poster effect",
+        "color bands",
+        "number of colors"
+    ],
+    "black-and-white-threshold": [
+        "threshold",
+        "pure black and white",
+        "1 bit",
+        "bitmap look",
+        "only black and white pixels",
+        "high contrast black and white"
+    ],
+    "emboss-effect": [
+        "emboss",
+        "embossed",
+        "raised look",
+        "stamped look",
+        "relief effect"
+    ],
+    "edge-detection": [
+        "edge detection",
+        "find edges",
+        "detect edges",
+        "outline image",
+        "trace outlines",
+        "sobel"
+    ],
+    "photo-to-pencil-sketch": [
+        "pencil sketch",
+        "turn photo into sketch",
+        "pencil drawing",
+        "sketch effect",
+        "drawing from photo",
+        "sketch from photo"
+    ],
+    "halftone-generator": [
+        "halftone",
+        "dot pattern effect",
+        "comic dots",
+        "print dots",
+        "newspaper dots",
+        "pop art"
+    ],
+    "pixelate-image": [
+        "pixelate whole",
+        "pixel art",
+        "8 bit look",
+        "blocky image",
+        "mosaic effect",
+        "pixelate image",
+        "pixelated look"
+    ],
+    "colorize-image": [
+        "colorize",
+        "tint photo",
+        "color tint",
+        "wash in color",
+        "color overlay"
+    ],
+    "vignette": [
+        "vignette",
+        "darken edges",
+        "darken corners",
+        "dark corners",
+        "edge shadow"
+    ],
+    "film-grain": [
+        "film grain",
+        "add grain",
+        "add noise",
+        "grainy look",
+        "analog look",
+        "film look"
+    ],
+    "blur-image": [
+        "blur photo",
+        "soften photo",
+        "blurry",
+        "gaussian blur",
+        "out of focus",
+        "blur whole"
+    ],
+    "sharpen-image": [
+        "sharpen",
+        "make sharper",
+        "crisp up",
+        "unblur",
+        "fix blurry",
+        "sharper",
+        "clearer image"
+    ],
+    "gamma-correction": [
+        "gamma",
+        "fix midtones",
+        "too dark",
+        "too bright",
+        "brighten midtones",
+        "lighten photo"
+    ],
+    "hue-shift": [
+        "hue shift",
+        "change hue",
+        "rotate hue",
+        "shift colors",
+        "change colors around",
+        "color wheel"
+    ],
+    "solarize": [
+        "solarize",
+        "solarization",
+        "partly negative",
+        "sabattier"
+    ],
+    "color-blindness-simulator": [
+        "color blind",
+        "colorblind",
+        "color blindness",
+        "deuteranopia",
+        "protanopia",
+        "tritanopia",
+        "accessible colors check"
+    ],
+    "image-viewer": [
+        "view image",
+        "open photo",
+        "zoom into photo",
+        "look at photo",
+        "preview image",
+        "zoom in on image"
+    ],
+    "image-flipper": [
+        "flip photo",
+        "mirror photo",
+        "flip horizontally",
+        "flip vertically",
+        "upside down photo"
+    ],
+    "add-border-and-frame": [
+        "add border",
+        "add frame",
+        "photo frame",
+        "border around",
+        "frame around",
+        "drop shadow",
+        "add padding to photo"
+    ],
+    "rounded-corners": [
+        "rounded corners",
+        "round corners",
+        "curved corners",
+        "corner radius",
+        "round corners of photo"
+    ],
+    "circle-crop": [
+        "circle crop",
+        "crop to circle",
+        "round profile picture",
+        "round avatar",
+        "circular photo",
+        "circle avatar",
+        "round image",
+        "to a circle",
+        "photo to circle",
+        "photo circular"
+    ],
+    "browser-mockup": [
+        "browser mockup",
+        "browser window",
+        "browser frame",
+        "website screenshot frame",
+        "chrome frame",
+        "safari frame"
+    ],
+    "macos-window-frame": [
+        "macos window",
+        "mac window",
+        "traffic light",
+        "mac frame",
+        "apple window"
+    ],
+    "windows-window-frame": [
+        "windows window",
+        "windows frame",
+        "windows title bar",
+        "windows 11 window",
+        "pc window"
+    ],
+    "phone-mockup": [
+        "phone mockup",
+        "iphone mockup",
+        "mobile mockup",
+        "screenshot on phone",
+        "app screenshot on phone",
+        "smartphone frame"
+    ],
+    "laptop-mockup": [
+        "laptop mockup",
+        "macbook mockup",
+        "screenshot on laptop",
+        "laptop frame",
+        "desktop mockup"
+    ],
+    "remove-solid-background": [
+        "remove solid background",
+        "remove background color",
+        "make color transparent",
+        "transparent background",
+        "remove flat background",
+        "chroma key color"
+    ],
+    "remove-white-background": [
+        "remove white background",
+        "white to transparent",
+        "transparent logo",
+        "remove white",
+        "logo without background"
+    ],
+    "signature-extractor": [
+        "extract signature",
+        "signature png",
+        "transparent signature",
+        "signature from photo",
+        "digital signature image",
+        "lift signature"
+    ],
+    "green-screen-remover": [
+        "green screen",
+        "blue screen",
+        "chroma key",
+        "remove green",
+        "key out green"
+    ],
+    "add-text-to-image": [
+        "add text to photo",
+        "text on photo",
+        "caption on photo",
+        "write on photo",
+        "put words on",
+        "text overlay",
+        "write text on"
+    ],
+    "edit-image": [
+        "crop by pixels",
+        "exact pixels",
+        "rotate 90",
+        "quick edit",
+        "basic edit",
+        "save as avif"
+    ],
+    "image-compressor": [
+        "compress image",
+        "reduce file size",
+        "shrink file size",
+        "smaller file",
+        "lower quality",
+        "make photo smaller",
+        "smaller",
+        "make it smaller",
+        "for email",
+        "smaller file size of image",
+        "file size of image"
+    ],
+    "image-converter": [
+        "image format",
+        "change format",
+        "convert image",
+        "save as different format",
+        "change file type",
+        "convert to jpg",
+        "convert to png",
+        "convert to webp",
+        "convert to avif",
+        "turn into a jpg",
+        "turn into a png"
+    ],
+    "image-resizer": [
+        "resize image",
+        "change size",
+        "scale image",
+        "change dimensions",
+        "make image bigger",
+        "enlarge photo",
+        "shrink photo",
+        "resize to",
+        "resize it",
+        "resize this",
+        "make it bigger"
+    ],
+    "image-optimizer": [
+        "optimize image",
+        "optimise image",
+        "web ready",
+        "for website",
+        "faster loading",
+        "page speed"
+    ],
+    "batch-resize": [
+        "resize many",
+        "resize multiple",
+        "resize all",
+        "bulk resize",
+        "batch resize",
+        "mass resize",
+        "bulk resize pictures",
+        "resize many photos",
+        "bulk resize photos",
+        "resize several",
+        "bulk"
+    ],
+    "batch-converter": [
+        "convert many",
+        "convert multiple",
+        "convert all",
+        "bulk convert",
+        "batch convert",
+        "mass convert",
+        "bulk convert pictures",
+        "convert many photos",
+        "convert several"
+    ],
+    "batch-compressor": [
+        "compress many",
+        "compress multiple",
+        "compress all",
+        "bulk compress",
+        "batch compress",
+        "mass compress",
+        "bulk compress pictures",
+        "compress many photos",
+        "compress several"
+    ],
+    "image-splitter": [
+        "split image",
+        "cut into tiles",
+        "grid tiles",
+        "instagram grid",
+        "slice image",
+        "cut into pieces"
+    ],
+    "image-combiner": [
+        "combine images",
+        "join images",
+        "collage",
+        "put together",
+        "merge images"
+    ],
+    "contact-sheet": [
+        "contact sheet",
+        "thumbnail grid",
+        "thumbnails page",
+        "photo overview",
+        "proof sheet",
+        "grid of thumbnails"
+    ],
+    "batch-rotate-flip-crop": [
+        "rotate flip and crop",
+        "crop many",
+        "crop multiple",
+        "frame many",
+        "batch crop and rotate"
+    ],
+    "batch-rotate": [
+        "rotate many",
+        "rotate multiple",
+        "rotate all",
+        "bulk rotate",
+        "batch rotate",
+        "mirror many",
+        "bulk rotate pictures",
+        "rotate many photos",
+        "rotate several",
+        "bulk"
+    ],
+    "batch-crop-to-ratio": [
+        "crop many to ratio",
+        "crop all to square",
+        "crop multiple to aspect ratio",
+        "bulk crop",
+        "same aspect ratio",
+        "all square",
+        "crop all photos"
+    ],
+    "stitch-screenshots": [
+        "stitch screenshots",
+        "stack screenshots",
+        "long screenshot",
+        "scrolling screenshot",
+        "join screenshots",
+        "stitch vertically",
+        "stack top to bottom"
+    ],
+    "stitch-images-side-by-side": [
+        "side by side",
+        "next to each other",
+        "stitch horizontally",
+        "wide image",
+        "panorama",
+        "combine horizontally"
+    ],
+    "jpg-to-png": [
+        "jpg to png",
+        "jpeg to png",
+        "jpg into png",
+        "jpeg into png"
+    ],
+    "png-to-jpg": [
+        "png to jpg",
+        "png to jpeg",
+        "png into jpg",
+        "png into jpeg"
+    ],
+    "jpg-to-webp": [
+        "jpg to webp",
+        "jpeg to webp",
+        "jpg into webp",
+        "jpeg into webp"
+    ],
+    "png-to-webp": [
+        "png to webp",
+        "png into webp"
+    ],
+    "webp-to-jpg": [
+        "webp to jpg",
+        "webp to jpeg",
+        "webp into jpg",
+        "open webp",
+        "webp into jpeg"
+    ],
+    "webp-to-png": [
+        "webp to png",
+        "webp into png"
+    ],
+    "avif-to-jpg": [
+        "avif to jpg",
+        "avif to jpeg",
+        "avif into jpg",
+        "open avif",
+        "avif into jpeg"
+    ],
+    "avif-to-png": [
+        "avif to png",
+        "avif into png"
+    ],
+    "heic-to-jpg": [
+        "heic to jpg",
+        "heic converter",
+        "iphone photo to jpg",
+        "heif to jpeg",
+        "open heic"
+    ],
+    "bmp-to-png": [
+        "bmp to png",
+        "bitmap to png",
+        "bmp into png"
+    ],
+    "gif-to-png": [
+        "gif to png",
+        "gif into png",
+        "gif as png"
+    ],
+    "gif-maker": [
+        "make gif",
+        "create gif",
+        "animated gif",
+        "images to gif",
+        "gif from images",
+        "animate images",
+        "slideshow gif"
+    ],
+    "favicon-generator": [
+        "favicon",
+        "site icon",
+        "website icon",
+        "favicon package",
+        "apple touch icon",
+        "all favicon sizes"
+    ],
+    "image-to-ico": [
+        "image to ico",
+        "png to ico",
+        "jpg to ico",
+        "ico file",
+        "convert to ico",
+        "icon file"
+    ],
+    "app-icon-generator": [
+        "app icon",
+        "ios icon",
+        "android icon",
+        "icon sizes",
+        "app store icon",
+        "launcher icon",
+        "icon set"
+    ],
+    "sprite-sheet-generator": [
+        "sprite sheet",
+        "css sprite",
+        "spritesheet",
+        "game sprite",
+        "texture atlas"
+    ],
+    "batch-image-processor": [
+        "process many images",
+        "batch process",
+        "bulk image",
+        "batch edit",
+        "resize and compress many",
+        "download as zip"
+    ],
+    "extract-pdf-images": [
+        "images from pdf",
+        "extract images from pdf",
+        "get pictures out of pdf",
+        "save images in pdf",
+        "pdf pictures"
+    ],
+    "svg-to-png": [
+        "svg to png",
+        "svg into png",
+        "rasterize svg",
+        "render svg",
+        "svg as png"
+    ],
+    "gif-frame-extractor": [
+        "gif frames",
+        "split gif",
+        "extract frames",
+        "frames from gif",
+        "gif to images",
+        "break gif apart"
+    ],
+    "letter-emoji-favicon": [
+        "favicon with the letter",
+        "favicon with a letter",
+        "favicon with letter",
+        "favicon with emoji",
+        "favicon with an emoji",
+        "favicon from an emoji",
+        "favicon with initials",
+        "emoji favicon",
+        "letter favicon",
+        "favicon from emoji",
+        "favicon from letter",
+        "initials icon",
+        "text favicon",
+        "icon from initials"
+    ],
+    "placeholder-image": [
+        "placeholder image",
+        "dummy image",
+        "mock image",
+        "blank image of size",
+        "fake image"
+    ],
+    "background-generator": [
+        "wallpaper",
+        "desktop background",
+        "background image",
+        "generate background",
+        "abstract background",
+        "background generator"
+    ],
+    "mesh-gradient-generator": [
+        "mesh gradient",
+        "soft gradient image",
+        "blurry gradient",
+        "gradient blob",
+        "aurora gradient"
+    ],
+    "pattern-generator": [
+        "dots pattern",
+        "dot pattern",
+        "grid pattern",
+        "checks pattern",
+        "diamonds pattern",
+        "waves pattern",
+        "wave pattern",
+        "pattern image",
+        "seamless pattern",
+        "repeating pattern",
+        "polka dot",
+        "stripe pattern image",
+        "tileable pattern"
+    ],
+    "noise-texture-generator": [
+        "noise texture",
+        "grain texture",
+        "noise image",
+        "grainy texture",
+        "noise background"
+    ],
+    "css-pattern-generator": [
+        "css pattern",
+        "css background pattern",
+        "pattern in css",
+        "css stripes",
+        "css polka dots"
+    ],
+    "image-to-base64": [
+        "image to base64",
+        "image data url",
+        "image data uri",
+        "base64 image",
+        "embed image in css",
+        "inline image"
+    ],
+    "images-to-pdf": [
+        "images to pdf",
+        "jpg to pdf",
+        "png to pdf",
+        "pictures into pdf",
+        "scan to pdf",
+        "combine photos into pdf",
+        "convert to pdf",
+        "turn into a pdf",
+        "make a pdf"
+    ],
+    "pdf-to-images": [
+        "pdf to images",
+        "pdf to jpg",
+        "pdf to png",
+        "pdf pages as images",
+        "convert pdf to picture"
+    ],
+    "webcam-photo": [
+        "webcam",
+        "take photo",
+        "selfie",
+        "camera photo",
+        "capture from camera",
+        "snap photo"
+    ]
+}

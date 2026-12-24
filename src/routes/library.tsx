@@ -1,13 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LibraryPage } from '@/features/library/components/library-page';
-import { LibrarySkeleton } from '@/features/library/components/library-skeleton';
+import LibraryPage from '@/components/app-pages/library-page';
+import { pageHead } from '@/lib/page-head';
 
-/** /library — everything lives in this browser, so the page renders on the client only. */
+const VIEWS = ['saved', 'recent', 'shared', 'short'] as const;
+
+type LibrarySearch = { view?: (typeof VIEWS)[number] };
+
 export const Route = createFileRoute('/library')({
-    ssr: false,
-    head: () => ({ meta: [{ title: 'Library · DevTools' }] }),
-    component: LibraryPage,
-    // Shown by the server (the page itself only renders in the browser) and while it loads
-    pendingComponent: LibrarySkeleton,
+    head: () => pageHead('Library'),
+    validateSearch: (search: Record<string, unknown>): LibrarySearch => {
+        const view = VIEWS.find((one) => one === search.view);
+        return view ? { view } : {};
+    },
+    component: LibraryRoute,
 });
+
+function LibraryRoute() {
+    const { view } = Route.useSearch();
+    return <LibraryPage key={view ?? 'saved'} state="live" initialView={view} />;
+}

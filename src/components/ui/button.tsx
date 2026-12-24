@@ -1,72 +1,78 @@
+import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Slot } from 'radix-ui';
-import type * as React from 'react';
-
 import { cn } from '@/lib/utils';
+import { Slot } from 'radix-ui';
 
-/**
- * Buttons follow the approved prototype (Tailwind v3 `shadow-sm` = v4 `shadow-xs`):
- * - `primary` (alias `default`) is the prototype's `.btn-primary` (dialog confirm, Copy, Download): white, slate-200 inset
- *   outline, small shadow; styled in app.css so it also covers `split-l` / `split-r` / `copied`.
- * - `outline` is the toolbar Save / Share look (real border, darkens on hover).
- * - `ghost` for quiet actions (dialog Cancel, pane header actions, header icon buttons).
- * - `destructive` is the soft rose confirm (Delete / Turn off); `danger-ghost` the quiet Clear.
- * Icons follow the prototype's font sizes: 14px in text buttons, 18px in `icon`, 16px in `icon-sm`.
- */
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
 const buttonVariants = cva(
-    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[17px]",
     {
         variants: {
             variant: {
-                default: 'btn-primary',
-                primary: 'btn-primary',
                 outline:
-                    'rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-700 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:border-white/25 dark:hover:bg-white/5 dark:hover:text-white dark:disabled:hover:border-white/15 dark:disabled:hover:bg-transparent dark:disabled:hover:text-slate-200',
-                ghost: 'rounded-lg text-slate-600 hover:bg-slate-100 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-white/5 dark:disabled:hover:bg-transparent',
-                'danger-ghost':
-                    'rounded-lg text-slate-600 hover:bg-rose-50 hover:text-rose-600 disabled:hover:bg-transparent disabled:hover:text-slate-600 dark:text-slate-300 dark:hover:bg-rose-500/10 dark:disabled:hover:bg-transparent',
+                    'border-border-strong bg-card text-foreground hover:bg-secondary aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-text aria-expanded:bg-secondary',
+                primary: 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
+                ai: 'border-ai bg-ai text-primary-foreground hover:bg-ai/90',
+                ghost: 'border-transparent bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground aria-pressed:text-primary-text aria-expanded:bg-secondary',
                 destructive:
-                    'rounded-lg bg-rose-50 text-rose-700 shadow-xs ring-1 ring-rose-200 ring-inset hover:bg-rose-100 hover:ring-rose-300 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 dark:hover:bg-rose-500/20',
-                link: 'text-brand-600 hover:underline dark:text-brand-400',
+                    'border-destructive bg-destructive-soft text-destructive hover:bg-destructive hover:text-primary-foreground',
+                'outline-danger':
+                    'border-border-strong bg-card text-destructive hover:bg-destructive-soft',
+                dashed: 'border-dashed border-border-strong bg-card text-muted-foreground hover:bg-secondary hover:text-foreground',
+                link: 'h-auto border-transparent px-0 text-primary underline-offset-4 hover:underline',
             },
             size: {
-                default: "h-9 px-3.5 text-sm [&_svg:not([class*='size-'])]:size-3.5",
-                sm: "h-8 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-                lg: "h-10 px-3 text-sm [&_svg:not([class*='size-'])]:size-3.5",
-                icon: "size-9 [&_svg:not([class*='size-'])]:size-[18px]",
-                'icon-sm': "size-8 [&_svg:not([class*='size-'])]:size-4",
-                inline: 'h-auto p-0 text-sm',
+                default: 'h-7 min-w-7 px-2 text-base phone:h-9 phone:min-w-9',
+                sm: 'h-7 min-w-7 px-2 text-xs phone:h-9 phone:min-w-9',
+                field: 'h-7 min-w-7 px-2 text-sm font-normal phone:h-9 phone:min-w-9',
+                icon: 'size-7 px-0 phone:size-9',
+                'icon-sm': 'h-7 w-8 px-0 phone:h-9 phone:w-9',
+                mini: 'size-6 min-w-6 rounded-md px-0',
+                bare: 'size-[17px] min-w-0 rounded-sm border-0 px-0',
             },
         },
-        compoundVariants: [
-            // Pane-header actions (Sample, Import, Clear…) are h-8 with rounded-md, like the prototype
-            {
-                variant: ['ghost', 'danger-ghost'],
-                size: ['sm', 'icon-sm'],
-                className: 'rounded-md',
-            },
-            { variant: 'outline', size: 'icon-sm', className: 'rounded-md' },
-        ],
-        defaultVariants: { variant: 'outline', size: 'default' },
+        compoundVariants: [{ variant: 'ghost', size: 'default', class: 'px-1.5' }],
+        defaultVariants: {
+            variant: 'outline',
+            size: 'default',
+        },
     },
 );
 
+const ICON_ONLY = new Set(['icon', 'icon-sm', 'mini', 'bare']);
+
 function Button({
     className,
-    variant,
-    size,
+    variant = 'outline',
+    size = 'default',
     asChild = false,
-    type,
+    tooltipSide = 'bottom',
+    title,
     ...props
-}: React.ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<'button'> &
+    VariantProps<typeof buttonVariants> & {
+        asChild?: boolean;
+        tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
+    }) {
     const Comp = asChild ? Slot.Root : 'button';
-    return (
+    const tip = ICON_ONLY.has(size ?? '') ? (title ?? props['aria-label']) : undefined;
+    const button = (
         <Comp
             data-slot="button"
-            type={asChild ? type : (type ?? 'button')}
+            data-variant={variant}
+            data-size={size}
+            title={tip ? undefined : title}
             className={cn(buttonVariants({ variant, size, className }))}
             {...props}
         />
+    );
+    if (!tip) return button;
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent side={tooltipSide}>{tip}</TooltipContent>
+        </Tooltip>
     );
 }
 

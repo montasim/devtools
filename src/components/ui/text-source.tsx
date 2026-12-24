@@ -1,0 +1,389 @@
+import {
+    AlertCircleIcon,
+    ArrowDown01Icon,
+    ClipboardIcon,
+    FileImportIcon,
+    FolderOpenIcon,
+    Link01Icon,
+    Upload04Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { CodeInput, CodeSurface, Pane } from '@/components/ui/code';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { ToolArt } from '@/components/ui/tool-art';
+import { byteLabel } from '@/lib/text-counts';
+import {
+    fetchText,
+    sourcePrompt,
+    readTextFile,
+    TEXT_FILE_ACCEPT,
+    TEXT_LIMIT,
+} from '@/lib/text-import';
+import { ART_HUES } from '@/lib/tool-art';
+import type { TextMark } from '@/lib/text-marks';
+import { useTouchText } from '@/hooks/use-phone';
+import { cn } from '@/lib/utils';
+
+const FILE_LABELS: Record<string, string> = { Markdown: 'MD', HTML: 'HTML' };
+
+const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
+
+function ImportError({ children }: { children: ReactNode }) {
+    return (
+        <p
+            role="alert"
+            className="flex items-start gap-1.5 text-xs text-destructive [&>svg]:mt-px [&>svg]:size-[15px] [&>svg]:flex-none"
+        >
+            <HugeiconsIcon icon={AlertCircleIcon} />
+            {children}
+        </p>
+    );
+}
+
+function UrlDialog({
+    open,
+    onOpenChange,
+    onText,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onText: (text: string) => void;
+}) {
+    const [address, setAddress] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const load = async () => {
+        setError('');
+        setBusy(true);
+        try {
+            onText(await fetchText(address));
+            onOpenChange(false);
+            setAddress('');
+        } catch (problem) {
+            setError(problem instanceof Error ? problem.message : String(problem));
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (!next) setError('');
+                onOpenChange(next);
+            }}
+        >
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Open text from a web address</DialogTitle>
+                    <DialogDescription>
+                        Your browser reads the page directly. Up to 5 MB of text.
+                    </DialogDescription>
+                </DialogHeader>
+                <form
+                    className="grid gap-2"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (!busy && address.trim()) void load();
+                    }}
+                >
+                    <Input
+                        type="url"
+                        icon={Link01Icon}
+                        autoFocus
+                        aria-label="Web address"
+                        placeholder="https://example.com/notes.txt"
+                        value={address}
+                        disabled={busy}
+                        aria-invalid={Boolean(error)}
+                        onChange={(event) => {
+                            setAddress(event.target.value);
+                            setError('');
+                        }}
+                    />
+                    {busy ? (
+                        <span
+                            aria-hidden
+                            className="h-1 w-full rounded-full bg-muted motion-safe:animate-pulse"
+                        />
+                    ) : null}
+                    {error ? <ImportError>{error}</ImportError> : null}
+                    <DialogFooter>
+                        <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            size="sm"
+                            aria-busy={busy}
+                            disabled={busy || !address.trim()}
+                        >
+                            Open
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function TextSource({
+    title = 'Input',
+    label = title,
+    value,
+    onChange,
+    what = 'text',
+    pad,
+    jumpTo,
+    pasted,
+    onPaste,
+    bare,
+    compact,
+    extra,
+    limit = TEXT_LIMIT,
+    onFile,
+    file,
+    marks,
+}: {
+    title?: string;
+    label?: string;
+    value: string;
+    onChange: (value: string) => void;
+    what?: string;
+    pad?: 'sm' | 'md';
+    jumpTo?: { line: number; at: number };
+    pasted?: boolean;
+    onPaste?: () => void;
+    bare?: boolean;
+    compact?: boolean;
+    extra?: ReactNode;
+    limit?: string;
+    onFile?: (file: File) => void;
+    file?: { name: string; size: number; onClose: () => void };
+    marks?: TextMark[];
+}) {
+    const picker = useRef<HTMLInputElement>(null);
+    const worded = useTouchText();
+    const depth = useRef(0);
+    const [dragging, setDragging] = useState(false);
+    const [linking, setLinking] = useState(false);
+    const [error, setError] = useState('');
+    const take = (text: string) => {
+        setError('');
+        onChange(text);
+    };
+    const open = (chosen: File | undefined) => {
+        if (!chosen) return;
+        setError('');
+        if (onFile) return onFile(chosen);
+        readTextFile(chosen).then(take, (problem: unknown) =>
+            setError(problem instanceof Error ? problem.message : String(problem)),
+        );
+    };
+    const paste = () => {
+        onPaste?.();
+        navigator.clipboard
+            .readText()
+            .then(take, () =>
+                setError(
+                    'The browser didn’t allow reading the clipboard. Press Ctrl+V in the box.',
+                ),
+            );
+    };
+    const chooseFile = () => picker.current?.click();
+    const body = (
+        <div
+            className="relative flex min-h-0 flex-1 flex-col"
+            onDragEnter={(event) => {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                depth.current += 1;
+                setDragging(true);
+            }}
+            onDragOver={(event) => {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                event.dataTransfer.dropEffect = 'copy';
+            }}
+            onDragLeave={(event) => {
+                if (!hasFiles(event)) return;
+                depth.current = Math.max(0, depth.current - 1);
+                if (!depth.current) setDragging(false);
+            }}
+            onDrop={(event) => {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                depth.current = 0;
+                setDragging(false);
+                open(event.dataTransfer.files[0]);
+            }}
+        >
+            <CodeSurface pad={pad}>
+                <CodeInput
+                    label={label}
+                    value={value}
+                    onChange={take}
+                    jumpTo={jumpTo}
+                    short={compact}
+                    marks={marks}
+                />
+            </CodeSurface>
+            {file && !value ? (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
+                    <div className="grid justify-items-center gap-2 text-center">
+                        <HugeiconsIcon icon={FileImportIcon} className="size-7 text-primary" />
+                        <span className="max-w-full text-sm font-medium break-all text-foreground">
+                            {file.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                            {byteLabel(file.size)} · read on this device
+                        </span>
+                        <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
+                            <Button size="sm" onClick={chooseFile}>
+                                <HugeiconsIcon icon={FolderOpenIcon} />
+                                Open another
+                            </Button>
+                            <Button size="sm" onClick={file.onClose}>
+                                Close file
+                            </Button>
+                        </span>
+                    </div>
+                </div>
+            ) : null}
+            {value || file ? null : (
+                <div
+                    data-slot="source-empty"
+                    className="@container-size pointer-events-none absolute inset-0 grid place-items-center p-5"
+                >
+                    <div
+                        className={cn(
+                            'grid justify-items-center text-center [@container(height<280px)]:gap-2 [@container(height<280px)]:[&>[data-slot=art]]:hidden',
+                            compact ? 'gap-2' : 'gap-4',
+                        )}
+                    >
+                        {compact ? null : (
+                            <ToolArt
+                                size="compact"
+                                play
+                                recipe={{
+                                    scene: 'doc',
+                                    fx: 'plain',
+                                    a: FILE_LABELS[what] ?? 'TXT',
+                                    b: '',
+                                    icon: '',
+                                    hue: ART_HUES.blue,
+                                }}
+                            />
+                        )}
+                        <span className="text-sm font-medium text-foreground">
+                            {worded(sourcePrompt(what))}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{limit}</span>
+                        {compact ? null : (
+                            <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
+                                <Button size="sm" onClick={paste}>
+                                    <HugeiconsIcon icon={ClipboardIcon} />
+                                    Paste
+                                </Button>
+                                <Button size="sm" onClick={chooseFile}>
+                                    <HugeiconsIcon icon={FolderOpenIcon} />
+                                    Open file
+                                </Button>
+                                <Button size="sm" onClick={() => setLinking(true)}>
+                                    <HugeiconsIcon icon={Link01Icon} />
+                                    From URL
+                                </Button>
+                            </span>
+                        )}
+                    </div>
+                </div>
+            )}
+            {error ? (
+                <div className="absolute inset-x-3 bottom-3 rounded-lg border border-destructive/40 bg-destructive-soft px-2.5 py-2">
+                    <ImportError>{worded(error)}</ImportError>
+                </div>
+            ) : null}
+            <div
+                aria-hidden={!dragging}
+                className={cn(
+                    'pointer-events-none absolute inset-2 grid place-items-center rounded-lg border-2 border-dashed border-primary bg-primary-soft/85 text-primary-text motion-safe:transition-opacity motion-safe:duration-150',
+                    dragging ? 'opacity-100' : 'opacity-0',
+                )}
+            >
+                <span className="grid justify-items-center gap-1.5 text-sm font-medium [&>svg]:size-6">
+                    <HugeiconsIcon icon={Upload04Icon} />
+                    Drop to open the file here
+                </span>
+            </div>
+            <input
+                ref={picker}
+                type="file"
+                accept={onFile ? undefined : TEXT_FILE_ACCEPT}
+                hidden
+                onChange={(event) => {
+                    open(event.target.files?.[0]);
+                    event.target.value = '';
+                }}
+            />
+            <UrlDialog open={linking} onOpenChange={setLinking} onText={take} />
+        </div>
+    );
+    if (bare) return body;
+    return (
+        <Pane
+            title={title}
+            actions={
+                <>
+                    {extra}
+                    <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
+                        <HugeiconsIcon icon={ClipboardIcon} />
+                        Paste
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                                <HugeiconsIcon icon={FileImportIcon} />
+                                Import
+                                <HugeiconsIcon icon={ArrowDown01Icon} />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" fit>
+                            <DropdownMenuItem onSelect={chooseFile}>
+                                <HugeiconsIcon icon={FolderOpenIcon} />
+                                From file…
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setLinking(true)}>
+                                <HugeiconsIcon icon={Link01Icon} />
+                                From URL…
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </>
+            }
+        >
+            {body}
+        </Pane>
+    );
+}
+
+export { TextSource };

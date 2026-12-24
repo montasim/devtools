@@ -1,0 +1,184 @@
+import { useMemo, useState, type ReactNode } from 'react';
+
+import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
+import {
+    CodeBlock,
+    CodeSurface,
+    CopyButton,
+    FoundStyles,
+    Pane,
+    PaneRow,
+    PaneStack,
+    PhoneTabs,
+    StyleGrid,
+    StyleTile,
+} from '@/components/ui/code';
+import { CodeLinesSkeleton, ResultFade } from '@/components/ui/code-lines-skeleton';
+import { SkeletonRegion } from '@/components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ResultEmpty } from '@/components/ui/result-empty';
+import { TextSource } from '@/components/ui/text-source';
+import { useTextXform } from '@/hooks/use-text-xform';
+import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { clipForPreview, foundStyles } from '@/lib/text-tools';
+
+export function TextXformMain({
+    size,
+    tool,
+    fallback,
+    pasted,
+    onPaste,
+    editor,
+    group = 'all',
+    skeleton,
+    problem,
+    view,
+}: {
+    size: WorkspaceSize;
+    tool?: TextXformTool;
+    fallback: TextXformOutput;
+    pasted: boolean;
+    onPaste: () => void;
+    editor?: {
+        value: string;
+        onChange: (value: string) => void;
+        waiting: string;
+        limit?: string;
+        onFile?: (file: File) => void;
+        file?: { name: string; size: number; onClose: () => void };
+    };
+    group?: string;
+    skeleton?: number;
+    problem?: { title: string; detail: string };
+    view?: { shown: ReactNode; copy: string };
+}) {
+    const shown = useTextXform(tool, fallback);
+    const [side, setSide] = useState(editor ? 'input' : 'result');
+    const typed = editor?.value.trim() ? editor.value : '';
+    const makeCards = tool?.cards;
+    const preview = useMemo(() => clipForPreview(typed), [typed]);
+    const cards = useMemo(
+        () => (preview.text && makeCards ? makeCards(preview.text, group) : []),
+        [preview.text, makeCards, group],
+    );
+    const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
+    const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
+    const empty = editor && !typed && !editor.file;
+    const resultView = empty ? (
+        <CodeSurface>
+            <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
+        </CodeSurface>
+    ) : problem && !shown.result.length ? (
+        <CodeSurface>
+            <ResultEmpty title={problem.title} hint={problem.detail} />
+        </CodeSurface>
+    ) : tool?.cards ? (
+        <StyleGrid art={tool.art}>
+            {cards.map((card, index) => (
+                <StyleTile
+                    key={`${index}-${card.name}`}
+                    index={index}
+                    art={tool.art}
+                    {...card}
+                    copy={preview.rest ? () => fullCards()[index]?.text ?? card.text : undefined}
+                    rest={preview.rest || undefined}
+                />
+            ))}
+        </StyleGrid>
+    ) : view ? (
+        view.shown
+    ) : skeleton ? (
+        <CodeSurface>
+            <SkeletonRegion label={tool?.loads ?? 'Working'}>
+                <CodeLinesSkeleton count={skeleton} />
+            </SkeletonRegion>
+        </CodeSurface>
+    ) : (
+        <CodeSurface>
+            {tool?.loads ? (
+                <ResultFade key={shown.result.length ? 'result' : 'none'}>
+                    <CodeBlock lines={shown.result} wrap={tool.narrow} />
+                </ResultFade>
+            ) : (
+                <CodeBlock lines={shown.result} wrap={tool?.narrow} />
+            )}
+        </CodeSurface>
+    );
+    const copy = tool?.cards ? (
+        <CopyButton
+            label="Copy all"
+            get={() =>
+                fullCards()
+                    .map((card) => card.text)
+                    .join('\n\n')
+            }
+        />
+    ) : (
+        <CopyButton text={view?.copy} />
+    );
+    const source = (bare: boolean) =>
+        editor ? (
+            <TextSource
+                bare={bare}
+                compact={Boolean(tool?.cards)}
+                value={editor.value}
+                onChange={editor.onChange}
+                limit={editor.limit}
+                onFile={editor.onFile}
+                file={editor.file}
+                pasted={pasted}
+                onPaste={onPaste}
+            />
+        ) : bare ? (
+            <CodeSurface>
+                <CodeBlock lines={shown.input} />
+            </CodeSurface>
+        ) : (
+            <Pane title="Input">
+                <CodeSurface>
+                    <CodeBlock lines={shown.input} />
+                </CodeSurface>
+            </Pane>
+        );
+    if (size === 'phone')
+        return (
+            <Pane>
+                <PhoneTabs>
+                    <ToggleGroup
+                        type="single"
+                        width="full"
+                        value={side}
+                        onValueChange={(next) => next && setSide(next)}
+                        aria-label="Show"
+                    >
+                        <ToggleGroupItem value="input">Input</ToggleGroupItem>
+                        <ToggleGroupItem value="result">Result</ToggleGroupItem>
+                    </ToggleGroup>
+                </PhoneTabs>
+                {side === 'input' ? source(true) : found}
+                {side === 'input' ? null : resultView}
+            </Pane>
+        );
+    if (tool?.cards || tool?.found)
+        return (
+            <PaneStack split={tool.cards ? 'short' : 'found'}>
+                {source(false)}
+                {found}
+                <Pane title={shown.resultTitle} actions={copy}>
+                    {resultView}
+                </Pane>
+            </PaneStack>
+        );
+    return (
+        <PaneRow>
+            {source(false)}
+            <Pane
+                title={shown.resultTitle}
+                actions={copy}
+                width={tool?.narrow ? 'narrow' : undefined}
+            >
+                {resultView}
+            </Pane>
+        </PaneRow>
+    );
+}
