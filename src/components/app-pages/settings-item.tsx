@@ -32,6 +32,7 @@ import {
 import { LogoMark } from '@/components/ui/sidebar';
 import { ART_HUES } from '@/lib/tool-art';
 import { NEWS, VERSION } from '@/lib/whats-new';
+import { t } from '@/lib/language';
 
 const gigabytes = (bytes: number) =>
     bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
@@ -123,7 +124,9 @@ export function SettingsItem({
                     title={`${settings.modelsHere.count} ${settings.modelsHere.count === 1 ? 'model' : 'models'} · ${settings.modelsHere.size} MB`}
                     detail={
                         settings.modelsHere.quota
-                            ? `of ${gigabytes(settings.modelsHere.quota)} this browser allows`
+                            ? t('of {{a}} this browser allows', {
+                                  a: gigabytes(settings.modelsHere.quota),
+                              })
                             : 'kept in this browser'
                     }
                     segments={[
@@ -142,10 +145,12 @@ export function SettingsItem({
         case 'data-storage':
             return (
                 <PrefsStorage
-                    title={`${sizeText(settings.storage.used)} used`}
+                    title={t('{{a}} used', { a: sizeText(settings.storage.used) })}
                     detail={
                         settings.storage.quota
-                            ? `of ${gigabytes(settings.storage.quota)} this browser allows`
+                            ? t('of {{a}} this browser allows', {
+                                  a: gigabytes(settings.storage.quota),
+                              })
                             : 'in this browser'
                     }
                     segments={settings.storage.parts.map((part, index) => ({
@@ -162,10 +167,10 @@ export function SettingsItem({
         case 'callout':
             return (
                 <KeepCallout icon={Shield01Icon}>
-                    <ConnText kind="strong">What leaves this device. </ConnText>
-                    Only what you send on purpose: shared links and short links, API and MCP calls,
-                    the temporary email check, and the leaked password check (the first 5 characters
-                    of a hash, never the password). Files and AI models stay here.
+                    <ConnText kind="strong">{t('What leaves this device.')} </ConnText>
+                    {t(
+                        'Only what you send on purpose: shared links and short links, API and MCP calls, the temporary email check, and the leaked password check (the first 5 characters of a hash, never the password). Files and AI models stay here.',
+                    )}
                 </KeepCallout>
             );
         case 'key-search':
@@ -174,17 +179,18 @@ export function SettingsItem({
             return (
                 <ConnCard gap={10}>
                     <ConnBox kind="line-wrap">
-                        <ConnText kind="strong">Your API key</ConnText>
-                        <Badge size="xs">None on this device</Badge>
+                        <ConnText kind="strong">{t('Your API key')}</ConnText>
+                        <Badge size="xs">{t('None on this device')}</Badge>
                         <ConnText kind="spacer" />
                         <Button size="sm" onClick={() => void navigate({ to: '/settings/keys' })}>
                             <HugeiconsIcon icon={Add01Icon} />
-                            New key
+                            {t('New key')}
                         </Button>
                     </ConnBox>
                     <ConnText kind="muted-sm">
-                        No key is kept in this browser. A key is shown once, when it’s made: copy it
-                        then, and revoke it from the keys page.
+                        {t(
+                            'No key is kept in this browser. A key is shown once, when it’s made: copy it then, and revoke it from the keys page.',
+                        )}
                     </ConnText>
                 </ConnCard>
             );
@@ -194,7 +200,7 @@ export function SettingsItem({
                     icon={<LogoMark size="hero" />}
                     hue={ART_HUES.green}
                     name="DevTools"
-                    detail={`Version ${VERSION}`}
+                    detail={t('Version {{a}}', { a: VERSION })}
                 />
             );
         case 'news':

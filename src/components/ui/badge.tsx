@@ -4,6 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { said, t } from '@/lib/language';
 
 const badgeVariants = cva(
     'inline-flex w-fit shrink-0 items-center gap-1 rounded-full font-semibold whitespace-nowrap [&>svg]:size-[17px]',
@@ -38,12 +39,16 @@ function Badge({
 }: React.ComponentProps<'span'> &
     VariantProps<typeof badgeVariants> & { onRemove?: () => void; removeLabel?: string }) {
     return (
-        <span data-slot="badge" className={cn(badgeVariants({ tone, size }), className)} {...props}>
-            {children}
+        <span
+            data-slot="badge"
+            className={cn(badgeVariants({ tone, size }), className)}
+            {...said(props)}
+        >
+            {t(children)}
             {onRemove ? (
                 <button
                     type="button"
-                    aria-label={removeLabel}
+                    aria-label={t(removeLabel)}
                     onClick={onRemove}
                     className="tap-area inline-flex cursor-pointer items-center opacity-80 hover:opacity-100"
                 >

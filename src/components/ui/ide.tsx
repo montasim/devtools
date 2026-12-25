@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode, Ref } from 'react';
 
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -17,12 +18,12 @@ function ExplorerFile({
             aria-current={active ? 'true' : undefined}
             onClick={onClick}
             className={cn(
-                '-mx-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-[5px] text-left',
+                '-mx-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-[5px] text-start',
                 active && 'bg-primary-soft font-semibold text-primary-text',
             )}
         >
             <span aria-hidden className="size-2 rounded-[2px]" style={{ background: color }} />
-            {children}
+            {t(children)}
         </button>
     );
 }
@@ -32,12 +33,12 @@ function ExplorerItem({ onClick, children }: { onClick?: () => void } & Children
         <button
             type="button"
             onClick={onClick}
-            className="-mx-2 cursor-pointer truncate rounded-md px-2 py-0.5 text-left text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="-mx-2 cursor-pointer truncate rounded-md px-2 py-0.5 text-start text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
-            {children}
+            {t(children)}
         </button>
     ) : (
-        <div className="break-words text-muted-foreground">{children}</div>
+        <div className="break-words text-muted-foreground">{t(children)}</div>
     );
 }
 
@@ -49,7 +50,7 @@ function EditorTabs({ children }: Children) {
     return (
         <div
             role="tablist"
-            aria-label="Open files"
+            aria-label={t('Open files')}
             className="flex min-h-[34px] flex-none overflow-x-auto border-b border-border bg-secondary text-[12.5px] phone:min-h-11"
         >
             {children}
@@ -69,7 +70,7 @@ function EditorTab({
             aria-selected={Boolean(active)}
             onClick={onClick}
             className={cn(
-                'cursor-pointer border-r border-border px-5 py-[7px] whitespace-nowrap',
+                'cursor-pointer border-e border-border px-5 py-[7px] whitespace-nowrap',
                 active
                     ? 'bg-card font-semibold shadow-[inset_0_2px_0_var(--primary)]'
                     : 'text-muted-foreground',
@@ -96,7 +97,7 @@ function LivePreview({
     children,
 }: { toolbar: ReactNode; narrow?: boolean } & VariantProps<typeof previewVariants> & Children) {
     return (
-        <section aria-label="Preview" className={previewVariants({ width, hidden })}>
+        <section aria-label={t('Preview')} className={previewVariants({ width, hidden })}>
             <div className="flex min-h-[34px] flex-none items-center gap-2 border-b border-border bg-secondary px-5 py-0.5 text-xs text-muted-foreground phone:min-h-11">
                 {toolbar}
             </div>
@@ -135,7 +136,7 @@ function SandboxFrame({
     return (
         <iframe
             ref={ref}
-            title={unseen ? 'Script sandbox' : 'Page preview'}
+            title={unseen ? t('Script sandbox') : t('Page preview')}
             sandbox={forms ? 'allow-scripts allow-forms' : 'allow-scripts'}
             referrerPolicy="no-referrer"
             srcDoc={page}
@@ -162,7 +163,7 @@ function OutputPanel({
     children,
 }: { tabs: ReactNode; actions?: ReactNode } & VariantProps<typeof outputVariants> & Children) {
     return (
-        <section aria-label="Output" className={outputVariants({ fill, hidden })}>
+        <section aria-label={t('Output')} className={outputVariants({ fill, hidden })}>
             <div className="flex min-h-9 flex-none items-center gap-[18px] border-b border-border px-5 text-xs font-semibold text-muted-foreground">
                 {tabs}
                 <span className="flex-1" />
@@ -170,10 +171,10 @@ function OutputPanel({
             </div>
             <div
                 role="log"
-                aria-label="Console output"
+                aria-label={t('Console output')}
                 className="relative flex min-h-0 flex-1 flex-col overflow-auto px-5 py-1.5"
             >
-                {children}
+                {t(children)}
             </div>
         </section>
     );
@@ -194,7 +195,7 @@ function OutputTab({
                 active && 'text-foreground shadow-[inset_0_-2px_0_var(--primary)]',
             )}
         >
-            {children}
+            {t(children)}
         </button>
     );
 }
@@ -220,7 +221,7 @@ function ConsoleLine({
     Children) {
     return (
         <div data-slot="console-line" className={consoleLineVariants({ level })}>
-            <span className="min-w-0 flex-1 overflow-x-auto whitespace-pre">{children}</span>
+            <span className="min-w-0 flex-1 overflow-x-auto whitespace-pre">{t(children)}</span>
             {source ? (
                 <button
                     type="button"

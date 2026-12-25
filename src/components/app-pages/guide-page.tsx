@@ -15,6 +15,7 @@ import {
     OverlayText,
     TourCard,
 } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 const STEPS = [
     'Paste JSON or drop a file up to 5 MB on the left',
@@ -69,17 +70,17 @@ export default function GuidePage({ state }: { state: string }) {
                         <OverlayText kind="muted">{current.text}</OverlayText>
                         <OverlayLayout>
                             <Button variant="ghost" onClick={leave}>
-                                Skip the tour
+                                {t('Skip the tour')}
                             </Button>
                             <OverlayText kind="spacer" />
                             <Button disabled={step === 0} onClick={() => setStep(step - 1)}>
-                                Back
+                                {t('Back')}
                             </Button>
                             <Button
                                 variant="primary"
                                 onClick={() => (last ? leave() : setStep(step + 1))}
                             >
-                                {last ? 'Done' : 'Next'}
+                                {last ? t('Done') : t('Next')}
                             </Button>
                         </OverlayLayout>
                     </TourCard>
@@ -89,7 +90,7 @@ export default function GuidePage({ state }: { state: string }) {
                         title="JSON formatter · Format"
                     >
                         <OverlayText kind="muted">
-                            Make JSON readable, check it’s valid, and fix common mistakes.
+                            {t('Make JSON readable, check it’s valid, and fix common mistakes.')}
                         </OverlayText>
                         <OverlayLayout>
                             <Button
@@ -100,28 +101,28 @@ export default function GuidePage({ state }: { state: string }) {
                                 }}
                             >
                                 <HugeiconsIcon icon={PlayIcon} />
-                                Take the tour
+                                {t('Take the tour')}
                             </Button>
                         </OverlayLayout>
                         <OverlayInput
                             label="Ask about this tool"
-                            placeholder="Ask about this tool"
+                            placeholder={t('Ask about this tool')}
                             kind="search"
                             icon={Search01Icon}
                         />
-                        <OverlayText kind="strong">How to use it</OverlayText>
+                        <OverlayText kind="strong">{t('How to use it')}</OverlayText>
                         {STEPS.map((step, index) => (
                             <GuideStep key={step} number={index + 1}>
                                 {step}
                             </GuideStep>
                         ))}
-                        <OverlayText kind="strong">Settings</OverlayText>
+                        <OverlayText kind="strong">{t('Settings')}</OverlayText>
                         <OverlayText kind="muted">
-                            Indent · Sort keys · Repair · Escape unicode
+                            {t('Indent · Sort keys · Repair · Escape unicode')}
                         </OverlayText>
                         <OverlayCallout icon={InformationCircleIcon}>
-                            <OverlayText kind="strong">Tip:</OverlayText> ⌘⇧C copies the result from
-                            anywhere on the page.
+                            <OverlayText kind="strong">{t('Tip:')}</OverlayText>{' '}
+                            {t('⌘⇧C copies the result from anywhere on the page.')}
                         </OverlayCallout>
                     </OverlayDialog>
                 )

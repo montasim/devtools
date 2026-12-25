@@ -7,6 +7,7 @@ import { CopyButton, Placeholder } from '@/components/ui/code';
 import { ConsoleLine, OutputPanel, OutputTab, SandboxFrame } from '@/components/ui/ide';
 import type { Sandbox } from '@/hooks/use-sandbox';
 import type { FoundLine } from '@/lib/playground/files';
+import { t } from '@/lib/language';
 
 export function PlaygroundOutput({
     sandbox,
@@ -33,10 +34,10 @@ export function PlaygroundOutput({
             tabs={
                 <>
                     <OutputTab active={!only} onClick={() => setOnly(false)}>
-                        Console · {lines.length}
+                        {t('Console ·')} {lines.length}
                     </OutputTab>
                     <OutputTab active={only} onClick={() => setOnly(true)}>
-                        Problems · {problems.length}
+                        {t('Problems ·')} {problems.length}
                     </OutputTab>
                 </>
             }
@@ -51,7 +52,7 @@ export function PlaygroundOutput({
                         <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label="Clear console"
+                            aria-label={t('Clear console')}
                             onClick={clear}
                         >
                             <HugeiconsIcon icon={Delete02Icon} />
@@ -74,12 +75,12 @@ export function PlaygroundOutput({
             ) : (
                 <Placeholder tone="inline">
                     {only
-                        ? 'No warnings or errors'
+                        ? t('No warnings or errors')
                         : run?.status === 'running'
-                          ? 'Waiting for output'
+                          ? t('Waiting for output')
                           : run
-                            ? 'The code ran and logged nothing'
-                            : 'console.log output will appear here'}
+                            ? t('The code ran and logged nothing')
+                            : t('console.log output will appear here')}
                 </Placeholder>
             )}
             {unseen && run && run.status !== 'stopped' ? (

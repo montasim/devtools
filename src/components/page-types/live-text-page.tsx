@@ -31,6 +31,7 @@ import {
     type ChecksumResult,
 } from '@/tools/security/decoders';
 import { unicodeLines, type UnicodeReport } from '@/tools/text/unicode';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -353,7 +354,7 @@ export function LiveTextPage({
                 <>
                     <StatusNote>{summary}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Updates as you type</StatusNote>
+                    <StatusNote>{t('Updates as you type')}</StatusNote>
                 </>
             }
         />

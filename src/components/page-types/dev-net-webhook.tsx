@@ -28,6 +28,7 @@ import { historyStamp } from '@/lib/tool-history';
 import { HOOK_LIMITS_TEXT } from '@/lib/webhook-limits';
 import { clockText, webhookTool } from '@/tools/dev-net/live';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const GUIDE = {
     steps: [
@@ -96,22 +97,22 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                     <PaneToolbar>
                         {inbox ? (
                             <>
-                                <Badge tone="success">Listening</Badge>
+                                <Badge tone="success">{t('Listening')}</Badge>
                                 <StatusNote>{countOf(requests.length, 'request')}</StatusNote>
                             </>
                         ) : (
-                            <StatusNote>No address yet</StatusNote>
+                            <StatusNote>{t('No address yet')}</StatusNote>
                         )}
                         <BarSpacer />
                         {inbox ? <CopyButton label="Copy address" text={inbox.url} /> : null}
                         {requests.length ? (
                             <Button size="sm" disabled={making} onClick={clear}>
-                                Clear
+                                {t('Clear')}
                             </Button>
                         ) : null}
                         <Button variant="primary" size="sm" disabled={making} onClick={create}>
                             <HugeiconsIcon icon={PlusSignIcon} />
-                            New address
+                            {t('New address')}
                         </Button>
                     </PaneToolbar>
                     {requests.length ? (
@@ -147,7 +148,7 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                     <StatusNote>{HOOK_LIMITS_TEXT}</StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
-                        Kept on our server for 24 hours, never shared
+                        {t('Kept on our server for 24 hours, never shared')}
                     </StatusNote>
                 </>
             }
@@ -163,7 +164,8 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                                 {historyStamp(new Date(inbox.expires))}
                             </KeyValue>
                             <Text size="sm" tone="muted">
-                                {HOOK_LIMITS_TEXT}. Anyone with the address can send to it.
+                                {HOOK_LIMITS_TEXT}
+                                {t('. Anyone with the address can send to it.')}
                             </Text>
                         </InspectorSection>
                         {request ? <WebhookRequest request={request} /> : null}
@@ -171,8 +173,8 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
                 ) : (
                     <InspectorSection title="Limits">
                         <Text size="inherit" tone="muted">
-                            {HOOK_LIMITS_TEXT}. Requests are kept on our server until the inbox
-                            ends.
+                            {t(HOOK_LIMITS_TEXT)}
+                            {t('. Requests are kept on our server until the inbox ends.')}
                         </Text>
                     </InspectorSection>
                 )

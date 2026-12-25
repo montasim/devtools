@@ -12,6 +12,7 @@ import { designDownloads, svgFile } from '@/lib/design-downloads';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { designPicture } from '@/tools/design/pictures';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -98,7 +99,7 @@ export function DesignPicturePage({ id, title, tasks, state }: PageTypeProps & {
                     {css ? null : <ZoomControl />}
                     <StatusNote>{run.summary[0]}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Made on this device</StatusNote>
+                    <StatusNote>{t('Made on this device')}</StatusNote>
                 </>
             }
             inspectorLabel="Settings"

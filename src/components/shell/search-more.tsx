@@ -12,6 +12,7 @@ import { wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_NEED } from '@/lib/sentence-model';
 import { useChatDraft } from '@/stores/chat-draft';
 import { useSearchMeaning } from '@/stores/search-meaning';
+import { t } from '@/lib/language';
 
 export function SearchMore({
     query,
@@ -44,9 +45,9 @@ export function SearchMore({
                 <CommandGroup
                     heading={
                         <>
-                            By meaning
+                            {t('By meaning')}
                             <Badge tone="ai" size="xs">
-                                AI
+                                {t('AI')}
                             </Badge>
                         </>
                     }
@@ -55,7 +56,9 @@ export function SearchMore({
                 </CommandGroup>
             ) : null}
             {sentence || (typed && !matched) ? (
-                <CommandGroup heading={matched ? 'Or' : `No tool matches “${typed}”`}>
+                <CommandGroup
+                    heading={matched ? t('Or') : t('No tool matches “{{a}}”', { a: typed })}
+                >
                     {offer ? (
                         <CommandItem
                             value="search-by-meaning"
@@ -66,7 +69,10 @@ export function SearchMore({
                                     ? 'Try search by meaning again'
                                     : 'Search by meaning'
                             }
-                            detail={`Find tools from what you describe · downloads the meaning model, ${MEANING_NEED.size}`}
+                            detail={t(
+                                'Find tools from what you describe · downloads the meaning model, {{a}}',
+                                { a: MEANING_NEED.size },
+                            )}
                             onSelect={model.status === 'error' ? tryAgain : model.ask}
                         />
                     ) : null}
@@ -74,7 +80,7 @@ export function SearchMore({
                         value="ask-ai"
                         icon={SparklesIcon}
                         hue={GROUP_HUES.ai}
-                        title={`Do this in the AI workspace: “${typed}”`}
+                        title={t('Do this in the AI workspace: “{{a}}”', { a: typed })}
                         detail="Opens the chat with your words, ready to add text or files"
                         onSelect={handOff}
                     />

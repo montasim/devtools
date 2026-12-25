@@ -160,6 +160,16 @@ Found by auditing all 611 tools on a large screen. Each of these had drifted bet
 - **Spelling is American** in everything a person reads (color, favorites, licenses, organize). Search words keep
   both. Renaming a saved setting needs its old name in `RENAMED` (`src/stores/settings.ts`); units saved or sent in
   their old spelling go through `src/lib/american-units.ts`.
+- **Six languages** (English, Bangla, Spanish, Hindi, Arabic, French; `src/lib/language-forms.ts`). Everything a person reads goes through `t()` from `@/lib/language` (`said()` for props passed on);
+  the English sentence is the key. New text gets its line in every `src/i18n/<code>.json` in the same change (guide text:
+  `<code>-guides.json`). Write values as `t('{{a}} files', { a: count })`, never glued pieces. What the user typed or opened,
+  code and secrets never go through it. `pnpm check:language` fails on a missing line in any language. A translation is written as a person
+  would say it, not word for word; only Bangla has its own digits (codes, addresses, standards and samples to type keep
+  theirs). A word with two meanings gets its own line: `tMeaning('Play', 'sound')` reads "Play (sound)". A tool whose
+  result is a report in lines is listed in `src/lib/bangla-reports.ts`.
+- **Right to left.** Arabic turns the page around: use `start` / `end` classes (`ms-`, `pe-`, `text-start`, `border-s`), never
+  `left` / `right`; take arrows from `@/lib/arrow-icons`. Code, JSON and pictures stay left to right (`dir="ltr"`). Check a
+  new page in Arabic and in Spanish (the longest words). A new language joins `LANGUAGES` only when its files are complete.
 - **Tool names** are in sentence case, inside brackets too: "Change tempo (keep pitch)".
 - **Every file error offers "Choose another"** (`ToolWorkspace` adds it when the tool takes a file).
 - A setting on the Settings page must change the app, not only be saved. Code in inputs and results

@@ -3,6 +3,7 @@ import { NotFoundView } from '@/components/app-pages/not-found-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { BareTopBar, PlainPageBody } from '@/components/ui/misc-pages';
 import { PageState, PageStateText } from '@/components/ui/page-state';
+import { t } from '@/lib/language';
 
 type Fault = { name: string; toolId?: string; lines: string[] };
 
@@ -33,7 +34,7 @@ export default function ErrorPage({
                     {state === 'chunk' ? (
                         <PageState scene="updated" title="DevTools was just updated" role="status">
                             <PageStateText>
-                                Loading the new version. Your work in this browser is kept.
+                                {t('Loading the new version. Your work in this browser is kept.')}
                             </PageStateText>
                         </PageState>
                     ) : crashed ? (

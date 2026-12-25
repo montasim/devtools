@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useBlobUrls } from '@/hooks/use-blob-urls';
+import { t } from '@/lib/language';
 
 type ChatPicture = { name: string; blob: Blob; note: string };
 
@@ -34,14 +35,14 @@ function ChatPictures({ pictures }: { pictures: ChatPicture[] }) {
                             />
                         ) : null}
                         <figcaption className="truncate text-xs text-muted-foreground">
-                            {picture.name} · {picture.note}
+                            {picture.name} · {t(picture.note)}
                         </figcaption>
                     </figure>
                 ))}
             </div>
             {pictures.length > SHOWN ? (
                 <span className="text-xs text-muted-foreground">
-                    and {pictures.length - SHOWN} more in the download
+                    {t('and')} {pictures.length - SHOWN} {t('more in the download')}
                 </span>
             ) : null}
         </div>

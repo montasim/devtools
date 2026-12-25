@@ -7,15 +7,16 @@ import { useRef, useState, type ReactNode } from 'react';
 
 import { Command } from '@/components/ui/command';
 import { Kbd } from '@/components/ui/kbd';
+import { t } from '@/lib/language';
 
 const searchBoxVariants = cva(
-    'flex w-full items-center border text-left text-foreground hover:border-border-strong has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_20%,transparent)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200',
+    'flex w-full items-center border text-start text-foreground hover:border-border-strong has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_20%,transparent)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200',
     {
         variants: {
             placement: {
-                sidebar: 'h-7 gap-2 rounded-lg border-border bg-secondary pr-1 pl-2.5 phone:h-9',
-                bar: 'h-[34px] gap-2 rounded-lg border-border bg-secondary pr-1.5 pl-2.5 phone:h-9',
-                page: 'h-12 scroll-mt-4 gap-2.5 rounded-2xl border-border-strong bg-card pr-3 pl-4 text-[15px] shadow-[0_18px_40px_-26px_rgb(0_0_0/.5)]',
+                sidebar: 'h-7 gap-2 rounded-lg border-border bg-secondary pe-1 ps-2.5 phone:h-9',
+                bar: 'h-[34px] gap-2 rounded-lg border-border bg-secondary pe-1.5 ps-2.5 phone:h-9',
+                page: 'h-12 scroll-mt-4 gap-2.5 rounded-2xl border-border-strong bg-card pe-3 ps-4 text-[15px] shadow-[0_18px_40px_-26px_rgb(0_0_0/.5)]',
             },
         },
     },
@@ -25,7 +26,7 @@ const searchFrameVariants = cva('min-w-0 gap-0', {
     variants: {
         placement: {
             sidebar: 'w-full',
-            bar: 'ml-auto max-w-[420px] flex-1',
+            bar: 'ms-auto max-w-[420px] flex-1',
             page: 'mt-2 w-[min(520px,100%)]',
         },
     },
@@ -58,7 +59,7 @@ export function SearchBox({
                 shouldFilter={false}
                 loop
                 vimBindings={false}
-                label={label}
+                label={t(label)}
                 className={searchFrameVariants({ placement })}
             >
                 <PopoverPrimitive.Anchor asChild>
@@ -70,13 +71,13 @@ export function SearchBox({
                         <CommandPrimitive.Input
                             data-slot="search-box"
                             data-placement={placement}
-                            aria-label={label}
+                            aria-label={t(label)}
                             value={value}
                             onValueChange={(next) => {
                                 setClosed(false);
                                 onValueChange(next);
                             }}
-                            placeholder={placeholder}
+                            placeholder={t(placeholder)}
                             onFocus={() => {
                                 setClosed(false);
                                 if (placement === 'page' && innerWidth < 640)
@@ -97,7 +98,7 @@ export function SearchBox({
                 </PopoverPrimitive.Anchor>
                 <PopoverPrimitive.Portal>
                     <PopoverPrimitive.Content
-                        aria-label={`${label}: results`}
+                        aria-label={t('{{a}}: results', { a: label })}
                         data-slot="search-box-results"
                         align="start"
                         sideOffset={6}
@@ -109,7 +110,7 @@ export function SearchBox({
                             if (field.current?.contains(event.target as Node))
                                 event.preventDefault();
                         }}
-                        className="z-50 max-h-(--radix-popover-content-available-height) w-[max(calc(var(--radix-popover-trigger-width)/var(--ui-zoom)),min(480px,calc(var(--screen-width)-24px)))] overflow-y-auto rounded-2xl border border-border-strong bg-popover p-2 text-left text-popover-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0"
+                        className="z-50 max-h-(--radix-popover-content-available-height) w-[max(calc(var(--radix-popover-trigger-width)/var(--ui-zoom)),min(480px,calc(var(--screen-width)-24px)))] overflow-y-auto rounded-2xl border border-border-strong bg-popover p-2 text-start text-popover-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0"
                     >
                         {results}
                     </PopoverPrimitive.Content>

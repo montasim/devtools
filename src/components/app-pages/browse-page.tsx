@@ -1,4 +1,4 @@
-import { ArrowRight02Icon, Clock01Icon, Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { Clock01Icon, Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
 import { useFavourites } from '@/hooks/use-favourites';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import {
     browseFilters,
     browseHighlights,
@@ -45,6 +46,7 @@ import {
 } from '@/lib/catalog';
 import { toolArt } from '@/lib/tool-art';
 import { useShellStore } from '@/stores/shell';
+import { foundIn, t } from '@/lib/language';
 
 const SORTS: [BrowseSort, string][] = [
     ['recommended', 'Recommended'],
@@ -94,10 +96,8 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const filters = browseFilters(group, hits);
     const words = query.toLowerCase().trim();
     const chosen = filters.find((item) => item.label === filter) ?? filters[0];
-    const kept = (chosen?.hits ?? hits).filter(
-        ({ tool }) =>
-            tool.name.toLowerCase().includes(words) ||
-            toolDescription(tool.id).toLowerCase().includes(words),
+    const kept = (chosen?.hits ?? hits).filter(({ tool }) =>
+        foundIn(words, [tool.name, toolDescription(tool.id)]),
     );
     const listed = starred || recent ? kept : browseOrder(group.id, kept, sort, recentTools);
     const landing = !words && chosen === filters[0] && !sample && !starred && !recent;
@@ -138,17 +138,17 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             title={group.label}
                             detail={
                                 starred
-                                    ? `${count} you starred`
+                                    ? t('{{a}} you starred', { a: count })
                                     : recent
-                                      ? `${count} you opened recently`
+                                      ? t('{{a}} you opened recently', { a: count })
                                       : `${browseText(group.id)} · ${count}`
                             }
                         >
                             <FilterBox>
                                 <Input
                                     icon={Search01Icon}
-                                    placeholder="Filter tools"
-                                    aria-label={`Filter ${group.label} tools`}
+                                    placeholder={t('Filter tools')}
+                                    aria-label={t('Filter {{a}} tools', { a: group.label })}
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
                                 />
@@ -173,7 +173,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                 title="No favorites yet"
                                 detail="Use Add to Favorites in a tool’s task bar and it appears here."
                             >
-                                <Button onClick={() => openSearch()}>Find a tool</Button>
+                                <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
                             </NoMatch>
                         ) : recent && !hits.length ? (
                             <NoMatch
@@ -181,15 +181,17 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                 title="No recent tools yet"
                                 detail="Open a tool and it will appear here for quick access."
                             >
-                                <Button onClick={() => openSearch()}>Find a tool</Button>
+                                <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
                             </NoMatch>
                         ) : !shown.length ? (
                             <NoMatch
                                 icon={Search01Icon}
-                                title={`No tools match “${query}”`}
+                                title={t('No tools match “{{a}}”', { a: query })}
                                 detail="Try a shorter word, or search all groups for it."
                             >
-                                <Button onClick={() => openSearch(query)}>Search all groups</Button>
+                                <Button onClick={() => openSearch(query)}>
+                                    {t('Search all groups')}
+                                </Button>
                             </NoMatch>
                         ) : (
                             <ToolList scroll={!sample}>

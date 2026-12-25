@@ -9,6 +9,7 @@ import { JsonTree } from '@/components/ui/json-tree';
 import { NoMatch } from '@/components/ui/launcher';
 import { Canvas } from '@/components/ui/workspace';
 import type { DataViewState } from '@/hooks/use-data-view';
+import { t } from '@/lib/language';
 
 export function DataResult({
     view,
@@ -38,16 +39,19 @@ export function DataResult({
             <CodeSurface>
                 <NoMatch
                     icon={Search01Icon}
-                    title={`Nothing matches “${view.find.trim()}”`}
+                    title={t('Nothing matches “{{a}}”', { a: view.find.trim() })}
                     detail="Try part of a word, a number or a date."
                 />
             </CodeSurface>
         );
     const more = view.more ? (
         <MoreRows>
-            {`${view.more.toLocaleString('en')} more ${view.more === 1 ? 'row' : 'rows'}; a download has them all`}
+            {t('{{a}} more {{b}}; a download has them all', {
+                a: view.more.toLocaleString('en'),
+                b: view.more === 1 ? 'row' : 'rows',
+            })}
             <Button size="sm" onClick={view.showMore}>
-                Show more
+                {t('Show more')}
             </Button>
         </MoreRows>
     ) : null;

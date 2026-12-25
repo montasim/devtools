@@ -30,6 +30,7 @@ import {
 } from '@/lib/signature/config';
 import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const NO_VALUES: SignatureValues = {};
 const IN_BAR = ['template', 'color', 'font', 'fontSize'];
@@ -165,11 +166,13 @@ export function SignaturePage({
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="edit">Edit</ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                                <ToggleGroupItem value="templates">Templates</ToggleGroupItem>
+                                <ToggleGroupItem value="edit">{t('Edit')}</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
+                                <ToggleGroupItem value="templates">
+                                    {t('Templates')}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                         {phoneView === 'preview' && started ? (
@@ -192,10 +195,12 @@ export function SignaturePage({
                                 type="single"
                                 value={view}
                                 onValueChange={(next) => next && setView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                                <ToggleGroupItem value="templates">Templates</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
+                                <ToggleGroupItem value="templates">
+                                    {t('Templates')}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                             <BarSpacer />
                             {copies}
@@ -222,13 +227,16 @@ export function SignaturePage({
                     <StatusNote tone={issue ? 'warning' : undefined}>
                         {issue ??
                             (started
-                                ? `${html.length.toLocaleString('en')} of ${GMAIL_SIGNATURE_LIMIT.toLocaleString('en')} characters Gmail accepts`
+                                ? t('{{a}} of {{b}} characters Gmail accepts', {
+                                      a: html.length.toLocaleString('en'),
+                                      b: GMAIL_SIGNATURE_LIMIT.toLocaleString('en'),
+                                  })
                                 : styled
-                                  ? 'Example text · type your details to replace it'
-                                  : 'Updates as you type')}
+                                  ? t('Example text · type your details to replace it')
+                                  : t('Updates as you type'))}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Draft kept in this browser</StatusNote>
+                    <StatusNote>{t('Draft kept in this browser')}</StatusNote>
                 </>
             }
         />

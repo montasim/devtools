@@ -30,6 +30,7 @@ import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { markdownPage } from '@/lib/markdown';
 import type { PageLayout } from '@/lib/page-layout';
 import { useThemeStore } from '@/stores/theme';
+import { t, tMeaning } from '@/lib/language';
 
 export type TextDocLive = {
     value: string;
@@ -86,7 +87,10 @@ export function TextDocMain({
             />
         );
         const output = !live.result ? (
-            <ResultEmpty title={live.waiting} hint={`${live.placeholder} in the input to start`} />
+            <ResultEmpty
+                title={live.waiting}
+                hint={t('{{a}} in the input to start', { a: live.placeholder })}
+            />
         ) : live.result.kind === 'pdf' ? (
             <PdfFrame title={live.resultTitle} pdf={live.result.pdf} />
         ) : live.result.kind === 'html' ? (
@@ -127,9 +131,9 @@ export function TextDocMain({
                             width="full"
                             value={tab}
                             onValueChange={(next) => next && setTab(next)}
-                            aria-label="Show"
+                            aria-label={t('Show')}
                         >
-                            <ToggleGroupItem value="write">Write</ToggleGroupItem>
+                            <ToggleGroupItem value="write">{t('Write')}</ToggleGroupItem>
                             <ToggleGroupItem value="preview">{live.resultTitle}</ToggleGroupItem>
                         </ToggleGroup>
                     </PhoneTabs>
@@ -171,18 +175,18 @@ export function TextDocMain({
         <TextDocProse lines={own.page} />
     ) : (
         <Prose>
-            <ProseTitle>Release notes</ProseTitle>
-            <ProseHeading>Fixed</ProseHeading>
+            <ProseTitle>{t('Release notes')}</ProseTitle>
+            <ProseHeading>{tMeaning('Fixed', 'release')}</ProseHeading>
             <ProseList
                 items={[
                     <>
-                        Blur now works on <ProseStrong>iPhone</ProseStrong>
+                        {t('Blur now works on')} <ProseStrong>{t('iPhone')}</ProseStrong>
                     </>,
                     'Faster PDF merge',
                 ]}
             />
             <ProseParagraph>
-                See <ProseLink>docs</ProseLink>.
+                {t('See')} <ProseLink>{t('docs')}</ProseLink>.
             </ProseParagraph>
         </Prose>
     );
@@ -196,13 +200,13 @@ export function TextDocMain({
                         width="full"
                         value={tab}
                         onValueChange={(next) => next && setTab(next)}
-                        aria-label="Show"
+                        aria-label={t('Show')}
                     >
                         <ToggleGroupItem value="write">
-                            {own?.sourcePage ? 'Document' : 'Write'}
+                            {own?.sourcePage ? t('Document') : t('Write')}
                         </ToggleGroupItem>
                         <ToggleGroupItem value="preview">
-                            {showCode ? 'Result' : 'Preview'}
+                            {showCode ? t('Result') : t('Preview')}
                         </ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>

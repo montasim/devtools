@@ -1,4 +1,3 @@
-import { ArrowLeft02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
@@ -19,9 +18,11 @@ import {
 import { ToolArt } from '@/components/ui/tool-art';
 import { pageGuess, toolGuesses } from '@/lib/address-guess';
 import { PAGE_PATHS, isPageLabel } from '@/lib/app-routes';
+import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { TOOL_TOTAL, isAiTool, toolDescription } from '@/lib/catalog';
 import { reportIssue } from '@/lib/report-issue';
 import { toolArt } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 export function NotFoundView({ address }: { address: string }) {
     const navigate = useNavigate();
@@ -54,29 +55,35 @@ export function NotFoundView({ address }: { address: string }) {
             scene="missing"
             address={address}
             code="404"
-            title={guess ? `Were you looking for ${guess.label}?` : 'We looked, but it’s not here'}
+            title={
+                guess
+                    ? t('Were you looking for {{a}}?', { a: guess.label })
+                    : 'We looked, but it’s not here'
+            }
         >
             <PageStateText>
-                There’s nothing at <PageStateAddress>{address}</PageStateAddress>.{' '}
+                {t('There’s nothing at')} <PageStateAddress>{address}</PageStateAddress>.{' '}
                 {guess
-                    ? 'The address looks like a typing slip.'
-                    : 'Check the address for a typing slip, or search for what you need.'}
+                    ? t('The address looks like a typing slip.')
+                    : t('Check the address for a typing slip, or search for what you need.')}
             </PageStateText>
             <PageStateActions>
                 <Button variant="primary" onClick={() => void navigate({ href: main.href })}>
-                    {guess ? `Open ${guess.label}` : 'Go to Home'}
+                    {guess ? t('Open {{a}}', { a: guess.label }) : t('Go to Home')}
                     <PageStateEnterKey />
                 </Button>
                 <Button onClick={() => window.history.back()}>
                     <HugeiconsIcon icon={ArrowLeft02Icon} />
-                    Go back
+                    {t('Go back')}
                 </Button>
-                {guess ? <Button onClick={() => void navigate({ to: '/' })}>Home</Button> : null}
+                {guess ? (
+                    <Button onClick={() => void navigate({ to: '/' })}>{t('Home')}</Button>
+                ) : null}
             </PageStateActions>
             <SearchField
                 placement="page"
                 label="Search tools and pages"
-                placeholder={`Search ${TOOL_TOTAL} tools, or describe what you need`}
+                placeholder={t('Search {{a}} tools, or describe what you need', { a: TOOL_TOTAL })}
                 onTool={openTool}
                 onPage={(label) => {
                     if (isPageLabel(label)) void navigate({ to: PAGE_PATHS[label] });
@@ -88,13 +95,13 @@ export function NotFoundView({ address }: { address: string }) {
                 </ToolSection>
             </PageStateSection>
             <PageStateNote>
-                Followed a link from our site?{' '}
+                {t('Followed a link from our site?')}{' '}
                 <PageStateLink
                     onClick={() =>
                         reportIssue(`Broken link to ${address}`, [`Address: ${address}`])
                     }
                 >
-                    Report the broken link
+                    {t('Report the broken link')}
                 </PageStateLink>
             </PageStateNote>
         </PageState>

@@ -275,22 +275,47 @@ test.describe('General', () => {
     });
 
     test('Show what’s new: once, dismissible, and off', async ({ page }) => {
-        await seed(page, {});
+        await seed(page, {}, { recentTools: ['sort-lines'] });
         await page.goto('/');
-        const card = page.getByText(/What’s new in/);
+        const card = page.getByRole('button', { name: /^What’s new/ });
         await expect(card).toBeVisible();
-        await card.locator('..').locator('..').getByRole('button', { name: 'Dismiss' }).click();
+        await page.getByRole('button', { name: 'Dismiss' }).click();
         await expect(card).toBeHidden();
+        await expect(page.getByText(/free tools · no account needed/)).toBeVisible();
         await page.reload();
         await page.waitForLoadState('networkidle');
         await expect(card).toBeHidden();
     });
 
     test('Show what’s new off hides the card', async ({ page }) => {
-        await seed(page, { 'General: Show what’s new after an update': false });
+        await seed(
+            page,
+            { 'General: Show what’s new after an update': false },
+            { recentTools: ['sort-lines'] },
+        );
         await page.goto('/');
         await page.waitForLoadState('networkidle');
-        await expect(page.getByText(/What’s new in/)).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /^What’s new/ })).toHaveCount(0);
+    });
+
+    test('Show what’s new opens the new feature, and waits for a returning visitor', async ({
+        page,
+    }) => {
+        await seed(page, {});
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        const card = page.getByRole('button', { name: /^What’s new/ });
+        await expect(card).toHaveCount(0);
+        await page.goto('/tools/sort-lines');
+        await page.waitForLoadState('networkidle');
+        await page.goto('/');
+        await card.click();
+        await expect(page.getByRole('menuitem')).toHaveCount(3);
+        await page.getByRole('menuitem', { name: /^Translate/ }).click();
+        await expect(page).toHaveURL(/\/tools\/translator$/);
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await expect(card).toHaveCount(0);
     });
 });
 
@@ -456,9 +481,9 @@ test.describe('Appearance', () => {
         await page.goto('/settings?section=appear');
         await page.waitForLoadState('networkidle');
         for (const [name, family] of [
-            ['System', /^system-ui/],
-            ['Monospace', /^"JetBrains Mono Variable"/],
-            ['Serif', /^Georgia/],
+            ['System', /UI", system-ui/],
+            ['Monospace', /UI", "JetBrains Mono Variable"/],
+            ['Serif', /UI", Georgia/],
         ] as const) {
             await page
                 .getByRole('radiogroup', { name: 'Interface font' })
@@ -471,8 +496,8 @@ test.describe('Appearance', () => {
             await page.goto(path);
             await page.waitForLoadState('networkidle');
             const button = page.getByRole('button').first();
-            await expect(button).toHaveCSS('font-family', /^Georgia/);
-            await expect(page.locator('body')).toHaveCSS('font-family', /^Georgia/);
+            await expect(button).toHaveCSS('font-family', /UI", Georgia/);
+            await expect(page.locator('body')).toHaveCSS('font-family', /UI", Georgia/);
         }
     });
 

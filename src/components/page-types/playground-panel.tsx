@@ -13,6 +13,7 @@ import type { Sandbox } from '@/hooks/use-sandbox';
 import { outlineOf, searchFiles, type FileKey } from '@/lib/playground/files';
 import { libraryName } from '@/lib/playground/page';
 import { LOOP_SECONDS } from '@/lib/playground/prelude';
+import { dateLocale, t } from '@/lib/language';
 
 const MOST_FOUND = 100;
 
@@ -45,19 +46,19 @@ export function PlaygroundPanel({
                 <ControlRow>
                     <Button size="sm" disabled={playground.empty} onClick={onRun}>
                         <HugeiconsIcon icon={PlayIcon} />
-                        Run
+                        {t('Run')}
                     </Button>
                     {run && run.status !== 'stopped' ? (
                         <Button size="sm" variant="outline" onClick={sandbox.stop}>
                             <HugeiconsIcon icon={StopIcon} />
-                            Stop
+                            {t('Stop')}
                         </Button>
                     ) : null}
                 </ControlRow>
                 {run ? (
                     <>
                         <KeyValue label="Last run">
-                            {new Date(run.at).toLocaleTimeString([], {
+                            {new Date(run.at).toLocaleTimeString(dateLocale(), {
                                 hour: '2-digit',
                                 minute: '2-digit',
                                 second: '2-digit',
@@ -66,16 +67,16 @@ export function PlaygroundPanel({
                         <KeyValue label="Took">
                             {run.ms === undefined
                                 ? run.status === 'stopped'
-                                    ? 'Stopped'
-                                    : 'Running'
+                                    ? t('Stopped')
+                                    : t('Running')
                                 : `${run.ms < 10 ? run.ms.toFixed(1) : Math.round(run.ms)} ms`}
                         </KeyValue>
                         <KeyValue label="Runs">{String(count)}</KeyValue>
                     </>
                 ) : null}
                 <ExplorerItem>
-                    Runs in a sandbox with no network. A loop is stopped after {LOOP_SECONDS}{' '}
-                    seconds.
+                    {t('Runs in a sandbox with no network. A loop is stopped after')} {LOOP_SECONDS}{' '}
+                    {t('seconds.')}
                 </ExplorerItem>
                 {playground.formatError ? (
                     <StatusNote tone="danger">{playground.formatError}</StatusNote>
@@ -97,10 +98,10 @@ export function PlaygroundPanel({
                 <Input
                     icon={Search01Icon}
                     width="full"
-                    placeholder={files.length > 1 ? 'Find in every file' : 'Find in the file'}
+                    placeholder={files.length > 1 ? t('Find in every file') : t('Find in the file')}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    aria-label="Search in files"
+                    aria-label={t('Search in files')}
                 />
                 {found.slice(0, MOST_FOUND).map(({ key, name, line, text }) => (
                     <ExplorerItem key={`${key}:${line}`} onClick={() => onJump(key, line)}>
@@ -109,11 +110,14 @@ export function PlaygroundPanel({
                 ))}
                 {found.length > MOST_FOUND ? (
                     <ExplorerItem>
-                        {(found.length - MOST_FOUND).toLocaleString('en')} more lines
+                        {(found.length - MOST_FOUND).toLocaleString('en')} {t('more lines')}
                     </ExplorerItem>
                 ) : null}
                 {search.trim() && !found.length ? (
-                    <ExplorerItem>No line contains “{search.trim()}”</ExplorerItem>
+                    <ExplorerItem>
+                        {t('No line contains “')}
+                        {search.trim()}”
+                    </ExplorerItem>
                 ) : null}
             </InspectorSection>
             <InspectorSection title="Outline">
@@ -129,10 +133,10 @@ export function PlaygroundPanel({
                 ) : (
                     <ExplorerItem>
                         {file?.key === 'js'
-                            ? 'Functions, classes and variables show here'
+                            ? t('Functions, classes and variables show here')
                             : file?.key === 'css'
-                              ? 'Selectors show here'
-                              : 'Headings, sections and ids show here'}
+                              ? t('Selectors show here')
+                              : t('Headings, sections and ids show here')}
                     </ExplorerItem>
                 )}
             </InspectorSection>
@@ -143,7 +147,7 @@ export function PlaygroundPanel({
                         <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`Remove ${libraryName(url)}`}
+                            aria-label={t('Remove {{a}}', { a: libraryName(url) })}
                             onClick={() => playground.removeLibrary(url)}
                         >
                             <HugeiconsIcon icon={Delete02Icon} />
@@ -152,8 +156,8 @@ export function PlaygroundPanel({
                 ))}
                 <Input
                     width="full"
-                    aria-label="Library to add"
-                    placeholder="npm name or https address"
+                    aria-label={t('Library to add')}
+                    placeholder={t('npm name or https address')}
                     value={asked}
                     aria-invalid={refused || undefined}
                     spellCheck={false}
@@ -167,15 +171,17 @@ export function PlaygroundPanel({
                 />
                 <ControlRow>
                     <Button variant="outline" size="sm" disabled={!asked.trim()} onClick={add}>
-                        Add library
+                        {t('Add library')}
                     </Button>
                 </ControlRow>
                 {refused ? (
                     <StatusNote tone="danger">
-                        Use a name such as lodash@4 or an address that starts with https://
+                        {t('Use a name such as lodash@4 or an address that starts with https://')}
                     </StatusNote>
                 ) : (
-                    <ExplorerItem>Names load from cdn.jsdelivr.net when the code runs</ExplorerItem>
+                    <ExplorerItem>
+                        {t('Names load from cdn.jsdelivr.net when the code runs')}
+                    </ExplorerItem>
                 )}
             </InspectorSection>
         </>

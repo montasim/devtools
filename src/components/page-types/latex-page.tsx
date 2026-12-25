@@ -15,6 +15,7 @@ import { downloadBlob } from '@/lib/download';
 import { latexHeadings } from '@/lib/latex';
 import { zipFiles } from '@/lib/zip-create';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const ID = 'latex-editor';
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -123,7 +124,10 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
                     <BarSpacer />
                     <StatusNote>
                         {files.length
-                            ? `${files.length} project file${files.length === 1 ? '' : 's'}`
+                            ? t('{{a}} project file{{b}}', {
+                                  a: files.length,
+                                  b: files.length === 1 ? '' : 's',
+                              })
                             : 'main.tex'}
                     </StatusNote>
                 </>

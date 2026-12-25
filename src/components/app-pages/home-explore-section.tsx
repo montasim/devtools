@@ -1,4 +1,3 @@
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 
 import {
@@ -16,8 +15,10 @@ import {
     HomeSectionTitle,
 } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { GROUPS, TOOL_TOTAL, groupIcon } from '@/lib/catalog';
 import { groupArt, toolArt } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 export function HomeExploreSection({ phone, large }: { phone: boolean; large: boolean }) {
     const navigate = useNavigate();
@@ -26,7 +27,7 @@ export function HomeExploreSection({ phone, large }: { phone: boolean; large: bo
     return (
         <>
             <HomeSection
-                title={<HomeSectionTitle>Explore</HomeSectionTitle>}
+                title={<HomeSectionTitle>{t('Explore')}</HomeSectionTitle>}
                 aside={
                     phone
                         ? `All ${GROUPS.length} groups`

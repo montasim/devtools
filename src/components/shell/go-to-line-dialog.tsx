@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { OverlayDialog, OverlayText } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 export function GoToLineDialog({
     open,
@@ -35,14 +36,14 @@ export function GoToLineDialog({
             width={340}
             action={
                 <Button variant="primary" size="sm" disabled={!valid} onClick={go}>
-                    Go
+                    {t('Go')}
                 </Button>
             }
         >
             <Input
                 autoFocus
                 inputMode="numeric"
-                aria-label="Line number"
+                aria-label={t('Line number')}
                 placeholder={`1 to ${lines}`}
                 value={value}
                 aria-invalid={(value !== '' && !valid) || undefined}
@@ -52,7 +53,9 @@ export function GoToLineDialog({
                 }}
             />
             <OverlayText>
-                {lines ? `This page has ${lines} lines.` : 'This page has no numbered lines.'}
+                {lines
+                    ? t('This page has {{a}} lines.', { a: lines })
+                    : t('This page has no numbered lines.')}
             </OverlayText>
         </OverlayDialog>
     );

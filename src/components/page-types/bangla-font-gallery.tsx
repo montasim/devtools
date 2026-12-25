@@ -27,6 +27,7 @@ import {
     shownWeight,
     weightNote,
 } from '@/lib/bangla-fonts';
+import { t } from '@/lib/language';
 
 const DEVICE_FONTS = BANGLA_FONTS.filter((font) => !font.bundled);
 
@@ -91,7 +92,7 @@ export function BanglaFontGallery({
             {fonts.length === 0 ? (
                 <NoMatch
                     icon={Search01Icon}
-                    title={`No fonts match “${query.trim() || style}”`}
+                    title={t('No fonts match “{{a}}”', { a: query.trim() || style })}
                     detail="Search by a font name, a maker or a use such as “headline”, “body” or “poster”, or set Style to All."
                 >
                     <Button
@@ -101,7 +102,7 @@ export function BanglaFontGallery({
                             values?.set('style', 'All');
                         }}
                     >
-                        Show all fonts
+                        {t('Show all fonts')}
                     </Button>
                 </NoMatch>
             ) : (
@@ -137,7 +138,7 @@ export function BanglaFontGallery({
                                         />
                                         <SourceLinkButton
                                             href={font.source}
-                                            label={`${font.name} official source`}
+                                            label={t('{{a}} official source', { a: font.name })}
                                         />
                                         <CompareToggle
                                             pinned={pinned.includes(font.id)}

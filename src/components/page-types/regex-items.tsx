@@ -2,6 +2,7 @@ import { CopyButton, LineList, MatchItem, MatchList } from '@/components/ui/code
 import { Text } from '@/components/ui/typography';
 import { InspectorSection } from '@/components/ui/workspace';
 import type { RegexView } from '@/lib/regex-view';
+import { t } from '@/lib/language';
 
 const SHOWN = 200;
 
@@ -60,17 +61,17 @@ export function RegexItems({
                         </MatchList>
                         {left > 0 ? (
                             <Text tone="muted" size="inherit">
-                                …and {left.toLocaleString('en')} more. Download has{' '}
+                                {t('…and')} {left.toLocaleString('en')} {t('more. Download has')}{' '}
                                 {items.length < (view?.count ?? 0)
-                                    ? `the first ${items.length.toLocaleString('en')}`
-                                    : 'them all'}
+                                    ? t('the first {{a}}', { a: items.length.toLocaleString('en') })
+                                    : t('them all')}
                                 .
                             </Text>
                         ) : null}
                     </>
                 ) : (
                     <Text tone="muted" size="inherit">
-                        {view ? 'Nothing matches' : waiting}
+                        {view ? t('Nothing matches') : waiting}
                     </Text>
                 )}
             </InspectorSection>

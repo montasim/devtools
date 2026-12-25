@@ -7,6 +7,7 @@ import { LivePreview, SandboxFrame } from '@/components/ui/ide';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { BarSpacer } from '@/components/ui/workspace';
 import type { Sandbox } from '@/hooks/use-sandbox';
+import { t } from '@/lib/language';
 
 export function PlaygroundPreview({
     sandbox,
@@ -29,12 +30,12 @@ export function PlaygroundPreview({
             narrow={narrow || !live}
             toolbar={
                 <>
-                    Preview
+                    {t('Preview')}
                     <BarSpacer />
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Reload preview"
+                        aria-label={t('Reload preview')}
                         onClick={onRun}
                     >
                         <HugeiconsIcon icon={RefreshIcon} />
@@ -42,7 +43,7 @@ export function PlaygroundPreview({
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Phone size"
+                        aria-label={t('Phone size')}
                         aria-pressed={narrow}
                         onClick={() => setNarrow(!narrow)}
                     >

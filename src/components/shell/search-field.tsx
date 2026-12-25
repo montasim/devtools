@@ -9,6 +9,7 @@ import { VoiceButton } from '@/components/ui/voice-button';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { useEarlyTyping } from '@/hooks/use-early-typing';
 import { useShortcutBindings } from '@/hooks/use-shortcut-bindings';
+import { said } from '@/lib/language';
 
 export function SearchField({
     onTool,
@@ -30,7 +31,7 @@ export function SearchField({
     return (
         <>
             <SearchBox
-                {...box}
+                {...said(box)}
                 shortcut={keys}
                 value={query}
                 onValueChange={setQuery}

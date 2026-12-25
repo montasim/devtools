@@ -15,6 +15,7 @@ import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { labelOf, strengthOf } from '@/lib/secret-summary';
 import type { TotpResult } from '@/tools/security/totp';
+import { t } from '@/lib/language';
 
 const spaced = (code: string) =>
     code.length > 4 ? `${code.slice(0, code.length / 2)} ${code.slice(code.length / 2)}` : code;
@@ -51,7 +52,7 @@ export function SecToolResult({
     const fresh = (
         <Button size="sm" onClick={run.retry}>
             <HugeiconsIcon icon={RefreshIcon} />
-            New
+            {t('New')}
         </Button>
     );
     if (setup.kind === 'totp') {
@@ -61,7 +62,7 @@ export function SecToolResult({
             <Canvas align="column" gap="lg" pad="lg">
                 <ResultCard size={card}>
                     <Text tone="muted" size="xs">
-                        {result.account ?? 'Current code'}
+                        {result.account ?? t('Current code')}
                     </Text>
                     <SecretValue size="lg">{spaced(result.code)}</SecretValue>
                     <ControlRow>
@@ -75,7 +76,11 @@ export function SecToolResult({
                     <KeyValue label="Previous">{spaced(result.previous)}</KeyValue>
                     <KeyValue label="Next">{spaced(result.next)}</KeyValue>
                     <Text tone="muted" size="xs">
-                        {`${result.digits} digits · ${result.algorithm} · new code every ${result.period} s`}
+                        {t('{{a}} digits · {{b}} · new code every {{c}} s', {
+                            a: result.digits,
+                            b: result.algorithm,
+                            c: result.period,
+                        })}
                     </Text>
                 </ResultCard>
             </Canvas>

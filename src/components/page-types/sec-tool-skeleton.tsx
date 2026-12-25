@@ -16,6 +16,7 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { labelOf, strengthOf } from '@/lib/secret-summary';
 import { keyName, type KeyType } from '@/lib/ssh-keys';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const LENGTHS: Record<string, number> = {
     'password-generator': 16,
@@ -68,7 +69,7 @@ export function SecToolSkeleton({
     const fresh = (
         <Button size="sm">
             <HugeiconsIcon icon={RefreshIcon} />
-            New
+            {t('New')}
         </Button>
     );
     return (

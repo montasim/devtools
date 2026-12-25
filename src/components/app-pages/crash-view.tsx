@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/page-state';
 import { reportIssue } from '@/lib/report-issue';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 function without<T>(all: Record<string, T>, id: string) {
     return Object.fromEntries(Object.entries(all).filter(([key]) => key !== id));
@@ -61,18 +62,19 @@ export function CrashView({
     return (
         <PageState scene={whole ? 'unplugged' : 'stopped'} code="500" title={title} role="alert">
             <PageStateText>
-                Something broke on our side, not yours. Your saved work is still in this browser,
-                and reloading usually fixes it.
+                {t(
+                    'Something broke on our side, not yours. Your saved work is still in this browser, and reloading usually fixes it.',
+                )}
             </PageStateText>
             <PageStateActions>
                 <Button variant="primary" onClick={() => window.location.reload()}>
                     <HugeiconsIcon icon={RefreshIcon} />
-                    Reload
+                    {t('Reload')}
                 </Button>
                 {whole ? null : (
                     <Button onClick={() => window.location.assign('/')}>
                         <HugeiconsIcon icon={Home01Icon} />
-                        Home
+                        {t('Home')}
                     </Button>
                 )}
             </PageStateActions>
@@ -103,7 +105,7 @@ export function CrashView({
             <PageStateDetails lines={lines}>
                 <Button size="sm" onClick={copy}>
                     <HugeiconsIcon icon={Copy01Icon} />
-                    {copied ? 'Copied' : 'Copy details'}
+                    {copied ? t('Copied') : t('Copy details')}
                 </Button>
             </PageStateDetails>
         </PageState>

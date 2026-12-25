@@ -1,10 +1,11 @@
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 
 import { EXPLORE_GROUPS, GROUP_DETAILS, catalogGroup } from '@/components/app-pages/home-data';
 import { HomeShowcaseRow } from '@/components/app-pages/home-showcase-row';
 import { AboutBlock, AboutLead } from '@/components/ui/about-section';
 import { HomeSection, HomeSectionTitle } from '@/components/ui/launcher';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 export function HomeShowcaseSection({
     phone,
@@ -21,7 +22,7 @@ export function HomeShowcaseSection({
         return (
             <AboutBlock key={id}>
                 <HomeSection
-                    title={<HomeSectionTitle size="large">{group.label}</HomeSectionTitle>}
+                    title={<HomeSectionTitle size="large">{t(group.label)}</HomeSectionTitle>}
                     aside={`All ${group.count} tools`}
                     icon={ArrowRight01Icon}
                     onAside={() =>

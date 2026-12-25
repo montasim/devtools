@@ -102,6 +102,7 @@ import { setResultActions } from '@/lib/result-actions';
 import { chimeWhenHidden } from '@/lib/chime';
 import { noticeTime } from '@/lib/notice-time';
 import { useLeaveGuard } from '@/hooks/use-leave-guard';
+import { t } from '@/lib/language';
 
 export type ToolState = 'ready' | 'empty' | 'work' | 'error' | 'warning' | 'readonly';
 
@@ -402,7 +403,7 @@ export function ToolWorkspace({
                 {laid.views.length ? (
                     <>
                         {phone || laid.strip.length === 0 ? null : <BarSpacer />}
-                        <SettingsNote>View</SettingsNote>
+                        <SettingsNote>{t('View')}</SettingsNote>
                         {laid.views.map((field) => (
                             <SettingControl
                                 key={field.key}
@@ -436,7 +437,7 @@ export function ToolWorkspace({
                 <InspectorSection title="Other tools" defaultOpen={false}>
                     {otherTools.slice(1, 8).map((tool) => (
                         <KeyValue key={tool.name} label={tool.name}>
-                            {tool.f.length} settings
+                            {tool.f.length} {t('settings')}
                         </KeyValue>
                     ))}
                 </InspectorSection>
@@ -448,7 +449,7 @@ export function ToolWorkspace({
             <InspectorSection title="Tools in this editor">
                 {otherTools.map((tool) => (
                     <KeyValue key={tool.name} label={tool.name}>
-                        {tool.f.length} settings
+                        {tool.f.length} {t('settings')}
                     </KeyValue>
                 ))}
             </InspectorSection>
@@ -621,7 +622,7 @@ export function ToolWorkspace({
     const shownOptions = empty ? undefined : readOnly &&
       (chosenOptions || (laid && !form && !noSettings)) ? (
         <SettingsNote icon={SlidersHorizontalIcon}>
-            Settings used: as saved · open a copy to change them
+            {t('Settings used: as saved · open a copy to change them')}
         </SettingsNote>
     ) : (
         chosenOptions
@@ -651,7 +652,7 @@ export function ToolWorkspace({
         empty || !status ? undefined : live ? (
             <>
                 {status}
-                <WorkNote>{live.stage ?? live.title}</WorkNote>
+                <WorkNote>{live.stage ?? t(live.title)}</WorkNote>
             </>
         ) : state === 'work' && states ? (
             <>
@@ -659,8 +660,11 @@ export function ToolWorkspace({
                 <WorkNote>
                     {work.dismissed
                         ? work.status === 'done'
-                            ? `${states.work.title} · done in ${formatDuration(work.total)}`
-                            : `${states.work.title} · cancelled`
+                            ? t('{{a}} · done in {{b}}', {
+                                  a: states.work.title,
+                                  b: formatDuration(work.total),
+                              })
+                            : t('{{a}} · cancelled', { a: states.work.title })
                         : `${states.work.title} · ${work.status === 'running' ? `${work.percent}%` : work.status}`}
                 </WorkNote>
             </>

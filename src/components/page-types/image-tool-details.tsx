@@ -8,6 +8,7 @@ import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import type { ImageMarks } from '@/hooks/use-image-marks';
 import { byteLabel } from '@/lib/text-counts';
 import type { ImageResult } from '@/tools/images/report';
+import { t } from '@/lib/language';
 
 export function ImageToolDetails({
     setup,
@@ -64,7 +65,7 @@ export function ImageToolDetails({
                                 size="sm"
                                 onClick={() => marks.setStrokes(marks.strokes.slice(0, -1))}
                             >
-                                Undo the last stroke
+                                {t('Undo the last stroke')}
                             </Button>
                             <Button
                                 size="sm"
@@ -72,7 +73,7 @@ export function ImageToolDetails({
                                 onClick={() => marks.setStrokes([])}
                             >
                                 <HugeiconsIcon icon={Delete02Icon} />
-                                Clear
+                                {t('Clear')}
                             </Button>
                         </>
                     ) : null}
@@ -87,7 +88,7 @@ export function ImageToolDetails({
                 <InspectorSection title="Share of the picture">
                     {(result.colors ?? []).map((color) => (
                         <KeyValue key={color.hex} label={color.text}>
-                            {color.note}
+                            {t(color.note)}
                         </KeyValue>
                     ))}
                 </InspectorSection>
@@ -102,7 +103,7 @@ export function ImageToolDetails({
                 </InspectorSection>
             ))}
             {setup.most > 1 ? (
-                <InspectorSection title={`Images · ${files.length}`}>
+                <InspectorSection title={t('Images · {{a}}', { a: files.length })}>
                     <ImageRows
                         rows={files.map((file, index) => ({
                             key: `${index}:${file.name}`,

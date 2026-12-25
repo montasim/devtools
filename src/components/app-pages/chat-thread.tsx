@@ -56,6 +56,7 @@ import { learning, learntTool, putFirst, useLearntChoices } from '@/stores/learn
 import { useSearchMeaning } from '@/stores/search-meaning';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useSetting } from '@/stores/settings';
+import { t } from '@/lib/language';
 
 const OPEN_KEY = 'AI workspace: Open a tool from the chat';
 const PRIVATE = ' · nothing you typed left this device';
@@ -498,14 +499,14 @@ function traceOf(
           }
         : trace.by === 'chosen'
           ? {
-                title: `You chose ${nameOf(best)}`,
+                title: t('You chose {{a}}', { a: nameOf(best) }),
                 why: runs
                     ? `You picked it with @, so it ran ${request.text ? 'on your text ' : ''}without guessing.`
                     : 'You picked it with @, so it opens without guessing.',
             }
           : runs
             ? {
-                  title: `Decided: ${nameOf(best)}`,
+                  title: t('Decided: {{a}}', { a: nameOf(best) }),
                   why:
                       trace.learnt === best
                           ? `You picked it for a request like this before, so it goes first, ${ranText}`
@@ -513,11 +514,11 @@ function traceOf(
               }
             : best && isEmailTool(best)
               ? {
-                    title: `Decided: ${nameOf(best)}`,
+                    title: t('Decided: {{a}}', { a: nameOf(best) }),
                     why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with any details your message names filled in.`,
                 }
               : {
-                    title: `Offered ${plural(message.hits.length, 'tool')}`,
+                    title: t('Offered {{a}}', { a: plural(message.hits.length, 'tool') }),
                     why:
                         best === 'share-text'
                             ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
@@ -630,10 +631,12 @@ export function ChatThread({
                     <ChatLayout kind="row-wide">
                         <ChatToolIcon icon={look.icon} hue={look.hue} />
                         <ChatLayout kind="detail">
-                            <ChatText kind="strong">{best.tool.name}</ChatText>
+                            <ChatText kind="strong">{t(best.tool.name)}</ChatText>
                             <ChatText kind="muted-sm">
                                 {(settings.length
-                                    ? `Filled in: ${settings.map((row) => row.label).join(', ')}`
+                                    ? t('Filled in: {{a}}', {
+                                          a: settings.map((row) => row.label).join(', '),
+                                      })
                                     : toolDescription(best.tool.id)) ||
                                     `${best.group.label} · ${best.section.name}`}
                             </ChatText>
@@ -650,7 +653,7 @@ export function ChatThread({
                                 }}
                             >
                                 <HugeiconsIcon icon={LinkSquare02Icon} />
-                                Open in {best.tool.name}
+                                {t('Open in')} {t(best.tool.name)}
                             </Button>
                         </ChatLayout>
                     )}
@@ -659,7 +662,7 @@ export function ChatThread({
                 <ChatCard>
                     {hits.length ? (
                         <>
-                            <ChatText kind="muted">Tools that fit this request:</ChatText>
+                            <ChatText kind="muted">{t('Tools that fit this request:')}</ChatText>
                             <ChatLayout kind="actions">
                                 {hits.map((hit) => (
                                     <Button
@@ -699,15 +702,16 @@ export function ChatThread({
                                         }}
                                     >
                                         <HugeiconsIcon icon={LinkSquare02Icon} />
-                                        {hit.tool.name}
+                                        {t(hit.tool.name)}
                                     </Button>
                                 ))}
                             </ChatLayout>
                         </>
                     ) : (
                         <ChatText kind="muted">
-                            No tool matches that yet. Say what to do with it, such as compress,
-                            merge or convert.
+                            {t(
+                                'No tool matches that yet. Say what to do with it, such as compress, merge or convert.',
+                            )}
                         </ChatText>
                     )}
                 </ChatCard>
@@ -727,7 +731,7 @@ export function ChatThread({
                                     key={file.id}
                                     icon={file.image ? Image01Icon : File01Icon}
                                 >
-                                    {file.label}
+                                    {t(file.label)}
                                 </ChatFileChip>
                             ))}
                         </ChatLayout>

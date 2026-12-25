@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { urlProblem } from '@/lib/text-import';
+import { t } from '@/lib/language';
 
 type FileImportMenuProps = {
     onFiles: (files: File[]) => void;
@@ -107,7 +108,7 @@ export function FileImportMenu({
                     type="button"
                 >
                     <HugeiconsIcon icon={icon} />
-                    {label}
+                    {t(label)}
                 </Button>
             ) : (
                 <DropdownMenu>
@@ -115,7 +116,7 @@ export function FileImportMenu({
                         {children ?? (
                             <Button variant={variant} size={size}>
                                 <HugeiconsIcon icon={icon} />
-                                {label}
+                                {t(label)}
                                 <HugeiconsIcon icon={ArrowDown01Icon} />
                             </Button>
                         )}
@@ -141,8 +142,8 @@ export function FileImportMenu({
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{title}</DialogTitle>
-                        <DialogDescription>{description}</DialogDescription>
+                        <DialogTitle>{t(title)}</DialogTitle>
+                        <DialogDescription>{t(description)}</DialogDescription>
                     </DialogHeader>
                     <form
                         className="grid gap-2"
@@ -155,7 +156,7 @@ export function FileImportMenu({
                             type="url"
                             icon={Link01Icon}
                             autoFocus
-                            aria-label="Web address"
+                            aria-label={t('Web address')}
                             placeholder={placeholder}
                             value={address}
                             disabled={busy}
@@ -168,14 +169,14 @@ export function FileImportMenu({
                         {error ? <p className="m-0 text-xs text-destructive">{error}</p> : null}
                         <DialogFooter>
                             <Button type="button" onClick={() => setUrlOpen(false)} disabled={busy}>
-                                Cancel
+                                {t('Cancel')}
                             </Button>
                             <Button
                                 type="submit"
                                 variant="primary"
                                 disabled={busy || !address.trim()}
                             >
-                                {busy ? 'Opening…' : 'Open file'}
+                                {busy ? t('Opening…') : t('Open file')}
                             </Button>
                         </DialogFooter>
                     </form>

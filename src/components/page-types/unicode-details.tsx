@@ -2,12 +2,13 @@ import { Text } from '@/components/ui/typography';
 import { CopyValue, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import type { UnicodeEntry } from '@/lib/unicode-data';
 import { shownChar } from '@/tools/text/unicode';
+import { t } from '@/lib/language';
 
 export function UnicodeDetails({ entry }: { entry?: UnicodeEntry }) {
     if (!entry)
         return (
             <InspectorSection title="Nothing selected">
-                <Text size="inherit">Pick a character to see its codes and escapes.</Text>
+                <Text size="inherit">{t('Pick a character to see its codes and escapes.')}</Text>
             </InspectorSection>
         );
     const code = `U+${entry.codepoint.toString(16).toUpperCase().padStart(4, '0')}`;
@@ -15,7 +16,9 @@ export function UnicodeDetails({ entry }: { entry?: UnicodeEntry }) {
         <>
             <InspectorSection title={`${shownChar(entry.char)}  ${entry.name}`}>
                 <KeyValue label="Category">{entry.category}</KeyValue>
-                <KeyValue label="Block">{entry.block === '—' ? 'Not named' : entry.block}</KeyValue>
+                <KeyValue label="Block">
+                    {entry.block === '—' ? t('Not named') : entry.block}
+                </KeyValue>
                 <CopyValue label="Character" value={entry.char} />
                 <CopyValue label="Code point" value={code} />
                 <CopyValue label="Decimal" value={String(entry.codepoint)} />

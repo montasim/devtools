@@ -1,5 +1,4 @@
 import {
-    ArrowRight01Icon,
     Cancel01Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
@@ -17,7 +16,9 @@ import { Kbd } from '@/components/ui/kbd';
 import { FieldProblem } from '@/components/ui/valid-input';
 import { uiZoom } from '@/lib/appearance';
 import { VoiceSearch } from '@/components/ui/voice-search';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -39,7 +40,7 @@ const overlayDialogVariants = cva(
             placement: {
                 center: 'top-[12%] left-1/2 max-h-[calc(var(--screen-height)*0.84)] max-w-[92%] -translate-x-1/2 overflow-y-auto rounded-2xl',
                 sheet: 'inset-x-0 bottom-0 max-h-[calc(var(--screen-height)*0.92)] overflow-y-auto rounded-t-3xl',
-                right: 'inset-y-0 right-0 w-[380px] content-start rounded-none',
+                right: 'inset-y-0 end-0 w-[380px] content-start rounded-none',
                 'right-sheet': 'inset-x-0 top-[60px] bottom-0 content-start rounded-none',
             },
         },
@@ -75,18 +76,18 @@ function OverlayDialog({
                 >
                     <div className="flex items-center gap-2">
                         <DialogPrimitive.Title className="text-[16px] font-semibold">
-                            {title}
+                            {t(title)}
                         </DialogPrimitive.Title>
                         <span className="flex-1" />
-                        {action}
+                        {t(action)}
                         <DialogPrimitive.Close
-                            aria-label="Close"
+                            aria-label={t('Close')}
                             className="tap-area inline-flex cursor-pointer text-foreground [&>svg]:size-[17px]"
                         >
                             <HugeiconsIcon icon={Cancel01Icon} />
                         </DialogPrimitive.Close>
                     </div>
-                    {children}
+                    {t(children)}
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
@@ -110,7 +111,7 @@ const overlayTextVariants = cva('min-w-0', {
 });
 
 function OverlayText({ kind, children }: VariantProps<typeof overlayTextVariants> & Children) {
-    return <span className={overlayTextVariants({ kind })}>{children}</span>;
+    return <span className={overlayTextVariants({ kind })}>{t(children)}</span>;
 }
 
 const overlayLayoutVariants = cva('min-w-0', {
@@ -128,13 +129,13 @@ const overlayLayoutVariants = cva('min-w-0', {
 });
 
 function OverlayLayout({ kind, children }: VariantProps<typeof overlayLayoutVariants> & Children) {
-    return <div className={overlayLayoutVariants({ kind })}>{children}</div>;
+    return <div className={overlayLayoutVariants({ kind })}>{t(children)}</div>;
 }
 
 function OverlayIconNote({ icon, children }: { icon: IconSvgElement } & Children) {
     return (
         <span className="text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
-            <HugeiconsIcon icon={icon} /> {children}
+            <HugeiconsIcon icon={icon} /> {t(children)}
         </span>
     );
 }
@@ -153,7 +154,7 @@ function OverlaySegments({
     return (
         <ToggleGroup.Root
             type="single"
-            aria-label={label}
+            aria-label={t(label)}
             defaultValue={value}
             onValueChange={(next) => {
                 if (next) onChange?.(next);
@@ -164,7 +165,7 @@ function OverlaySegments({
                 <ToggleGroup.Item
                     key={option}
                     value={option}
-                    className="inline-flex cursor-pointer items-center px-[9px] text-sm whitespace-nowrap text-muted-foreground outline-none not-first:border-l not-first:border-border-strong data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text phone:flex-1 phone:justify-center"
+                    className="inline-flex cursor-pointer items-center px-[9px] text-sm whitespace-nowrap text-muted-foreground outline-none not-first:border-s not-first:border-border-strong data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text phone:flex-1 phone:justify-center"
                 >
                     {option}
                 </ToggleGroup.Item>
@@ -187,7 +188,7 @@ function OverlayPills({
     return (
         <ToggleGroup.Root
             type="single"
-            aria-label={label}
+            aria-label={t(label)}
             defaultValue={value}
             onValueChange={(next) => {
                 if (next) onChange?.(next);
@@ -210,8 +211,8 @@ function OverlayPills({
 function OverlayField({ label, children }: { label: string } & Children) {
     return (
         <label className="grid min-w-0 gap-1">
-            <span className="text-xs text-muted-foreground">{label}</span>
-            {children}
+            <span className="text-xs text-muted-foreground">{t(label)}</span>
+            {t(children)}
         </label>
     );
 }
@@ -223,7 +224,7 @@ const overlayInputVariants = cva(
             kind: {
                 text: '',
                 prompt: 'placeholder:text-foreground',
-                search: 'pl-8 placeholder:text-foreground',
+                search: 'ps-8 placeholder:text-foreground',
                 area: 'h-16 resize-none py-2 leading-[1.4] placeholder:text-muted-foreground',
             },
         },
@@ -255,7 +256,7 @@ function OverlayInput({
     if (kind === 'area') {
         return (
             <textarea
-                aria-label={label}
+                aria-label={t(label)}
                 placeholder={placeholder}
                 {...(onChange
                     ? { value: value ?? '', onChange: (event) => onChange(event.target.value) }
@@ -266,7 +267,7 @@ function OverlayInput({
     }
     const field = (
         <input
-            aria-label={label}
+            aria-label={t(label)}
             aria-invalid={wrong || undefined}
             onBlur={() => setLeft(true)}
             type={type === 'password' && shown ? 'text' : type}
@@ -278,7 +279,7 @@ function OverlayInput({
                 overlayInputVariants({ kind }),
                 'aria-invalid:border-destructive',
                 type === 'password' &&
-                    'bg-[color-mix(in_srgb,var(--primary-text)_6%,var(--card))] pr-8 font-mono',
+                    'bg-[color-mix(in_srgb,var(--primary-text)_6%,var(--card))] pe-8 font-mono',
             )}
         />
     );
@@ -290,33 +291,33 @@ function OverlayInput({
                     {field}
                     <button
                         type="button"
-                        aria-label={shown ? 'Hide the password' : 'Show the password'}
+                        aria-label={shown ? t('Hide the password') : t('Show the password')}
                         aria-pressed={shown}
                         onClick={() => setShown(!shown)}
-                        className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+                        className="tap-area absolute end-2 top-1/2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
                     >
                         <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
                     </button>
                 </span>
-                {note}
+                {t(note)}
             </>
         );
     if (!icon)
         return (
             <>
                 {field}
-                {note}
+                {t(note)}
             </>
         );
     return (
         <span className="relative flex min-w-0">
             <HugeiconsIcon
                 icon={icon}
-                className="pointer-events-none absolute top-1/2 left-[9px] size-[17px] -translate-y-1/2 text-foreground"
+                className="pointer-events-none absolute start-[9px] top-1/2 size-[17px] -translate-y-1/2 text-foreground"
             />
             {field}
             {onChange ? (
-                <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center rounded-md bg-card">
+                <span className="absolute end-0.5 top-1/2 flex -translate-y-1/2 items-center rounded-md bg-card">
                     <VoiceSearch value={value ?? ''} onValueChange={onChange} label={label} />
                 </span>
             ) : null}
@@ -336,7 +337,7 @@ function OverlaySwitch({
     return (
         <label className="inline-flex items-center gap-1.5">
             <Switch checked={checked} onCheckedChange={onChange} />
-            {label}
+            {t(label)}
         </label>
     );
 }
@@ -361,13 +362,13 @@ function ShareLinkPreview({
             {qr ? (
                 <img
                     src={qr}
-                    alt={`QR code for ${url}`}
+                    alt={t('QR code for {{a}}', { a: url })}
                     className="size-[84px] flex-none rounded-lg border border-border bg-white p-1"
                 />
             ) : (
                 <span
                     role="img"
-                    aria-label={`QR code for ${url}`}
+                    aria-label={t('QR code for {{a}}', { a: url })}
                     className="size-[84px] flex-none rounded-lg border-[6px] border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline outline-border"
                 />
             )}
@@ -375,14 +376,14 @@ function ShareLinkPreview({
                 <button
                     type="button"
                     onClick={onCopy}
-                    aria-label={`Copy ${url}`}
-                    className="flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-secondary px-2.5 text-left text-sm hover:bg-muted [&>svg]:size-[17px] [&>svg]:flex-none"
+                    aria-label={t('Copy {{a}}', { a: url })}
+                    className="flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-secondary px-2.5 text-start text-sm hover:bg-muted [&>svg]:size-[17px] [&>svg]:flex-none"
                 >
                     <span className="min-w-0 flex-1 truncate">{url}</span>
                     <HugeiconsIcon icon={Copy01Icon} />
                 </button>
                 <span className="text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
-                    <HugeiconsIcon icon={CheckmarkCircle02Icon} /> {note} ·{' '}
+                    <HugeiconsIcon icon={CheckmarkCircle02Icon} /> {t(note)} ·{' '}
                     <button
                         type="button"
                         onClick={onChange}
@@ -402,7 +403,7 @@ function GuideStep({ number, children }: { number: number } & Children) {
             <span className="inline-flex h-[22px] flex-none items-center rounded-full bg-primary-soft px-2 text-label font-semibold text-primary-text">
                 {number}
             </span>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -411,7 +412,7 @@ function OverlayCallout({ icon, children }: { icon: IconSvgElement } & Children)
     return (
         <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-secondary px-3 py-2.5 [&>svg]:size-[17px] [&>svg]:flex-none">
             <HugeiconsIcon icon={icon} />
-            <span>{children}</span>
+            <span>{t(children)}</span>
         </div>
     );
 }
@@ -419,7 +420,7 @@ function OverlayCallout({ icon, children }: { icon: IconSvgElement } & Children)
 function ShortcutGroup({ label }: { label: string }) {
     return (
         <span className="pt-2 pb-0.5 text-2xs font-semibold tracking-[.05em] text-muted-foreground uppercase">
-            {label}
+            {t(label)}
         </span>
     );
 }
@@ -427,7 +428,7 @@ function ShortcutGroup({ label }: { label: string }) {
 function ShortcutRow({ label, keys }: { label: string; keys: string }) {
     return (
         <div className="flex justify-between gap-2.5">
-            <span>{label}</span>
+            <span>{t(label)}</span>
             <Kbd>{keys}</Kbd>
         </div>
     );
@@ -438,7 +439,7 @@ const tourCardVariants = cva(
     {
         variants: {
             placement: {
-                anchored: 'top-[110px] left-[40%] w-80',
+                anchored: 'top-[110px] start-[40%] w-80',
                 spot: 'z-[61] w-80',
                 phone: 'inset-x-4 bottom-4',
             },
@@ -508,8 +509,10 @@ function TourCard({
                     style={spot && placement !== 'phone' ? tourCardPlace(spot) : undefined}
                 >
                     <span className="text-xs text-muted-foreground">{step}</span>
-                    <DialogPrimitive.Title className="font-semibold">{title}</DialogPrimitive.Title>
-                    {children}
+                    <DialogPrimitive.Title className="font-semibold">
+                        {t(title)}
+                    </DialogPrimitive.Title>
+                    {t(children)}
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
@@ -532,12 +535,12 @@ function NoticeBar({
             className="flex flex-none items-center gap-2.5 bg-warning-soft px-3.5 py-2 text-sm text-warning [&>svg]:size-[17px] [&>svg]:flex-none"
         >
             <HugeiconsIcon icon={icon} />
-            <span className="min-w-0">{children}</span>
+            <span className="min-w-0">{t(children)}</span>
             <span className="flex-1" />
-            {action}
+            {t(action)}
             <button
                 type="button"
-                aria-label="Dismiss"
+                aria-label={t('Dismiss')}
                 onClick={onClose}
                 className="inline-flex cursor-pointer [&>svg]:size-[17px]"
             >
@@ -566,8 +569,11 @@ function ToastStack({
     children,
 }: VariantProps<typeof toastStackVariants> & { more?: string } & Children) {
     return (
-        <section aria-label="Notifications" className={toastStackVariants({ placement, open })}>
-            {children}
+        <section
+            aria-label={t('Notifications')}
+            className={toastStackVariants({ placement, open })}
+        >
+            {t(children)}
             {more ? (
                 <>
                     <span
@@ -579,7 +585,7 @@ function ToastStack({
                         className="z-[-2] col-start-1 row-start-1 h-[58px] origin-top translate-y-[-17px] scale-90 self-start overflow-hidden rounded-2xl border border-border-strong bg-card opacity-75 shadow-[0_10px_24px_-14px_rgb(0_0_0/0.3)]"
                     />
                     <span className="col-start-1 row-start-2 mt-1.5 justify-self-end text-label text-muted-foreground">
-                        {more}
+                        {t(more)}
                     </span>
                 </>
             ) : null}
@@ -621,21 +627,21 @@ function Toast({
                 <HugeiconsIcon icon={icon} />
             </span>
             <span className="grid min-w-0 flex-1 gap-0.5">
-                <b className="font-semibold">{title}</b>
-                {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
-                {children}
+                <b className="font-semibold">{t(title)}</b>
+                {detail ? <span className="text-sm text-muted-foreground">{t(detail)}</span> : null}
+                {t(children)}
             </span>
             {action ? (
                 <button
                     type="button"
                     className="inline-flex h-7 cursor-pointer items-center self-center rounded-lg border border-border-strong px-2.5 text-sm font-semibold phone:h-9"
                 >
-                    {action}
+                    {t(action)}
                 </button>
             ) : null}
             <button
                 type="button"
-                aria-label="Dismiss"
+                aria-label={t('Dismiss')}
                 onClick={onDismiss}
                 className="inline-flex cursor-pointer self-center text-muted-foreground opacity-70 [&>svg]:size-[17px]"
             >
@@ -665,15 +671,15 @@ export type ContextMenuEntry =
       };
 
 const CONTEXT_ROW =
-    'flex h-8 phone:h-10 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-left whitespace-nowrap outline-none data-[highlighted]:bg-secondary data-[state=open]:bg-secondary [&>svg]:size-[17px] [&>svg]:flex-none [&>svg:first-child]:text-muted-foreground';
+    'flex h-8 phone:h-10 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-start whitespace-nowrap outline-none data-[highlighted]:bg-secondary data-[state=open]:bg-secondary [&>svg]:size-[17px] [&>svg]:flex-none [&>svg:first-child]:text-muted-foreground';
 const CONTEXT_SMART =
-    'mb-1 flex w-full cursor-pointer items-center gap-2.5 rounded-lg bg-[color-mix(in_srgb,#3e63dd_9%,transparent)] px-2.5 py-2 text-left outline-none';
+    'mb-1 flex w-full cursor-pointer items-center gap-2.5 rounded-lg bg-[color-mix(in_srgb,#3e63dd_9%,transparent)] px-2.5 py-2 text-start outline-none';
 
 function contextRowBody(entry: Extract<ContextMenuEntry, { label: string }>) {
     return (
         <>
             <HugeiconsIcon icon={entry.icon} />
-            <span className="flex-1">{entry.label}</span>
+            <span className="flex-1">{t(entry.label)}</span>
             {entry.shortcut ? (
                 <span className="font-mono text-xs text-muted-foreground">{entry.shortcut}</span>
             ) : null}
@@ -690,7 +696,7 @@ function contextSmartBody(entry: Extract<ContextMenuEntry, { smart: string }>) {
             </span>
             <span className="grid flex-1">
                 <b className="font-semibold">{entry.smart}</b>
-                <span className="text-xs text-muted-foreground">{entry.detail}</span>
+                <span className="text-xs text-muted-foreground">{t(entry.detail)}</span>
             </span>
             <Kbd>↵</Kbd>
         </>
@@ -729,7 +735,7 @@ function menuRows(entries: ContextMenuEntry[], submenu?: ContextMenuEntry[], sub
                     key={index}
                     className="px-2.5 pt-1.5 pb-1 text-label text-muted-foreground"
                 >
-                    {entry.heading}
+                    {t(entry.heading)}
                 </MenuPrimitive.Label>
             );
         if ('smart' in entry)
@@ -813,7 +819,7 @@ function sheetRows(entries: ContextMenuEntry[], open: SheetOpen, prefix = ''): R
                           <div
                               key={`${key}.items`}
                               role="group"
-                              className="ml-4 grid border-l-2 border-border pl-2"
+                              className="ms-4 grid border-s-2 border-border ps-2"
                           >
                               {sheetRows(entry.items, open, `${key}.`)}
                           </div>,
@@ -835,7 +841,7 @@ function sheetRows(entries: ContextMenuEntry[], open: SheetOpen, prefix = ''): R
                     key={`${prefix}${index}`}
                     className="px-2.5 pt-1.5 pb-1 text-label text-muted-foreground"
                 >
-                    {entry.heading}
+                    {t(entry.heading)}
                 </div>
             );
         if ('smart' in entry)
@@ -910,7 +916,7 @@ function ContextMenuPanel({
             </MenuPrimitive.Trigger>
             <MenuPrimitive.Portal>
                 <MenuPrimitive.Content
-                    aria-label={label}
+                    aria-label={t(label)}
                     side="bottom"
                     align={at.right ? 'end' : 'start'}
                     sideOffset={0}
@@ -923,7 +929,7 @@ function ContextMenuPanel({
                     {menuRows(entries, submenu, { current: openSub, set: setOpenSub })}
                     {footer ? (
                         <div className="mt-1 border-t border-border px-2.5 pt-1.5 pb-[3px] text-2xs text-muted-foreground">
-                            {footer}
+                            {t(footer)}
                         </div>
                     ) : null}
                 </MenuPrimitive.Content>
@@ -962,7 +968,7 @@ function ContextMenuSheet({
                 >
                     <span className="h-1 w-9 flex-none rounded-xs bg-border-strong" />
                     <DialogPrimitive.Title className="px-3 pt-1 pb-2 text-label font-normal text-muted-foreground">
-                        {title}
+                        {t(title)}
                     </DialogPrimitive.Title>
                     <div role="menu" className="grid content-start p-[5px]">
                         {sheetRows(entries, { key: openRow, set: setOpenRow })}
@@ -978,7 +984,7 @@ function PhotoStage({ label }: { label: string }) {
         <div className="grid flex-1 place-items-center bg-[#1d2126]">
             <div
                 role="img"
-                aria-label={label}
+                aria-label={t(label)}
                 className="aspect-[4/3] w-[52%] rounded-sm bg-[linear-gradient(135deg,#3a6f5c,#c9b37e_60%,#6b4f2f)] shadow-[0_8px_30px_rgb(0_0_0/0.4)] outline outline-offset-[-40px] outline-white outline-dashed"
             />
         </div>

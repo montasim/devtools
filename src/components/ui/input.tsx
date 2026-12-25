@@ -6,6 +6,7 @@ import type * as React from 'react';
 
 import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
+import { said, t } from '@/lib/language';
 
 const inputVariants = cva(
     'h-7 phone:h-9 min-w-0 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground transition-colors text-ellipsis outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary-soft disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive file:border-0 file:bg-transparent file:text-sm file:font-medium',
@@ -42,10 +43,10 @@ function Input({
     const eye = secret ? (
         <button
             type="button"
-            aria-label={shown ? 'Hide the password' : 'Show the password'}
+            aria-label={shown ? t('Hide the password') : t('Show the password')}
             aria-pressed={shown}
             onClick={() => setShown(!shown)}
-            className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+            className="tap-area absolute end-2 top-1/2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
         >
             <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
         </button>
@@ -59,8 +60,8 @@ function Input({
                 <input
                     type={kind}
                     data-slot="input"
-                    className={cn(inputVariants({ tone, width }), 'pr-8', className)}
-                    {...props}
+                    className={cn(inputVariants({ tone, width }), 'pe-8', className)}
+                    {...said(props)}
                 />
                 {eye}
             </span>
@@ -73,22 +74,22 @@ function Input({
             >
                 <HugeiconsIcon
                     icon={icon}
-                    className="pointer-events-none absolute top-1/2 left-[9px] size-[17px] -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute start-[9px] top-1/2 size-[17px] -translate-y-1/2 text-muted-foreground"
                 />
                 <input
                     type={kind}
                     data-slot="input"
                     className={cn(
                         inputVariants({ tone, width }),
-                        'pl-8',
-                        (search || secret) && 'pr-8',
+                        'ps-8',
+                        (search || secret) && 'pe-8',
                         className,
                     )}
-                    {...props}
+                    {...said(props)}
                 />
                 {eye}
                 {search ? (
-                    <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center rounded-md bg-card">
+                    <span className="absolute end-0.5 top-1/2 flex -translate-y-1/2 items-center rounded-md bg-card">
                         <VoiceSearch
                             value={String(props.value ?? '')}
                             onValueChange={(text) =>
@@ -106,7 +107,7 @@ function Input({
             type={type}
             data-slot="input"
             className={cn(inputVariants({ tone, width }), className)}
-            {...props}
+            {...said(props)}
         />
     );
 }

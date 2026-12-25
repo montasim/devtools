@@ -5,6 +5,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { DiffLines } from '@/components/ui/diff-lines';
 import { NoMatch } from '@/components/ui/launcher';
 import type { FilesReport } from '@/tools/files/report';
+import { foundIn, t } from '@/lib/language';
 
 const SHOWN_ROWS = 2000;
 
@@ -32,9 +33,7 @@ export function FilesReportMain({
             </Pane>
         );
     const needle = query.trim().toLowerCase();
-    const rows = needle
-        ? report.rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(needle)))
-        : report.rows;
+    const rows = needle ? report.rows.filter((row) => foundIn(needle, row)) : report.rows;
     if (!report.rows.length)
         return (
             <NoMatch
@@ -47,13 +46,14 @@ export function FilesReportMain({
         return (
             <NoMatch
                 icon={Search01Icon}
-                title={`Nothing matches “${query.trim()}”`}
+                title={t('Nothing matches “{{a}}”', { a: query.trim() })}
                 detail="Try part of a name, a folder or a type."
             />
         );
     const shown = rows.slice(0, SHOWN_ROWS);
     return (
         <DataTable
+            worded
             columns={phone ? report.columns.slice(0, 2) : report.columns}
             rows={phone ? shown.map((row) => row.slice(0, 2)) : shown}
             addRow={

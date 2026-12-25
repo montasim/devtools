@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { uiZoom } from '@/lib/appearance';
 import { OverlayLayout, OverlayText, TourCard } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 export type TourStep = { slot?: string; button?: string; title: string; text: string };
 
@@ -71,13 +72,13 @@ export function ToolTour({
             <OverlayLayout>
                 {last ? null : (
                     <Button variant="ghost" onClick={onClose}>
-                        Skip the tour
+                        {t('Skip the tour')}
                     </Button>
                 )}
                 <OverlayText kind="spacer" />
-                {at > 0 ? <Button onClick={() => setIndex(at - 1)}>Back</Button> : null}
+                {at > 0 ? <Button onClick={() => setIndex(at - 1)}>{t('Back')}</Button> : null}
                 <Button variant="primary" onClick={() => (last ? onClose() : setIndex(at + 1))}>
-                    {last ? 'Done' : 'Next'}
+                    {last ? t('Done') : t('Next')}
                 </Button>
             </OverlayLayout>
         </TourCard>

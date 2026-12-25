@@ -9,6 +9,7 @@ import {
     OverlayLayout,
     OverlayText,
 } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 export function ToolGuideDialog({
     title,
@@ -36,15 +37,15 @@ export function ToolGuideDialog({
                 if (!next) onClose();
             }}
             placement={phone ? 'right-sheet' : 'right'}
-            title={`${title} · Guide`}
+            title={t('{{a}} · Guide', { a: title })}
         >
             <OverlayLayout>
                 <Button variant="primary" onClick={onTour}>
                     <HugeiconsIcon icon={PlayIcon} />
-                    Take the tour
+                    {t('Take the tour')}
                 </Button>
             </OverlayLayout>
-            <OverlayText kind="strong">How to use it</OverlayText>
+            <OverlayText kind="strong">{t('How to use it')}</OverlayText>
             {steps.map((step, index) => (
                 <GuideStep key={step} number={index + 1}>
                     {step}
@@ -52,12 +53,12 @@ export function ToolGuideDialog({
             ))}
             {settings.length ? (
                 <>
-                    <OverlayText kind="strong">Settings</OverlayText>
+                    <OverlayText kind="strong">{t('Settings')}</OverlayText>
                     <OverlayText kind="muted">{settings.join(' · ')}</OverlayText>
                 </>
             ) : null}
             <OverlayCallout icon={InformationCircleIcon}>
-                <OverlayText kind="strong">Tip:</OverlayText> {tip}
+                <OverlayText kind="strong">{t('Tip:')}</OverlayText> {tip}
             </OverlayCallout>
         </OverlayDialog>
     );

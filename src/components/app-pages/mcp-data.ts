@@ -6,6 +6,7 @@ import {
     VisualStudioCodeIcon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
+import { foundIn } from '@/lib/language';
 
 import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { type McpGroup, MCP_GROUPS } from '@/components/app-pages/mcp-tools';
@@ -118,10 +119,7 @@ export function matchingGroups(query: string): McpGroup[] {
     if (!wanted) return MCP_GROUPS;
     return MCP_GROUPS.map(
         ([name, tools]) =>
-            [
-                name,
-                tools.filter((tool) => `${name} ${tool.join(' ')}`.toLowerCase().includes(wanted)),
-            ] as McpGroup,
+            [name, tools.filter((tool) => foundIn(wanted, [name, ...tool]))] as McpGroup,
     ).filter(([, tools]) => tools.length > 0);
 }
 

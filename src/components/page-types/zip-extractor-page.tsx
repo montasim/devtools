@@ -31,6 +31,7 @@ import { reportCsv } from '@/tools/files/report';
 import type { ArchiveListing } from '@/tools/files/archives';
 import { useSavedReports } from '@/stores/saved-reports';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const SHOWN_ROWS = 2000;
 const NONE: Record<string, unknown> = {};
@@ -123,7 +124,14 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
             (made) =>
                 setJob({
                     label: 'Extracted',
-                    note: `Extracted ${made.count.toLocaleString('en-US')} ${made.count === 1 ? 'file' : 'files'} · ${byteLabel(made.bytes)}${made.skipped.length ? ` · skipped ${made.skipped.length} (${made.skipped[0]?.why.toLowerCase()})` : ''}`,
+                    note: t('Extracted {{a}} {{b}} · {{c}}{{d}}', {
+                        a: made.count.toLocaleString('en-US'),
+                        b: made.count === 1 ? 'file' : 'files',
+                        c: byteLabel(made.bytes),
+                        d: made.skipped.length
+                            ? ` · skipped ${made.skipped.length} (${made.skipped[0]?.why.toLowerCase()})`
+                            : '',
+                    }),
                 }),
             (error: unknown) =>
                 setJob(
@@ -211,8 +219,8 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                     <Input
                         icon={Search01Icon}
                         width="full"
-                        placeholder="name, type or folder"
-                        aria-label="Filter files by name, type or folder"
+                        placeholder={t('name, type or folder')}
+                        aria-label={t('Filter files by name, type or folder')}
                         value={fresh.query}
                         onChange={(event) => update({ query: event.target.value })}
                     />
@@ -223,7 +231,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                             onClick={() => extract(selected, false)}
                         >
                             <HugeiconsIcon icon={FileExportIcon} />
-                            Extract selected
+                            {t('Extract selected')}
                         </Button>
                         <Button
                             size="sm"
@@ -231,7 +239,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                             onClick={() => extract(all, false)}
                         >
                             <HugeiconsIcon icon={Download04Icon} />
-                            Extract all
+                            {t('Extract all')}
                         </Button>
                     </ControlRow>
                 </>
@@ -257,6 +265,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                             />
                         ) : visible.length ? (
                             <DataTable
+                                worded
                                 columns={
                                     size === 'phone'
                                         ? ['Name', 'Size']
@@ -291,7 +300,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                                 icon={needle ? Search01Icon : Folder01Icon}
                                 title={
                                     needle
-                                        ? `No files match “${fresh.query.trim()}”`
+                                        ? t('No files match “{{a}}”', { a: fresh.query.trim() })
                                         : 'This folder has no files of its own'
                                 }
                                 detail={
@@ -308,7 +317,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                 listing ? (
                     <>
                         {job && 'note' in job ? (
-                            <StatusNote tone={job.tone ?? 'success'}>{job.note}</StatusNote>
+                            <StatusNote tone={job.tone ?? 'success'}>{t(job.note)}</StatusNote>
                         ) : job ? (
                             <StatusNote>{`${job.label} · ${job.total ? Math.round((job.done / job.total) * 100) : 0}%`}</StatusNote>
                         ) : (
@@ -318,7 +327,10 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                         )}
                         <BarSpacer />
                         <StatusNote>
-                            {`${selected.length.toLocaleString('en-US')} selected · ${byteLabel(chosenBytes)}`}
+                            {t('{{a}} selected · {{b}}', {
+                                a: selected.length.toLocaleString('en-US'),
+                                b: byteLabel(chosenBytes),
+                            })}
                         </StatusNote>
                     </>
                 ) : undefined

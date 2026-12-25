@@ -26,6 +26,7 @@ import {
 } from '@/lib/social-design';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -234,7 +235,13 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
                     >
                         {usable ? (
                             <SocialCanvas
-                                label={`${kind === 'meme' || kind === 'caption' ? 'Image' : preset.name} preview, ${pixels} pixels`}
+                                label={t('{{a}} preview, {{b}} pixels', {
+                                    a:
+                                        kind === 'meme' || kind === 'caption'
+                                            ? 'Image'
+                                            : preset.name,
+                                    b: pixels,
+                                })}
                                 round={options.round}
                                 draw={draw}
                             />
@@ -253,7 +260,7 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote>
-                        {preset.note && options.guides ? preset.note : 'Made on this device'}
+                        {preset.note && options.guides ? t(preset.note) : t('Made on this device')}
                     </StatusNote>
                 </>
             }

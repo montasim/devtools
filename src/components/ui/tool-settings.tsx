@@ -8,6 +8,7 @@ import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { calcResult, missingFields, type CalcResult } from '@/lib/calc-results';
+import { DEV_CALCS } from '@/lib/dev-calc';
 import { readStops, withNewStop, writeStops, type GradientStop } from '@/lib/gradient-stops';
 import { cn } from '@/lib/utils';
 
@@ -40,10 +41,24 @@ import {
     valueText,
     type SettingField,
 } from '@/lib/tool-settings';
+import { currentLanguage, t, tMeaning } from '@/lib/language';
 
 function savedValue(field: SettingField, ctx: ToolValues | null) {
     return ctx && field.key in ctx.values ? ctx.values[field.key] : field.i;
 }
+
+const fieldName = (field: SettingField) =>
+    tMeaning(field.l, field.fmt === 'zone' ? 'zone' : field.k);
+const choiceName = (field: SettingField, choice: string) => tMeaning(pretty(choice), field.l);
+
+const letters = (words: string) => words.replace(/\p{M}/gu, '');
+const asShown = (field: SettingField): SettingField => ({
+    ...field,
+    l: letters(fieldName(field)),
+    c: field.c?.map((choice) => letters(choiceName(field, choice))),
+});
+const segmented = (field: SettingField) =>
+    isSegmented(field) && (asShown(field).c ?? []).join('').length <= 36;
 
 type Place = 'strip' | 'panel' | 'form';
 
@@ -51,7 +66,7 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
     const ctx = useToolValues();
     const value = currentChoice(field.c, valueText(savedValue(field, ctx)));
     const set = (next: ToolValue) => ctx?.set(field.key, next);
-    if (isSegmented(field)) {
+    if (segmented(field)) {
         const choices = field.c ?? [];
         return (
             <ToggleGroup
@@ -60,11 +75,11 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
                 onValueChange={(next) => {
                     if (next) set(next);
                 }}
-                aria-label={field.l}
+                aria-label={fieldName(field)}
             >
                 {choices.map((choice) => (
                     <ToggleGroupItem key={choice} value={choice}>
-                        {pretty(choice)}
+                        {choiceName(field, choice)}
                     </ToggleGroupItem>
                 ))}
             </ToggleGroup>
@@ -74,16 +89,19 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
         const choices = field.c?.length ? field.c : [value || '—'];
         return choices.length > 7 ? (
             <SearchSelect
-                label={field.l}
+                label={fieldName(field)}
                 full={place !== 'strip'}
                 value={choices.includes(value) ? value : choices[0]}
                 onValueChange={set}
-                options={choices.map((choice) => ({ value: choice, label: pretty(choice) }))}
+                options={choices.map((choice) => ({
+                    value: choice,
+                    label: choiceName(field, choice),
+                }))}
             />
         ) : (
             <Select value={choices.includes(value) ? value : choices[0]} onValueChange={set}>
                 <SelectTrigger
-                    aria-label={field.l}
+                    aria-label={fieldName(field)}
                     className={place === 'strip' ? undefined : 'w-full min-w-[120px]'}
                 >
                     <SelectValue />
@@ -91,7 +109,7 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
                 <SelectContent>
                     {choices.map((choice) => (
                         <SelectItem key={choice} value={choice}>
-                            {pretty(choice)}
+                            {choiceName(field, choice)}
                         </SelectItem>
                     ))}
                 </SelectContent>
@@ -158,7 +176,7 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
                 <span className="inline-flex items-center gap-1.5">
                     {input}
                     {field.u ? (
-                        <span className="text-xs text-muted-foreground">{field.u}</span>
+                        <span className="text-xs text-muted-foreground">{t(field.u)}</span>
                     ) : null}
                 </span>
             )}
@@ -185,13 +203,13 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
             onSave={(next) => {
                 if (next !== '') move(Number(next));
             }}
-            aria-label={`${field.l} value`}
+            aria-label={t('{{a}} value', { a: field.l })}
             inputMode="decimal"
             className="w-11 flex-none px-1 text-center tabular-nums"
             layout={(input) => (
                 <span className="flex w-full items-center gap-2">
                     <Slider
-                        aria-label={field.l}
+                        aria-label={fieldName(field)}
                         min={min}
                         max={max}
                         value={[at]}
@@ -200,7 +218,7 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
                     />
                     {input}
                     {field.u ? (
-                        <span className="text-xs text-muted-foreground">{field.u}</span>
+                        <span className="text-xs text-muted-foreground">{t(field.u)}</span>
                     ) : null}
                 </span>
             )}
@@ -214,7 +232,7 @@ function ColorControl({ field, start }: { field: SettingField; start: string }) 
     const [own, setOwn] = useState(first);
     return (
         <ColorField
-            label={field.l}
+            label={fieldName(field)}
             color={ctx ? first : own}
             outlined
             onChange={(next) => {
@@ -235,7 +253,7 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
             {stops.map((stop, index) => (
                 <span key={index} className="flex flex-wrap items-center gap-1.5">
                     <ColorField
-                        label={`Color ${index + 1}`}
+                        label={t('Color {{a}}', { a: index + 1 })}
                         color={stop.color}
                         outlined
                         onChange={(color) => change(index, { color })}
@@ -254,13 +272,13 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
                         onSave={(at) => {
                             if (typeof at === 'number') change(index, { at });
                         }}
-                        className="ml-auto w-11 flex-none px-1 text-center tabular-nums"
+                        className="ms-auto w-11 flex-none px-1 text-center tabular-nums"
                     />
                     <span className="text-xs text-muted-foreground">%</span>
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove color ${index + 1}`}
+                        aria-label={t('Remove color {{a}}', { a: index + 1 })}
                         disabled={stops.length < 3}
                         onClick={() => save(stops.filter((_, i) => i !== index))}
                     >
@@ -275,7 +293,7 @@ function StopsControl({ value, set }: { value: string; set: (next: string) => vo
                 onClick={() => save(withNewStop(stops))}
             >
                 <HugeiconsIcon icon={Add01Icon} />
-                Add color
+                {t('Add color')}
             </Button>
         </span>
     );
@@ -296,12 +314,12 @@ function FileControl({ field }: { field: SettingField }) {
                 onFiles={(files) => useChosenFiles.getState().choose(key, files)}
                 multiple
                 label={name ?? 'Choose a file'}
-                title={`Open ${field.l} from a web address`}
+                title={t('Open {{a}} from a web address', { a: field.l })}
                 variant="outline"
                 size="field"
             />
             {field.u && !name ? (
-                <span className="text-xs font-normal text-muted-foreground">{field.u}</span>
+                <span className="text-xs font-normal text-muted-foreground">{t(field.u)}</span>
             ) : null}
         </span>
     );
@@ -326,7 +344,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                     {...(ctx ? { checked: on } : { defaultChecked: on })}
                     onCheckedChange={(checked) => ctx?.set(field.key, checked === true)}
                 />
-                {field.l}
+                {fieldName(field)}
             </label>
         );
     }
@@ -337,13 +355,13 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 data-kind={field.k}
                 className="flex min-h-7 items-center justify-between gap-2"
             >
-                <span className="text-xs text-muted-foreground">{field.l}</span>
+                <span className="text-xs text-muted-foreground">{fieldName(field)}</span>
                 <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </label>
         );
-    const several = isSegmented(field) || field.k === 'stops';
+    const several = segmented(field) || field.k === 'stops';
     const Row = several ? 'div' : 'label';
-    const group = several ? { role: 'group', 'aria-label': field.l } : {};
+    const group = several ? { role: 'group', 'aria-label': fieldName(field) } : {};
     if (place === 'strip')
         return (
             <Row
@@ -352,7 +370,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 data-kind={field.k}
                 className="inline-flex items-center gap-1.5"
             >
-                {field.l}
+                {fieldName(field)}
                 <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
@@ -367,7 +385,12 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
     const tall =
         ['multiline', 'list', 'file', 'textarea', 'stops'].includes(field.k) ||
         (['text', 'password'].includes(field.k) && field.l.length > 24);
-    if (place === 'panel' && !range && !tall && (!isSegmented(field) || segmentedFitsRow(field)))
+    if (
+        place === 'panel' &&
+        !range &&
+        !tall &&
+        (!segmented(field) || segmentedFitsRow(asShown(field)))
+    )
         return (
             <Row
                 {...group}
@@ -380,7 +403,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                         : '[&_[data-slot=input]]:max-w-full [&_[data-slot=input]:not(.w-11)]:w-44!',
                 )}
             >
-                <span className="text-xs text-muted-foreground">{field.l}</span>
+                <span className="text-xs text-muted-foreground">{fieldName(field)}</span>
                 <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
@@ -392,7 +415,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 data-kind={field.k}
                 className="flex min-h-7 items-center gap-x-3 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=slider]]:min-w-12! [&>span:nth-child(2)]:w-auto [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1"
             >
-                <span className="shrink-0 text-xs text-muted-foreground">{field.l}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{fieldName(field)}</span>
                 <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
@@ -403,7 +426,7 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
             data-kind={field.k}
             className="grid gap-1 [&>span:first-child]:text-xs [&>span:first-child]:text-muted-foreground"
         >
-            <span>{field.l}</span>
+            <span>{fieldName(field)}</span>
             <Control key={String(hydrated)} field={field} place={place} needed={needed} />
         </Row>
     );
@@ -413,13 +436,17 @@ function SettingsNote({ icon, children }: { icon?: IconSvgElement; children: Rea
     return (
         <span className="inline-flex items-center gap-1.5 text-muted-foreground [&>svg]:size-[17px]">
             {icon ? <HugeiconsIcon icon={icon} /> : null}
-            {children}
+            {t(children)}
         </span>
     );
 }
 
 function CanvasHint({ children }: { children: ReactNode }) {
-    return <SettingsNote icon={Cursor01Icon}>On the canvas: {children}</SettingsNote>;
+    return (
+        <SettingsNote icon={Cursor01Icon}>
+            {t('On the canvas:')} {children}
+        </SettingsNote>
+    );
 }
 
 function SettingFields({
@@ -449,7 +476,7 @@ function SettingFields({
                 <>
                     <FormHeading
                         title="Needed"
-                        detail={`${done} of ${needed.length} done`}
+                        detail={t('{{a}} of {{b}} done', { a: done, b: needed.length })}
                         progress={(done / needed.length) * 100}
                     />
                     {needed.map(show)}
@@ -488,14 +515,14 @@ function ToolForm({
                 phone
                     ? 'grid flex-none content-start gap-3 bg-card p-5'
                     : width === 300
-                      ? `grid w-[300px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-l' : 'border-r'} border-border`
-                      : `grid w-[360px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-l' : 'border-r'} border-border`
+                      ? `grid w-[300px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-s' : 'border-e'} border-border`
+                      : `grid w-[360px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-s' : 'border-e'} border-border`
             }
         >
             <SettingFields fields={fields} place="form" />
             {fields.length ? null : (
                 <span className="text-muted-foreground">
-                    Paste or type the input; this tool has no settings.
+                    {t('Paste or type the input; this tool has no settings.')}
                 </span>
             )}
         </div>
@@ -514,6 +541,8 @@ function ToolForm({
         </div>
     );
 }
+
+const IN_WORDS = new Set(['number-to-words', 'amount-in-words']);
 
 function FormResult({
     outputs,
@@ -535,17 +564,27 @@ function FormResult({
     );
     const missing = missingFields(ctx?.fields ?? [], values);
     const hydrated = useHydrated();
-    const result =
+    const found =
         given ??
         (identity && !missing.length
             ? calcResult(identity.id, hydrated ? values : { ...values, now: firstNow() })
             : undefined);
-    const drawn = (text: string) => (waiting ? <ValueSkeleton like={text} /> : text);
+    const said =
+        found?.detail &&
+        IN_WORDS.has(identity?.id ?? '') &&
+        numberWords(currentLanguage(), found.detail);
+    const result = said && found ? { ...found, value: said } : found;
+    const worded = (text: string) =>
+        (identity?.id ?? '') in DEV_CALCS && !/[a-z]{2}/i.test(text) ? text : t(text);
+    const drawn = (text: string) =>
+        waiting ? <ValueSkeleton like={worded(text)} /> : worded(text);
     if (missing.length)
         return (
             <ResultEmpty
                 title="The result will appear here"
-                hint={`Enter ${missing.map((label) => label.toLowerCase()).join(', ')}`}
+                hint={t('Enter {{a}}', {
+                    a: missing.map((label) => label.toLowerCase()).join(', '),
+                })}
             />
         );
     return (
@@ -554,7 +593,7 @@ function FormResult({
                 data-copy="skip"
                 className="text-xs font-semibold text-muted-foreground uppercase"
             >
-                Result
+                {t('Result')}
             </span>
             <span
                 className={cn(
@@ -564,17 +603,17 @@ function FormResult({
                     given && 'tabular-nums',
                 )}
             >
-                {result ? drawn(result.value) : 'Updates as you type'}
+                {result ? drawn(result.value) : t('Updates as you type')}
             </span>
             {result?.detail ? (
                 <span className="text-muted-foreground">{drawn(result.detail)}</span>
             ) : null}
-            {children}
+            {t(children)}
             {result?.rows?.length ? (
                 <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border bg-canvas p-3">
                     {result.rows.map(([label, value]) => (
                         <Fragment key={label}>
-                            <dt className="text-muted-foreground">{label}</dt>
+                            <dt className="text-muted-foreground">{tMeaning(label, 'result')}</dt>
                             <dd className="m-0 font-mono text-[12.5px] break-all">
                                 {drawn(value)}
                             </dd>
@@ -583,21 +622,28 @@ function FormResult({
                 </dl>
             ) : null}
             {result?.table ? (
-                <DataTable separated columns={result.table.columns} rows={result.table.rows} />
+                <DataTable
+                    separated
+                    worded
+                    columns={result.table.columns}
+                    rows={result.table.rows}
+                />
             ) : null}
             {!result && outputs?.length ? (
-                <span className="text-muted-foreground">{outputs.join(' · ')}</span>
+                <span className="text-muted-foreground">
+                    {outputs.map((one) => t(one)).join(' · ')}
+                </span>
             ) : null}
-            <div className="-ml-2">
+            <div className="-ms-2">
                 <CopyButton
                     label="Copy result"
                     text={
                         result
                             ? [
-                                  result.value,
-                                  result.detail,
+                                  worded(result.value),
+                                  result.detail && worded(result.detail),
                                   ...(result.rows ?? []).map(
-                                      ([label, value]) => `${label}: ${value}`,
+                                      ([label, value]) => `${t(label)}: ${worded(value)}`,
                                   ),
                               ]
                                   .filter(Boolean)
@@ -644,9 +690,9 @@ function CodeResult({ name }: { name: string }) {
         <div className="grid flex-1 content-start gap-2 bg-card p-5">
             <span className="flex items-center">
                 <span className="text-xs font-semibold text-muted-foreground uppercase">
-                    Result
+                    {t('Result')}
                 </span>
-                <span className="ml-auto">
+                <span className="ms-auto">
                     <CopyButton text={name} />
                 </span>
             </span>
@@ -654,7 +700,7 @@ function CodeResult({ name }: { name: string }) {
                 {name}
                 {'\n'}
                 <span className="text-muted-foreground">
-                    … output updates as you change the settings
+                    {t('… output updates as you change the settings')}
                 </span>
             </pre>
         </div>
@@ -671,3 +717,4 @@ export {
     SettingsNote,
     ToolForm,
 };
+import { numberWords } from '@/lib/number-words';

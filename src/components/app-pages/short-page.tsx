@@ -39,6 +39,7 @@ import { SITE } from '@/lib/site';
 import type { Expiry } from '@/server/share-inputs';
 import { revokeShare, shortenLink } from '@/server/share.functions';
 import { type OwnedShortLink, shortRow, useShortLinks } from '@/stores/short-links';
+import { t } from '@/lib/language';
 
 const LONG_URL = 'https://example.com/blog/2026/how-we-cut-build-times';
 
@@ -142,7 +143,7 @@ export default function ShortPage({ state }: { state: string }) {
 
     const shortenButton = (
         <Button variant="primary" disabled={busy} onClick={() => void shorten()}>
-            {busy ? 'Shortening' : 'Shorten'}
+            {busy ? t('Shortening') : t('Shorten')}
         </Button>
     );
     const expiryMenu = (
@@ -167,13 +168,17 @@ export default function ShortPage({ state }: { state: string }) {
                         onValueChange={setExpiry}
                         width={started ? 'start' : 'fit'}
                     >
-                        {expiry === 'Always' ? 'Works always' : `Works for ${expiry}`}
+                        {expiry === 'Always'
+                            ? t('Works always')
+                            : t('Works for {{a}}', { a: expiry })}
                     </KeepMenuField>
                 );
                 const links = (
                     <KeepLayout kind="links-card">
                         <KeepLayout kind={phone ? 'links-head-phone' : 'links-head'}>
-                            {phone ? null : <KeepText kind="strong">Your short links</KeepText>}
+                            {phone ? null : (
+                                <KeepText kind="strong">{t('Your short links')}</KeepText>
+                            )}
                             <ToggleGroup
                                 type="single"
                                 value={filter}
@@ -181,9 +186,11 @@ export default function ShortPage({ state }: { state: string }) {
                                     if (value) setFilter(value);
                                 }}
                             >
-                                <ToggleGroupItem value="live">Live · {liveCount}</ToggleGroupItem>
+                                <ToggleGroupItem value="live">
+                                    {t('Live ·')} {liveCount}
+                                </ToggleGroupItem>
                                 <ToggleGroupItem value="ended">
-                                    Ended · {rows.length - liveCount}
+                                    {t('Ended ·')} {rows.length - liveCount}
                                 </ToggleGroupItem>
                             </ToggleGroup>
                             <KeepText kind="spacer" />
@@ -195,7 +202,7 @@ export default function ShortPage({ state }: { state: string }) {
                                     value={query}
                                     onValueChange={setQuery}
                                 >
-                                    Search links
+                                    {t('Search links')}
                                 </KeepField>
                             ) : (
                                 <KeepField
@@ -205,14 +212,16 @@ export default function ShortPage({ state }: { state: string }) {
                                     value={query}
                                     onValueChange={setQuery}
                                 >
-                                    Search links
+                                    {t('Search links')}
                                 </KeepField>
                             )}
                         </KeepLayout>
                         {shown.length === 0 ? (
                             <KeepLayout kind={phone ? 'links-tiles' : 'links-table'}>
                                 <KeepText kind="muted-pad">
-                                    {query ? 'No links match that search.' : 'No links here yet.'}
+                                    {query
+                                        ? t('No links match that search.')
+                                        : t('No links here yet.')}
                                 </KeepText>
                             </KeepLayout>
                         ) : phone ? (
@@ -221,7 +230,11 @@ export default function ShortPage({ state }: { state: string }) {
                                     <KeepLinkTile
                                         key={row.short}
                                         title={row.short}
-                                        detail={`${row.site} · ${row.clicks} clicks · ${row.left}`}
+                                        detail={t('{{a}} · {{b}} clicks · {{c}}', {
+                                            a: row.site,
+                                            b: row.clicks,
+                                            c: row.left,
+                                        })}
                                         icon={Copy01Icon}
                                         onCopy={() => copy(row.short)}
                                     />
@@ -276,14 +289,16 @@ export default function ShortPage({ state }: { state: string }) {
                 if (!started) {
                     const hero = (
                         <HomeHero>
-                            <HeroBadge icon={Link01Icon}>Short links that count clicks</HeroBadge>
+                            <HeroBadge icon={Link01Icon}>
+                                {t('Short links that count clicks')}
+                            </HeroBadge>
                             <HeroTitle size={phone ? 'compact' : 'default'}>
-                                Make a short link
+                                {t('Make a short link')}
                             </HeroTitle>
                             <KeepShortenBox
                                 icon={Link01Icon}
                                 big
-                                placeholder="Paste a long link"
+                                placeholder={t('Paste a long link')}
                                 value={url}
                                 onValueChange={setUrl}
                                 onSubmit={() => void shorten()}
@@ -296,7 +311,7 @@ export default function ShortPage({ state }: { state: string }) {
                                 {PROMISES.map((promise) => (
                                     <KeepLayout key={promise.label} kind="promise">
                                         <HugeiconsIcon icon={promise.icon} size={17} />
-                                        {promise.label}
+                                        {t(promise.label)}
                                     </KeepLayout>
                                 ))}
                             </KeepLayout>
@@ -320,7 +335,7 @@ export default function ShortPage({ state }: { state: string }) {
                         <KeepLayout kind={phone ? 'short-head-phone' : 'short-head'}>
                             <KeepShortenBox
                                 icon={Link01Icon}
-                                placeholder="Paste a long link"
+                                placeholder={t('Paste a long link')}
                                 value={url}
                                 onValueChange={setUrl}
                                 onSubmit={() => void shorten()}
@@ -333,8 +348,9 @@ export default function ShortPage({ state }: { state: string }) {
                                 <KeepErrorLine icon={AlertCircleIcon}>
                                     {problem.fix !== undefined ? (
                                         <>
-                                            That isn’t a web address: there’s a space in it. Did you
-                                            mean{' '}
+                                            {t(
+                                                'That isn’t a web address: there’s a space in it. Did you mean',
+                                            )}{' '}
                                             <KeepTextButton
                                                 kind="underline"
                                                 onClick={() => {
@@ -367,7 +383,9 @@ export default function ShortPage({ state }: { state: string }) {
                                         <KeepDestination
                                             initial={made.site.charAt(0)}
                                             title={made.title}
-                                            detail={`${made.site} · where the link goes`}
+                                            detail={t('{{a}} · where the link goes', {
+                                                a: made.site,
+                                            })}
                                         />
                                     </KeepLayout>
                                     {phone ? null : (
@@ -387,7 +405,7 @@ export default function ShortPage({ state }: { state: string }) {
                                             />
                                             <KeepLayout kind="spark-group">
                                                 <KeepText kind="label">
-                                                    Clicks, last 7 days
+                                                    {t('Clicks, last 7 days')}
                                                 </KeepText>
                                                 <KeepSparkline
                                                     label="Clicks over the last 7 days"
@@ -402,7 +420,7 @@ export default function ShortPage({ state }: { state: string }) {
                                                 variant="outline-danger"
                                                 onClick={() => void stop(made.link)}
                                             >
-                                                Stop the link
+                                                {t('Stop the link')}
                                             </ConfirmButton>
                                         </KeepLayout>
                                     )}

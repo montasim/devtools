@@ -1,6 +1,5 @@
 import {
     Add01Icon,
-    ArrowRight02Icon,
     ArrowUp02Icon,
     Attachment01Icon,
     CheckmarkCircle02Icon,
@@ -10,7 +9,6 @@ import {
     BubbleChatIcon,
     DashboardSquare01Icon,
     File01Icon,
-    SidebarLeft01Icon,
     SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -23,6 +21,8 @@ import {
     ChatHistoryItem,
     ChatHistoryLabel,
 } from '@/components/ui/chat';
+import { ArrowRight02Icon, SidebarLeft01Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 function AiDock({
     ask,
@@ -47,30 +47,30 @@ function AiDock({
 }) {
     return (
         <aside
-            aria-label="AI workspace"
-            className="flex min-h-0 w-[360px] flex-none flex-col border-r border-border-strong bg-background"
+            aria-label={t('AI workspace')}
+            className="flex min-h-0 w-[360px] flex-none flex-col border-e border-border-strong bg-background"
         >
             <div className="flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-3.5 font-semibold [&>svg]:size-[17px] [&>svg]:text-ai">
                 <HugeiconsIcon icon={SparklesIcon} />
-                AI workspace
+                {t('AI workspace')}
                 <span className="flex-1" />
                 {onChats ? (
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Show the chat list"
+                        aria-label={t('Show the chat list')}
                         onClick={onChats}
                     >
                         <HugeiconsIcon icon={HistoryIcon} />
                     </Button>
                 ) : null}
-                <Button variant="ghost" size="icon-sm" aria-label="New chat" onClick={onNew}>
+                <Button variant="ghost" size="icon-sm" aria-label={t('New chat')} onClick={onNew}>
                     <HugeiconsIcon icon={Add01Icon} />
                 </Button>
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Hide the chat"
+                    aria-label={t('Hide the chat')}
                     onClick={onCollapse}
                 >
                     <HugeiconsIcon icon={SidebarLeft01Icon} />
@@ -89,7 +89,7 @@ function AiDock({
                 <div className="grid max-w-[94%] gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-semibold text-ai [&>svg]:size-[15px]">
                         <HugeiconsIcon icon={SparklesIcon} />
-                        AI
+                        {t('AI')}
                     </span>
                     {steps.map((step) => (
                         <span
@@ -103,7 +103,7 @@ function AiDock({
                     <button
                         type="button"
                         onClick={onTool}
-                        className="flex cursor-pointer flex-col items-start gap-[5px] rounded-[10px] border border-ai bg-card p-3 text-left shadow-[0_0_0_3px_var(--ai-soft)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        className="flex cursor-pointer flex-col items-start gap-[5px] rounded-[10px] border border-ai bg-card p-3 text-start shadow-[0_0_0_3px_var(--ai-soft)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                         <span className="flex size-[38px] items-center justify-center rounded-[7px] bg-primary-soft text-primary [&>svg]:size-[19px]">
                             <HugeiconsIcon icon={DashboardSquare01Icon} />
@@ -111,13 +111,13 @@ function AiDock({
                         <span className="grid">
                             <b className="font-semibold">{tool}</b>
                             <span className="text-xs text-muted-foreground">
-                                Open beside the chat · {steps.length} AI changes
+                                {t('Open beside the chat ·')} {steps.length} {t('AI changes')}
                             </span>
                         </span>
                         <HugeiconsIcon icon={ArrowRight02Icon} className="size-[17px]" />
                     </button>
                     <span className="text-[12.5px] text-muted-foreground">
-                        Change anything there; ask me for more, or send the result back here.
+                        {t('Change anything there; ask me for more, or send the result back here.')}
                     </span>
                 </div>
             </div>
@@ -132,12 +132,12 @@ function AiDock({
                 <span className="flex items-center gap-2 text-muted-foreground [&>svg]:size-[17px]">
                     <HugeiconsIcon icon={Add01Icon} />
                     <textarea
-                        aria-label="Message"
+                        aria-label={t('Message')}
                         rows={1}
-                        placeholder="Ask for a change…"
+                        placeholder={t('Ask for a change…')}
                         className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent text-base leading-[1.4] text-foreground outline-none placeholder:text-muted-foreground"
                     />
-                    <Button variant="primary" size="icon-sm" aria-label="Send">
+                    <Button variant="primary" size="icon-sm" aria-label={t('Send')}>
                         <HugeiconsIcon icon={ArrowUp02Icon} />
                     </Button>
                 </span>
@@ -151,12 +151,17 @@ function AiBar({ text, onChat }: { text: string; onChat?: () => void }) {
         <div className="flex flex-none items-center gap-2 border-t border-border bg-ai-soft px-3 py-2 text-ai [&>svg]:size-[17px]">
             <HugeiconsIcon icon={SparklesIcon} />
             <input
-                aria-label="Ask AI"
+                aria-label={t('Ask AI')}
                 placeholder={text}
                 className="h-[34px] min-w-0 flex-1 rounded-[9px] border border-[color-mix(in_srgb,var(--ai)_35%,transparent)] bg-card px-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground"
             />
             {onChat ? (
-                <Button variant="ghost" size="icon" aria-label="Open the chat" onClick={onChat}>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('Open the chat')}
+                    onClick={onChat}
+                >
                     <HugeiconsIcon icon={BubbleChatIcon} />
                 </Button>
             ) : null}
@@ -170,30 +175,30 @@ function AiChatList({ current, onHide }: { current: string; onHide?: () => void 
             <ChatHistoryActions>
                 <Button variant="primary">
                     <HugeiconsIcon icon={Add01Icon} />
-                    New chat
+                    {t('New chat')}
                 </Button>
-                <Button size="icon" aria-label="Search chats">
+                <Button size="icon" aria-label={t('Search chats')}>
                     <HugeiconsIcon icon={Search01Icon} />
                 </Button>
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Hide the chat list"
+                    aria-label={t('Hide the chat list')}
                     onClick={onHide}
                 >
                     <HugeiconsIcon icon={SidebarLeft01Icon} />
                 </Button>
             </ChatHistoryActions>
             <ChatHistoryLabel icon={PinIcon} first>
-                Pinned
+                {t('Pinned')}
             </ChatHistoryLabel>
-            <ChatHistoryItem pinned>Weekly report cleanup</ChatHistoryItem>
-            <ChatHistoryLabel>Today</ChatHistoryLabel>
+            <ChatHistoryItem pinned>{t('Weekly report cleanup')}</ChatHistoryItem>
+            <ChatHistoryLabel>{t('Today')}</ChatHistoryLabel>
             <ChatHistoryItem current>{current}</ChatHistoryItem>
-            <ChatHistoryItem>Merge the contract PDFs</ChatHistoryItem>
-            <ChatHistoryLabel>Yesterday</ChatHistoryLabel>
-            <ChatHistoryItem>Why is this JSON invalid?</ChatHistoryItem>
-            <ChatHistoryItem>Make an invoice for Acme</ChatHistoryItem>
+            <ChatHistoryItem>{t('Merge the contract PDFs')}</ChatHistoryItem>
+            <ChatHistoryLabel>{t('Yesterday')}</ChatHistoryLabel>
+            <ChatHistoryItem>{t('Why is this JSON invalid?')}</ChatHistoryItem>
+            <ChatHistoryItem>{t('Make an invoice for Acme')}</ChatHistoryItem>
         </ChatHistory>
     );
 }

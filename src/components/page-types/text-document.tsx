@@ -53,6 +53,7 @@ import { useStillPreview } from '@/hooks/use-still-preview';
 import { downloadText } from '@/lib/download';
 import { wordMarkdown } from '@/lib/docx-view';
 import { bytesText } from '@/lib/recording';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -92,7 +93,7 @@ const SOURCE = [
         ## Fixed
     </Token>,
     <>
-        - Blur now works on <Token kind="string">**iPhone**</Token>
+        {t('- Blur now works on')} <Token kind="string">**iPhone**</Token>
     </>,
     '- Faster PDF merge',
     '',
@@ -221,7 +222,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                   detail: 'The preview updates as you type.',
                   action: 'Choose file',
                   limit: limitForFile(fileExtension(own?.file)),
-                  title: `Start writing, or drop a ${fileExtension(own?.file)} file`,
+                  title: t('Start writing, or drop a {{a}} file', { a: fileExtension(own?.file) }),
               },
               work: {
                   title: 'Converting',
@@ -232,7 +233,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                   ],
               },
               error: {
-                  title: `${own?.file ?? 'notes.md'} can’t be read`,
+                  title: t('{{a}} can’t be read', { a: own?.file ?? 'notes.md' }),
                   detail: 'It isn’t readable text. Save it again and open the new copy.',
                   action: 'Choose another file',
               },
@@ -330,7 +331,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                                 key={item.label}
                                 variant="ghost"
                                 size="icon-sm"
-                                aria-label={item.label}
+                                aria-label={t(item.label)}
                                 onClick={() =>
                                     setAdded((lines) => [...lines, latex ? item.tex : item.md])
                                 }
@@ -345,22 +346,22 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                             type="single"
                             value={view}
                             onValueChange={(next) => next && setView(next)}
-                            aria-label="Output"
+                            aria-label={t('Output')}
                         >
-                            <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                            <ToggleGroupItem value="html">HTML</ToggleGroupItem>
+                            <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
+                            <ToggleGroupItem value="html">{t('HTML')}</ToggleGroupItem>
                         </ToggleGroup>
                         <BarSpacer />
                         <ToggleGroup
                             type="single"
                             value={layout}
                             onValueChange={(next) => next && setLayout(next)}
-                            aria-label="Layout"
+                            aria-label={t('Layout')}
                         >
-                            <ToggleGroupItem value="split" aria-label="Side by side">
+                            <ToggleGroupItem value="split" aria-label={t('Side by side')}>
                                 <HugeiconsIcon icon={LayoutTwoColumnIcon} />
                             </ToggleGroupItem>
-                            <ToggleGroupItem value="preview" aria-label="Preview only">
+                            <ToggleGroupItem value="preview" aria-label={t('Preview only')}>
                                 <HugeiconsIcon icon={LayoutLeftIcon} />
                             </ToggleGroupItem>
                         </ToggleGroup>
@@ -391,13 +392,16 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                         <StatusNote>
                             {markdown === undefined
                                 ? markdownName
-                                : `${markdownHeadings(markdown).length} headings · ${markdownName}`}
+                                : t('{{a}} headings · {{b}}', {
+                                      a: markdownHeadings(markdown).length,
+                                      b: markdownName,
+                                  })}
                         </StatusNote>
                     ) : (
                         <>
                             <TextDocStatus own={own} />
                             <BarSpacer />
-                            <StatusNote>Ln 4, Col 18</StatusNote>
+                            <StatusNote>{t('Ln 4, Col 18')}</StatusNote>
                         </>
                     )}
                 </>
@@ -434,13 +438,13 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                             <InspectorSection title={hidePdfSidebarHeadings ? undefined : 'Export'}>
                                 <InspectorField label="As">
                                     <Select value={exportAs} onValueChange={setExportAs}>
-                                        <SelectTrigger width="full" aria-label="Export as">
+                                        <SelectTrigger width="full" aria-label={t('Export as')}>
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="html">HTML</SelectItem>
-                                            <SelectItem value="pdf">PDF</SelectItem>
-                                            <SelectItem value="docx">Word</SelectItem>
+                                            <SelectItem value="html">{t('HTML')}</SelectItem>
+                                            <SelectItem value="pdf">{t('PDF')}</SelectItem>
+                                            <SelectItem value="docx">{t('Word')}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </InspectorField>

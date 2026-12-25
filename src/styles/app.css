@@ -185,6 +185,36 @@
     --code-gutter: 2.2em;
 }
 
+@font-face {
+    font-family: 'Bangla UI';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2')
+        format('woff2-variations');
+    unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0-1CFA, U+200C-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+    font-family: 'Hindi UI';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2')
+        format('woff2-variations');
+    unicode-range: U+0900-0963, U+0966-097F, U+A8E0-A8FF;
+}
+
+@font-face {
+    font-family: 'Arabic UI';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2')
+        format('woff2-variations');
+    unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 :root {
     --app-font: 'Inter Variable', system-ui, sans-serif;
 }
@@ -218,7 +248,7 @@
 }
 
 @utility code-text {
-    font-family: var(--code-font);
+    font-family: 'Bangla UI', 'Hindi UI', 'Arabic UI', var(--code-font);
     font-size: var(--code-size);
     line-height: var(--code-leading);
     font-variant-ligatures: var(--code-ligatures);
@@ -271,9 +301,9 @@
     --animate-voice-ring: voice-ring 1.6s ease-out infinite;
     --animate-logo-blink: logo-blink 1s step-end infinite;
     --animate-logo-shimmer: logo-shimmer 3s ease-in-out infinite;
-    --font-sans: var(--app-font);
+    --font-sans: 'Bangla UI', 'Hindi UI', 'Arabic UI', var(--app-font);
     --font-heading: var(--font-sans);
-    --font-mono: var(--code-font);
+    --font-mono: 'Bangla UI', 'Hindi UI', 'Arabic UI', var(--code-font);
     --font-output: 'Inter Variable', system-ui, sans-serif;
 
     --text-2xs: 11px;
@@ -711,4 +741,31 @@
     width: 180px;
     height: 10px;
     background: var(--border-strong);
+}
+
+[dir='rtl'] svg:has(> [data-turns]) {
+    scale: -1 1;
+}
+
+[dir='rtl'] :is(pre, textarea, input, .font-mono) {
+    unicode-bidi: plaintext;
+}
+
+[dir='rtl'] dd.font-mono {
+    text-align: right;
+}
+
+[dir='rtl'] [data-slot='code-editor-backdrop'] [data-line] > span:last-child {
+    display: block;
+    unicode-bidi: plaintext;
+}
+
+[dir='rtl'] :is(code, kbd, .font-mono:is(span, b)) {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+[dir='rtl'] pre {
+    direction: ltr;
+    text-align: left;
 }

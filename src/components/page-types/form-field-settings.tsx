@@ -15,6 +15,7 @@ import {
     type FieldType,
     type FormFieldDef,
 } from '@/lib/form-fields';
+import { t } from '@/lib/language';
 
 const CHOICES = FIELD_TYPES.map((type) => ({ value: type, label: TYPE_NAMES[type] }));
 const EXAMPLES: Partial<Record<FieldType, string>> = {
@@ -38,7 +39,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
             <ValidInput
                 field={{ key, l: label, k: 'number', ...(hasLength(type) ? { min: 0 } : {}) }}
                 value={field[key]}
-                placeholder="No limit"
+                placeholder={t('No limit')}
                 onSave={(next) =>
                     save({
                         [key]:
@@ -59,7 +60,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
                 <ValidInput
                     field={{ key: 'label', l: 'Label', k: 'text' }}
                     value={field.label}
-                    placeholder="What people are asked"
+                    placeholder={t('What people are asked')}
                     needed
                     onSave={(label) => save({ label: String(label) })}
                 />
@@ -86,7 +87,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
             {answers ? (
                 <FormField label="Required" inline>
                     <Switch
-                        aria-label="Required"
+                        aria-label={t('Required')}
                         checked={field.required}
                         onCheckedChange={(required) => save({ required })}
                     />
@@ -99,7 +100,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
                         needed
                         field={{ key: 'options', l: 'Choices', k: 'multiline' }}
                         value={field.options.join('\n')}
-                        placeholder={'Small\nMedium\nLarge'}
+                        placeholder={t('Small\nMedium\nLarge')}
                         onSave={(text) => save({ options: String(text).split('\n') })}
                     />
                 </FormField>
@@ -109,7 +110,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
                     <ValidInput
                         field={{ key: 'placeholder', l: 'Placeholder', k: 'text' }}
                         value={field.placeholder}
-                        placeholder={EXAMPLES[type] ?? 'An example answer'}
+                        placeholder={EXAMPLES[type] ?? t('An example answer')}
                         onSave={(placeholder) => save({ placeholder: String(placeholder) })}
                     />
                 </FormField>
@@ -118,7 +119,7 @@ export function FormFieldSettings({ field, draft }: { field: FormFieldDef; draft
                 <ValidInput
                     field={{ key: 'hint', l: 'Help text', k: 'text' }}
                     value={field.hint}
-                    placeholder="Shown under the field"
+                    placeholder={t('Shown under the field')}
                     onSave={(hint) => save({ hint: String(hint) })}
                 />
             </FormField>

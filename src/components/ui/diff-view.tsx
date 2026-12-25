@@ -15,6 +15,7 @@ import { motionAllowed } from '@/lib/appearance';
 import type { DiffTone } from '@/lib/diff-look';
 import { changedOps, changedRows, type DiffRow, type DiffSide } from '@/lib/diff-rows';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 export type DiffLayout = 'unified' | 'side';
 
@@ -54,7 +55,7 @@ function IconAction({
             ref={ref}
             variant="ghost"
             size="icon-sm"
-            aria-label={label}
+            aria-label={t(label)}
             aria-pressed={pressed}
             aria-expanded={expanded}
             disabled={disabled}
@@ -132,6 +133,7 @@ function SideBySide({
         <div
             ref={scroller}
             data-layout="side"
+            dir="ltr"
             className="min-h-0 flex-1 overflow-auto bg-card code-text text-foreground"
         >
             <div className="sticky top-0 z-10 grid grid-cols-2 border-b border-border bg-card font-sans text-muted-foreground">
@@ -203,18 +205,22 @@ function DiffView({
         window.addEventListener('keydown', press);
         return () => window.removeEventListener('keydown', press);
     }, []);
-    const heading = <b className="font-semibold text-foreground">{title}</b>;
+    const heading = <b className="font-semibold text-foreground">{t(title)}</b>;
     const view = (big: boolean) => (
         <>
             <header className="flex min-h-[34px] flex-none flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-5 py-[3px] text-xs text-muted-foreground">
-                {big ? <DialogPrimitive.Title asChild>{heading}</DialogPrimitive.Title> : heading}
+                {big ? (
+                    <DialogPrimitive.Title asChild>{t(heading)}</DialogPrimitive.Title>
+                ) : (
+                    t(heading)
+                )}
                 <span className="flex-1" />
                 <span aria-live="polite" className="whitespace-nowrap">
                     {!total
-                        ? 'No changes'
+                        ? t('No changes')
                         : at < 0
                           ? `${total} ${total === 1 ? 'change' : 'changes'}`
-                          : `Change ${at + 1} of ${total}`}
+                          : t('Change {{a}} of {{b}}', { a: at + 1, b: total })}
                 </span>
                 <span className="flex gap-0.5">
                     <IconAction
@@ -234,17 +240,17 @@ function DiffView({
                     type="single"
                     value={layout}
                     onValueChange={(next) => next && onLayout(next as DiffLayout)}
-                    aria-label="Layout"
+                    aria-label={t('Layout')}
                 >
-                    <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
-                    <ToggleGroupItem value="side">Side by side</ToggleGroupItem>
+                    <ToggleGroupItem value="unified">{t('Unified')}</ToggleGroupItem>
+                    <ToggleGroupItem value="side">{t('Side by side')}</ToggleGroupItem>
                 </ToggleGroup>
                 {actions}
                 {big ? (
                     <DialogPrimitive.Close asChild>
                         <Button ref={exit} variant="ghost" size="sm">
                             <HugeiconsIcon icon={ArrowShrink01Icon} />
-                            Exit full screen
+                            {t('Exit full screen')}
                         </Button>
                     </DialogPrimitive.Close>
                 ) : (

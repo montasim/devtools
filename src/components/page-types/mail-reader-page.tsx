@@ -23,6 +23,7 @@ import { uniqueNames, zip } from '@/lib/file-formats';
 import { bytesText } from '@/lib/recording';
 import { fileNameFor } from '@/lib/shown-result';
 import { useChosenFiles } from '@/stores/chosen-files';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     drop: {
@@ -174,7 +175,9 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
                 mail ? (
                     <>
                         <StatusNote>
-                            {parts.length === 1 ? '1 attachment' : `${parts.length} attachments`}
+                            {parts.length === 1
+                                ? '1 attachment'
+                                : t('{{a}} attachments', { a: parts.length })}
                         </StatusNote>
                         <BarSpacer />
                         {spf || dkim ? (
@@ -195,13 +198,13 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
             inspector={
                 mail ? (
                     <>
-                        <InspectorSection title={`Attachments · ${parts.length}`}>
+                        <InspectorSection title={t('Attachments · {{a}}', { a: parts.length })}>
                             <HistoryList label="Attachments">
                                 {parts.map((part) => (
                                     <HistoryItem
                                         key={part.name}
                                         icon={Attachment01Icon}
-                                        action={`Download ${part.name}`}
+                                        action={t('Download {{a}}', { a: part.name })}
                                         onAction={() =>
                                             downloadBlob(
                                                 part.name,
@@ -217,8 +220,10 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
                             </HistoryList>
                         </InspectorSection>
                         <InspectorSection title="Message">
-                            <KeyValue label="Format">MIME · {mail.contentType}</KeyValue>
-                            <KeyValue label="Message-ID">{mail.messageId || 'None'}</KeyValue>
+                            <KeyValue label="Format">
+                                {t('MIME ·')} {mail.contentType}
+                            </KeyValue>
+                            <KeyValue label="Message-ID">{mail.messageId || t('None')}</KeyValue>
                             <KeyValue label="Size">{bytesText(mail.size)}</KeyValue>
                         </InspectorSection>
                     </>

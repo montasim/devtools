@@ -47,7 +47,9 @@ export function PdfReport({ table, details }: { table?: PdfTable; details?: PdfD
                     ))}
                 </StatGrid>
             ) : null}
-            {table.rows.length ? <DataTable columns={table.columns} rows={table.rows} /> : null}
+            {table.rows.length ? (
+                <DataTable worded columns={table.columns} rows={table.rows} />
+            ) : null}
         </ResultPanel>
     );
 }

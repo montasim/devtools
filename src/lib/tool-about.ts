@@ -1,3 +1,4 @@
+import { t } from '@/lib/language';
 import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
 export type ToolAboutText = {
@@ -80,7 +81,11 @@ function describe(field: SettingField): AboutSetting {
         return {
             ...base,
             kind: 'range',
-            detail: `${field.min ?? 0}–${field.max ?? ''}${unit}, starts at ${first}${unit}`,
+            detail:
+                (field.max === undefined
+                    ? `${field.min ?? 0}${unit} or more`
+                    : `${field.min ?? 0}–${field.max}${unit}`) +
+                (first ? `, starts at ${first}${unit}` : ''),
         };
     }
     if (field.k === 'file') {
@@ -107,7 +112,7 @@ function describe(field: SettingField): AboutSetting {
     const detail = field.max
         ? `Up to ${field.max} characters`
         : first
-          ? `Starts as ${first}`
+          ? t('Starts as {{a}}', { a: first })
           : 'Your own text';
     return { ...base, kind: 'text', detail };
 }

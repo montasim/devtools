@@ -4,6 +4,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { comparePage } from '@/lib/pdf-compare';
 import { changedText } from '@/lib/pdf-view';
+import { t } from '@/lib/language';
 
 export function PdfCompareStatus({
     shares,
@@ -18,7 +19,7 @@ export function PdfCompareStatus({
     if (waitingForSecond || total === undefined) {
         return (
             <>
-                <StatusNote>Choose the other PDF to compare</StatusNote>
+                <StatusNote>{t('Choose the other PDF to compare')}</StatusNote>
                 <BarSpacer />
             </>
         );
@@ -29,18 +30,21 @@ export function PdfCompareStatus({
     return (
         <>
             <StatusNote>
-                Page {page} of {total}
+                {t('Page')} {page} {t('of')} {total}
                 {summary ? ` · ${summary}` : ''}
-                {mode === 'Blink' ? ' · switches every 0.7 s' : ''}
+                {mode === 'Blink' ? t(' · switches every 0.7 s') : ''}
             </StatusNote>
             <BarSpacer />
             {shares ? (
                 <StatusNote>
-                    {shares.filter((share) => share > 0).length} of {total} pages changed
+                    {shares.filter((share) => share > 0).length} {t('of')} {total}{' '}
+                    {t('pages changed')}
                 </StatusNote>
             ) : null}
             <BarSpacer />
-            <StatusNote tone="success">Choose Download to save the comparison CSV</StatusNote>
+            <StatusNote tone="success">
+                {t('Choose Download to save the comparison CSV')}
+            </StatusNote>
         </>
     );
 }

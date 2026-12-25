@@ -7,6 +7,7 @@ import { KeepEmpty } from '@/components/ui/keep';
 import { OverlayDialog, OverlayInput, ShortcutGroup, ShortcutRow } from '@/components/ui/overlays';
 import { SHORTCUT_GROUPS } from '@/hooks/use-app-shortcut';
 import { useShortcutBindings } from '@/hooks/use-shortcut-bindings';
+import { foundIn, t } from '@/lib/language';
 
 export function ShortcutSheet({
     open,
@@ -32,12 +33,7 @@ export function ShortcutSheet({
                     keys: keys.join(own ? ' · ' : (row.separator ?? ' · ')),
                 };
             })
-            .filter(
-                (row) =>
-                    !text ||
-                    group.toLowerCase().includes(text) ||
-                    row.label.toLowerCase().includes(text),
-            ),
+            .filter((row) => foundIn(text, [group, row.label])),
     })).filter((group) => group.rows.length);
     return (
         <OverlayDialog
@@ -60,13 +56,13 @@ export function ShortcutSheet({
                         void navigate({ to: '/settings', search: { section: 'keys' } });
                     }}
                 >
-                    Change in Settings
+                    {t('Change in Settings')}
                 </Button>
             }
         >
             <OverlayInput
                 label="Search shortcuts"
-                placeholder="Search shortcuts"
+                placeholder={t('Search shortcuts')}
                 kind="search"
                 icon={Search01Icon}
                 value={query}
@@ -84,10 +80,10 @@ export function ShortcutSheet({
             ) : (
                 <KeepEmpty
                     icon={Search01Icon}
-                    title={`No shortcuts match “${query.trim()}”`}
-                    action={<Button onClick={() => setQuery('')}>Clear the search</Button>}
+                    title={t('No shortcuts match “{{a}}”', { a: query.trim() })}
+                    action={<Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>}
                 >
-                    Try a command name, like copy or theme.
+                    {t('Try a command name, like copy or theme.')}
                 </KeepEmpty>
             )}
         </OverlayDialog>

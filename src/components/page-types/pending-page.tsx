@@ -2,6 +2,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { Text } from '@/components/ui/typography';
 import { Canvas } from '@/components/ui/workspace';
+import { t } from '@/lib/language';
 
 export function PendingPage({ title = 'Tool', tasks }: PageTypeProps) {
     return (
@@ -11,7 +12,7 @@ export function PendingPage({ title = 'Tool', tasks }: PageTypeProps) {
             mainAction={{ label: 'Download', menuLabel: 'Download options', items: [] }}
             main={
                 <Canvas>
-                    <Text tone="muted">This page type isn’t built yet.</Text>
+                    <Text tone="muted">{t('This page type isn’t built yet.')}</Text>
                 </Canvas>
             }
         />

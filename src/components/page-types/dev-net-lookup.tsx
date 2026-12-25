@@ -17,6 +17,7 @@ import { reportDownloads } from '@/lib/net-downloads';
 import { historyTime } from '@/lib/tool-history';
 import { useToolValuesStore } from '@/stores/tool-values';
 import type { NetReport } from '@/tools/dev-net/report';
+import { t } from '@/lib/language';
 
 export function DevNetLookup({
     id,
@@ -88,7 +89,7 @@ export function DevNetLookup({
                                 onClick={start}
                             >
                                 <HugeiconsIcon icon={RefreshIcon} />
-                                {setup.action}
+                                {t(setup.action)}
                             </Button>
                         )
                     }
@@ -98,10 +99,10 @@ export function DevNetLookup({
                 <>
                     <StatusNote>
                         {setup.asYouType
-                            ? 'Updates as you type'
+                            ? t('Updates as you type')
                             : ranAt && !working
-                              ? `Last run ${historyTime(ranAt)}`
-                              : 'Not run yet'}
+                              ? t('Last run {{a}}', { a: historyTime(ranAt) })
+                              : t('Not run yet')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>{setup.where}</StatusNote>

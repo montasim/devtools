@@ -18,6 +18,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { byteLabel } from '@/lib/text-counts';
 import { prettyBody, statusLine, type HttpResult } from '@/tools/dev-net/http';
 import { msText } from '@/tools/dev-net/report';
+import { t } from '@/lib/language';
 
 const SHOWN_LINES = 3000;
 
@@ -59,7 +60,9 @@ export function HttpResponsePane({
                         </StatusNote>
                     </>
                 ) : (
-                    <StatusNote>{working ? 'Waiting for the server' : 'Not sent yet'}</StatusNote>
+                    <StatusNote>
+                        {working ? t('Waiting for the server') : t('Not sent yet')}
+                    </StatusNote>
                 )}
                 <BarSpacer />
                 {result ? (
@@ -67,13 +70,13 @@ export function HttpResponsePane({
                         type="single"
                         value={view}
                         onValueChange={(next) => next && setView(next)}
-                        aria-label="Response view"
+                        aria-label={t('Response view')}
                     >
-                        <ToggleGroupItem value="body">Body</ToggleGroupItem>
+                        <ToggleGroupItem value="body">{t('Body')}</ToggleGroupItem>
                         <ToggleGroupItem value="headers">
-                            Headers · {result.headers.length}
+                            {t('Headers ·')} {result.headers.length}
                         </ToggleGroupItem>
-                        <ToggleGroupItem value="timing">Timing</ToggleGroupItem>
+                        <ToggleGroupItem value="timing">{t('Timing')}</ToggleGroupItem>
                     </ToggleGroup>
                 ) : null}
                 {result && view === 'body' && lines.join('') ? (
@@ -95,15 +98,18 @@ export function HttpResponsePane({
                 )
             ) : view === 'headers' ? (
                 <DataTable
+                    worded
                     columns={['Header', 'Value']}
                     rows={result.headers.map(([name, value]) => [name, value || '(empty)'])}
                     wrap
                 />
             ) : view === 'timing' ? (
-                <DataTable columns={['Phase', 'Time']} rows={timing} />
+                <DataTable worded columns={['Phase', 'Time']} rows={timing} />
             ) : result.binary ? (
                 <Placeholder tone="muted">
-                    The body is binary ({byteLabel(result.size)}), so it isn’t shown.
+                    {t('The body is binary (')}
+                    {byteLabel(result.size)}
+                    {t('), so it isn’t shown.')}
                 </Placeholder>
             ) : lines.join('') ? (
                 <CodeSurface>
@@ -111,15 +117,18 @@ export function HttpResponsePane({
                 </CodeSurface>
             ) : (
                 <Placeholder tone="muted">
-                    {statusLine(result)}: the server sent no body
+                    {statusLine(result)}
+                    {t(': the server sent no body')}
                 </Placeholder>
             )}
             {result && view === 'body' && (result.truncated || lines.length > SHOWN_LINES) ? (
                 <PaneToolbar size="compact">
                     <StatusNote>
                         {result.truncated
-                            ? 'Only the first 2 MB were read'
-                            : `First ${SHOWN_LINES.toLocaleString('en-US')} lines shown; the download has all of them`}
+                            ? t('Only the first 2 MB were read')
+                            : t('First {{a}} lines shown; the download has all of them', {
+                                  a: SHOWN_LINES.toLocaleString('en-US'),
+                              })}
                     </StatusNote>
                 </PaneToolbar>
             ) : null}

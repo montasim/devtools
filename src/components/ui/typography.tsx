@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const headingVariants = cva('font-heading text-foreground tracking-tight', {
     variants: {
@@ -18,7 +19,7 @@ type HeadingProps = VariantProps<typeof headingVariants> & { children: ReactNode
 
 export function Heading({ level = 1, children }: HeadingProps) {
     const Tag = level === 1 ? 'h1' : level === 2 ? 'h2' : 'h3';
-    return <Tag className={cn(headingVariants({ level }))}>{children}</Tag>;
+    return <Tag className={cn(headingVariants({ level }))}>{t(children)}</Tag>;
 }
 
 const textVariants = cva('m-0', {
@@ -33,5 +34,5 @@ const textVariants = cva('m-0', {
 type TextProps = VariantProps<typeof textVariants> & { children: ReactNode };
 
 export function Text({ tone, size, truncate, children }: TextProps) {
-    return <p className={cn(textVariants({ tone, size, truncate }))}>{children}</p>;
+    return <p className={cn(textVariants({ tone, size, truncate }))}>{t(children)}</p>;
 }

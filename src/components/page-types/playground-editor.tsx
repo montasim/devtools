@@ -1,6 +1,7 @@
 import { CodeInput, CodeSurface, Pane } from '@/components/ui/code';
 import { EditorTab, EditorTabs } from '@/components/ui/ide';
 import type { PlaygroundState } from '@/hooks/use-playground';
+import { t } from '@/lib/language';
 
 const STARTS = {
     html: 'Type or paste HTML',
@@ -35,7 +36,7 @@ export function PlaygroundEditor({
                     key={file.key}
                     label={file.name}
                     value={code[file.key]}
-                    placeholder={STARTS[file.key]}
+                    placeholder={t(STARTS[file.key])}
                     onChange={playground.edit}
                     wrap={playground.wrap}
                     numbers={playground.numbers}

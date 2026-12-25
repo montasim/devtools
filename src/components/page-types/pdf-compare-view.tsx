@@ -9,6 +9,7 @@ import { PdfLayers, PdfPages } from '@/components/ui/document-preview';
 import { useToolValues } from '@/hooks/use-tool-values';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { comparePage } from '@/lib/pdf-compare';
+import { t } from '@/lib/language';
 
 export function PdfCompareView({
     size,
@@ -61,7 +62,8 @@ export function PdfCompareView({
                 ) : (
                     <Placeholder tone="centered">
                         <Text size="sm" tone="muted">
-                            Choose the {index === 0 ? 'older' : 'newer'} PDF to compare
+                            {t('Choose the')} {index === 0 ? 'older' : 'newer'}{' '}
+                            {t('PDF to compare')}
                         </Text>
                     </Placeholder>
                 )}

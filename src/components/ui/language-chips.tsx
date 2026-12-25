@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
+import { t } from '@/lib/language';
 
 export function LanguageChips({ languages, limit = 6 }: { languages: string[]; limit?: number }) {
     const [all, setAll] = useState(false);
@@ -10,11 +11,11 @@ export function LanguageChips({ languages, limit = 6 }: { languages: string[]; l
     return (
         <div className="grid gap-1.5">
             <span className="text-xs text-muted-foreground">
-                Translates between any two of these {languages.length} languages
+                {t('Translates between any two of these')} {languages.length} {t('languages')}
             </span>
             <ul
                 id={list}
-                aria-label={`${languages.length} supported languages`}
+                aria-label={t('{{a}} supported languages', { a: languages.length })}
                 className="m-0 flex list-none flex-wrap items-center gap-1 p-0"
             >
                 {shown.map((name, index) => (
@@ -23,7 +24,7 @@ export function LanguageChips({ languages, limit = 6 }: { languages: string[]; l
                         className="motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:zoom-in-95"
                         style={{ animationDelay: `${Math.max(0, index - limit) * 12}ms` }}
                     >
-                        <Badge size="xs">{name}</Badge>
+                        <Badge size="xs">{t(name)}</Badge>
                     </li>
                 ))}
                 {languages.length > limit ? (
@@ -35,7 +36,7 @@ export function LanguageChips({ languages, limit = 6 }: { languages: string[]; l
                             onClick={() => setAll(!all)}
                             className="inline-flex h-[18px] cursor-pointer items-center rounded-full px-2 text-label font-medium text-primary-text outline-none hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
                         >
-                            {all ? 'Show fewer' : `+${hidden} more`}
+                            {all ? t('Show fewer') : t('+{{a}} more', { a: hidden })}
                         </button>
                     </li>
                 ) : null}

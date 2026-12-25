@@ -6,6 +6,7 @@ import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import type { ShownRefs } from '@/hooks/use-ref-list';
 import type { RefPage } from '@/lib/dev-ref';
 import type { RefEntry } from '@/tools/dev-ref/reference';
+import { t } from '@/lib/language';
 
 export function DevRefDetails({
     refs: { loading, skeleton, first },
@@ -22,7 +23,7 @@ export function DevRefDetails({
         return (
             <InspectorSection title="Nothing selected">
                 <Text size="inherit">
-                    Its details show here once the list has {page.noun.many}.
+                    {t('Its details show here once the list has')} {page.noun.many}.
                 </Text>
             </InspectorSection>
         );
@@ -30,7 +31,7 @@ export function DevRefDetails({
         <>
             <InspectorSection title={entry.name}>
                 <Text size="inherit">
-                    {(entry.about ?? entry.detail) || <TextSkeleton width="70%" />}
+                    {(t(entry.about) ?? t(entry.detail)) || <TextSkeleton width="70%" />}
                 </Text>
                 {Object.entries(entry.facts).map(([label, value]) => (
                     <KeyValue key={label} label={label}>

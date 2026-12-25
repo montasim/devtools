@@ -4,6 +4,7 @@ import { Prose, ProseParagraph, ProseTitle } from '@/components/ui/prose';
 import { KeyValue } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import type { Mail } from '@/lib/eml';
+import { t } from '@/lib/language';
 
 export function MailMessage({ mail }: { mail: Mail }) {
     const view = String(settingOf(useToolValues(), 'view') ?? 'Plain text');
@@ -35,7 +36,7 @@ export function MailMessage({ mail }: { mail: Mail }) {
             </PaneToolbar>
             {view === 'HTML' ? (
                 <Prose>
-                    <ProseTitle>{mail.subject || '(No subject)'}</ProseTitle>
+                    <ProseTitle>{mail.subject || t('(No subject)')}</ProseTitle>
                     {paragraphs.map((paragraph, index) => (
                         <ProseParagraph key={index}>{paragraph}</ProseParagraph>
                     ))}

@@ -1,6 +1,5 @@
 import {
     Add01Icon,
-    ArrowRight01Icon,
     AtIcon,
     CpuIcon,
     ArrowUp02Icon,
@@ -40,12 +39,14 @@ import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { useMentionTools } from '@/hooks/use-mention-tools';
 import { useDroppedFiles } from '@/hooks/use-dropped-files';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { keepChatFiles } from '@/lib/chat-files';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { mentionAt, withoutMention } from '@/lib/mention';
 import { MEANING_NEED } from '@/lib/sentence-model';
 import { useSearchMeaning } from '@/stores/search-meaning';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -55,7 +56,7 @@ const chatLayoutVariants = cva('min-w-0', {
             page: 'flex min-h-0 flex-1 flex-col overflow-hidden bg-card',
             split: 'flex min-h-0 flex-1',
             main: 'flex min-w-0 flex-1 flex-col',
-            'side-chat': 'flex min-h-0 w-[380px] flex-none flex-col border-r border-border',
+            'side-chat': 'flex min-h-0 w-[380px] flex-none flex-col border-e border-border',
             messages:
                 'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-[max(20px,calc((100%-720px)/2))] py-5',
             'messages-phone':
@@ -105,7 +106,7 @@ function ChatLayout({ kind, children }: VariantProps<typeof chatLayoutVariants> 
     const follows = kind === 'messages' || kind === 'messages-phone';
     return (
         <div ref={follows ? followNewest : undefined} className={chatLayoutVariants({ kind })}>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -136,7 +137,7 @@ function ChatText({
 }: VariantProps<typeof chatTextVariants> & { ref?: Ref<HTMLSpanElement> } & Children) {
     return (
         <span ref={ref} className={chatTextVariants({ kind })}>
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -144,14 +145,14 @@ function ChatText({
 function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {
     return (
         <nav
-            aria-label="Chats"
-            className="flex w-[260px] flex-none flex-col overflow-hidden border-r border-border bg-background"
+            aria-label={t('Chats')}
+            className="flex w-[260px] flex-none flex-col overflow-hidden border-e border-border bg-background"
         >
-            {children}
+            {t(children)}
             <span className="flex-1" />
             {footer ? (
                 <div className="flex-none border-t border-border px-3 py-2.5 text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
-                    {footer}
+                    {t(footer)}
                 </div>
             ) : null}
         </nav>
@@ -159,7 +160,7 @@ function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {
 }
 
 function ChatHistoryActions({ children }: Children) {
-    return <div className="flex gap-2 p-3 [&>*:first-child]:flex-1">{children}</div>;
+    return <div className="flex gap-2 p-3 [&>*:first-child]:flex-1">{t(children)}</div>;
 }
 
 const chatHistoryLabelVariants = cva(
@@ -182,7 +183,7 @@ function ChatHistoryLabel({
                     <HugeiconsIcon icon={icon} />{' '}
                 </>
             ) : null}
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -205,7 +206,7 @@ function ChatHistoryItem({
     return (
         <div
             className={cn(
-                'group/chat mx-3 flex min-h-8 flex-none items-center gap-0.5 overflow-hidden rounded-lg pr-1 hover:bg-secondary',
+                'group/chat mx-3 flex min-h-8 flex-none items-center gap-0.5 overflow-hidden rounded-lg pe-1 hover:bg-secondary',
                 current && 'bg-primary-soft font-semibold text-primary-text hover:bg-primary-soft',
             )}
         >
@@ -214,14 +215,14 @@ function ChatHistoryItem({
                 aria-current={current ? 'page' : undefined}
                 onClick={onSelect}
                 title={children}
-                className="min-w-0 flex-1 cursor-pointer self-stretch truncate rounded-lg px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="min-w-0 flex-1 cursor-pointer self-stretch truncate rounded-lg px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-                {children}
+                {t(children)}
             </button>
             {onPin ? (
                 <button
                     type="button"
-                    aria-label={pinned ? `Unpin ${children}` : `Pin ${children}`}
+                    aria-label={pinned ? t('Unpin {{a}}', { a: children }) : `Pin ${children}`}
                     aria-pressed={pinned}
                     onClick={onPin}
                     className={cn(
@@ -235,7 +236,7 @@ function ChatHistoryItem({
             {menu.length > 0 ? (
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        aria-label={`More for ${children}`}
+                        aria-label={t('More for {{a}}', { a: children })}
                         className={cn(
                             'grid size-6 flex-none cursor-pointer place-items-center rounded-md text-muted-foreground opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 hover:bg-card hover:text-foreground focus-visible:opacity-100 aria-expanded:opacity-100 [&>svg]:size-[15px]',
                             current && 'opacity-100',
@@ -250,7 +251,7 @@ function ChatHistoryItem({
                                 variant={item.danger ? 'destructive' : 'default'}
                                 onSelect={item.onSelect}
                             >
-                                {item.label}
+                                {t(item.label)}
                             </DropdownMenuItem>
                         ))}
                     </DropdownMenuContent>
@@ -274,8 +275,8 @@ function ChatHistorySearch({
             <HugeiconsIcon icon={Search01Icon} />
             <input
                 type="search"
-                aria-label="Search chats"
-                placeholder="Search chats"
+                aria-label={t('Search chats')}
+                placeholder={t('Search chats')}
                 value={value}
                 onChange={(event) => onValueChange(event.target.value)}
                 onKeyDown={(event) => {
@@ -289,13 +290,13 @@ function ChatHistorySearch({
 }
 
 function ChatHistoryNote({ children }: Children) {
-    return <div className="px-3 py-3 text-muted-foreground">{children}</div>;
+    return <div className="px-3 py-3 text-muted-foreground">{t(children)}</div>;
 }
 
 function ChatHeader({ children }: Children) {
     return (
         <header className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&>[data-slot=button]]:shrink">
-            {children}
+            {t(children)}
         </header>
     );
 }
@@ -308,7 +309,7 @@ const chatTitleVariants = cva('min-w-0 text-md font-semibold', {
 });
 
 function ChatTitle({ overflow, children }: VariantProps<typeof chatTitleVariants> & Children) {
-    return <h1 className={chatTitleVariants({ overflow })}>{children}</h1>;
+    return <h1 className={chatTitleVariants({ overflow })}>{t(children)}</h1>;
 }
 
 function ChatBubble({ text, time, children }: { text: string; time?: string } & Children) {
@@ -325,8 +326,8 @@ function ChatBubble({ text, time, children }: { text: string; time?: string } & 
         <Button
             size="mini"
             variant="ghost"
-            aria-label="Copy message"
-            title="Copy message"
+            aria-label={t('Copy message')}
+            title={t('Copy message')}
             onClick={copyMessage}
         >
             <HugeiconsIcon icon={Copy01Icon} />
@@ -361,7 +362,7 @@ function ChatScrollAnchor() {
 }
 
 function ChatTime({ children }: Children) {
-    return <span className="px-1 text-xs text-muted-foreground tabular-nums">{children}</span>;
+    return <span className="px-1 text-xs text-muted-foreground tabular-nums">{t(children)}</span>;
 }
 
 function ChatFileChip({
@@ -374,17 +375,21 @@ function ChatFileChip({
         <span
             className={cn(
                 'inline-flex h-[26px] max-w-full min-w-0 flex-none items-center gap-[5px] rounded-[7px] bg-secondary px-2 text-xs [&>svg]:size-[17px] [&>svg]:flex-none',
-                spaced && 'ml-2',
+                spaced && 'ms-2',
             )}
         >
             <HugeiconsIcon icon={icon} />
-            <span className="truncate">{children}</span>
+            <span className="truncate">{t(children)}</span>
             {onRemove ? (
                 <button
                     type="button"
-                    aria-label={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
+                    aria-label={
+                        typeof children === 'string'
+                            ? t('Remove {{a}}', { a: children })
+                            : t('Remove')
+                    }
                     onClick={onRemove}
-                    className="tap-area -mr-1 inline-flex size-5 flex-none cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-border hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary [&>svg]:size-[15px]"
+                    className="tap-area -me-1 inline-flex size-5 flex-none cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-border hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary [&>svg]:size-[15px]"
                 >
                     <HugeiconsIcon icon={Cancel01Icon} />
                 </button>
@@ -395,7 +400,9 @@ function ChatFileChip({
 
 function ChatCard({ children }: Children) {
     return (
-        <div className="grid gap-2.5 rounded-xl border border-border bg-card p-3">{children}</div>
+        <div className="grid gap-2.5 rounded-xl border border-border bg-card p-3">
+            {t(children)}
+        </div>
     );
 }
 
@@ -403,7 +410,7 @@ function ChatThumb({ label }: { label: string }) {
     return (
         <span
             role="img"
-            aria-label={label}
+            aria-label={t(label)}
             className="size-[72px] rounded-lg border border-border bg-[repeating-conic-gradient(var(--secondary)_0_25%,var(--card)_0_50%)] bg-size-[12px_12px]"
         />
     );
@@ -427,7 +434,7 @@ function ChatStarter({ onClick, children }: { onClick?: () => void } & Children)
             title={typeof children === 'string' ? children : undefined}
             className="inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-card px-3 text-sm whitespace-nowrap hover:border-primary hover:bg-primary-soft hover:text-primary-text motion-safe:animate-in motion-safe:transition-colors motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:zoom-in-95 [&>span]:truncate"
         >
-            <span>{children}</span>
+            <span>{t(children)}</span>
         </button>
     );
 }
@@ -592,8 +599,11 @@ function ChatComposer({
                             <>
                                 <span className="text-muted-foreground">
                                     {typed
-                                        ? `No tool matches “${typed}”. Try a tool’s name, like “json formatter”, or say what to do, like “make my photos smaller”.`
-                                        : 'Type a tool’s name, or say what you want to do.'}
+                                        ? t(
+                                              'No tool matches “{{a}}”. Try a tool’s name, like “json formatter”, or say what to do, like “make my photos smaller”.',
+                                              { a: typed },
+                                          )
+                                        : t('Type a tool’s name, or say what you want to do.')}
                                 </span>
                                 {offer ? (
                                     <Button
@@ -603,8 +613,10 @@ function ChatComposer({
                                     >
                                         <HugeiconsIcon icon={CpuIcon} />
                                         {model.status === 'error'
-                                            ? 'Try search by meaning again'
-                                            : `Search by meaning · ${MEANING_NEED.size}`}
+                                            ? t('Try search by meaning again')
+                                            : t('Search by meaning · {{a}}', {
+                                                  a: MEANING_NEED.size,
+                                              })}
                                     </Button>
                                 ) : null}
                             </>
@@ -626,7 +638,7 @@ function ChatComposer({
                                     setAttached((old) => old.filter((item) => item !== file))
                                 }
                             >
-                                {file.label}
+                                {t(file.label)}
                             </ChatFileChip>
                         ))}
                     </div>
@@ -640,7 +652,7 @@ function ChatComposer({
                     }}
                     ref={box}
                     readOnly={dictation.listening}
-                    aria-label="Message"
+                    aria-label={t('Message')}
                     aria-autocomplete={mentions ? 'list' : undefined}
                     aria-controls={open ? listId : undefined}
                     aria-activedescendant={
@@ -649,7 +661,9 @@ function ChatComposer({
                             : undefined
                     }
                     rows={1}
-                    placeholder={chosen ? `What should ${chosen.name} do?` : placeholder}
+                    placeholder={
+                        chosen ? t('What should {{a}} do?', { a: chosen.name }) : placeholder
+                    }
                     value={text}
                     onChange={(event) => {
                         setRecalled(null);
@@ -727,7 +741,12 @@ function ChatComposer({
                     className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-muted-foreground"
                 />
                 <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon-sm" aria-label="Add files" onClick={add}>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t('Add files')}
+                        onClick={add}
+                    >
                         <HugeiconsIcon icon={Add01Icon} />
                     </Button>
                     <span className="flex-1" />
@@ -737,7 +756,7 @@ function ChatComposer({
                             role="status"
                             className="min-w-0 truncate text-xs text-muted-foreground"
                         >
-                            {dictation.note}
+                            {t(dictation.note)}
                         </span>
                     ) : null}
                     {voiceTyping ? (
@@ -746,7 +765,7 @@ function ChatComposer({
                     <Button
                         variant="primary"
                         size="icon-sm"
-                        aria-label="Send"
+                        aria-label={t('Send')}
                         disabled={!ready}
                         onClick={send}
                     >
@@ -756,7 +775,7 @@ function ChatComposer({
             </div>
             {note ? (
                 <div className="mt-[5px] text-center text-[11.5px] text-muted-foreground">
-                    {note}
+                    {t(note)}
                 </div>
             ) : null}
             {asked && model.asking ? (
@@ -786,7 +805,7 @@ function ChatNoteLink({ onClick, children }: { onClick?: () => void } & Children
             onClick={onClick}
             className="tap-area cursor-pointer underline underline-offset-2 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-primary"
         >
-            {children}
+            {t(children)}
         </button>
     );
 }
@@ -798,7 +817,7 @@ const chatThinkVariants = cva('overflow-hidden rounded-xl border border-border b
 });
 
 const THINK_HEAD =
-    'flex min-h-10 w-full items-center gap-2 px-3 text-left [&>svg]:size-[17px] [&>svg:first-child]:text-primary';
+    'flex min-h-10 w-full items-center gap-2 px-3 text-start [&>svg]:size-[17px] [&>svg:first-child]:text-primary';
 
 function ChatThink({
     open,
@@ -812,7 +831,7 @@ function ChatThink({
     onToggle?: () => void;
 } & Children) {
     return (
-        <section aria-label="How it decided" className={chatThinkVariants({ open })}>
+        <section aria-label={t('How it decided')} className={chatThinkVariants({ open })}>
             {onToggle ? (
                 <button
                     type="button"
@@ -826,11 +845,11 @@ function ChatThink({
                 <div className={THINK_HEAD}>{header}</div>
             )}
             <Expand open={Boolean(open)}>
-                <ol className="relative grid px-3 pt-3 pb-1">{children}</ol>
+                <ol className="relative grid px-3 pt-3 pb-1">{t(children)}</ol>
             </Expand>
             {footer ? (
                 <div className="flex items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground [&>svg]:size-[17px]">
-                    {footer}
+                    {t(footer)}
                 </div>
             ) : null}
         </section>
@@ -849,7 +868,7 @@ function ChatThinkSpinner() {
 function ChatShimmer({ children }: Children) {
     return (
         <span className="bg-[linear-gradient(90deg,var(--muted-foreground)_30%,var(--foreground)_50%,var(--muted-foreground)_70%)] bg-size-[200%_100%] bg-clip-text text-transparent motion-safe:animate-work-sheen">
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -861,7 +880,7 @@ function ChatStep({
     children,
 }: { icon: IconSvgElement; title: string; working?: boolean } & Children) {
     return (
-        <li className="group/step relative flex gap-3 pb-3.5 not-last:before:absolute not-last:before:top-6 not-last:before:bottom-0 not-last:before:left-[11px] not-last:before:w-0.5 not-last:before:bg-border">
+        <li className="group/step relative flex gap-3 pb-3.5 not-last:before:absolute not-last:before:start-[11px] not-last:before:top-6 not-last:before:bottom-0 not-last:before:w-0.5 not-last:before:bg-border">
             <span className="grid size-6 flex-none place-items-center rounded-full bg-secondary text-muted-foreground group-last/step:bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] group-last/step:text-primary [&>svg]:size-3.5">
                 {working ? (
                     <span className="block size-3 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
@@ -870,10 +889,10 @@ function ChatStep({
                 )}
             </span>
             <div className="grid min-w-0 flex-1 gap-1.5 pt-[3px]">
-                <b className="font-semibold">{title}</b>
+                <b className="font-semibold">{t(title)}</b>
                 {children ? (
                     <div className="grid gap-1.5 leading-normal text-muted-foreground">
-                        {children}
+                        {t(children)}
                     </div>
                 ) : null}
             </div>
@@ -909,13 +928,14 @@ function ChatScore({
                         style={{ width: `${Math.round(score * 100)}%` }}
                     />
                 </span>
-                <b className="text-right font-mono text-xs font-normal">
+                <b className="text-end font-mono text-xs font-normal">
                     {shown ?? score.toFixed(2)}
                 </b>
             </div>
             {example ? (
                 <span className="-mt-0.5 mb-1 text-xs leading-normal text-muted-foreground">
-                    closest example: “{example}”
+                    {t('closest example: “')}
+                    {example}”
                 </span>
             ) : null}
         </>
@@ -933,7 +953,7 @@ function ChatSetting({
                 {words}
             </span>
             <HugeiconsIcon icon={arrow} />
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -965,13 +985,13 @@ function ChatChoice({
             type="button"
             onClick={onSelect}
             className={cn(
-                'flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 py-2.5 text-left [&>svg]:size-[17px]',
+                'flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 py-2.5 text-start [&>svg]:size-[17px]',
                 current && 'border-primary bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]',
             )}
         >
             <span className="grid flex-1 gap-0.5">
-                <b className="font-semibold">{title}</b>
-                <span className="text-sm text-muted-foreground">{detail}</span>
+                <b className="font-semibold">{t(title)}</b>
+                <span className="text-sm text-muted-foreground">{t(detail)}</span>
             </span>
             <HugeiconsIcon icon={ArrowRight01Icon} />
         </button>

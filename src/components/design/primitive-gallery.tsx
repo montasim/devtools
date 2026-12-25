@@ -19,89 +19,92 @@ import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Heading, Text } from '@/components/ui/typography';
+import { t } from '@/lib/language';
 
 export function PrimitiveGallery() {
     return (
         <Page>
             <Stack gap={2}>
-                <Heading>Primitives</Heading>
-                <Text tone="muted">Every base control in each variant, at the mockup’s sizes.</Text>
+                <Heading>{t('Primitives')}</Heading>
+                <Text tone="muted">
+                    {t('Every base control in each variant, at the mockup’s sizes.')}
+                </Text>
             </Stack>
             <Panel>
-                <Label kind="section">Buttons</Label>
+                <Label kind="section">{t('Buttons')}</Label>
                 <Row>
-                    <Button>Outline</Button>
-                    <Button variant="primary">Primary</Button>
-                    <Button variant="ai">AI</Button>
-                    <Button variant="ghost">Ghost</Button>
-                    <Button aria-pressed>Pressed</Button>
-                    <Button variant="destructive">Delete</Button>
-                    <Button disabled>Disabled</Button>
-                    <Button size="sm">Small text</Button>
-                    <Button size="icon" aria-label="Settings">
+                    <Button>{t('Outline')}</Button>
+                    <Button variant="primary">{t('Primary')}</Button>
+                    <Button variant="ai">{t('AI')}</Button>
+                    <Button variant="ghost">{t('Ghost')}</Button>
+                    <Button aria-pressed>{t('Pressed')}</Button>
+                    <Button variant="destructive">{t('Delete')}</Button>
+                    <Button disabled>{t('Disabled')}</Button>
+                    <Button size="sm">{t('Small text')}</Button>
+                    <Button size="icon" aria-label={t('Settings')}>
                         <HugeiconsIcon icon={Settings02Icon} />
                     </Button>
-                    <Button variant="link">Link</Button>
+                    <Button variant="link">{t('Link')}</Button>
                 </Row>
             </Panel>
             <Panel>
-                <Label kind="section">Fields</Label>
+                <Label kind="section">{t('Fields')}</Label>
                 <Row gap={4}>
                     <Stack gap={1}>
-                        <Label htmlFor="g-name">Name</Label>
-                        <Input id="g-name" placeholder="Alex Morgan" />
+                        <Label htmlFor="g-name">{t('Name')}</Label>
+                        <Input id="g-name" placeholder={t('Alex Morgan')} />
                     </Stack>
                     <Stack gap={1}>
-                        <Label htmlFor="g-secret">Secret</Label>
+                        <Label htmlFor="g-secret">{t('Secret')}</Label>
                         <Input id="g-secret" tone="secret" type="password" defaultValue="example" />
                     </Stack>
                     <Stack gap={1}>
-                        <Label>Indent</Label>
+                        <Label>{t('Indent')}</Label>
                         <Select defaultValue="2">
-                            <SelectTrigger aria-label="Indent">
+                            <SelectTrigger aria-label={t('Indent')}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="2">2 spaces</SelectItem>
-                                <SelectItem value="4">4 spaces</SelectItem>
-                                <SelectItem value="tab">Tab</SelectItem>
+                                <SelectItem value="2">{t('2 spaces')}</SelectItem>
+                                <SelectItem value="4">{t('4 spaces')}</SelectItem>
+                                <SelectItem value="tab">{t('Tab')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </Stack>
                 </Row>
                 <Stack gap={1}>
-                    <Label htmlFor="g-notes">Notes</Label>
-                    <Textarea id="g-notes" placeholder="Longer text" />
+                    <Label htmlFor="g-notes">{t('Notes')}</Label>
+                    <Textarea id="g-notes" placeholder={t('Longer text')} />
                 </Stack>
             </Panel>
             <Panel>
-                <Label kind="section">Choices</Label>
+                <Label kind="section">{t('Choices')}</Label>
                 <Row gap={6}>
-                    <ToggleGroup type="single" defaultValue="tree" aria-label="View">
-                        <ToggleGroupItem value="tree">Tree</ToggleGroupItem>
-                        <ToggleGroupItem value="raw">Raw</ToggleGroupItem>
-                        <ToggleGroupItem value="table">Table</ToggleGroupItem>
+                    <ToggleGroup type="single" defaultValue="tree" aria-label={t('View')}>
+                        <ToggleGroupItem value="tree">{t('Tree')}</ToggleGroupItem>
+                        <ToggleGroupItem value="raw">{t('Raw')}</ToggleGroupItem>
+                        <ToggleGroupItem value="table">{t('Table')}</ToggleGroupItem>
                     </ToggleGroup>
                     <Label kind="inline">
                         <Checkbox defaultChecked />
-                        Sort keys
+                        {t('Sort keys')}
                     </Label>
                     <Label kind="inline">
                         <Checkbox />
-                        Minify
+                        {t('Minify')}
                     </Label>
-                    <Slider defaultValue={[60]} aria-label="Quality" />
+                    <Slider defaultValue={[60]} aria-label={t('Quality')} />
                 </Row>
             </Panel>
             <Panel>
-                <Label kind="section">Badges</Label>
+                <Label kind="section">{t('Badges')}</Label>
                 <Row>
-                    <Badge>Neutral</Badge>
-                    <Badge tone="success">Valid</Badge>
-                    <Badge tone="ai">AI</Badge>
-                    <Badge tone="warning">Warning</Badge>
-                    <Badge tone="danger">Error</Badge>
-                    <Badge size="sm">Small</Badge>
+                    <Badge>{t('Neutral')}</Badge>
+                    <Badge tone="success">{t('Valid')}</Badge>
+                    <Badge tone="ai">{t('AI')}</Badge>
+                    <Badge tone="warning">{t('Warning')}</Badge>
+                    <Badge tone="danger">{t('Error')}</Badge>
+                    <Badge size="sm">{t('Small')}</Badge>
                 </Row>
             </Panel>
             <WorkspacePreview />

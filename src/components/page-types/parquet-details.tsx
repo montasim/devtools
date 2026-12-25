@@ -1,6 +1,7 @@
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { byteLabel } from '@/lib/text-counts';
 import type { ParquetPage } from '@/tools/data/parquet';
+import { t } from '@/lib/language';
 
 export function ParquetDetails({ page, row }: { page: ParquetPage; row: number }) {
     const { info } = page;
@@ -15,7 +16,9 @@ export function ParquetDetails({ page, row }: { page: ParquetPage; row: number }
                 <KeyValue label="Compression">{codecs.join(', ') || 'none'}</KeyValue>
                 {info.writtenBy ? <KeyValue label="Written by">{info.writtenBy}</KeyValue> : null}
             </InspectorSection>
-            <InspectorSection title={`Columns · ${info.columns.length.toLocaleString('en')}`}>
+            <InspectorSection
+                title={t('Columns · {{a}}', { a: info.columns.length.toLocaleString('en') })}
+            >
                 {info.columns.map(({ name, type, bytes }, at) => (
                     <KeyValue key={at} label={name}>
                         {bytes ? `${type} · ${byteLabel(bytes)}` : type}

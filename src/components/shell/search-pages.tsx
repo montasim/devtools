@@ -1,6 +1,7 @@
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { pagesFor, type PageLabel } from '@/lib/app-routes';
 import { ART_HUES } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 export function SearchPages({
     query,
@@ -12,7 +13,7 @@ export function SearchPages({
     const pages = pagesFor(query);
     if (!pages.length) return null;
     return (
-        <CommandGroup heading="Pages">
+        <CommandGroup heading={t('Pages')}>
             {pages.map((page) => (
                 <CommandItem
                     key={page.label}

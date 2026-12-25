@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/footer-parts';
 import { Logo } from '@/components/ui/sidebar';
 import { AI_COLLECTION, AI_ID, GROUPS, TOOL_TOTAL } from '@/lib/catalog';
+import { t } from '@/lib/language';
 
 export function HomeFooterSection() {
     return (
@@ -19,7 +20,10 @@ export function HomeFooterSection() {
             <FooterLead
                 brand={<Logo showName />}
                 title="Small jobs, done in your browser"
-                detail={`${TOOL_TOTAL} free tools, no account needed. Files you open stay on your device.`}
+                detail={t(
+                    '{{a}} free tools, no account needed. Files you open stay on your device.',
+                    { a: TOOL_TOTAL },
+                )}
                 actions={
                     <>
                         <FooterButton
@@ -27,10 +31,10 @@ export function HomeFooterSection() {
                             href="https://www.supportkori.com/montasim"
                             icon={Coffee02Icon}
                         >
-                            Support DevTools
+                            {t('Support DevTools')}
                         </FooterButton>
                         <FooterButton href="https://github.com/montasim/devtools" icon={GithubIcon}>
-                            GitHub
+                            {t('GitHub')}
                         </FooterButton>
                     </>
                 }
@@ -39,7 +43,7 @@ export function HomeFooterSection() {
             <FooterColumns>
                 <FooterColumn title="Tools" wide>
                     <FooterLink to="/on-device-ai" hue={GROUP_HUES[AI_ID]}>
-                        {AI_COLLECTION.label}
+                        {t(AI_COLLECTION.label)}
                     </FooterLink>
                     {GROUPS.map((group) => (
                         <FooterLink
@@ -48,15 +52,15 @@ export function HomeFooterSection() {
                             params={{ groupId: group.id }}
                             hue={GROUP_HUES[group.id]}
                         >
-                            {group.label}
+                            {t(group.label)}
                         </FooterLink>
                     ))}
                 </FooterColumn>
                 <FooterColumn title="DevTools">
-                    <FooterLink to="/ai">AI workspace</FooterLink>
-                    <FooterLink to="/library">Library</FooterLink>
-                    <FooterLink to="/mcp">MCP</FooterLink>
-                    <FooterLink to="/games">Games</FooterLink>
+                    <FooterLink to="/ai">{t('AI workspace')}</FooterLink>
+                    <FooterLink to="/library">{t('Library')}</FooterLink>
+                    <FooterLink to="/mcp">{t('MCP')}</FooterLink>
+                    <FooterLink to="/games">{t('Games')}</FooterLink>
                 </FooterColumn>
                 <FooterColumn title="Help">
                     <FooterAnchor
@@ -64,13 +68,13 @@ export function HomeFooterSection() {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Contact
+                        {t('Contact')}
                     </FooterAnchor>
                     <FooterLink to="/legal" search={{ document: 'privacy' }}>
-                        Privacy
+                        {t('Privacy')}
                     </FooterLink>
                     <FooterLink to="/legal" search={{ document: 'terms' }}>
-                        Terms
+                        {t('Terms')}
                     </FooterLink>
                 </FooterColumn>
             </FooterColumns>

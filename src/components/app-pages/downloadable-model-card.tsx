@@ -8,6 +8,7 @@ import { LanguageChips } from '@/components/ui/language-chips';
 import type { ModelDownload } from '@/components/ui/model-consent-dialog';
 import { ModelProgress } from '@/components/ui/model-progress';
 import { PrefsModelCard } from '@/components/ui/prefs';
+import { t } from '@/lib/language';
 
 export function DownloadableModelCard({
     icon,
@@ -41,7 +42,7 @@ export function DownloadableModelCard({
             model={model}
             status={
                 <Badge size="xs" tone={busy ? 'ai' : 'neutral'}>
-                    {checking ? 'Checking' : busy ? 'Downloading' : 'Not downloaded'}
+                    {checking ? t('Checking') : busy ? t('Downloading') : t('Not downloaded')}
                 </Badge>
             }
             size={size}
@@ -51,7 +52,7 @@ export function DownloadableModelCard({
                 busy || checking ? null : (
                     <Button size="sm" onClick={onDownload}>
                         <HugeiconsIcon icon={Download04Icon} />
-                        {progress?.failed ? 'Try again' : 'Download'}
+                        {progress?.failed ? t('Try again') : t('Download')}
                     </Button>
                 )
             }

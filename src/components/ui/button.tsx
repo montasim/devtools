@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { said, t } from '@/lib/language';
 
 const buttonVariants = cva(
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[17px]",
@@ -64,14 +65,14 @@ function Button({
             data-size={size}
             title={tip ? undefined : title}
             className={cn(buttonVariants({ variant, size, className }))}
-            {...props}
+            {...said(props)}
         />
     );
     if (!tip) return button;
     return (
         <Tooltip>
             <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent side={tooltipSide}>{tip}</TooltipContent>
+            <TooltipContent side={tooltipSide}>{t(tip)}</TooltipContent>
         </Tooltip>
     );
 }

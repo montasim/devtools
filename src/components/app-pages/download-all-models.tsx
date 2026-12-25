@@ -5,6 +5,7 @@ import { KNOWN_MODELS } from '@/components/app-pages/known-models';
 import type { Settings } from '@/components/app-pages/settings-data';
 import { Button } from '@/components/ui/button';
 import { useModelDownloads } from '@/stores/model-downloads';
+import { t } from '@/lib/language';
 
 export function DownloadAllModels({ settings }: { settings: Settings }) {
     const { models, loaded } = settings.modelsHere;
@@ -20,7 +21,9 @@ export function DownloadAllModels({ settings }: { settings: Settings }) {
             onClick={() => void downloadAll(missing.map(({ id }) => id))}
         >
             <HugeiconsIcon icon={Download04Icon} />
-            {queue ? `Downloading ${queue.at} of ${queue.of}` : `Download all · ${size} MB`}
+            {queue
+                ? t('Downloading {{a}} of {{b}}', { a: queue.at, b: queue.of })
+                : t('Download all · {{a}} MB', { a: size })}
         </Button>
     );
 }

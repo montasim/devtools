@@ -6,6 +6,7 @@ import { ReferenceGridSkeleton } from '@/components/ui/reference-skeleton';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import type { ShownRefs } from '@/hooks/use-ref-list';
 import { refKey, type RefPage } from '@/lib/dev-ref';
+import { t } from '@/lib/language';
 
 export function DevRefList({
     refs: { entries, filter, loading, skeleton, first },
@@ -23,7 +24,7 @@ export function DevRefList({
     if (loading)
         return (
             <ReferenceGridSkeleton
-                label={`Loading ${noun.many}`}
+                label={t('Loading {{a}}', { a: noun.many })}
                 shown={skeleton}
                 tiles={first?.tiles}
                 glyph={glyphs}
@@ -38,7 +39,10 @@ export function DevRefList({
         ) : (
             <NoMatch
                 icon={Search01Icon}
-                title={`No ${noun.many} match ${filter ? `“${filter}”` : 'this filter'}`}
+                title={t('No {{a}} match {{b}}', {
+                    a: noun.many,
+                    b: filter ? `“${filter}”` : 'this filter',
+                })}
                 detail="Try a shorter word, or choose All."
             />
         );

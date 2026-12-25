@@ -14,6 +14,7 @@ import { ConnBox, ConnField, ConnKeys } from '@/components/ui/conn';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { KeepEmpty, KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsCard, PrefsLayout, PrefsRow } from '@/components/ui/prefs';
+import { foundIn, t } from '@/lib/language';
 
 function normalize(keys: string) {
     return keys
@@ -58,8 +59,7 @@ export function ShortcutSearch({
             group,
             rows: rows.filter(
                 (row) =>
-                    group.toLowerCase().includes(text) ||
-                    row.label.toLowerCase().includes(text) ||
+                    foundIn(text, [group, row.label]) ||
                     bindings(row).some(
                         (binding) =>
                             binding === chord ||
@@ -117,7 +117,7 @@ export function ShortcutSearch({
                     size="sm"
                     disabled={Object.keys(overrides).length === 0}
                 >
-                    Reset all
+                    {t('Reset all')}
                 </ConfirmButton>
             </ConnBox>
             {matches.map(({ group, rows }) => (
@@ -150,7 +150,9 @@ export function ShortcutSearch({
                                             <Button
                                                 variant="ghost"
                                                 size="icon-sm"
-                                                aria-label={`Change ${shortcut.label}`}
+                                                aria-label={t('Change {{a}}', {
+                                                    a: shortcut.label,
+                                                })}
                                                 onClick={() => setEditing(shortcut)}
                                             >
                                                 <HugeiconsIcon icon={PencilEdit02Icon} />
@@ -166,10 +168,10 @@ export function ShortcutSearch({
             {matches.length === 0 && (
                 <KeepEmpty
                     icon={Search01Icon}
-                    title={`No shortcuts match “${query.trim()}”`}
-                    action={<Button onClick={() => setQuery('')}>Clear the search</Button>}
+                    title={t('No shortcuts match “{{a}}”', { a: query.trim() })}
+                    action={<Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>}
                 >
-                    Try a command name or a key combination.
+                    {t('Try a command name or a key combination.')}
                 </KeepEmpty>
             )}
         </PrefsLayout>

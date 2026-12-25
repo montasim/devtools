@@ -10,6 +10,7 @@ import {
     ShortcutGroup,
     ShortcutRow,
 } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 const GROUPS: [string, [string, string][]][] = [
     [
@@ -55,11 +56,11 @@ export default function KeysdPage() {
                     placement={size === 'phone' ? 'sheet' : 'center'}
                     width={560}
                     title="Keyboard shortcuts"
-                    action={<OverlayText kind="link-xs">Change in Settings</OverlayText>}
+                    action={<OverlayText kind="link-xs">{t('Change in Settings')}</OverlayText>}
                 >
                     <OverlayInput
                         label="Search shortcuts"
-                        placeholder="Search shortcuts"
+                        placeholder={t('Search shortcuts')}
                         kind="search"
                         icon={Search01Icon}
                     />

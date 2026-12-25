@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { KeepEmpty, KeepField, KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsCard, PrefsLayout, PrefsLinkRow } from '@/components/ui/prefs';
 import { ART_HUES } from '@/lib/tool-art';
+import { foundIn, t } from '@/lib/language';
 
 const HREFS: Record<string, string> = {
     'Search by meaning': 'https://huggingface.co/Xenova/all-MiniLM-L6-v2',
@@ -60,16 +61,14 @@ export default function LicencesPage() {
     const wanted = query.trim().toLowerCase();
     const shown = GROUPS.map((group) => ({
         ...group,
-        rows: group.rows.filter((row) =>
-            `${group.label} ${row.label} ${row.href}`.toLowerCase().includes(wanted),
-        ),
+        rows: group.rows.filter((row) => foundIn(wanted, [group.label, row.label, row.href])),
     })).filter((group) => group.rows.length > 0);
     const count = shown.reduce((sum, group) => sum + group.rows.length, 0);
     return (
         <SettingsFrame
             current="about"
             title="Open-source licenses"
-            summary={wanted ? `${count} of ${TOTAL}` : `${TOTAL} licenses`}
+            summary={wanted ? `${count} of ${TOTAL}` : t('{{a}} licenses', { a: TOTAL })}
             tools={() => (
                 <KeepField
                     icon={Search01Icon}
@@ -78,7 +77,7 @@ export default function LicencesPage() {
                     value={query}
                     onValueChange={setQuery}
                 >
-                    Search licenses
+                    {t('Search licenses')}
                 </KeepField>
             )}
         >
@@ -86,15 +85,17 @@ export default function LicencesPage() {
                 count === 0 ? (
                     <KeepEmpty
                         icon={Certificate01Icon}
-                        title={`No licenses match “${query.trim()}”`}
-                        action={<Button onClick={() => setQuery('')}>Show every license</Button>}
+                        title={t('No licenses match “{{a}}”', { a: query.trim() })}
+                        action={
+                            <Button onClick={() => setQuery('')}>{t('Show every license')}</Button>
+                        }
                     >
-                        Try a model name like “Translator”, or “huggingface”.
+                        {t('Try a model name like “Translator”, or “huggingface”.')}
                     </KeepEmpty>
                 ) : (
                     shown.map((group, index) => (
                         <PrefsLayout key={group.label} kind="block" order={index}>
-                            <KeepSectionLabel inset="group">{group.label}</KeepSectionLabel>
+                            <KeepSectionLabel inset="group">{t(group.label)}</KeepSectionLabel>
                             <PrefsCard>
                                 {group.rows.map((row) => (
                                     <PrefsLinkRow

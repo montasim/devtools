@@ -19,6 +19,7 @@ import { ConfirmButton } from '@/components/ui/confirm-button';
 import { KeepEmpty, KeepField, KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsCard, PrefsLayout } from '@/components/ui/prefs';
 import { VERSION } from '@/lib/whats-new';
+import { foundIn, t } from '@/lib/language';
 
 type Block = { label?: string; runs: { rows: boolean; items: SettingItem[] }[] };
 
@@ -49,9 +50,7 @@ export default function SettingsPage({ state }: { state: string }) {
         rows: SETTINGS[one.key].filter(
             (item): item is SettingRow =>
                 item.type === 'row' &&
-                `${one.label} ${item.name} ${item.description ?? ''}`
-                    .toLowerCase()
-                    .includes(wanted),
+                foundIn(wanted, [one.label, item.name, item.description ?? '']),
         ),
     })).filter((entry) => entry.rows.length > 0);
     const total = found.reduce((sum, entry) => sum + entry.rows.length, 0);
@@ -87,11 +86,13 @@ export default function SettingsPage({ state }: { state: string }) {
                         value={query}
                         onValueChange={setQuery}
                     >
-                        Search every setting
+                        {t('Search every setting')}
                     </KeepField>
                     <ConfirmButton
                         confirmation={{
-                            title: `Restore ${plural(settings.modifiedCount, 'setting')} to the default?`,
+                            title: t('Restore {{a}} to the default?', {
+                                a: plural(settings.modifiedCount, 'setting'),
+                            }),
                             action: 'Restore defaults',
                             description:
                                 'What you typed in the tools, your Library and models stay. Each change is kept in History.',
@@ -99,7 +100,7 @@ export default function SettingsPage({ state }: { state: string }) {
                         disabled={settings.modifiedCount === 0}
                         onClick={settings.restoreAll}
                     >
-                        Restore defaults
+                        {t('Restore defaults')}
                     </ConfirmButton>
                     <SettingsHistory settings={settings} />
                 </>
@@ -110,16 +111,20 @@ export default function SettingsPage({ state }: { state: string }) {
                     total === 0 ? (
                         <KeepEmpty
                             icon={Search01Icon}
-                            title={`No settings match “${query.trim()}”`}
-                            action={<Button onClick={() => setQuery('')}>Clear the search</Button>}
+                            title={t('No settings match “{{a}}”', { a: query.trim() })}
+                            action={
+                                <Button onClick={() => setQuery('')}>
+                                    {t('Clear the search')}
+                                </Button>
+                            }
                         >
-                            Try “theme”, “model” or “shortcut”.
+                            {t('Try “theme”, “model” or “shortcut”.')}
                         </KeepEmpty>
                     ) : (
                         found.map((entry, index) => (
                             <PrefsLayout key={entry.category.key} kind="block" order={index}>
                                 <KeepSectionLabel inset="group">
-                                    {entry.category.label}
+                                    {t(entry.category.label)}
                                 </KeepSectionLabel>
                                 <PrefsCard>
                                     {entry.rows.map((row, at) =>
@@ -134,7 +139,9 @@ export default function SettingsPage({ state }: { state: string }) {
                         <PrefsLayout key={`${category.key}-${index}`} kind="block" order={index}>
                             {block.label ? (
                                 <PrefsLayout kind="heading">
-                                    <KeepSectionLabel inset="group">{block.label}</KeepSectionLabel>
+                                    <KeepSectionLabel inset="group">
+                                        {t(block.label)}
+                                    </KeepSectionLabel>
                                     {block.runs[0]?.items[0]?.type === 'models' ? (
                                         <DownloadAllModels settings={settings} />
                                     ) : null}

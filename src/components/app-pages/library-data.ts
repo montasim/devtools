@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/language';
 import {
     BracesIcon,
     Image01Icon,
@@ -164,7 +165,7 @@ export function dayOf(item: Pick<LibraryItem, 'day' | 'at'>, now = new Date()) {
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     if (item.at >= start) return 'Today';
     if (item.at >= start - 86_400_000) return 'Yesterday';
-    return then.toLocaleDateString([], { day: 'numeric', month: 'short' });
+    return then.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 }
 
 console.assert(

@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/misc-pages';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { PRIVACY, readMinutes, TERMS } from '@/lib/legal-content';
+import { t } from '@/lib/language';
 
 const GLANCE = [
     {
@@ -124,7 +125,7 @@ export default function LegalPage({ state }: { state: string }) {
             type="single"
             width="full"
             value={kind}
-            aria-label="Document"
+            aria-label={t('Document')}
             onValueChange={(next) => {
                 if (next === 'privacy' || next === 'terms') {
                     setPicked(next);
@@ -141,8 +142,8 @@ export default function LegalPage({ state }: { state: string }) {
                 }
             }}
         >
-            <ToggleGroupItem value="privacy">Privacy</ToggleGroupItem>
-            <ToggleGroupItem value="terms">Terms</ToggleGroupItem>
+            <ToggleGroupItem value="privacy">{t('Privacy')}</ToggleGroupItem>
+            <ToggleGroupItem value="terms">{t('Terms')}</ToggleGroupItem>
         </ToggleGroup>
     );
     const article = (compact: boolean, docked: boolean): ReactNode => (
@@ -153,8 +154,9 @@ export default function LegalPage({ state }: { state: string }) {
                 <>
                     {state === 'terms' ? (
                         <LegalCallout icon={InformationCircleIcon}>
-                            You followed a link to the <FaultStrong>Disclaimer</FaultStrong>; it’s
-                            now section 5 of the Terms.
+                            {t('You followed a link to the')}{' '}
+                            <FaultStrong>{t('Disclaimer')}</FaultStrong>
+                            {t('; it’s now section 5 of the Terms.')}
                         </LegalCallout>
                     ) : null}
                     <LegalHeader
@@ -168,11 +170,11 @@ export default function LegalPage({ state }: { state: string }) {
                                 <>
                                     <Button size="sm" onClick={() => window.print()}>
                                         <HugeiconsIcon icon={Download04Icon} />
-                                        PDF
+                                        {t('PDF')}
                                     </Button>
                                     <Button size="sm" onClick={() => window.print()}>
                                         <HugeiconsIcon icon={File01Icon} />
-                                        Print
+                                        {t('Print')}
                                     </Button>
                                 </>
                             )
@@ -219,7 +221,7 @@ export default function LegalPage({ state }: { state: string }) {
                             {size === 'desktop' ? (
                                 <LegalContents>
                                     {switcher}
-                                    <LegalContentsLabel>On this page</LegalContentsLabel>
+                                    <LegalContentsLabel>{t('On this page')}</LegalContentsLabel>
                                     {rows}
                                     <LegalHelpCard
                                         onContact={() =>

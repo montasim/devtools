@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useRecentChange } from '@/hooks/use-recent-change';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 function Expand({
     open,
@@ -38,7 +39,7 @@ function Expand({
             }}
         >
             <div data-slot="expand-body" className={cn(list && 'flex flex-col gap-px')}>
-                {children}
+                {t(children)}
             </div>
         </div>
     );

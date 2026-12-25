@@ -13,6 +13,7 @@ import { FACE_NEED } from '@/tools/images/model-needs';
 import { count } from '@/tools/images/report';
 import type { FoundArea } from '@/tools/pdf/find';
 import type { PdfMark } from '@/tools/pdf/options';
+import { t } from '@/lib/language';
 
 const FAILED = 'It didn’t work. Check the connection and try again.';
 
@@ -99,8 +100,8 @@ export function PdfRedactDetails({
             <Input
                 icon={Search01Icon}
                 width="full"
-                aria-label="Find text"
-                placeholder="A name, number or word"
+                aria-label={t('Find text')}
+                placeholder={t('A name, number or word')}
                 maxLength={250}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -110,20 +111,20 @@ export function PdfRedactDetails({
             />
             <Button size="sm" disabled={!query.trim() || busy} onClick={() => void find()}>
                 <HugeiconsIcon icon={Search01Icon} />
-                Mark every match
+                {t('Mark every match')}
             </Button>
             <Button size="sm" disabled={busy} onClick={() => void faces()}>
                 <HugeiconsIcon icon={UserIcon} />
-                {asking ? 'Download and find faces' : 'Find faces'}
+                {asking ? t('Download and find faces') : t('Find faces')}
             </Button>
             {has('find') ? (
                 <Button size="sm" onClick={() => clear('find')}>
-                    Clear search marks
+                    {t('Clear search marks')}
                 </Button>
             ) : null}
             {has('face') ? (
                 <Button size="sm" onClick={() => clear('face')}>
-                    Clear face marks
+                    {t('Clear face marks')}
                 </Button>
             ) : null}
             {note ? (

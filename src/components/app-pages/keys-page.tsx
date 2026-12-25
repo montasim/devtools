@@ -1,7 +1,6 @@
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import {
     AiComputerIcon,
-    ArrowLeft02Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
     Mail01Icon,
@@ -28,9 +27,11 @@ import {
     ConnTitle,
 } from '@/components/ui/conn';
 import { useSiteOrigin } from '@/hooks/use-site-origin';
+import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { formatProblem } from '@/lib/field-rules';
 import { requestKeyInput } from '@/server/key-inputs';
 import { askForKey, makeKey, stopKey } from '@/server/keys.functions';
+import { t } from '@/lib/language';
 
 const STEPS = ['1 · Ask with your email', '2 · Open the link we send', '3 · Call any tool'];
 
@@ -125,7 +126,7 @@ export default function KeysPage({ state }: { state: string }) {
                     onClick={() => void navigate({ to: '/settings', search: { section: 'api' } })}
                 >
                     <HugeiconsIcon icon={ArrowLeft02Icon} />
-                    API and MCP
+                    {t('API and MCP')}
                 </Button>
             )}
         >
@@ -140,7 +141,7 @@ export default function KeysPage({ state }: { state: string }) {
                     </ConnBox>
                     {ready ? (
                         <ConnCard gap={10} accent>
-                            <ConnTitle icon={CheckmarkCircle02Icon}>Your new key</ConnTitle>
+                            <ConnTitle icon={CheckmarkCircle02Icon}>{t('Your new key')}</ConnTitle>
                             <ConnSecret>
                                 {shown ? key : `${key.slice(0, 13)}…·····················`}
                                 <ConnIconButton
@@ -154,12 +155,14 @@ export default function KeysPage({ state }: { state: string }) {
                                     onClick={() => void navigator.clipboard.writeText(key)}
                                 />
                             </ConnSecret>
-                            <ConnText kind="amber">Copy it now. It won’t be shown again.</ConnText>
+                            <ConnText kind="amber">
+                                {t('Copy it now. It won’t be shown again.')}
+                            </ConnText>
                             <ConnCode lines={callLines(origin)} />
                             <ConnBox kind="wrap">
                                 <Button onClick={() => void navigate({ to: '/mcp' })}>
                                     <HugeiconsIcon icon={AiComputerIcon} />
-                                    Connect your AI assistant
+                                    {t('Connect your AI assistant')}
                                 </Button>
                                 <Button
                                     onClick={() => {
@@ -167,24 +170,28 @@ export default function KeysPage({ state }: { state: string }) {
                                         setSentTo('');
                                     }}
                                 >
-                                    Ask for another key
+                                    {t('Ask for another key')}
                                 </Button>
                             </ConnBox>
                         </ConnCard>
                     ) : sentTo ? (
                         <ConnCard gap={10} accent>
-                            <ConnTitle icon={Mail01Icon}>Check your email</ConnTitle>
+                            <ConnTitle icon={Mail01Icon}>{t('Check your email')}</ConnTitle>
                             <ConnText kind="muted">
-                                If {sentTo} can have another key, a link is on its way. It works
-                                once, for 30 minutes, and shows your key.
+                                {t('If')} {sentTo}{' '}
+                                {t(
+                                    'can have another key, a link is on its way. It works once, for 30 minutes, and shows your key.',
+                                )}
                             </ConnText>
                             <ConnBox kind="wrap">
-                                <Button onClick={() => setSentTo('')}>Use another email</Button>
+                                <Button onClick={() => setSentTo('')}>
+                                    {t('Use another email')}
+                                </Button>
                             </ConnBox>
                         </ConnCard>
                     ) : (
                         <ConnCard gap={10}>
-                            <ConnTitle>Get a key</ConnTitle>
+                            <ConnTitle>{t('Get a key')}</ConnTitle>
                             <ConnBox kind="wrap">
                                 <ConnFormField label="Key name">
                                     <ConnField
@@ -219,14 +226,14 @@ export default function KeysPage({ state }: { state: string }) {
                                     onClick={() => void request()}
                                 >
                                     <HugeiconsIcon icon={Mail01Icon} />
-                                    Email me a key
+                                    {t('Email me a key')}
                                 </Button>
                             </ConnBox>
                         </ConnCard>
                     )}
                     <ConnCard gap={8}>
-                        <ConnTitle>Revoke a key</ConnTitle>
-                        <ConnText kind="muted">Paste a key to stop it working.</ConnText>
+                        <ConnTitle>{t('Revoke a key')}</ConnTitle>
+                        <ConnText kind="muted">{t('Paste a key to stop it working.')}</ConnText>
                         <ConnBox kind="line">
                             <ConnField
                                 grow
@@ -245,7 +252,7 @@ export default function KeysPage({ state }: { state: string }) {
                                 variant="outline-danger"
                                 onClick={() => void revoke()}
                             >
-                                Revoke key
+                                {t('Revoke key')}
                             </ConfirmButton>
                         </ConnBox>
                         {revokeNote ? <ConnText kind="muted">{revokeNote}</ConnText> : null}

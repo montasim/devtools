@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { KeepTileIcon } from '@/components/ui/keep';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -38,7 +39,7 @@ function PrefsLayout({
             className={prefsLayoutVariants({ kind })}
             style={order ? { animationDelay: `${Math.min(order, 8) * 45}ms` } : undefined}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -46,20 +47,20 @@ function PrefsLayout({
 function PrefsCard({ children }: Children) {
     return (
         <div className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)] [&>*+*]:border-t [&>*+*]:border-border">
-            {children}
+            {t(children)}
         </div>
     );
 }
 
 function PrefsPreview({ input, result }: { input: ReactNode; result: ReactNode }) {
     return (
-        <div className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)] sm:grid-cols-2 [&>*+*]:border-border max-sm:[&>*+*]:border-t sm:[&>*+*]:border-l">
+        <div className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)] sm:grid-cols-2 [&>*+*]:border-border max-sm:[&>*+*]:border-t sm:[&>*+*]:border-s">
             {[
                 { label: 'Type here', body: input },
                 { label: 'Result', body: result },
             ].map(({ label, body }) => (
                 <div key={label} className="grid min-w-0 content-start gap-2 px-4 py-3">
-                    <span className="text-xs text-muted-foreground">{label}</span>
+                    <span className="text-xs text-muted-foreground">{t(label)}</span>
                     <div className="h-44 min-w-0 overflow-auto">{body}</div>
                 </div>
             ))}
@@ -71,7 +72,7 @@ function PrefsModifiedTag() {
     return (
         <span className="inline-flex h-[18px] items-center gap-1 rounded-full bg-primary-soft px-1.5 text-2xs font-semibold text-primary-text">
             <span className="size-1.5 rounded-full bg-primary" />
-            Modified
+            {t('Modified')}
         </span>
     );
 }
@@ -104,22 +105,22 @@ function PrefsRow({
             {leading}
             <span className="grid min-w-[min(100%,220px)] flex-1 basis-[260px] gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
-                    <b className="font-medium tracking-[-.005em]">{title}</b>
+                    <b className="font-medium tracking-[-.005em]">{t(title)}</b>
                     {modified ? <PrefsModifiedTag /> : null}
                     {modified && onRestore ? (
                         <Button
                             variant="link"
                             size="sm"
-                            aria-label={`Restore default for ${String(title)}`}
+                            aria-label={t('Restore default for {{a}}', { a: String(title) })}
                             onClick={onRestore}
                         >
-                            Restore default
+                            {t('Restore default')}
                         </Button>
                     ) : null}
                 </span>
                 {description ? (
                     <span className="text-xs leading-normal text-muted-foreground">
-                        {description}
+                        {t(description)}
                     </span>
                 ) : null}
             </span>
@@ -130,7 +131,7 @@ function PrefsRow({
                         wide ? 'w-full' : 'flex-none justify-end max-sm:justify-start',
                     )}
                 >
-                    {children}
+                    {t(children)}
                 </span>
             ) : null}
         </div>
@@ -156,13 +157,13 @@ function PrefsLinkRow({
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
-            className="group flex min-w-0 items-center gap-3 px-4 py-3 text-left outline-none hover:bg-secondary focus-visible:bg-secondary max-sm:px-3.5"
+            className="group flex min-w-0 items-center gap-3 px-4 py-3 text-start outline-none hover:bg-secondary focus-visible:bg-secondary max-sm:px-3.5"
         >
             <KeepTileIcon icon={icon} hue={hue} tone={hue ? undefined : 'grey'} />
             <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="truncate font-medium">{label}</span>
+                <span className="truncate font-medium">{t(label)}</span>
                 {detail ? (
-                    <span className="truncate text-xs text-muted-foreground">{detail}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t(detail)}</span>
                 ) : null}
             </span>
             <HugeiconsIcon
@@ -186,8 +187,8 @@ function PrefsInfoRow({
         <div className="flex min-w-0 items-start gap-3 px-4 py-3 max-sm:px-3.5">
             <KeepTileIcon icon={icon} />
             <span className="grid min-w-0 gap-0.5">
-                <b className="font-medium">{title}</b>
-                <span className="text-xs text-muted-foreground">{detail}</span>
+                <b className="font-medium">{t(title)}</b>
+                <span className="text-xs text-muted-foreground">{t(detail)}</span>
             </span>
         </div>
     );
@@ -223,8 +224,8 @@ function PrefsModelCard({
                 </span>
                 <span className="grid min-w-0 flex-1 gap-1">
                     <span className="flex min-w-0 items-center gap-2">
-                        <b className="truncate font-medium tracking-[-.005em]">{name}</b>
-                        <span className="ml-auto flex-none text-xs text-muted-foreground tabular-nums">
+                        <b className="truncate font-medium tracking-[-.005em]">{t(name)}</b>
+                        <span className="ms-auto flex-none text-xs text-muted-foreground tabular-nums">
                             {size}
                         </span>
                     </span>
@@ -237,9 +238,9 @@ function PrefsModelCard({
                 </span>
             </span>
             <span className="line-clamp-2 text-xs leading-normal text-muted-foreground">
-                {detail}
+                {t(detail)}
             </span>
-            {children}
+            {t(children)}
             <span className="mt-auto flex flex-wrap items-center justify-end gap-2">{actions}</span>
         </div>
     );
@@ -263,12 +264,12 @@ function PrefsMeter({
                     className="size-2 flex-none self-center rounded-full"
                     style={{ background: colour }}
                 />
-                <span className="min-w-0 flex-1 truncate">{label}</span>
-                <b className="font-semibold tabular-nums">{detail}</b>
+                <span className="min-w-0 flex-1 truncate">{t(label)}</span>
+                <b className="font-semibold tabular-nums">{t(detail)}</b>
             </span>
             <span
                 role="meter"
-                aria-label={label}
+                aria-label={t(label)}
                 aria-valuenow={value}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -295,14 +296,14 @@ function PrefsStorage({
     return (
         <div className="grid gap-3 rounded-xl border border-border bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_7%,var(--card)),var(--card)_60%)] px-4 py-3.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
             <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <b className="text-lg font-semibold tracking-[-.01em]">{title}</b>
-                <span className="text-xs text-muted-foreground">{detail}</span>
+                <b className="text-lg font-semibold tracking-[-.01em]">{t(title)}</b>
+                <span className="text-xs text-muted-foreground">{t(detail)}</span>
             </span>
             <span className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-secondary">
                 {segments.map((segment) => (
                     <span
                         key={segment.label}
-                        className="block h-full min-w-1 first:rounded-l-full motion-safe:transition-[width] motion-safe:duration-500"
+                        className="block h-full min-w-1 first:rounded-s-full motion-safe:transition-[width] motion-safe:duration-500"
                         style={{ width: `${segment.value}%`, background: segment.colour }}
                     />
                 ))}
@@ -314,7 +315,7 @@ function PrefsStorage({
                             className="size-2 rounded-full"
                             style={{ background: segment.colour }}
                         />
-                        {segment.label}
+                        {t(segment.label)}
                     </span>
                 ))}
             </span>
@@ -337,9 +338,9 @@ function PrefsHero({
             {icon}
             <span className="grid min-w-0 flex-1 gap-1">
                 <b className="text-[19px] font-semibold tracking-[-.01em]">{name}</b>
-                <span className="text-sm text-muted-foreground">{detail}</span>
+                <span className="text-sm text-muted-foreground">{t(detail)}</span>
             </span>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -347,7 +348,7 @@ function PrefsHero({
 function PrefsKeyCap({ children }: Children) {
     return (
         <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-border-strong bg-card px-1.5 font-sans text-xs font-medium text-foreground shadow-[0_1px_0_var(--border-strong)]">
-            {children}
+            {t(children)}
         </kbd>
     );
 }

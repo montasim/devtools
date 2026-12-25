@@ -28,6 +28,7 @@ import {
     type HistoryKind,
 } from '@/lib/tool-history';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const KIND_ICONS: Record<HistoryKind, IconSvgElement> = {
     open: File01Icon,
@@ -47,7 +48,7 @@ function HistoryMenuItems({ history }: { history: ToolHistory }) {
     if (!history.entries.length)
         return (
             <p className="m-0 px-2.5 py-2 text-sm whitespace-normal text-muted-foreground">
-                Nothing yet. Changes you make here are listed with their time.
+                {t('Nothing yet. Changes you make here are listed with their time.')}
             </p>
         );
     return historyGroups(history.entries).map((group, groupIndex) => (
@@ -72,10 +73,10 @@ function HistoryMenuItems({ history }: { history: ToolHistory }) {
                     >
                         <HugeiconsIcon icon={KIND_ICONS[entry.kind]} />
                         <span className={cn('flex-1', state.undone && 'line-through')}>
-                            {entry.label}
+                            {t(entry.label)}
                         </span>
-                        <span className="pl-4 text-xs font-normal text-muted-foreground tabular-nums">
-                            {state.current ? 'Now · ' : ''}
+                        <span className="ps-4 text-xs font-normal text-muted-foreground tabular-nums">
+                            {state.current ? t('Now · ') : ''}
                             {historyTime(entry.at)}
                         </span>
                     </DropdownMenuItem>
@@ -92,10 +93,10 @@ function HistoryMenu({ history, compact }: { history: ToolHistory; compact?: boo
                 <Button
                     variant="ghost"
                     size={compact ? 'icon' : 'default'}
-                    aria-label={compact ? 'History' : undefined}
+                    aria-label={compact ? t('History') : undefined}
                 >
                     <HugeiconsIcon icon={HistoryIcon} />
-                    {compact ? null : 'History'}
+                    {compact ? null : t('History')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -114,7 +115,7 @@ function HistorySection({ history }: { history: ToolHistory }) {
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="flex items-center gap-2 [&_svg]:size-4">
                 <HugeiconsIcon icon={HistoryIcon} />
-                History
+                {t('History')}
             </DropdownMenuLabel>
             <HistoryMenuItems history={history} />
         </>
@@ -136,7 +137,7 @@ function ChangeHistoryMenu({ entries }: { entries: ChangeEntry[] }) {
             <DropdownMenuTrigger asChild>
                 <Button>
                     <HugeiconsIcon icon={HistoryIcon} />
-                    History
+                    {t('History')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -145,8 +146,8 @@ function ChangeHistoryMenu({ entries }: { entries: ChangeEntry[] }) {
             >
                 <p className="m-0 px-2.5 py-2 text-xs whitespace-normal text-muted-foreground">
                     {entries.length
-                        ? 'Choose a change to put the old value back.'
-                        : 'Nothing yet. Each setting you change is listed here with its time.'}
+                        ? t('Choose a change to put the old value back.')
+                        : t('Nothing yet. Each setting you change is listed here with its time.')}
                 </p>
                 {historyGroups(entries).map((group) => (
                     <Fragment key={group.day}>
@@ -157,15 +158,18 @@ function ChangeHistoryMenu({ entries }: { entries: ChangeEntry[] }) {
                         {group.entries.map((entry) => (
                             <DropdownMenuItem
                                 key={entry.id}
-                                aria-label={`${entry.undo}. Changed ${historyStamp(entry.at)}`}
+                                aria-label={t('{{a}}. Changed {{b}}', {
+                                    a: entry.undo,
+                                    b: historyStamp(entry.at),
+                                })}
                                 title={historyStamp(entry.at)}
                                 onSelect={entry.onUndo}
                             >
                                 <HugeiconsIcon icon={SlidersHorizontalIcon} />
                                 <span className="grid min-w-0 flex-1 gap-0.5">
-                                    <span>{entry.label}</span>
+                                    <span>{t(entry.label)}</span>
                                     <span className="text-xs text-muted-foreground">
-                                        {entry.detail}
+                                        {t(entry.detail)}
                                     </span>
                                 </span>
                                 <span className="text-xs text-muted-foreground tabular-nums">

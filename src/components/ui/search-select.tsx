@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { SELECT_TRIGGER } from '@/components/ui/select';
 import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Option = { value: string; label: string; hint?: string };
 
@@ -47,7 +48,7 @@ function SearchSelect({
             <PopoverPrimitive.Trigger
                 type="button"
                 role="combobox"
-                aria-label={label}
+                aria-label={t(label)}
                 aria-expanded={open}
                 data-slot="select-trigger"
                 data-size="default"
@@ -58,7 +59,7 @@ function SearchSelect({
                     data-slot="select-value"
                     className={chosen ? undefined : 'text-muted-foreground'}
                 >
-                    {chosen?.label ?? placeholder}
+                    {t(chosen?.label) ?? placeholder}
                 </span>
                 <HugeiconsIcon
                     icon={ArrowDown01Icon}
@@ -85,18 +86,18 @@ function SearchSelect({
                             <CommandPrimitive.Input
                                 value={query}
                                 onValueChange={setQuery}
-                                placeholder={`Search ${label.toLowerCase()}`}
+                                placeholder={t('Search {{a}}', { a: label.toLowerCase() })}
                                 className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
                             />
                             <VoiceSearch
                                 value={query}
                                 onValueChange={setQuery}
-                                label={`Search ${label.toLowerCase()}`}
+                                label={t('Search {{a}}', { a: label.toLowerCase() })}
                             />
                         </span>
                         <CommandPrimitive.List className="max-h-64 [scrollbar-width:thin] overflow-y-auto overscroll-contain p-1">
                             <CommandPrimitive.Empty className="px-2 py-3 text-center text-muted-foreground">
-                                No match. Try a shorter word.
+                                {t('No match. Try a shorter word.')}
                             </CommandPrimitive.Empty>
                             {options.map((option) => (
                                 <CommandPrimitive.Item
@@ -108,22 +109,24 @@ function SearchSelect({
                                         onValueChange?.(option.value);
                                         if (!picked) setOpen(false);
                                     }}
-                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] py-1 pr-8 pl-2.5 outline-none select-none data-[selected=true]:bg-secondary phone:min-h-10"
+                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] py-1 ps-2.5 pe-8 outline-none select-none data-[selected=true]:bg-secondary phone:min-h-10"
                                 >
                                     {option.hint ? (
                                         <span className="grid min-w-0 gap-0.5">
-                                            <span className="text-foreground">{option.label}</span>
+                                            <span className="text-foreground">
+                                                {t(option.label)}
+                                            </span>
                                             <span className="text-xs text-muted-foreground">
-                                                {option.hint}
+                                                {t(option.hint)}
                                             </span>
                                         </span>
                                     ) : (
-                                        option.label
+                                        t(option.label)
                                     )}
                                     {ticked(option) ? (
                                         <HugeiconsIcon
                                             icon={Tick02Icon}
-                                            className="absolute right-2.5 size-4 text-primary"
+                                            className="absolute end-2.5 size-4 text-primary"
                                         />
                                     ) : null}
                                 </CommandPrimitive.Item>

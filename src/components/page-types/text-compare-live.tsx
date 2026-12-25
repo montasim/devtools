@@ -12,6 +12,7 @@ import { useCompareView } from '@/hooks/use-compare-view';
 import { jsonDiffView } from '@/lib/json-diff';
 import { compareLines } from '@/lib/text-compare';
 import { canonicalJson } from '@/lib/text-diff';
+import { t } from '@/lib/language';
 
 export function TextCompareLive({
     phone,
@@ -43,7 +44,7 @@ export function TextCompareLive({
             bare={bare}
             title="Original"
             pad="md"
-            what={`the original ${what}`}
+            what={t('the original {{a}}', { a: what })}
             value={a}
             onChange={onA}
         />
@@ -59,7 +60,7 @@ export function TextCompareLive({
                 }}
             >
                 <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
-                Swap
+                {t('Swap')}
             </Button>
         ) : null;
     const changed = (bare: boolean) => (
@@ -67,7 +68,7 @@ export function TextCompareLive({
             bare={bare}
             title="Changed"
             pad="md"
-            what={`the changed ${what}`}
+            what={t('the changed {{a}}', { a: what })}
             value={b}
             onChange={onB}
             extra={swap}
@@ -96,7 +97,9 @@ export function TextCompareLive({
     const changes =
         a.trim() && b.trim() && (left === undefined || right === undefined) ? (
             <ResultEmpty
-                title={`The ${left === undefined ? 'original' : 'changed text'} isn’t valid JSON`}
+                title={t('The {{a}} isn’t valid JSON', {
+                    a: t(left === undefined ? 'original' : 'changed text'),
+                })}
                 hint="Fix the JSON, or turn off Compare as JSON to compare the lines as they are"
             />
         ) : !a.trim() || !b.trim() ? (
@@ -104,14 +107,17 @@ export function TextCompareLive({
                 title="The changes will appear here"
                 hint={
                     a.trim() || b.trim()
-                        ? `Paste the ${a.trim() ? 'changed' : 'original'} ${what} to compare`
-                        : `Paste the original and the changed ${what}`
+                        ? t('Paste the {{a}} {{b}} to compare', {
+                              a: t(a.trim() ? 'changed' : 'original'),
+                              b: what,
+                          })
+                        : t('Paste the original and the changed {{a}}', { a: what })
                 }
             />
         ) : !diff ? (
             <ResultEmpty title="The changes will appear here" hint="Fix the JSON first" />
         ) : diff.count === 0 ? (
-            <Placeholder tone="muted">No differences</Placeholder>
+            <Placeholder tone="muted">{t('No differences')}</Placeholder>
         ) : (
             <DiffView
                 layout={view.layout}
@@ -130,11 +136,11 @@ export function TextCompareLive({
                         width="full"
                         value={tab}
                         onValueChange={(next) => next && setTab(next)}
-                        aria-label="Show"
+                        aria-label={t('Show')}
                     >
-                        <ToggleGroupItem value="a">Original</ToggleGroupItem>
-                        <ToggleGroupItem value="b">Changed</ToggleGroupItem>
-                        <ToggleGroupItem value="diff">Changes</ToggleGroupItem>
+                        <ToggleGroupItem value="a">{t('Original')}</ToggleGroupItem>
+                        <ToggleGroupItem value="b">{t('Changed')}</ToggleGroupItem>
+                        <ToggleGroupItem value="diff">{t('Changes')}</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
                 {tab === 'diff' ? swap : null}

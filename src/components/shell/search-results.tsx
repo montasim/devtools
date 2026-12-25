@@ -9,6 +9,7 @@ import { CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/componen
 import { matchTools, toolDescription, type ToolHit } from '@/lib/catalog';
 import { ART_HUES } from '@/lib/tool-art';
 import { toolLook } from '@/lib/tool-look';
+import { t } from '@/lib/language';
 
 export type SearchRow = {
     id: string;
@@ -80,26 +81,26 @@ export function SearchResults({
         <CommandList>
             {typed ? (
                 <CommandEmpty
-                    title={`Nothing matches “${query.trim()}”`}
+                    title={t('Nothing matches “{{a}}”', { a: query.trim() })}
                     hint="Try a tool name like “resize”, or describe what you want to do."
                 />
             ) : null}
             <SearchPages query={query} onPage={onPage} />
             {hits ? (
-                <CommandGroup heading={`Tools · ${shown.length}`} scroll="short">
+                <CommandGroup heading={t('Tools · {{a}}', { a: shown.length })} scroll="short">
                     {rows(shown)}
                 </CommandGroup>
             ) : null}
             {hits && extras.saved?.length ? (
-                <CommandGroup heading="Saved">{rows(extras.saved)}</CommandGroup>
+                <CommandGroup heading={t('Saved')}>{rows(extras.saved)}</CommandGroup>
             ) : null}
             {hits && extras.answer ? (
                 <CommandGroup
                     heading={
                         <>
-                            Answer from the guides
+                            {t('Answer from the guides')}
                             <Badge tone="ai" size="xs">
-                                AI
+                                {t('AI')}
                             </Badge>
                         </>
                     }
@@ -124,13 +125,13 @@ export function SearchResults({
                 />
             ) : null}
             {!typed && extras.pasted ? (
-                <CommandGroup heading="Pasted input">{rows([extras.pasted])}</CommandGroup>
+                <CommandGroup heading={t('Pasted input')}>{rows([extras.pasted])}</CommandGroup>
             ) : null}
             {!typed && extras.recent?.length ? (
-                <CommandGroup heading="Recent">{rows(extras.recent)}</CommandGroup>
+                <CommandGroup heading={t('Recent')}>{rows(extras.recent)}</CommandGroup>
             ) : null}
             {typed ? null : (
-                <CommandGroup heading="Jump to">
+                <CommandGroup heading={t('Jump to')}>
                     <CommandItem
                         value="ai"
                         icon={SparklesIcon}

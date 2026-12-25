@@ -27,6 +27,7 @@ import { PAGE_PATHS, isPageLabel } from '@/lib/app-routes';
 import { GROUPS } from '@/lib/catalog';
 import { noticeTime } from '@/lib/notice-time';
 import { useShellStore } from '@/stores/shell';
+import { t } from '@/lib/language';
 
 type AppShellProps = {
     groupId?: string;
@@ -177,7 +178,7 @@ export function AppShell({
         <Button
             variant="ghost"
             size="icon"
-            aria-label="Open the tools menu"
+            aria-label={t('Open the tools menu')}
             onClick={() => setDrawer(true)}
         >
             <HugeiconsIcon icon={Menu01Icon} />
@@ -217,7 +218,7 @@ export function AppShell({
                             <SearchField
                                 placement="bar"
                                 label="Search tools and pages"
-                                placeholder={phone ? 'Search' : 'Search tools and pages'}
+                                placeholder={phone ? t('Search') : t('Search tools and pages')}
                                 onTool={openTool}
                                 onPage={openPage}
                             />
@@ -225,7 +226,7 @@ export function AppShell({
                             {phone || page !== undefined ? null : (
                                 <Button variant="ghost" onClick={() => openPage('Library')}>
                                     <HugeiconsIcon icon={BookOpen01Icon} />
-                                    Library
+                                    {t('Library')}
                                 </Button>
                             )}
                         </AppBar>
@@ -275,7 +276,7 @@ export function AppShell({
                         showCloseButton={false}
                         aria-describedby={undefined}
                     >
-                        <DialogTitle hidden>Tools menu</DialogTitle>
+                        <DialogTitle hidden>{t('Tools menu')}</DialogTitle>
                         {sidebar('drawer')}
                     </DialogContent>
                 </Dialog>

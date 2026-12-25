@@ -1,6 +1,7 @@
 import { SpeechConsent } from '@/components/ui/speech-consent';
 import { VoiceButton } from '@/components/ui/voice-button';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
+import { t } from '@/lib/language';
 
 export function VoiceSearch({
     value,
@@ -16,7 +17,12 @@ export function VoiceSearch({
     if (!voiceTyping && !voice.listening) return null;
     return (
         <>
-            <VoiceButton dictation={voice} label={`${label} by voice`} before={value} compact />
+            <VoiceButton
+                dictation={voice}
+                label={t('{{a}} by voice', { a: label })}
+                before={value}
+                compact
+            />
             <SpeechConsent dictation={voice} />
         </>
     );

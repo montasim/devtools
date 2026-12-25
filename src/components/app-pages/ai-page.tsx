@@ -6,7 +6,6 @@ import {
     MoreHorizontalIcon,
     Download04Icon,
     PinIcon,
-    SidebarLeft01Icon,
     Tick02Icon,
     Share08Icon,
     HistoryIcon,
@@ -20,6 +19,7 @@ import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
 import { useStillPreview } from '@/hooks/use-still-preview';
+import { SidebarLeft01Icon } from '@/lib/arrow-icons';
 import { keepChatFiles } from '@/lib/chat-files';
 import { chatBusy, keepChatResult, type ChatResult } from '@/lib/chat-media';
 import { findTool } from '@/lib/catalog';
@@ -76,6 +76,7 @@ import {
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { t } from '@/lib/language';
 
 const HISTORY: [string, string[]][] = [
     ['Today', ['Remove the background from 3 photos', 'Merge the contract PDFs']],
@@ -393,12 +394,12 @@ export default function AiPage({ state }: { state: string }) {
                         </ChatLayout>
                     ) : empty ? (
                         <ChatLayout kind="empty">
-                            <ChatText kind="hero">What should we work on?</ChatText>
+                            <ChatText kind="hero">{t('What should we work on?')}</ChatText>
                             <ToggleGroup
                                 type="single"
                                 value={attachKind}
                                 onValueChange={setAttachKind}
-                                aria-label="What to attach"
+                                aria-label={t('What to attach')}
                             >
                                 {['Image', 'PDF', 'Text', 'Nothing to attach'].map((kind) => (
                                     <ToggleGroupItem key={kind} value={kind}>
@@ -421,8 +422,9 @@ export default function AiPage({ state }: { state: string }) {
                                     <ChatBubble text={name(current)} />
                                     <ChatCard>
                                         <ChatText kind="muted">
-                                            This chat is kept in this browser. Ask a follow-up below
-                                            to pick it up again.
+                                            {t(
+                                                'This chat is kept in this browser. Ask a follow-up below to pick it up again.',
+                                            )}
                                         </ChatText>
                                     </ChatCard>
                                 </>
@@ -444,7 +446,7 @@ export default function AiPage({ state }: { state: string }) {
                                                 <HugeiconsIcon icon={CheckmarkCircle02Icon} />
                                             </ChatText>
                                             <ChatText kind="strong">
-                                                Background removed · 3 photos
+                                                {t('Background removed · 3 photos')}
                                             </ChatText>
                                             <ChatText kind="spacer" />
                                             {!tool && BESIDE ? (
@@ -453,7 +455,7 @@ export default function AiPage({ state }: { state: string }) {
                                                     onClick={() => openDemoTool(true)}
                                                 >
                                                     <HugeiconsIcon icon={LinkSquare02Icon} />
-                                                    Open tool
+                                                    {t('Open tool')}
                                                 </Button>
                                             ) : null}
                                         </ChatLayout>
@@ -465,14 +467,17 @@ export default function AiPage({ state }: { state: string }) {
                                                 <HugeiconsIcon icon={CheckmarkCircle02Icon} />
                                             </ChatText>
                                             <ChatText kind="strong">
-                                                Done: 3 images, background removed, 1:1
+                                                {t('Done: 3 images, background removed, 1:1')}
                                             </ChatText>
                                             <ChatText kind="spacer" />
                                             <ChatText kind="muted-xs">4.2 s</ChatText>
                                         </ChatLayout>
                                         <ChatLayout kind="thumbs">
                                             {[1, 2, 3].map((n) => (
-                                                <ChatThumb key={n} label={`Image ${n}`} />
+                                                <ChatThumb
+                                                    key={n}
+                                                    label={t('Image {{a}}', { a: n })}
+                                                />
                                             ))}
                                         </ChatLayout>
                                         <ChatLayout kind="actions">
@@ -483,12 +488,12 @@ export default function AiPage({ state }: { state: string }) {
                                                     onClick={() => openDemoTool(!beside)}
                                                 >
                                                     <HugeiconsIcon icon={LinkSquare02Icon} />
-                                                    Open in {BESIDE.tool.name}
+                                                    {t('Open in')} {t(BESIDE.tool.name)}
                                                 </Button>
                                             ) : null}
                                             <Button
                                                 size="sm"
-                                                aria-label={cardCopied ? 'Copied' : 'Copy'}
+                                                aria-label={cardCopied ? t('Copied') : t('Copy')}
                                                 onClick={() =>
                                                     void navigator.clipboard
                                                         .writeText(
@@ -517,7 +522,7 @@ export default function AiPage({ state }: { state: string }) {
                                                 }
                                             >
                                                 <HugeiconsIcon icon={Download04Icon} />
-                                                Download ZIP
+                                                {t('Download ZIP')}
                                             </Button>
                                         </ChatLayout>
                                     </ChatCard>
@@ -531,8 +536,8 @@ export default function AiPage({ state }: { state: string }) {
                                             <HugeiconsIcon icon={CheckmarkCircle02Icon} />
                                         </ChatText>
                                         <ChatText kind="strong">
-                                            Back from {BESIDE.tool.name}: your edits are in this
-                                            chat
+                                            {t('Back from')} {t(BESIDE.tool.name)}
+                                            {t(': your edits are in this chat')}
                                         </ChatText>
                                     </ChatLayout>
                                 </ChatCard>
@@ -541,7 +546,9 @@ export default function AiPage({ state }: { state: string }) {
                             <AiDecision trace={BORDER_TRACE} live hidden={phone}>
                                 <ChatCard>
                                     {phone ? null : (
-                                        <ChatText kind="muted">Add border · white, 20 px</ChatText>
+                                        <ChatText kind="muted">
+                                            {t('Add border · white, 20 px')}
+                                        </ChatText>
                                     )}
                                     <LiveWork plan={ADD_BORDER} />
                                 </ChatCard>
@@ -560,20 +567,20 @@ export default function AiPage({ state }: { state: string }) {
                             {desktop && chats ? null : (
                                 <Button
                                     variant="ghost"
-                                    aria-label={desktop ? 'Show the chat list' : 'Chats'}
+                                    aria-label={desktop ? t('Show the chat list') : t('Chats')}
                                     onClick={desktop ? () => setChats(true) : undefined}
                                 >
                                     <HugeiconsIcon icon={HistoryIcon} />
                                 </Button>
                             )}
                             <ChatTitle overflow="ellipsis">
-                                {current ? name(current) : 'New chat'}
+                                {current ? name(current) : t('New chat')}
                             </ChatTitle>
                             <ChatText kind="spacer" />
                             {phone || tool ? null : (
                                 <Button
                                     variant="ghost"
-                                    aria-label="Share"
+                                    aria-label={t('Share')}
                                     onClick={() => setSharing(true)}
                                 >
                                     <HugeiconsIcon icon={Share08Icon} />
@@ -582,7 +589,10 @@ export default function AiPage({ state }: { state: string }) {
                             {current && !(desktop && chats) ? (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" aria-label="More for this chat">
+                                        <Button
+                                            variant="ghost"
+                                            aria-label={t('More for this chat')}
+                                        >
                                             <HugeiconsIcon icon={MoreHorizontalIcon} />
                                         </Button>
                                     </DropdownMenuTrigger>
@@ -593,7 +603,7 @@ export default function AiPage({ state }: { state: string }) {
                                                 variant={item.danger ? 'destructive' : undefined}
                                                 onSelect={item.onSelect}
                                             >
-                                                {item.label}
+                                                {t(item.label)}
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuContent>
@@ -602,7 +612,7 @@ export default function AiPage({ state }: { state: string }) {
                             {phone ? (
                                 <Button
                                     variant="ghost"
-                                    aria-label="New chat"
+                                    aria-label={t('New chat')}
                                     onClick={() => open(null)}
                                 >
                                     <HugeiconsIcon icon={Add01Icon} />
@@ -612,7 +622,7 @@ export default function AiPage({ state }: { state: string }) {
                         {transcript}
                         <ChatComposer
                             width={phone || tool ? 'phone' : 'centered'}
-                            placeholder={empty ? starting.hint : 'Say what to do next…'}
+                            placeholder={empty ? t(starting.hint) : t('Say what to do next…')}
                             acceptDrops
                             key={current ?? 'new'}
                             mentions
@@ -640,9 +650,9 @@ export default function AiPage({ state }: { state: string }) {
                                     'The last picture is still being made. Send this when it’s ready.'
                                 ) : (
                                     <>
-                                        Runs on this device, except web lookups ·{' '}
+                                        {t('Runs on this device, except web lookups ·')}{' '}
                                         <ChatNoteLink onClick={() => setAbilities(true)}>
-                                            What the chat can do
+                                            {t('What the chat can do')}
                                         </ChatNoteLink>
                                     </>
                                 )
@@ -658,12 +668,12 @@ export default function AiPage({ state }: { state: string }) {
                                     <ChatHistoryActions>
                                         <Button variant="primary" onClick={() => open(null)}>
                                             <HugeiconsIcon icon={Add01Icon} />
-                                            New chat
+                                            {t('New chat')}
                                         </Button>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            aria-label="Hide the chat list"
+                                            aria-label={t('Hide the chat list')}
                                             onClick={() => setChats(false)}
                                         >
                                             <HugeiconsIcon icon={SidebarLeft01Icon} />
@@ -678,20 +688,24 @@ export default function AiPage({ state }: { state: string }) {
                                     state !== 'empty' &&
                                     !allChats.some((chat) => kept(chat)) ? (
                                         <ChatHistoryNote>
-                                            No chats match “{search.trim()}”. Try another word.
+                                            {t('No chats match “')}
+                                            {search.trim()}
+                                            {t('”. Try another word.')}
                                         </ChatHistoryNote>
                                     ) : null}
                                     {pinned.length > 0 ? (
                                         <>
                                             <ChatHistoryLabel icon={PinIcon} first>
-                                                Pinned
+                                                {t('Pinned')}
                                             </ChatHistoryLabel>
                                             {pinned.map(row)}
                                         </>
                                     ) : null}
                                     {state === 'empty' && started.length === 0 ? (
                                         <ChatHistoryNote>
-                                            Your chats appear here. They stay in this browser.
+                                            {t(
+                                                'Your chats appear here. They stay in this browser.',
+                                            )}
                                         </ChatHistoryNote>
                                     ) : (
                                         history.map(([day, chats]) => {

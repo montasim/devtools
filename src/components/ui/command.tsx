@@ -7,13 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { ToolGlyph } from '@/components/ui/tool-glyph';
 import { cn } from '@/lib/utils';
+import { said, t } from '@/lib/language';
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
     return (
         <CommandPrimitive
             data-slot="command"
             className={cn('flex min-h-0 flex-col gap-3 text-base', className)}
-            {...props}
+            {...said(props)}
         />
     );
 }
@@ -38,15 +39,15 @@ function CommandInput({
                     'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
                     className,
                 )}
-                {...props}
+                {...said(props)}
             />
             {action ? (
                 <Button
                     variant="ghost"
                     size="bare"
-                    aria-label={action.label}
+                    aria-label={t(action.label)}
                     aria-pressed={action.active}
-                    title={action.label}
+                    title={t(action.label)}
                     onClick={action.onClick}
                     className={cn('flex-none', action.active && 'text-primary')}
                 >
@@ -64,7 +65,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
         <CommandPrimitive.List
             data-slot="command-list"
             className={cn('max-h-[440px] overflow-y-auto overscroll-contain', className)}
-            {...props}
+            {...said(props)}
         />
     );
 }
@@ -75,8 +76,8 @@ function CommandEmpty({ title, hint }: { title: string; hint: string }) {
             data-slot="command-empty"
             className="grid p-[26px] text-center text-muted-foreground"
         >
-            <strong className="font-semibold text-foreground">{title}</strong>
-            {hint}
+            <strong className="font-semibold text-foreground">{t(title)}</strong>
+            {t(hint)}
         </CommandPrimitive.Empty>
     );
 }
@@ -132,7 +133,7 @@ function CommandItem({
                 stacked ? 'items-start' : 'items-center',
                 className,
             )}
-            {...props}
+            {...said(props)}
         >
             {hue ? (
                 <ToolGlyph icon={icon} hue={hue} />
@@ -143,16 +144,16 @@ function CommandItem({
                 />
             )}
             <span className="min-w-0 flex-1">
-                <span className="font-medium">{title}</span>
+                <span className="font-medium">{t(title)}</span>
                 {detail && stacked ? <br /> : null}
                 {detail ? (
                     <span className="text-muted-foreground">
                         {stacked ? '' : ' '}
-                        {detail}
+                        {t(detail)}
                     </span>
                 ) : null}
                 {note ? (
-                    <span className="block truncate text-xs text-muted-foreground">{note}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{t(note)}</span>
                 ) : null}
             </span>
             {shortcut ? <Kbd>{shortcut}</Kbd> : null}
@@ -173,7 +174,7 @@ function CommandFooter({
         <div className="mt-1 flex items-center gap-3.5 border-t border-border px-2.5 pt-1.5 pb-[3px] text-2xs text-muted-foreground">
             {hints.map((hint) => (
                 <span key={hint} className="phone:hidden">
-                    {hint}
+                    {t(hint)}
                 </span>
             ))}
             <span className="flex-1" />
@@ -185,7 +186,7 @@ function CommandFooter({
                             className="inline-block size-[17px] align-[-2.55px]"
                         />
                     ) : null}{' '}
-                    {status}
+                    {t(status)}
                 </span>
             ) : null}
         </div>

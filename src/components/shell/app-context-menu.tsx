@@ -12,7 +12,6 @@ import {
     StarIcon,
     TextSelectionIcon,
     CodeIcon,
-    ArrowRight02Icon,
     Bookmark02Icon,
     ChatBotIcon,
     Copy02Icon,
@@ -30,6 +29,7 @@ import {
 } from '@/components/ui/overlays';
 import { useFavourites } from '@/hooks/use-favourites';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import { findTool } from '@/lib/catalog';
 import { COPY_FORMS, copyAs, resultActions, resultTextOr } from '@/lib/result-actions';
 import { openAssistant } from '@/lib/share-actions';
@@ -39,6 +39,7 @@ import { toolLook } from '@/lib/tool-look';
 import { ASSISTANT_NAMES, readSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { uiZoom } from '@/lib/appearance';
+import { t } from '@/lib/language';
 
 export type ContextTarget =
     | { kind: 'selection'; text: string; x: number; y: number }
@@ -256,13 +257,15 @@ export function AppContextMenu({
             return {
                 title: 'Selected text',
                 entries: [
-                    { heading: `“${preview}” · ${text.length} characters` },
+                    { heading: t('“{{a}}” · {{b}} characters', { a: preview, b: text.length }) },
                     ...(hint && findTool(hint.tool)
                         ? [
                               {
                                   icon: SquareUnlock01Icon,
                                   smart: hint.label,
-                                  detail: `Open it in ${findTool(hint.tool)?.tool.name}`,
+                                  detail: t('Open it in {{a}}', {
+                                      a: findTool(hint.tool)?.tool.name,
+                                  }),
                                   onSelect: () => openWith(hint.tool, text),
                               },
                           ]

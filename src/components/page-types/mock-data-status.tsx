@@ -1,14 +1,15 @@
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useMockData } from '@/hooks/use-mock-data';
+import { t } from '@/lib/language';
 
 export function MockDataStatus() {
     const data = useMockData();
     return (
         <>
-            <StatusNote>{data?.summary}</StatusNote>
+            <StatusNote>{t(data?.summary)}</StatusNote>
             <BarSpacer />
-            <StatusNote>Updates as you change it</StatusNote>
+            <StatusNote>{t('Updates as you change it')}</StatusNote>
         </>
     );
 }

@@ -20,6 +20,7 @@ import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 import { cronHelper, cronLines, cronReport, dayField, parseCron } from '@/tools/dev/cron';
+import { t } from '@/lib/language';
 
 const ID = 'cron-expression-helper';
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -77,7 +78,7 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
         <>
             <FormHeading
                 title="Needed"
-                detail={`${report.value ? 1 : 0} of 1 done`}
+                detail={t('{{a}} of 1 done', { a: report.value ? 1 : 0 })}
                 progress={report.value ? 100 : 0}
             />
             <InspectorField label="Cron expression">
@@ -108,7 +109,7 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
                     onValueChange={(next) =>
                         write(4, dayField(next.map((day) => dayOf(DAYS.indexOf(day)))))
                     }
-                    aria-label="Day of week"
+                    aria-label={t('Day of week')}
                 >
                     {DAYS.map((day) => (
                         <ToggleGroupItem key={day} value={day} aria-label={day}>
@@ -126,7 +127,7 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
                             <ValidInput
                                 field={field}
                                 value={saved[field.key] ?? (field.key === 'runs' ? runs : zone)}
-                                placeholder={field.key === 'zone' ? 'Asia/Dhaka' : undefined}
+                                placeholder={field.key === 'zone' ? t('Asia/Dhaka') : undefined}
                                 inputMode={field.key === 'runs' ? 'numeric' : undefined}
                                 onSave={(next) => set(ID, field.key, next)}
                             />
@@ -143,25 +144,25 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
                 </CodeText>
             ))}
             <Text size="lg">{report.value.words}</Text>
-            <InspectorField label={`Next runs, ${report.value.zone}`}>
+            <InspectorField label={t('Next runs, {{a}}', { a: report.value.zone })}>
                 {report.value.runs.length ? (
                     report.value.runs.map((at) => <CodeText key={at}>{at}</CodeText>)
                 ) : (
-                    <Text tone="muted">It never runs in the next 8 years</Text>
+                    <Text tone="muted">{t('It never runs in the next 8 years')}</Text>
                 )}
             </InspectorField>
             <ControlRow>
                 <ToggleGroup
                     type="single"
                     value={format}
-                    aria-label="Format"
+                    aria-label={t('Format')}
                     onValueChange={(next) => {
                         if (next) set(ID, 'format', next);
                     }}
                 >
-                    <ToggleGroupItem value="cron">Cron</ToggleGroupItem>
-                    <ToggleGroupItem value="systemd">systemd</ToggleGroupItem>
-                    <ToggleGroupItem value="GitHub Actions">GitHub Actions</ToggleGroupItem>
+                    <ToggleGroupItem value="cron">{t('Cron')}</ToggleGroupItem>
+                    <ToggleGroupItem value="systemd">{t('systemd')}</ToggleGroupItem>
+                    <ToggleGroupItem value="GitHub Actions">{t('GitHub Actions')}</ToggleGroupItem>
                 </ToggleGroup>
                 <CopyButton text={lines.join('\n')} />
             </ControlRow>
@@ -212,7 +213,7 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
             optionsRight
             options={
                 <>
-                    <StatusNote>Presets</StatusNote>
+                    <StatusNote>{t('Presets')}</StatusNote>
                     <ControlRow>
                         {PRESETS.map(([label, schedule]) => (
                             <Button
@@ -245,15 +246,15 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
                 <>
                     {report.value ? (
                         <StatusNote tone="success" icon={CheckmarkCircle02Icon}>
-                            Valid
+                            {t('Valid')}
                         </StatusNote>
                     ) : expression.trim() && problem ? (
                         <StatusNote tone="danger" icon={AlertCircleIcon}>
-                            Check the fields
+                            {t('Check the fields')}
                         </StatusNote>
                     ) : null}
                     <BarSpacer />
-                    <StatusNote>Updates as you change it</StatusNote>
+                    <StatusNote>{t('Updates as you change it')}</StatusNote>
                 </>
             }
         />

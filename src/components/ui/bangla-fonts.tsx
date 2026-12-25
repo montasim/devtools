@@ -9,6 +9,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -26,7 +27,7 @@ function sampleStyle({ family, size, weight }: SampleLook) {
 function FontGallery({ children }: Children) {
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto bg-canvas p-5">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -34,7 +35,7 @@ function FontGallery({ children }: Children) {
 function FontGrid({ children }: Children) {
     return (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -72,9 +73,9 @@ function FontCard({
                 <p className="m-0 text-xs text-muted-foreground">{maker}</p>
                 <div className="flex flex-wrap gap-1.5">{badges}</div>
             </header>
-            <div className="min-h-[72px] flex-1 [overflow-wrap:anywhere]">{children}</div>
+            <div className="min-h-[72px] flex-1 [overflow-wrap:anywhere]">{t(children)}</div>
             <p className="m-0 text-xs text-muted-foreground">
-                <b className="font-semibold text-foreground">Good for</b> {goodFor}
+                <b className="font-semibold text-foreground">{t('Good for')}</b> {t(goodFor)}
             </p>
             <div className="flex flex-wrap items-center gap-2">{actions}</div>
         </article>
@@ -87,7 +88,7 @@ function FontSample({ family, size, weight, children }: SampleLook & Children) {
             className="m-0 leading-[1.6] text-foreground transition-[font-size] duration-150"
             style={sampleStyle({ family, size, weight })}
         >
-            {children}
+            {t(children)}
         </p>
     );
 }
@@ -95,8 +96,8 @@ function FontSample({ family, size, weight, children }: SampleLook & Children) {
 function FontMissing({ href, publisher }: { href?: string; publisher: string }) {
     return (
         <div className="flex h-full flex-col items-start justify-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-secondary px-3 py-2.5 text-sm text-muted-foreground">
-            <b className="font-semibold text-foreground">Not installed on this device</b>
-            <span>Install it, then reload this page to preview it.</span>
+            <b className="font-semibold text-foreground">{t('Not installed on this device')}</b>
+            <span>{t('Install it, then reload this page to preview it.')}</span>
             {href ? (
                 <a
                     href={href}
@@ -104,7 +105,7 @@ function FontMissing({ href, publisher }: { href?: string; publisher: string }) 
                     rel="noopener noreferrer"
                     className="tap-area text-primary-text underline-offset-2 hover:underline"
                 >
-                    Get it from {publisher}
+                    {t('Get it from')} {publisher}
                 </a>
             ) : null}
         </div>
@@ -138,7 +139,11 @@ function CopyCssButton({ onCopy }: { onCopy: () => Promise<void> }) {
                           : Copy01Icon
                 }
             />
-            {result === 'copied' ? 'Copied' : result === 'blocked' ? 'Copy blocked' : 'Copy CSS'}
+            {result === 'copied'
+                ? t('Copied')
+                : result === 'blocked'
+                  ? t('Copy blocked')
+                  : t('Copy CSS')}
         </Button>
     );
 }
@@ -146,9 +151,9 @@ function CopyCssButton({ onCopy }: { onCopy: () => Promise<void> }) {
 function SourceLinkButton({ href, label }: { href: string; label: string }) {
     return (
         <Button size="sm" asChild>
-            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t(label)}>
                 <HugeiconsIcon icon={LinkSquare02Icon} />
-                Source
+                {t('Source')}
             </a>
         </Button>
     );
@@ -168,11 +173,11 @@ function CompareToggle({
             size="sm"
             aria-pressed={pinned}
             disabled={full && !pinned}
-            title={full && !pinned ? 'Compare holds 3 fonts. Unpin one first.' : undefined}
+            title={full && !pinned ? t('Compare holds 3 fonts. Unpin one first.') : undefined}
             onClick={onToggle}
         >
             <HugeiconsIcon icon={pinned ? Tick02Icon : PinIcon} />
-            {pinned ? 'Comparing' : 'Compare'}
+            {pinned ? t('Comparing') : t('Compare')}
         </Button>
     );
 }
@@ -184,17 +189,19 @@ function CompareStrip({
 }: { count: number; onClear: () => void } & Children) {
     return (
         <section
-            aria-label="Compare fonts"
+            aria-label={t('Compare fonts')}
             className="flex shrink-0 flex-col gap-2.5 rounded-xl border border-primary/40 bg-primary-soft/40 p-3"
         >
             <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-foreground">Comparing {count} of 3</h3>
+                <h3 className="text-sm font-semibold text-foreground">
+                    {t('Comparing')} {count} {t('of 3')}
+                </h3>
                 <Button size="sm" variant="ghost" onClick={onClear}>
-                    Clear
+                    {t('Clear')}
                 </Button>
             </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-2.5">
-                {children}
+                {t(children)}
             </div>
         </section>
     );
@@ -212,13 +219,13 @@ function CompareItem({
                 <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Remove ${name}`}
+                    aria-label={t('Remove {{a}}', { a: name })}
                     onClick={onRemove}
                 >
                     <HugeiconsIcon icon={Cancel01Icon} />
                 </Button>
             </div>
-            {children}
+            {t(children)}
         </div>
     );
 }

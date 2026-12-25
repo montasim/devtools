@@ -3,6 +3,7 @@ import type { Shortcut } from '@/components/app-pages/settings-data';
 import { Button } from '@/components/ui/button';
 import { ConnBox, ConnKeyRecorder, ConnText } from '@/components/ui/conn';
 import { pressedKeys, resetShortcut, saveShortcut } from '@/hooks/use-shortcut-bindings';
+import { t } from '@/lib/language';
 
 export function ShortcutEditor({
     shortcut,
@@ -37,7 +38,7 @@ export function ShortcutEditor({
                     keys={keys}
                     label={
                         draft.length > 1
-                            ? `${shortcut.label}, shortcut ${index + 1}`
+                            ? t('{{a}}, shortcut {{b}}', { a: shortcut.label, b: index + 1 })
                             : shortcut.label
                     }
                     waiting={!touched.includes(index)}
@@ -70,12 +71,12 @@ export function ShortcutEditor({
                             close();
                         }}
                     >
-                        Reset to default
+                        {t('Reset to default')}
                     </Button>
                 ) : null}
                 <ConnText kind="spacer" />
                 <Button size="sm" onClick={close}>
-                    Cancel
+                    {t('Cancel')}
                 </Button>
                 <Button
                     variant="primary"
@@ -86,7 +87,7 @@ export function ShortcutEditor({
                         close();
                     }}
                 >
-                    Save
+                    {t('Save')}
                 </Button>
             </ConnBox>
         </ConnBox>

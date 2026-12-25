@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { CodeBlock } from '@/components/ui/code';
+import { t } from '@/lib/language';
 
 type Detector = new (options?: { formats?: string[] }) => {
     detect: (source: HTMLImageElement) => Promise<{ rawValue?: string }[]>;
@@ -55,7 +56,7 @@ export function QrScannerPreview({ file, phone }: { file?: File; phone: boolean 
             {file && source ? (
                 <img
                     src={source}
-                    alt="QR image to scan"
+                    alt={t('QR image to scan')}
                     className={
                         phone
                             ? 'max-h-[260px] max-w-[260px] object-contain'
@@ -64,11 +65,11 @@ export function QrScannerPreview({ file, phone }: { file?: File; phone: boolean 
                 />
             ) : (
                 <span className="grid size-48 place-items-center rounded-lg bg-canvas text-center text-sm text-muted-foreground">
-                    QR image preview
+                    {t('QR image preview')}
                 </span>
             )}
             <span className="text-sm text-muted-foreground">
-                {file ? notice : 'Drop a QR image to scan it on this device.'}
+                {file ? t(notice) : t('Drop a QR image to scan it on this device.')}
             </span>
             {decoded ? <CodeBlock lines={[decoded]} wrap boxed numbered={false} /> : null}
         </div>

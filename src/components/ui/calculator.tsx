@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -18,13 +19,13 @@ function CalcSurface({ phone, children }: Children & { phone: boolean }) {
                 phone ? 'p-5' : 'p-6',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
 
 function CalcBody({ children }: Children) {
-    return <div className="grid w-full max-w-[420px] min-w-0 gap-3">{children}</div>;
+    return <div className="grid w-full max-w-[420px] min-w-0 gap-3">{t(children)}</div>;
 }
 
 function CalcDisplay({
@@ -68,15 +69,15 @@ function CalcDisplay({
 function CalcFlag({ active = false, children }: Children & { active?: boolean }) {
     return (
         <Badge size="xs" tone={active ? 'success' : 'neutral'}>
-            {children}
+            {t(children)}
         </Badge>
     );
 }
 
 function CalcKeypad({ label, children }: Children & { label: string }) {
     return (
-        <div role="group" aria-label={label} className="grid grid-cols-5 gap-1.5">
-            {children}
+        <div role="group" aria-label={t(label)} className="grid grid-cols-5 gap-1.5">
+            {t(children)}
         </div>
     );
 }
@@ -131,11 +132,11 @@ function CalcKey({
                 pressed && 'border-primary bg-primary-soft text-primary-text',
             )}
             aria-pressed={pressed}
-            aria-label={title}
-            title={title}
+            aria-label={t(title)}
+            title={t(title)}
             onClick={onPress}
         >
-            {label}
+            {t(label)}
         </Button>
     );
 }
@@ -144,9 +145,9 @@ function CalcHistory({ title, children }: Children & { title: string }) {
     return (
         <div className="grid w-full max-w-[420px] min-w-0 content-start gap-1 rounded-xl border border-border bg-card p-2 md:w-[260px]">
             <span className="px-2 pt-1 pb-0.5 text-xs font-semibold text-muted-foreground uppercase">
-                {title}
+                {t(title)}
             </span>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -177,7 +178,7 @@ function CalcHistoryItem({
 }
 
 function CalcNote({ children }: Children) {
-    return <span className="px-2 pb-1 text-sm text-muted-foreground">{children}</span>;
+    return <span className="px-2 pb-1 text-sm text-muted-foreground">{t(children)}</span>;
 }
 
 export {

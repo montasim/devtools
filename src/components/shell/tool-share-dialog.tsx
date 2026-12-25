@@ -25,6 +25,7 @@ import { createShare, revokeShare } from '@/server/share.functions';
 import { EXPIRIES, type Expiry } from '@/server/share-inputs';
 import { ASSISTANT_NAMES, useSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useSharedLinks } from '@/stores/shared-links';
+import { t } from '@/lib/language';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
 const ASKS: Record<string, string> = {
@@ -188,8 +189,14 @@ export function ToolShareDialog({
             />
             <OverlayText kind="muted-xs">
                 {withSecrets
-                    ? `Everyone who gets this can see: ${secretNames || 'the secret values'}.${way === 'Link' && !locked ? ' Require a password to be safer.' : ''}`
-                    : `Hidden: ${secretNames || 'the secret values'}. People see ${SECRET_MASK} instead.`}
+                    ? t('Everyone who gets this can see: {{a}}.{{b}}', {
+                          a: secretNames || 'the secret values',
+                          b: way === 'Link' && !locked ? ' Require a password to be safer.' : '',
+                      })
+                    : t('Hidden: {{a}}. People see {{b}} instead.', {
+                          a: secretNames || 'the secret values',
+                          b: SECRET_MASK,
+                      })}
             </OverlayText>
         </>
     ) : null;
@@ -219,7 +226,7 @@ export function ToolShareDialog({
                 <OverlayInput
                     label="Password"
                     type="password"
-                    placeholder="At least 4 characters"
+                    placeholder={t('At least 4 characters')}
                     value={password}
                     onChange={setPassword}
                     problem={formatProblem('linkPassword', password)}
@@ -236,7 +243,7 @@ export function ToolShareDialog({
             }}
             placement={phone ? 'sheet' : 'center'}
             width={520}
-            title={`Share ${title}`}
+            title={t('Share {{a}}', { a: title })}
         >
             <OverlaySegments label="How to share" options={WAYS} value={way} onChange={setWay} />
             {problem ? <OverlayText kind="muted-xs">{problem}</OverlayText> : null}
@@ -244,7 +251,7 @@ export function ToolShareDialog({
                 <>
                     <OverlayInput
                         label="What should the AI do?"
-                        placeholder="Explain this and point out problems"
+                        placeholder={t('Explain this and point out problems')}
                         value={prompt}
                         onChange={setPrompt}
                     />
@@ -254,7 +261,7 @@ export function ToolShareDialog({
                         value="Explain this"
                         onChange={(ask) => setPrompt(ASKS[ask] ?? ask)}
                     />
-                    <OverlayText kind="strong">Open in</OverlayText>
+                    <OverlayText kind="strong">{t('Open in')}</OverlayText>
                     <OverlayLayout kind="grow">
                         {offered.map((assistant) => (
                             <Button
@@ -272,13 +279,13 @@ export function ToolShareDialog({
                     </OverlayLayout>
                     {offered.length ? null : (
                         <OverlayText kind="muted-xs">
-                            No assistant is ticked in Settings → AI workspace → Work with.
+                            {t('No assistant is ticked in Settings → AI workspace → Work with.')}
                         </OverlayText>
                     )}
                     {!ready ? <OverlayText kind="muted-xs">{why}</OverlayText> : null}
                     {safe?.has ? (
                         <OverlayText kind="muted-xs">
-                            Secrets are always hidden from AI assistants.
+                            {t('Secrets are always hidden from AI assistants.')}
                         </OverlayText>
                     ) : null}
                 </>
@@ -298,7 +305,7 @@ export function ToolShareDialog({
                         <OverlayInput
                             kind="area"
                             label="Message"
-                            placeholder={`Here is the ${title} result.`}
+                            placeholder={t('Here is the {{a}} result.', { a: title })}
                             value={message}
                             onChange={setMessage}
                         />
@@ -306,7 +313,7 @@ export function ToolShareDialog({
                     {made ? null : secretsChoice}
                     <OverlayLayout>
                         <OverlayText kind="muted-xs">
-                            {made ? 'Sends the link' : 'Sends the result as text'}
+                            {made ? t('Sends the link') : t('Sends the result as text')}
                         </OverlayText>
                         <OverlayText kind="spacer" />
                         <Button
@@ -321,7 +328,7 @@ export function ToolShareDialog({
                                 onClose();
                             }}
                         >
-                            Send
+                            {t('Send')}
                         </Button>
                     </OverlayLayout>
                 </>
@@ -336,7 +343,7 @@ export function ToolShareDialog({
                                 void navigate({ to: '/library' });
                             }}
                         >
-                            View in Library
+                            {t('View in Library')}
                         </Button>
                         <OverlayText kind="spacer" />
                         {ready && !made ? (
@@ -345,11 +352,11 @@ export function ToolShareDialog({
                                 disabled={busy || (locked && password.length < 4)}
                                 onClick={() => void create()}
                             >
-                                {busy ? 'Creating…' : 'Create link'}
+                                {busy ? t('Creating…') : t('Create link')}
                             </Button>
                         ) : (
                             <Button variant="primary" onClick={onClose}>
-                                Done
+                                {t('Done')}
                             </Button>
                         )}
                     </OverlayLayout>

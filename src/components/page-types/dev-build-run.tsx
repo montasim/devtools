@@ -13,6 +13,7 @@ import { dataDownloads } from '@/lib/data-views';
 import { downloadResult } from '@/lib/result-downloads';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import type { AnyTool } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -83,10 +84,10 @@ export function DevBuildRun({
             status={
                 <>
                     <StatusNote>
-                        {problem ? 'Waiting for the settings' : run.summary.join(' · ')}
+                        {problem ? t('Waiting for the settings') : run.summary.join(' · ')}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Updates as you change it</StatusNote>
+                    <StatusNote>{t('Updates as you change it')}</StatusNote>
                 </>
             }
         />

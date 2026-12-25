@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useRef, type ReactNode } from 'react';
 
 import type { SettingField } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/;
 
@@ -23,7 +24,7 @@ export function DatePick({
     const [, day = '', time = '00:00'] = DATE.exec(value.trim()) ?? [];
     return (
         <span data-slot="date-pick" className="relative inline-flex w-full">
-            {children}
+            {t(children)}
             <input
                 ref={picker}
                 type={kind === 'time' ? 'datetime-local' : 'date'}
@@ -35,9 +36,9 @@ export function DatePick({
             />
             <button
                 type="button"
-                aria-label={`Pick ${label}`}
+                aria-label={t('Pick {{a}}', { a: label })}
                 onClick={() => picker.current?.showPicker()}
-                className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+                className="tap-area absolute end-2 top-1/2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
             >
                 <HugeiconsIcon icon={Calendar03Icon} />
             </button>

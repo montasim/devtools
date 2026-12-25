@@ -28,6 +28,7 @@ import {
 import { GAMES } from '@/lib/games';
 import { ART_HUES } from '@/lib/tool-art';
 import { motionAllowed } from '@/lib/appearance';
+import { foundIn, t } from '@/lib/language';
 
 const COLUMNS = { phone: 2, tablet: 3, desktop: 4 } as const;
 const ALL = 'All';
@@ -58,7 +59,7 @@ export default function GamesPage({ state }: { state: string }) {
     const shown = GAMES.filter(
         (game) =>
             (tag === ALL || game.tags.includes(tag)) &&
-            `${game.name} ${game.tags.join(' ')} ${game.description}`.toLowerCase().includes(words),
+            foundIn(words, [game.name, ...game.tags, game.description]),
     );
     const reset = () => {
         setQuery('');
@@ -81,8 +82,11 @@ export default function GamesPage({ state }: { state: string }) {
                         title="Games"
                         detail={
                             phone
-                                ? `${GAMES.length} games · they run in your browser`
-                                : `${GAMES.length} small games for a break · ${fresh ? 'none' : PLAYED} played on this device · they run in your browser`
+                                ? t('{{a}} games · they run in your browser', { a: GAMES.length })
+                                : t(
+                                      '{{a}} small games for a break · {{b}} played on this device · they run in your browser',
+                                      { a: GAMES.length, b: fresh ? 'none' : PLAYED },
+                                  )
                         }
                     >
                         {phone ? null : (
@@ -90,8 +94,8 @@ export default function GamesPage({ state }: { state: string }) {
                                 <Input
                                     icon={Search01Icon}
                                     type="search"
-                                    placeholder="Search games"
-                                    aria-label="Search games"
+                                    placeholder={t('Search games')}
+                                    aria-label={t('Search games')}
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
                                 />
@@ -172,10 +176,10 @@ export default function GamesPage({ state }: { state: string }) {
                             {shown.length === 0 ? (
                                 <NoMatch
                                     icon={Search01Icon}
-                                    title={`No games match “${query.trim() || tag}”`}
+                                    title={t('No games match “{{a}}”', { a: query.trim() || tag })}
                                     detail="Try another word or kind of game, or see all four."
                                 >
-                                    <Button onClick={reset}>Show all games</Button>
+                                    <Button onClick={reset}>{t('Show all games')}</Button>
                                 </NoMatch>
                             ) : (
                                 <GamesColumns columns={columns}>
@@ -238,8 +242,9 @@ export default function GamesPage({ state }: { state: string }) {
                                 </GamesColumns>
                             )}
                             <GamesPrivacyNote>
-                                The games run on their own sites inside a frame. Nothing about you
-                                is sent to them, and what you play is only counted on this device.
+                                {t(
+                                    'The games run on their own sites inside a frame. Nothing about you is sent to them, and what you play is only counted on this device.',
+                                )}
                             </GamesPrivacyNote>
                         </GamesLibrary>
                     </LauncherBody>

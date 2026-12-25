@@ -19,6 +19,7 @@ import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { AiChatList, AiDock } from '@/components/ui/ai-dock';
 import { ChatLayout } from '@/components/ui/chat';
 import AI_EXAMPLES from '@/data/ai-workspace.json';
+import { t } from '@/lib/language';
 
 const EXAMPLES: Record<string, { ask: string; steps: string[]; file?: string; bar?: string }> =
     AI_EXAMPLES;
@@ -94,11 +95,11 @@ export function ToolPreview({
                 <>
                     {live ? null : (
                         <OptionsStrip>
-                            <StripTitle>Design state</StripTitle>
+                            <StripTitle>{t('Design state')}</StripTitle>
                             <ToggleGroup
                                 type="single"
                                 value={state}
-                                aria-label="Design state"
+                                aria-label={t('Design state')}
                                 onValueChange={(value) => {
                                     if (value)
                                         void navigate({
@@ -113,14 +114,14 @@ export function ToolPreview({
                             >
                                 {STATES.map((item) => (
                                     <ToggleGroupItem key={item.value} value={item.value}>
-                                        {item.label}
+                                        {t(item.label)}
                                     </ToggleGroupItem>
                                 ))}
                             </ToggleGroup>
                             <ToggleGroup
                                 type="single"
                                 value={ai ? 'ai' : 'tool'}
-                                aria-label="Opened from"
+                                aria-label={t('Opened from')}
                                 onValueChange={(value) => {
                                     if (value)
                                         void navigate({
@@ -133,8 +134,8 @@ export function ToolPreview({
                                         });
                                 }}
                             >
-                                <ToggleGroupItem value="tool">Tool page</ToggleGroupItem>
-                                <ToggleGroupItem value="ai">AI workspace</ToggleGroupItem>
+                                <ToggleGroupItem value="tool">{t('Tool page')}</ToggleGroupItem>
+                                <ToggleGroupItem value="ai">{t('AI workspace')}</ToggleGroupItem>
                             </ToggleGroup>
                         </OptionsStrip>
                     )}

@@ -1,6 +1,5 @@
 import {
     ArrowDown01Icon,
-    ArrowRight02Icon,
     ArrowUp01Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
@@ -22,6 +21,7 @@ import { ChatTook } from '@/components/ui/chat-took';
 import { DiffLines } from '@/components/ui/diff-lines';
 import { MenuButton } from '@/components/ui/workspace';
 import { useToolRun } from '@/hooks/use-tool-run';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import { saveParquet } from '@/lib/data-saves';
 import { isDiffTool } from '@/lib/diff-look';
 import { DOCUMENT_KINDS, documentAction, saveDocument } from '@/lib/document-export';
@@ -50,6 +50,7 @@ import type { MediaMade } from '@/tools/media/report';
 import { isPdfTool } from '@/tools/pdf/index';
 import type { PdfResult } from '@/tools/pdf/report';
 import { sizeOf, type ImageResult } from '@/tools/images/report';
+import { t } from '@/lib/language';
 
 const MOST_SHOWN = 50_000;
 const NO_VALUES: Record<string, string | number | boolean> = {};
@@ -212,7 +213,7 @@ export function ChatToolResult({
                 aria-expanded={settingsOpen}
                 onClick={() => setSettingsOpen(!settingsOpen)}
             >
-                Settings · {used.length}
+                {t('Settings ·')} {used.length}
                 <HugeiconsIcon icon={settingsOpen ? ArrowUp01Icon : ArrowDown01Icon} />
             </Button>
             {settingsOpen ? (
@@ -273,7 +274,11 @@ export function ChatToolResult({
         return (
             <>
                 <ChatText kind="strong">
-                    {`${name} · open with your ${picture ? 'picture' : 'file'}${items?.length === 1 ? '' : 's'}`}
+                    {t('{{a}} · open with your {{b}}{{c}}', {
+                        a: name,
+                        b: picture ? 'picture' : 'file',
+                        c: items?.length === 1 ? '' : 's',
+                    })}
                 </ChatText>
                 {settings}
             </>
@@ -283,28 +288,32 @@ export function ChatToolResult({
             <>
                 <ChatText kind="strong">{`Run ${name}?`}</ChatText>
                 <ChatText kind="muted">
-                    It sends a request over the network with the settings below.
+                    {t('It sends a request over the network with the settings below.')}
                 </ChatText>
                 {settings}
                 <ChatLayout kind="actions">
                     <Button size="sm" variant="primary" onClick={() => setAllowed(true)}>
-                        Send request
+                        {t('Send request')}
                     </Button>
                     <Button size="sm" onClick={open}>
                         <HugeiconsIcon icon={LinkSquare02Icon} />
-                        Open in {name}
+                        {t('Open in')} {name}
                     </Button>
                 </ChatLayout>
             </>
         );
     if (run.status === 'work' || run.status === 'empty')
-        return <ChatShimmer>{run.stage ?? `Running ${name} on this device…`}</ChatShimmer>;
+        return (
+            <ChatShimmer>
+                {run.stage ?? t('Running {{a}} on this device…', { a: name })}
+            </ChatShimmer>
+        );
     const consent = run.error?.action?.ask ? run.error.action : undefined;
     if (consent)
         return (
             <>
-                <ChatText kind="strong">{run.error?.title}</ChatText>
-                <ChatText kind="muted">{run.error?.detail}</ChatText>
+                <ChatText kind="strong">{t(run.error?.title)}</ChatText>
+                <ChatText kind="muted">{t(run.error?.detail)}</ChatText>
                 <ChatLayout kind="actions">
                     <Button
                         size="sm"
@@ -315,7 +324,7 @@ export function ChatToolResult({
                         }}
                     >
                         <HugeiconsIcon icon={Download04Icon} />
-                        {consent.label}
+                        {t(consent.label)}
                     </Button>
                 </ChatLayout>
             </>
@@ -324,12 +333,16 @@ export function ChatToolResult({
         return (
             <>
                 <ChatText kind="muted">
-                    {`${name} couldn’t run: ${run.error?.title ?? 'something went wrong'}. ${run.error?.detail ?? ''}`}
+                    {t('{{a}} couldn’t run: {{b}}. {{c}}', {
+                        a: name,
+                        b: run.error?.title ?? 'something went wrong',
+                        c: run.error?.detail ?? '',
+                    })}
                 </ChatText>
                 <ChatLayout kind="actions">
                     <Button size="sm" variant="primary" onClick={open}>
                         <HugeiconsIcon icon={LinkSquare02Icon} />
-                        Open in {name}
+                        {t('Open in')} {name}
                     </Button>
                 </ChatLayout>
             </>
@@ -343,15 +356,27 @@ export function ChatToolResult({
                 <ChatText kind="strong">
                     {items
                         ? compact
-                            ? `${name} · ran on ${items.length === 1 ? 'your file' : 'your files'}`
-                            : `Done: ${name} on ${items.length === 1 ? (items[0]?.path ?? 'your file') : `${items.length} files`}`
+                            ? t('{{a}} · ran on {{b}}', {
+                                  a: name,
+                                  b: items.length === 1 ? 'your file' : 'your files',
+                              })
+                            : t('Done: {{a}} on {{b}}', {
+                                  a: name,
+                                  b:
+                                      items.length === 1
+                                          ? (items[0]?.path ?? 'your file')
+                                          : `${items.length} files`,
+                              })
                         : tool.input === 'none'
                           ? compact
-                              ? `${name} · ran`
-                              : `Done: ${name}`
+                              ? t('{{a}} · ran', { a: name })
+                              : t('Done: {{a}}', { a: name })
                           : compact
-                            ? `${name} · ran on ${source ? 'your file' : 'your text'}`
-                            : `Done: ${name} on ${source ?? 'your text'}`}
+                            ? t('{{a}} · ran on {{b}}', {
+                                  a: name,
+                                  b: source ? 'your file' : 'your text',
+                              })
+                            : t('Done: {{a}} on {{b}}', { a: name, b: source ?? 'your text' })}
                 </ChatText>
                 <ChatText kind="spacer" />
                 <ChatTook since={began} />
@@ -375,18 +400,18 @@ export function ChatToolResult({
                     ) : null}
                     {shown.length > MOST_SHOWN ? (
                         <ChatText kind="muted-sm">
-                            Only the start is shown here. Copy and Download have all of it.
+                            {t('Only the start is shown here. Copy and Download have all of it.')}
                         </ChatText>
                     ) : null}
                     <ChatLayout kind="actions">
                         <Button size="sm" onClick={open}>
                             <HugeiconsIcon icon={LinkSquare02Icon} />
-                            Open in {name}
+                            {t('Open in')} {name}
                         </Button>
                         {shown && (drawing || !pictures.length) ? (
                             <Button
                                 size="sm"
-                                aria-label={copied ? 'Copied' : 'Copy'}
+                                aria-label={copied ? t('Copied') : t('Copy')}
                                 onClick={() =>
                                     void navigator.clipboard
                                         ?.writeText(shown)

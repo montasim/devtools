@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { FormCard } from '@/components/ui/form-canvas';
 import type { FormDraft } from '@/hooks/use-form-draft';
 import { TYPE_NAMES, type FormFieldDef } from '@/lib/form-fields';
+import { t } from '@/lib/language';
 
 export function FormBuildCard({
     field,
@@ -77,7 +78,7 @@ export function FormBuildCard({
                               key={action.label}
                               variant="ghost"
                               size="mini"
-                              aria-label={action.label}
+                              aria-label={t(action.label)}
                               disabled={action.off}
                               onClick={action.run}
                           >

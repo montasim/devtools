@@ -1,5 +1,3 @@
-import { ArrowRight01Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons';
-
 import { useNavigate } from '@tanstack/react-router';
 
 import { GROUP_HUES, STARTERS, artFor } from '@/components/app-pages/home-data';
@@ -15,8 +13,10 @@ import {
 import { ToolArt } from '@/components/ui/tool-art';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useOpenLibraryItem } from '@/hooks/use-open-library-item';
+import { ArrowRight01Icon, ArrowRight02Icon } from '@/lib/arrow-icons';
 import { groupArt } from '@/lib/tool-art';
 import { useLibraryStore } from '@/stores/library';
+import { t } from '@/lib/language';
 
 export function HomeRecentSection({
     phone,
@@ -41,7 +41,7 @@ export function HomeRecentSection({
         return (
             <>
                 <HomeSection
-                    title={<HomeSectionTitle>Start with one of these</HomeSectionTitle>}
+                    title={<HomeSectionTitle>{t('Start with one of these')}</HomeSectionTitle>}
                     aside="Each opens the tool, ready for your file"
                 />
                 <RecentRow layout={phone ? 'two' : 'three'}>
@@ -70,7 +70,7 @@ export function HomeRecentSection({
     return (
         <>
             <HomeSection
-                title={<HomeSectionTitle>Pick up where you left off</HomeSectionTitle>}
+                title={<HomeSectionTitle>{t('Pick up where you left off')}</HomeSectionTitle>}
                 aside="Library"
                 icon={ArrowRight01Icon}
                 onAside={() => void navigate({ to: '/library' })}

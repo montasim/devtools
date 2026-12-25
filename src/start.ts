@@ -1,5 +1,7 @@
 import { createMiddleware, createStart } from '@tanstack/react-start';
 
+import { languageFor, loadLanguage } from '@/lib/language';
+
 const hideDatabaseErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
     try {
         return await next();
@@ -10,4 +12,12 @@ const hideDatabaseErrors = createMiddleware({ type: 'function' }).server(async (
     }
 });
 
-export const startInstance = createStart(() => ({ functionMiddleware: [hideDatabaseErrors] }));
+const readyLanguage = createMiddleware().server(async ({ next, request }) => {
+    await loadLanguage(languageFor(request.headers.get('cookie') ?? ''));
+    return next();
+});
+
+export const startInstance = createStart(() => ({
+    requestMiddleware: [readyLanguage],
+    functionMiddleware: [hideDatabaseErrors],
+}));

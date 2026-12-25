@@ -6,6 +6,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { ControlRow, TimerRing } from '@/components/ui/figures';
 import { Canvas } from '@/components/ui/workspace';
 import { useTimerView, type TimerClock } from '@/hooks/use-timer-view';
+import { t } from '@/lib/language';
 
 const ICONS = {
     play: PlayIcon,
@@ -40,13 +41,13 @@ export function TimerFace({ id, clock, phone }: { id: string; clock: TimerClock;
                             onClick={control.onPress}
                         >
                             <HugeiconsIcon icon={ICONS[control.icon]} />
-                            {control.label}
+                            {t(control.label)}
                         </Button>
                     ))}
                 </ControlRow>
             ) : null}
             {view.table?.rows.length ? (
-                <DataTable fit columns={view.table.columns} rows={view.table.rows} />
+                <DataTable worded fit columns={view.table.columns} rows={view.table.rows} />
             ) : null}
         </Canvas>
     );

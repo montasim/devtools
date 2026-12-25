@@ -1,4 +1,4 @@
-import { ArrowLeft02Icon, ChartColumnIcon, RotateLeft01Icon } from '@hugeicons/core-free-icons';
+import { ChartColumnIcon, RotateLeft01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -20,7 +20,9 @@ import {
 import { KeepEmpty, KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsLayout, PrefsMeter } from '@/components/ui/prefs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { ART_HUES } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 const PERIODS = {
     '7 days': { scale: 0.24, change: '+6% on the week before' },
@@ -109,7 +111,7 @@ export default function ModelStatsPage({ state }: { state: string }) {
                         onClick={() => void navigate({ to: '/settings/models' })}
                     >
                         <HugeiconsIcon icon={ArrowLeft02Icon} />
-                        AI models
+                        {t('AI models')}
                     </Button>
                     {empty ? null : (
                         <>
@@ -119,7 +121,7 @@ export default function ModelStatsPage({ state }: { state: string }) {
                                 onValueChange={(next) =>
                                     next in PERIODS ? setPeriod(next as Period) : undefined
                                 }
-                                aria-label="Period"
+                                aria-label={t('Period')}
                             >
                                 {Object.keys(PERIODS).map((one) => (
                                     <ToggleGroupItem key={one} value={one}>
@@ -133,11 +135,11 @@ export default function ModelStatsPage({ state }: { state: string }) {
                                     action: 'Reset counts',
                                 }}
                                 size="sm"
-                                aria-label="Reset counts"
+                                aria-label={t('Reset counts')}
                                 onClick={() => setEmpty(true)}
                             >
                                 <HugeiconsIcon icon={RotateLeft01Icon} />
-                                {size === 'phone' ? null : 'Reset'}
+                                {size === 'phone' ? null : t('Reset')}
                             </ConfirmButton>
                         </>
                     )}
@@ -147,8 +149,9 @@ export default function ModelStatsPage({ state }: { state: string }) {
             {(size) =>
                 empty ? (
                     <KeepEmpty icon={ChartColumnIcon} title="Nothing counted yet">
-                        This version doesn’t count how often the model runs. When it does, the
-                        numbers stay on this device and what you typed is never kept.
+                        {t(
+                            'This version doesn’t count how often the model runs. When it does, the numbers stay on this device and what you typed is never kept.',
+                        )}
                     </KeepEmpty>
                 ) : (
                     <>
@@ -164,7 +167,7 @@ export default function ModelStatsPage({ state }: { state: string }) {
                             <PrefsLayout kind="pair">
                                 <ConnCard gap={12}>
                                     <ConnCardHead title="Where it’s used">
-                                        Share of runs
+                                        {t('Share of runs')}
                                     </ConnCardHead>
                                     <PrefsLayout kind="meters">
                                         {WHERE.map((item) => (
@@ -180,7 +183,7 @@ export default function ModelStatsPage({ state }: { state: string }) {
                                 </ConnCard>
                                 <ConnCard gap={10}>
                                     <ConnCardHead title="When it works">
-                                        Busiest: Tue 10:00
+                                        {t('Busiest: Tue 10:00')}
                                     </ConnCardHead>
                                     <ConnHeat rows={HEAT} />
                                     <ConnHeatAxis
@@ -199,7 +202,7 @@ export default function ModelStatsPage({ state }: { state: string }) {
                                 />
                             </ConnCard>
                             <ConnText kind="note">
-                                Counted on this device only. What you typed is never kept.
+                                {t('Counted on this device only. What you typed is never kept.')}
                             </ConnText>
                         </PrefsLayout>
                     </>

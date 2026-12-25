@@ -242,7 +242,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
         row(
             'Show what’s new after an update',
-            'A short card on Home, once per update.',
+            'A short note at the top of Home, once per update.',
             toggle(true),
         ),
     ],

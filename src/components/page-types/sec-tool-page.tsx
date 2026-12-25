@@ -13,6 +13,7 @@ import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -119,13 +120,13 @@ export function SecToolPage({
             status={
                 <>
                     <StatusNote>
-                        {totp ? 'Worked out on this device' : 'Made on this device'}
+                        {totp ? t('Worked out on this device') : t('Made on this device')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
                         {tool?.effects === 'secret'
-                            ? 'Never saved; hidden when shared unless you include it'
-                            : 'Save keeps the settings and the result'}
+                            ? t('Never saved; hidden when shared unless you include it')
+                            : t('Save keeps the settings and the result')}
                     </StatusNote>
                 </>
             }

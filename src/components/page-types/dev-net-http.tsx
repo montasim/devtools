@@ -38,6 +38,7 @@ import {
     withoutEchoes,
     type HttpResult,
 } from '@/tools/dev-net/http';
+import { t } from '@/lib/language';
 
 const GUIDE = {
     steps: [
@@ -90,7 +91,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
             action={
                 <Button variant="primary" size="sm" disabled={!ready || working} onClick={start}>
                     <HugeiconsIcon icon={SentIcon} />
-                    Send
+                    {t('Send')}
                 </Button>
             }
         />
@@ -149,14 +150,14 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                 <>
                     <FormHeading
                         title="Needed"
-                        detail={`${addressed ? 1 : 0} of 1 done`}
+                        detail={t('{{a}} of 1 done', { a: addressed ? 1 : 0 })}
                         progress={addressed ? 100 : 0}
                     />
                     <InspectorField label="URL">
                         <ValidInput
                             field={URL_FIELD}
                             data-setting="url"
-                            placeholder="Web address or cURL command"
+                            placeholder={t('Web address or cURL command')}
                             spellCheck={false}
                             autoComplete="off"
                             needed
@@ -171,7 +172,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                                 value={fields.method}
                                 onValueChange={(next) => set('method', next)}
                             >
-                                <SelectTrigger aria-label="Method">
+                                <SelectTrigger aria-label={t('Method')}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -188,7 +189,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                                 value={fields.sendVia}
                                 onValueChange={(next) => set('sendVia', next)}
                             >
-                                <SelectTrigger aria-label="Send via">
+                                <SelectTrigger aria-label={t('Send via')}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -212,11 +213,12 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="request">Request</ToggleGroupItem>
+                                <ToggleGroupItem value="request">{t('Request')}</ToggleGroupItem>
                                 <ToggleGroupItem value="response">
-                                    Response{result ? ` · ${result.status}` : ''}
+                                    {t('Response')}
+                                    {result ? ` · ${result.status}` : ''}
                                 </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
@@ -233,18 +235,18 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                 <>
                     <StatusNote>
                         {changed
-                            ? 'Request changed. Press Send'
+                            ? t('Request changed. Press Send')
                             : ranAt && !working
-                              ? `Last sent ${historyTime(ranAt)}`
-                              : 'Not sent yet'}
+                              ? t('Last sent {{a}}', { a: historyTime(ranAt) })
+                              : t('Not sent yet')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
                         {hidden
-                            ? 'Tokens and keys stay on this page, never saved'
+                            ? t('Tokens and keys stay on this page, never saved')
                             : fields.sendVia === 'Server'
-                              ? 'Sent from the DevTools server, public addresses only'
-                              : 'Sent straight from this browser'}
+                              ? t('Sent from the DevTools server, public addresses only')
+                              : t('Sent straight from this browser')}
                     </StatusNote>
                 </>
             }
@@ -258,7 +260,7 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
                             <KeyValue label="Server IP">{result.address}</KeyValue>
                         ) : null}
                         <KeyValue label="Redirects">
-                            {result.redirects.length ? result.redirects.length : 'None'}
+                            {result.redirects.length ? result.redirects.length : t('None')}
                         </KeyValue>
                         {result.dropped.length ? (
                             <KeyValue label="Not sent on">{result.dropped.join(', ')}</KeyValue>

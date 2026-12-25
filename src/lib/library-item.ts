@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/language';
 import type { LibraryItem } from '@/components/app-pages/library-data';
 import { isSecretField } from '@/lib/tool-settings';
 
@@ -47,12 +48,12 @@ export function libraryItemFor(
     names: Names = {},
 ) {
     const lines = result?.lines ?? shown(values, names);
-    const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const time = now.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
     const bytes = new TextEncoder().encode(lines.join('\n')).length;
     const item: LibraryItem = {
         title:
             file ??
-            `${tool} · ${now.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`,
+            `${tool} · ${now.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })} ${time}`,
         tool,
         detail: lines.length ? lines.slice(0, 3).join(' · ') : 'Default settings',
         day: 'Today',

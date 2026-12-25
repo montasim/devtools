@@ -1,9 +1,10 @@
 import { CopyButton } from '@/components/ui/code';
+import { t } from '@/lib/language';
 
 function ColorResultGrid({ colors }: { colors: string[] }) {
     return (
         <div
-            aria-label="Generated colors"
+            aria-label={t('Generated colors')}
             className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
             role="list"
         >

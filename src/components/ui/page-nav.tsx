@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 function PageNav({
     page,
@@ -21,11 +22,11 @@ function PageNav({
             onPage(Math.min(total, Math.max(1, Math.round(target))));
     };
     return (
-        <span role="group" aria-label="Pages" className="inline-flex items-center gap-1">
+        <span role="group" aria-label={t('Pages')} className="inline-flex items-center gap-1">
             <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Previous page"
+                aria-label={t('Previous page')}
                 disabled={page <= 1}
                 onClick={() => go(page - 1)}
             >
@@ -33,7 +34,7 @@ function PageNav({
             </Button>
             <Input
                 width="fit"
-                aria-label="Page"
+                aria-label={t('Page')}
                 inputMode="numeric"
                 value={typed ?? `${page} of ${total}`}
                 onChange={(event) => setTyped(event.target.value)}
@@ -47,7 +48,7 @@ function PageNav({
             <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Next page"
+                aria-label={t('Next page')}
                 disabled={page >= total}
                 onClick={() => go(page + 1)}
             >

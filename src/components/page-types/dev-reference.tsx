@@ -19,6 +19,7 @@ import { docx } from '@/lib/file-formats';
 import { fileNameFor } from '@/lib/shown-result';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { ownFields } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const FIRST = 'http-status-codes';
 const FALLBACK: RefPage = { noun: { one: 'entry', many: 'entries' } };
@@ -37,11 +38,11 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
     const inspectorLabel = beside && !keyboard ? 'Settings' : 'Details';
     const states: ToolStates = {
         work: {
-            title: `Loading the ${noun.many}`,
+            title: t('Loading the {{a}}', { a: noun.many }),
             steps: [{ label: 'Load the list', seconds: 1 }],
         },
         error: {
-            title: `The ${noun.many} didn’t load`,
+            title: t('The {{a}} didn’t load', { a: noun.many }),
             detail: run.error?.detail ?? 'Reload the page and try again.',
             action: 'Try again',
             onAction: run.retry,
@@ -85,8 +86,8 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                     <InspectorField label="Type here on a phone">
                         <Input
                             width="full"
-                            placeholder="Opens the on-screen keyboard"
-                            aria-label="Type here on a phone"
+                            placeholder={t('Opens the on-screen keyboard')}
+                            aria-label={t('Type here on a phone')}
                             autoComplete="off"
                             value={typed}
                             onChange={(event) => setTyped(event.target.value)}
@@ -119,7 +120,7 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                     {keyboard && entries.length ? (
                         <Button variant="ghost" size="sm" onClick={clearKeys}>
                             <HugeiconsIcon icon={Delete02Icon} />
-                            Clear
+                            {t('Clear')}
                         </Button>
                     ) : null}
                 </>

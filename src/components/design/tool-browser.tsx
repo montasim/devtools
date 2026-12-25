@@ -5,6 +5,7 @@ import { TextLink } from '@/components/ui/link';
 import { Heading, Text } from '@/components/ui/typography';
 import { GROUPS, PAGE_TYPE_NAMES } from '@/lib/catalog';
 import { PAGE_TYPES } from '@/components/page-types/registry';
+import { t } from '@/lib/language';
 
 const groups = GROUPS.filter((group) => group.id !== 'ai');
 const built = Object.keys(PAGE_TYPES).length;
@@ -14,26 +15,27 @@ export function ToolBrowser() {
     return (
         <Page>
             <Stack gap={2}>
-                <Heading>Tools</Heading>
+                <Heading>{t('Tools')}</Heading>
                 <Text tone="muted">
-                    Every tool opens in its page type. {built} of {total} page types are built.
+                    {t('Every tool opens in its page type.')} {built} {t('of')} {total}{' '}
+                    {t('page types are built.')}
                 </Text>
             </Stack>
             {groups.map((group) => (
                 <Panel key={group.id}>
                     <Stack gap={4}>
-                        <Heading level={2}>{group.label}</Heading>
+                        <Heading level={2}>{t(group.label)}</Heading>
                         {group.sections.map((section) => (
                             <Stack key={section.pageType} gap={2}>
                                 <Row gap={2}>
                                     <Label kind="section">
-                                        {section.name} · {section.tools.length}
+                                        {t(section.name)} · {section.tools.length}
                                     </Label>
                                     <Badge
                                         size="sm"
                                         tone={PAGE_TYPES[section.pageType] ? 'success' : 'neutral'}
                                     >
-                                        {PAGE_TYPES[section.pageType] ? 'Built' : 'Not built'}
+                                        {PAGE_TYPES[section.pageType] ? t('Built') : t('Not built')}
                                     </Badge>
                                 </Row>
                                 <Row gap={3}>
@@ -44,7 +46,7 @@ export function ToolBrowser() {
                                             params={{ toolId: tool.id }}
                                             search={{ state: 'ready' }}
                                         >
-                                            {tool.name}
+                                            {t(tool.name)}
                                         </TextLink>
                                     ))}
                                 </Row>

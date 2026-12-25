@@ -1,6 +1,7 @@
 import { InformationCircleIcon } from '@hugeicons/core-free-icons';
 
 import { GuideStep, OverlayCallout, OverlayDialog, OverlayText } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 const ABILITIES = [
     'Say what to do in your own words, and attach or paste what to work on: photos up to 30 MB, PDFs up to 100 MB, audio and video, or text and data up to 5 MB.',
@@ -26,8 +27,8 @@ export function ChatAbilities({ open, onClose }: { open: boolean; onClose: () =>
                 </GuideStep>
             ))}
             <OverlayCallout icon={InformationCircleIcon}>
-                <OverlayText kind="strong">On this device:</OverlayText> the model and your files
-                stay here. Only web lookups go online.
+                <OverlayText kind="strong">{t('On this device:')}</OverlayText>{' '}
+                {t('the model and your files stay here. Only web lookups go online.')}
             </OverlayCallout>
         </OverlayDialog>
     );

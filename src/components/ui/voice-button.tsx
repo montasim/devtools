@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/ui/button';
 import { VoiceMeter } from '@/components/ui/voice-meter';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Dictation = {
     listening: boolean;
@@ -32,8 +33,8 @@ export function VoiceButton({
             <Button
                 variant="ghost"
                 size={compact ? 'mini' : 'icon'}
-                aria-label={live ? 'Stop and use what you said' : label}
-                title={live ? 'Stop and use what you said' : label}
+                aria-label={live ? t('Stop and use what you said') : t(label)}
+                title={live ? t('Stop and use what you said') : t(label)}
                 aria-pressed={live}
                 disabled={dictation.finishing}
                 onMouseDown={(event) => event.preventDefault()}

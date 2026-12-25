@@ -27,6 +27,7 @@ import { toolDefinition } from '@/tools/index';
 import { BLANK_INK, uniqueLabels } from '@/tools/pdf/blanks';
 import { inPdfWorker } from '@/tools/pdf/index';
 import type { PdfResult } from '@/tools/pdf/report';
+import { t } from '@/lib/language';
 
 const FILLER = 'pdf-editor';
 const SETTLE_MS = 300;
@@ -193,10 +194,10 @@ export function BizOwnPdf({
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(view) => view && setPhoneView(view)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="edit">Fill in</ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Page</ToggleGroupItem>
+                                <ToggleGroupItem value="edit">{t('Fill in')}</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Page')}</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                         {phoneView === 'preview' ? (

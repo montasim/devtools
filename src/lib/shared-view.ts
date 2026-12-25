@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/language';
 import { findTool } from '@/lib/catalog';
 import type { SharedView } from '@/server/share.functions';
 import { idleContext, optionsOf } from '@/tools/define';
@@ -90,7 +91,7 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
         resultText: result,
         meta: `Shared ${ago(new Date(view.createdAt), now)} · ${view.views} view${view.views === 1 ? '' : 's'} · ${expiresIn(view.expiresAt, now)}`,
         expires: view.expiresAt
-            ? `Expires ${new Date(view.expiresAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}`
+            ? `Expires ${new Date(view.expiresAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`
             : 'Never expires',
         values: Object.fromEntries(
             Object.entries({ text: openable, ...options }).filter(([key]) => !(key in typed)),

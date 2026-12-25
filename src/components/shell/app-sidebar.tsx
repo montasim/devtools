@@ -1,5 +1,4 @@
 import {
-    ArrowLeft01Icon,
     BookOpen01Icon,
     Cancel01Icon,
     Clock01Icon,
@@ -18,6 +17,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
+import { ArrowLeft01Icon } from '@/lib/arrow-icons';
 import { ART_HUES } from '@/lib/tool-art';
 import { useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -38,6 +38,7 @@ import {
     SidebarScroll,
     SidebarSection,
 } from '@/components/ui/sidebar';
+import { LanguageMenu } from '@/components/shell/language-menu';
 import { SupportMenu } from '@/components/shell/support-menu';
 import { Expand } from '@/components/ui/expand';
 import { BarSpacer } from '@/components/ui/workspace';
@@ -58,6 +59,7 @@ import {
 import { toolLook } from '@/lib/tool-look';
 import { useSetting } from '@/stores/settings';
 import { useShellStore } from '@/stores/shell';
+import { t } from '@/lib/language';
 
 const PAGES = [
     { label: 'AI workspace', icon: SparklesIcon, hue: GROUP_HUES.ai },
@@ -152,7 +154,7 @@ export function AppSidebar({
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Close the menu"
+                        aria-label={t('Close the menu')}
                         onClick={onClose}
                     >
                         <HugeiconsIcon icon={Cancel01Icon} />
@@ -161,7 +163,7 @@ export function AppSidebar({
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={rail ? 'Expand the sidebar' : 'Collapse the sidebar'}
+                        aria-label={rail ? t('Expand the sidebar') : t('Collapse the sidebar')}
                         tooltipSide={rail ? 'right' : 'bottom'}
                         onClick={onToggle}
                     >
@@ -174,7 +176,7 @@ export function AppSidebar({
                     <SearchField
                         placement="sidebar"
                         label="Search everything"
-                        placeholder="Search"
+                        placeholder={t('Search')}
                         onTool={onTool}
                         onPage={onPage}
                     />
@@ -204,7 +206,7 @@ export function AppSidebar({
                             label={group.label}
                             count={browseCount(group)}
                         />
-                        <SidebarScroll label={`${group.label} tools`}>
+                        <SidebarScroll label={t('{{a}} tools', { a: group.label })}>
                             {sections.map((section) => {
                                 const key = `${group.id}:${section.pageType}`;
                                 const open = expanded.includes(key);
@@ -236,7 +238,7 @@ export function AppSidebar({
                                 return (
                                     <SidebarSection key={section.pageType}>
                                         <SidebarLabel>
-                                            {section.name} · {section.tools.length}
+                                            {t(section.name)} · {section.tools.length}
                                         </SidebarLabel>
                                         {shown.map(row)}
                                         {more > 0 ? (
@@ -248,7 +250,11 @@ export function AppSidebar({
                                             <SidebarItem
                                                 indent
                                                 tone="muted"
-                                                label={open ? 'Show fewer' : `${more} more`}
+                                                label={
+                                                    open
+                                                        ? 'Show fewer'
+                                                        : t('{{a}} more', { a: more })
+                                                }
                                                 onClick={() =>
                                                     setExpanded(
                                                         open
@@ -281,7 +287,7 @@ export function AppSidebar({
                         {rail ? (
                             <SidebarDivider />
                         ) : (
-                            <SidebarLabel count={TOOL_TOTAL}>Tools</SidebarLabel>
+                            <SidebarLabel count={TOOL_TOTAL}>{t('Tools')}</SidebarLabel>
                         )}
                         {!rail ? (
                             <SidebarItem
@@ -426,10 +432,11 @@ export function AppSidebar({
             <SidebarFooter mode={mode}>
                 <SupportMenu rail={rail} />
                 {rail ? null : <BarSpacer />}
+                <LanguageMenu rail={rail} />
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Theme: ${theme}. Switch to the next one`}
+                    aria-label={t('Theme: {{a}}. Switch to the next one', { a: theme })}
                     onClick={onTheme}
                 >
                     <HugeiconsIcon icon={THEME_ICONS[theme]} />
@@ -437,7 +444,7 @@ export function AppSidebar({
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Settings"
+                    aria-label={t('Settings')}
                     onClick={() => onPage('Settings')}
                 >
                     <HugeiconsIcon icon={Settings02Icon} />

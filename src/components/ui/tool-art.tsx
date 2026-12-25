@@ -175,7 +175,7 @@ function ToolArt({
                 <ToolArtScene recipe={recipe} uid={uid} />
             </svg>
             {icon ? (
-                <span className="absolute right-2.5 bottom-2.5 grid size-7 place-items-center rounded-full bg-(--art-sheet) text-(--art-ink) shadow-[0_2px_6px_-2px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge)">
+                <span className="absolute end-2.5 bottom-2.5 grid size-7 place-items-center rounded-full bg-(--art-sheet) text-(--art-ink) shadow-[0_2px_6px_-2px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge)">
                     <HugeiconsIcon icon={icon} className="size-4" />
                 </span>
             ) : null}

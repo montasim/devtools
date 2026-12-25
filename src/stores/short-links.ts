@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/language';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -74,7 +75,10 @@ export function shortRow(link: OwnedShortLink): ShortLink {
         title: to.pathname.length > 1 ? `${site}${to.pathname}` : site,
         clicks: String(link.clicks),
         left: left === 'Ended' ? '—' : left,
-        created: new Date(link.madeAt).toLocaleDateString([], { day: 'numeric', month: 'short' }),
+        created: new Date(link.madeAt).toLocaleDateString(dateLocale(), {
+            day: 'numeric',
+            month: 'short',
+        }),
         ended: left === 'Ended',
     };
 }

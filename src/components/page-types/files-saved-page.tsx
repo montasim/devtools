@@ -8,6 +8,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { isDiffTool } from '@/lib/diff-look';
 import { downloadText } from '@/lib/download';
 import { useSavedReports, type SavedReport } from '@/stores/saved-reports';
+import { t } from '@/lib/language';
 
 export function FilesSavedPage({
     id,
@@ -61,9 +62,11 @@ export function FilesSavedPage({
             }
             status={
                 <>
-                    <StatusNote>Saved report · read-only</StatusNote>
+                    <StatusNote>{t('Saved report · read-only')}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Close it and choose the files again to run the tool</StatusNote>
+                    <StatusNote>
+                        {t('Close it and choose the files again to run the tool')}
+                    </StatusNote>
                 </>
             }
         />

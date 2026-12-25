@@ -13,6 +13,7 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { randomNumbers } from '@/lib/calc-results';
 import { downloadText } from '@/lib/download';
 import { generate } from '@/lib/sec-gen';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     work: { title: 'Generating', steps: [{ label: 'Generate on this device', seconds: 1 }] },
@@ -109,9 +110,9 @@ export function SecGeneratorPage({ title = 'Password generator', tasks, state }:
             }
             status={
                 <>
-                    <StatusNote>Generated on this device</StatusNote>
+                    <StatusNote>{t('Generated on this device')}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Save keeps the settings</StatusNote>
+                    <StatusNote>{t('Save keeps the settings')}</StatusNote>
                 </>
             }
         />

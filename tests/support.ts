@@ -187,6 +187,7 @@ export async function openTool(page: Page, id: string) {
     await page.goto(`/tools/${id}`);
     await expect(main(page)).toBeVisible();
     await page.waitForLoadState('networkidle');
+    await expect(page.locator('[data-restoring]')).toHaveCount(0, { timeout: 45_000 });
     await page.keyboard.press('Escape');
 }
 

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/overlays';
 import { formatProblem } from '@/lib/field-rules';
 import { openAssistant, openEmail } from '@/lib/share-actions';
+import { t } from '@/lib/language';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
 const EXPIRY = ['1 hour', '1 day', '7 days', '30 days', 'Never'];
@@ -59,10 +60,10 @@ export default function SavePage({ state }: { state: string }) {
                     />
                     {ai ? (
                         <>
-                            <OverlayText kind="strong">What should the AI do?</OverlayText>
+                            <OverlayText kind="strong">{t('What should the AI do?')}</OverlayText>
                             <OverlayInput
                                 label="What should the AI do?"
-                                placeholder="Explain this and point out problems"
+                                placeholder={t('Explain this and point out problems')}
                                 value={ask}
                                 onChange={setAsk}
                             />
@@ -72,7 +73,7 @@ export default function SavePage({ state }: { state: string }) {
                                 value="Find problems"
                                 onChange={(next) => setAsk(ASKS[next] ?? next)}
                             />
-                            <OverlayText kind="strong">Open in</OverlayText>
+                            <OverlayText kind="strong">{t('Open in')}</OverlayText>
                             <OverlayLayout kind="grow">
                                 {ASSISTANTS.map((name) => (
                                     <Button
@@ -91,7 +92,7 @@ export default function SavePage({ state }: { state: string }) {
                                 <OverlayField label="Title">
                                     <OverlayInput
                                         label="Title"
-                                        placeholder="A name to find it by"
+                                        placeholder={t('A name to find it by')}
                                         value={title}
                                         onChange={setTitle}
                                     />
@@ -100,10 +101,12 @@ export default function SavePage({ state }: { state: string }) {
                                     <OverlayInput
                                         kind="area"
                                         label="Description"
-                                        placeholder="Checkout API response from staging, for the bug report"
+                                        placeholder={t(
+                                            'Checkout API response from staging, for the bug report',
+                                        )}
                                     />
                                 </OverlayField>
-                                <OverlayText kind="muted-xs">Link expires</OverlayText>
+                                <OverlayText kind="muted-xs">{t('Link expires')}</OverlayText>
                                 <OverlaySegments
                                     label="Link expires"
                                     options={EXPIRY}
@@ -125,7 +128,7 @@ export default function SavePage({ state }: { state: string }) {
                                         })
                                     }
                                 >
-                                    Create link
+                                    {t('Create link')}
                                 </Button>
                             </OverlayLayout>
                         </>
@@ -134,12 +137,14 @@ export default function SavePage({ state }: { state: string }) {
                             {way === 'Email' ? null : (
                                 <ShareLinkPreview
                                     url="devtoolsn.vercel.app/k3Lm9"
-                                    note={`Copied · ${terms.replace('Anyone', 'anyone')}`}
+                                    note={t('Copied · {{a}}', {
+                                        a: terms.replace('Anyone', 'anyone'),
+                                    })}
                                     change="Change"
                                 />
                             )}
                             <OverlayLayout kind="section">
-                                <OverlayText kind="strong-sm">Email this link</OverlayText>
+                                <OverlayText kind="strong-sm">{t('Email this link')}</OverlayText>
                                 <OverlayLayout kind="field">
                                     <OverlayInput
                                         label="Email address"
@@ -159,7 +164,7 @@ export default function SavePage({ state }: { state: string }) {
                                             )
                                         }
                                     >
-                                        Send
+                                        {t('Send')}
                                     </Button>
                                 </OverlayLayout>
                             </OverlayLayout>
@@ -168,7 +173,7 @@ export default function SavePage({ state }: { state: string }) {
                                     variant="ghost"
                                     onClick={() => void navigate({ to: '/library' })}
                                 >
-                                    View in Library
+                                    {t('View in Library')}
                                 </Button>
                                 <OverlayText kind="spacer" />
                                 <Button
@@ -180,7 +185,7 @@ export default function SavePage({ state }: { state: string }) {
                                         })
                                     }
                                 >
-                                    Done
+                                    {t('Done')}
                                 </Button>
                             </OverlayLayout>
                         </>

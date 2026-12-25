@@ -2,7 +2,6 @@ import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Switch } from '@/components/ui/switch';
 import {
     Alert02Icon,
-    ArrowRight01Icon,
     Copy01Icon,
     FileEditIcon,
     Globe02Icon,
@@ -37,12 +36,14 @@ import {
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useShareLink } from '@/hooks/use-share-link';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import type { Expiry } from '@/server/share-inputs';
 import { useSharedLinks } from '@/stores/shared-links';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { formatProblem } from '@/lib/field-rules';
 import { SECRET_MASK } from '@/lib/secret-mask';
 import { maskSecretText, secretLine } from '@/lib/share-secrets';
+import { t } from '@/lib/language';
 
 const EXPIRY = ['1 hour', '1 day', '7 days', '30 days', 'Always'];
 
@@ -130,16 +131,16 @@ export default function SharePage() {
     const secretsChoice = (
         <KeepLayout kind="option-row">
             <KeepText kind="grow">
-                <KeepText kind="medium">Include secrets</KeepText>
+                <KeepText kind="medium">{t('Include secrets')}</KeepText>
                 <KeepLineBreak />
                 <KeepText kind="muted-xs">
                     {withSecrets
-                        ? 'Anyone with the link can read the marked passwords and keys.'
-                        : `The marked passwords and keys show as ${SECRET_MASK}.`}
+                        ? t('Anyone with the link can read the marked passwords and keys.')
+                        : t('The marked passwords and keys show as {{a}}.', { a: SECRET_MASK })}
                 </KeepText>
             </KeepText>
             <Switch
-                aria-label="Include secrets"
+                aria-label={t('Include secrets')}
                 checked={withSecrets}
                 onCheckedChange={setWithSecrets}
             />
@@ -148,14 +149,14 @@ export default function SharePage() {
     const recentList = (
         <KeepLayout kind="recent">
             <KeepLayout kind="recent-head">
-                <KeepText kind="label">Your recent links</KeepText>
+                <KeepText kind="label">{t('Your recent links')}</KeepText>
                 <KeepText kind="spacer" />
                 <KeepRouteLink kind="link" to="/library" search={{ view: 'shared' }}>
-                    All in Library <HugeiconsIcon icon={ArrowRight01Icon} />
+                    {t('All in Library')} <HugeiconsIcon icon={ArrowRight01Icon} />
                 </KeepRouteLink>
             </KeepLayout>
             {recent.length === 0 ? (
-                <KeepText kind="muted-pad">None yet</KeepText>
+                <KeepText kind="muted-pad">{t('None yet')}</KeepText>
             ) : (
                 recent
                     .slice(0, 2)
@@ -175,14 +176,15 @@ export default function SharePage() {
     const hint = (
         <KeepLayout kind="editor-hint">
             <KeepText kind="hint-lg">
-                Write or paste anything: notes, code, a log, a config.
+                {t('Write or paste anything: notes, code, a log, a config.')}
             </KeepText>
             <KeepText>
-                It becomes a read-only page anyone with the link can open. Markdown and code are
-                shown formatted.
+                {t(
+                    'It becomes a read-only page anyone with the link can open. Markdown and code are shown formatted.',
+                )}
             </KeepText>
             <WideOnly>
-                <KeepText>Or drop a text file up to 1 MB here.</KeepText>
+                <KeepText>{t('Or drop a text file up to 1 MB here.')}</KeepText>
             </WideOnly>
         </KeepLayout>
     );
@@ -207,8 +209,10 @@ export default function SharePage() {
                                         if (value) setMode(value);
                                     }}
                                 >
-                                    <ToggleGroupItem value="write">Write</ToggleGroupItem>
-                                    <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                    <ToggleGroupItem value="write">{t('Write')}</ToggleGroupItem>
+                                    <ToggleGroupItem value="preview">
+                                        {t('Preview')}
+                                    </ToggleGroupItem>
                                 </ToggleGroup>
                                 <KeepMenuField
                                     icon={FileEditIcon}
@@ -220,13 +224,16 @@ export default function SharePage() {
                                     {format !== 'Auto'
                                         ? format
                                         : typing
-                                          ? `${detect(text)} · detected`
-                                          : 'Auto'}
+                                          ? t('{{a}} · detected', { a: detect(text) })
+                                          : t('Auto')}
                                 </KeepMenuField>
                                 <KeepText kind="spacer" />
                                 <KeepText kind="muted-xs">
                                     {typing
-                                        ? `${rows.length} lines · ${text.length} characters`
+                                        ? t('{{a}} lines · {{b}} characters', {
+                                              a: rows.length,
+                                              b: text.length,
+                                          })
                                         : null}
                                 </KeepText>
                             </KeepLayout>
@@ -260,10 +267,12 @@ export default function SharePage() {
                             value={secretWord}
                             onValueChange={setSecretWord}
                         >
-                            At least 4 characters
+                            {t('At least 4 characters')}
                         </KeepField>
                         <KeepText kind="muted-xs">
-                            4 to 200 characters. It isn’t kept on this device; send it separately.
+                            {t(
+                                '4 to 200 characters. It isn’t kept on this device; send it separately.',
+                            )}
                         </KeepText>
                     </KeepLayout>
                 );
@@ -271,7 +280,10 @@ export default function SharePage() {
                     share.problem || tooLong ? (
                         <KeepCallout tone="warning" icon={Alert02Icon}>
                             {tooLong
-                                ? `A link holds up to 1,000,000 characters; this text has ${text.length.toLocaleString('en')}.`
+                                ? t(
+                                      'A link holds up to 1,000,000 characters; this text has {{a}}.',
+                                      { a: text.length.toLocaleString('en') },
+                                  )
                                 : share.problem}
                         </KeepCallout>
                     ) : null;
@@ -281,13 +293,13 @@ export default function SharePage() {
                         variant="outline-danger"
                         onClick={stop}
                     >
-                        Stop the link
+                        {t('Stop the link')}
                     </ConfirmButton>
                 );
                 const createButton = (
                     <Button variant="primary" disabled={!ready} onClick={create}>
                         <HugeiconsIcon icon={Link01Icon} />
-                        Create link
+                        {t('Create link')}
                     </Button>
                 );
                 if (phone) {
@@ -320,7 +332,7 @@ export default function SharePage() {
                                         label="Password"
                                         onClick={() => setPassword(!password)}
                                     >
-                                        {password ? 'On' : 'Off'}
+                                        {password ? t('On') : t('Off')}
                                     </KeepField>
                                     <KeepText kind="spacer" />
                                     {createButton}
@@ -339,7 +351,7 @@ export default function SharePage() {
                         <KeepLayout kind="side-panel">
                             {link ? (
                                 <KeepLayout kind="panel">
-                                    <KeepHeading size="md">Link</KeepHeading>
+                                    <KeepHeading size="md">{t('Link')}</KeepHeading>
                                     <LinkResultCard
                                         href={link.url}
                                         detail={link.note}
@@ -357,14 +369,14 @@ export default function SharePage() {
                                     />
                                     {text !== sharedText ? (
                                         <KeepCallout icon={InformationCircleIcon}>
-                                            Your edits aren’t in this link.{' '}
+                                            {t('Your edits aren’t in this link.')}{' '}
                                             <KeepTextButton
                                                 kind="underline"
                                                 onClick={() => void replace()}
                                             >
-                                                Replace the link
+                                                {t('Replace the link')}
                                             </KeepTextButton>{' '}
-                                            to share them; the old one stops.
+                                            {t('to share them; the old one stops.')}
                                         </KeepCallout>
                                     ) : null}
                                     {stopButton}
@@ -373,9 +385,9 @@ export default function SharePage() {
                                 </KeepLayout>
                             ) : (
                                 <KeepLayout kind="panel">
-                                    <KeepHeading size="md">Share as a link</KeepHeading>
+                                    <KeepHeading size="md">{t('Share as a link')}</KeepHeading>
                                     <KeepLayout kind="field-group">
-                                        <KeepText kind="label">Link works for</KeepText>
+                                        <KeepText kind="label">{t('Link works for')}</KeepText>
                                         <ToggleGroup
                                             type="single"
                                             value={expiry}
@@ -392,21 +404,23 @@ export default function SharePage() {
                                     </KeepLayout>
                                     <KeepLayout kind="option-row">
                                         <KeepText kind="grow">
-                                            <KeepText kind="medium">Password</KeepText>
+                                            <KeepText kind="medium">{t('Password')}</KeepText>
                                             <KeepLineBreak />
                                             <KeepText kind="muted-xs">
-                                                Ask for it before showing the text
+                                                {t('Ask for it before showing the text')}
                                             </KeepText>
                                         </KeepText>
                                         <Switch
-                                            aria-label="Password"
+                                            aria-label={t('Password')}
                                             checked={password}
                                             onCheckedChange={setPassword}
                                         />
                                     </KeepLayout>
                                     <KeepLayout kind="meta-row">
                                         <HugeiconsIcon icon={Globe02Icon} size={17} />
-                                        Anyone with the link can read it. Nobody can change it.
+                                        {t(
+                                            'Anyone with the link can read it. Nobody can change it.',
+                                        )}
                                     </KeepLayout>
                                     {password ? passwordField : null}
                                     {secret ? secretsChoice : null}
@@ -414,7 +428,7 @@ export default function SharePage() {
                                     {notes}
                                     {typing ? null : (
                                         <KeepText kind="muted-center">
-                                            Add some text to create a link
+                                            {t('Add some text to create a link')}
                                         </KeepText>
                                     )}
                                     {recentList}

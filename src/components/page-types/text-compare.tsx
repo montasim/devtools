@@ -14,6 +14,7 @@ import type { TextComparison } from '@/lib/text-diff';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 import type { JsonComparison } from '@/tools/text/compare';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -60,8 +61,8 @@ console.assert(
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
-            <Placeholder>Paste the original text</Placeholder>
-            <Placeholder>Paste the changed text</Placeholder>
+            <Placeholder>{t('Paste the original text')}</Placeholder>
+            <Placeholder>{t('Paste the changed text')}</Placeholder>
         </PaneRow>
     ),
     work: {
@@ -192,7 +193,9 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             status={
                 <StatusNote>
                     {run.summary.join(' · ') ||
-                        `Paste the original and the changed ${json ? 'JSON' : markdown ? 'Markdown' : 'text'}`}
+                        t('Paste the original and the changed {{a}}', {
+                            a: json ? 'JSON' : markdown ? 'Markdown' : 'text',
+                        })}
                 </StatusNote>
             }
         />

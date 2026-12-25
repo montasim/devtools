@@ -26,6 +26,8 @@ import dataSecurityAiAliases from '@/data/aliases/data-security-ai.json' with { 
 import designSocialBusinessAliases from '@/data/aliases/design-social-business.json' with { type: 'json' };
 import mediaAliases from '@/data/aliases/media.json' with { type: 'json' };
 import descriptions from '@/data/tool-descriptions.json' with { type: 'json' };
+import { currentLanguage, t } from '@/lib/language';
+import { folded } from '@/lib/language-forms';
 
 export type CatalogTool = { id: string; name: string };
 export type CatalogSection = { pageType: string; name: string; tools: CatalogTool[] };
@@ -360,8 +362,47 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
         .map(({ hit, score }) => ({ hit, score }));
 }
 
+const LINKING = new Set(
+    'de la el en al se su un le et du au para con por del las los una uno que sin como pour avec des les une dans sur sans aux est mon mes को में से का की के और है في من إلى على عن مع'
+        .split(' ')
+        .map(folded),
+);
+
+const ownWords = (request: string) =>
+    (folded(request).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter(
+        (word) => word.length > 1 && !LINKING.has(word),
+    );
+
+const stemOf = (word: string) => {
+    const bare = word.replace(/^(?:وال|بال|لل|ال)(?=.{3})/u, '');
+    return /^[a-z]/.test(bare) && bare.length > 6 ? bare.slice(0, 5) : bare;
+};
+
+function matchOwnLanguage(request: string) {
+    const words = ownWords(request);
+    return ALL_TOOLS.map((hit) => {
+        const name = folded(t(hit.tool.name));
+        const about = folded(t(toolDescription(hit.tool.id)));
+        const score = words.reduce((sum, word) => {
+            const stem = stemOf(word);
+            return (
+                sum +
+                (name.includes(word) ? 3 : name.includes(stem) ? 2 : about.includes(stem) ? 1 : 0)
+            );
+        }, 0);
+        return { hit, score, length: name.length };
+    })
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score || a.length - b.length);
+}
+
 export function matchTools(request: string, limit = 3): ToolHit[] {
-    return rankTools(request, limit).map((item) => item.hit);
+    const english = rankTools(request, limit).map((item) => item.hit);
+    if (currentLanguage() === 'en') return english;
+    const own = matchOwnLanguage(request);
+    const all = own.map((item) => item.hit);
+    const sure = (own[0]?.score ?? 0) >= ownWords(request).length * 2;
+    return [...new Set(sure ? [...all, ...english] : [...english, ...all])].slice(0, limit);
 }
 
 console.assert(

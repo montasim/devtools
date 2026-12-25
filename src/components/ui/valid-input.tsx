@@ -7,6 +7,7 @@ import { problemIn } from '@/lib/field-rules';
 import { placeholderFor } from '@/lib/placeholders';
 import { cn } from '@/lib/utils';
 import { valueText, type SettingField } from '@/lib/tool-settings';
+import { said, t } from '@/lib/language';
 
 type Saved = string | number;
 
@@ -18,7 +19,7 @@ function FieldProblem({ id, children }: { id?: string; children: ReactNode }) {
             data-slot="field-problem"
             className="basis-full text-xs text-destructive!"
         >
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -68,7 +69,7 @@ function ValidInput({
         else if (!wrong) send(Number(next));
     };
     const shared = {
-        'aria-label': props['aria-label'] ?? field.l,
+        'aria-label': props['aria-label'] ?? t(field.l),
         'aria-required': needed || undefined,
         'aria-invalid': visible ? true : undefined,
         'aria-describedby': visible ? id : undefined,
@@ -82,9 +83,9 @@ function ValidInput({
     const input = (
         <Input
             tone={needed && !draft.trim() ? 'missing' : undefined}
-            {...props}
+            {...said(props)}
             {...shared}
-            className={cn(props.className, field.pick && 'pr-7')}
+            className={cn(props.className, field.pick && 'pe-7')}
             onChange={(event) => type(event.target.value)}
         />
     );

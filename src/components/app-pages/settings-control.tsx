@@ -12,6 +12,7 @@ import { ConfirmButton } from '@/components/ui/confirm-button';
 import { ConnAddress, ConnBox, ConnCheck, ConnSelect, ConnSwatches } from '@/components/ui/conn';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { t } from '@/lib/language';
 
 const ICONS = { download: Download04Icon, upload: Upload04Icon, trash: Delete02Icon };
 
@@ -39,7 +40,7 @@ export function SettingsControl({
                 type="single"
                 value={String(value)}
                 onValueChange={(next) => (next ? onChange(next) : undefined)}
-                aria-label={label}
+                aria-label={t(label)}
             >
                 {control.options.map((option) =>
                     typeof option === 'string' ? (
@@ -49,7 +50,7 @@ export function SettingsControl({
                     ) : (
                         <ToggleGroupItem key={option.label} value={option.label}>
                             <HugeiconsIcon icon={option.icon} />
-                            {option.label}
+                            {t(option.label)}
                         </ToggleGroupItem>
                     ),
                 )}
@@ -57,7 +58,7 @@ export function SettingsControl({
         );
     }
     if (control.kind === 'switch')
-        return <Switch checked={value === true} onCheckedChange={onChange} aria-label={label} />;
+        return <Switch checked={value === true} onCheckedChange={onChange} aria-label={t(label)} />;
     if (control.kind === 'select')
         return (
             <ConnSelect
@@ -130,7 +131,7 @@ export function SettingsControl({
                     }
                 >
                     {button.icon ? <HugeiconsIcon icon={ICONS[button.icon]} /> : null}
-                    {button.label}
+                    {t(button.label)}
                 </ConfirmButton>
             ))}
         </ConnBox>

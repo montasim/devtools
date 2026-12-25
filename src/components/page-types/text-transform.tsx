@@ -27,12 +27,13 @@ import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { LANGUAGES } from '@/lib/translate';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
             <Placeholder>
-                Paste or type text, or drop a .txt, .md or .csv file up to 5 MB
+                {t('Paste or type text, or drop a .txt, .md or .csv file up to 5 MB')}
             </Placeholder>
             <ResultEmpty
                 title="The cleaned text will appear here"
@@ -147,12 +148,12 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
         ...STATES,
         empty: tool?.waiting ? (
             <PaneRow>
-                <Placeholder>Paste or type text, one idea per line</Placeholder>
+                <Placeholder>{t('Paste or type text, one idea per line')}</Placeholder>
                 <ResultEmpty title={tool.waiting} hint="Paste or type text, one idea per line" />
             </PaneRow>
         ) : tool ? (
             <PaneRow>
-                <Placeholder>Paste or type text, or drop a .txt file up to 5 MB</Placeholder>
+                <Placeholder>{t('Paste or type text, or drop a .txt file up to 5 MB')}</Placeholder>
                 <ResultEmpty
                     title={waitingFor(tool.resultTitle)}
                     hint="Paste or type text, or drop a .txt file up to 5 MB"
@@ -224,7 +225,9 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                 <>
                     <SearchSelect
                         label="Cleaning steps"
-                        placeholder={steps.length ? 'Add or remove steps' : 'Add a cleaning step'}
+                        placeholder={
+                            steps.length ? t('Add or remove steps') : t('Add a cleaning step')
+                        }
                         picked={steps}
                         options={CLEAN_STEP_IDS.map((step) => ({
                             value: step,
@@ -283,11 +286,13 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     />
                 ) : (
                     <>
-                        <StatusNote>{pasted ? 'Pasted from the clipboard' : summary}</StatusNote>
-                        <StatusNote>{words === 1 ? '1 word' : `${words} words`}</StatusNote>
-                        <StatusNote>Reading time 1 s</StatusNote>
+                        <StatusNote>{pasted ? t('Pasted from the clipboard') : summary}</StatusNote>
+                        <StatusNote>
+                            {words === 1 ? '1 word' : t('{{a}} words', { a: words })}
+                        </StatusNote>
+                        <StatusNote>{t('Reading time 1 s')}</StatusNote>
                         <BarSpacer />
-                        <StatusNote>Ln 2, Col 4</StatusNote>
+                        <StatusNote>{t('Ln 2, Col 4')}</StatusNote>
                     </>
                 )
             }

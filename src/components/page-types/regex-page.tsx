@@ -27,6 +27,7 @@ import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const TESTER = 'regex-tester';
@@ -168,16 +169,16 @@ export function RegexPage({
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="text">Text</ToggleGroupItem>
+                                <ToggleGroupItem value="text">{t('Text')}</ToggleGroupItem>
                                 <ToggleGroupItem value="items">
                                     {view
                                         ? `${page.items} · ${view.count.toLocaleString('en')}`
                                         : page.items}
                                 </ToggleGroupItem>
                                 {changed ? (
-                                    <ToggleGroupItem value="changed">Result</ToggleGroupItem>
+                                    <ToggleGroupItem value="changed">{t('Result')}</ToggleGroupItem>
                                 ) : null}
                             </ToggleGroup>
                         </PhoneTabs>
@@ -202,7 +203,7 @@ export function RegexPage({
                 <>
                     <StatusNote>{view ? run.summary.join(' · ') || '…' : waiting}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Updates as you type</StatusNote>
+                    <StatusNote>{t('Updates as you type')}</StatusNote>
                 </>
             }
             inspectorLabel="Settings"

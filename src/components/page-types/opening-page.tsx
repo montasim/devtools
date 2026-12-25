@@ -18,6 +18,7 @@ import {
     WorkspaceMain,
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { t } from '@/lib/language';
 
 const SETTINGS: Record<string, { f?: { key: string; l: string }[] }> = TOOL_SETTINGS;
 
@@ -32,10 +33,10 @@ export function OpeningPage({ title }: { title: string }) {
             <BarSpacer />
             {size === 'phone' ? null : (
                 <BarActions>
-                    <Button disabled>Save</Button>
-                    <Button disabled>Share</Button>
+                    <Button disabled>{t('Save')}</Button>
+                    <Button disabled>{t('Share')}</Button>
                     <Button variant="primary" disabled>
-                        Download
+                        {t('Download')}
                     </Button>
                 </BarActions>
             )}

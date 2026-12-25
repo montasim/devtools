@@ -14,6 +14,7 @@ import {
 } from '@/components/shell/search-results';
 import { downloadLine } from '@/components/ui/model-consent-dialog';
 import { useSearchMeaning } from '@/stores/search-meaning';
+import { t } from '@/lib/language';
 
 type SearchDialogProps = {
     voiceTrigger?: Ref<() => void>;
@@ -65,15 +66,15 @@ export function SearchDialog({
                 showCloseButton={false}
                 aria-describedby={undefined}
             >
-                <DialogTitle hidden>Search</DialogTitle>
+                <DialogTitle hidden>{t('Search')}</DialogTitle>
                 <Command shouldFilter={false} loop>
                     <CommandInput
                         value={query}
                         onValueChange={setQuery}
                         placeholder={
                             phone
-                                ? 'Search tools and saved items'
-                                : 'Search tools and saved items, or describe what to do…'
+                                ? t('Search tools and saved items')
+                                : t('Search tools and saved items, or describe what to do…')
                         }
                         voice={
                             voiceTyping ? (

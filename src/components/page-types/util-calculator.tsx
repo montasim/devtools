@@ -7,6 +7,7 @@ import { StatusNote } from '@/components/ui/code';
 import { FormResult } from '@/components/ui/tool-settings';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { settingsFor } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const SCHEDULES = new Set([
     'loan-calculator',
@@ -102,7 +103,7 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
                 ],
             }}
             main={null}
-            status={<StatusNote>Updates as you type</StatusNote>}
+            status={<StatusNote>{t('Updates as you type')}</StatusNote>}
         />
     );
 }
