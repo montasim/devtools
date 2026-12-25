@@ -21,6 +21,7 @@ import { useOwnValues } from '@/hooks/use-own-values';
 import type { CaptureKind } from '@/lib/recording';
 import { useRecordings, type Take } from '@/stores/recordings';
 import { MediaRecordStage } from '@/components/page-types/media-record-stage';
+import { t } from '@/lib/language';
 
 const SCREEN = 'screen-recorder';
 const NO_TAKES: Take[] = [];
@@ -298,6 +299,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                     : capture.history
             }
             state={state}
+            idle={!signal && !latest}
             states={capture.states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
@@ -352,7 +354,9 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                     )}
                     <BarSpacer />
                     <Text size="inherit" tone="muted">
-                        {signal ? 'Made on this device' : 'Kept in this tab until you close it'}
+                        {signal
+                            ? t('Made on this device')
+                            : t('Kept in this tab until you close it')}
                     </Text>
                 </>
             }
@@ -378,8 +382,8 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                         ) : (
                             <Text size="inherit" tone="muted">
                                 {kind === 'photo'
-                                    ? 'No photos yet. Press the button to take one.'
-                                    : 'No takes yet. Press the red button to record.'}
+                                    ? t('No photos yet. Press the button to take one.')
+                                    : t('No takes yet. Press the red button to record.')}
                             </Text>
                         )}
                     </InspectorSection>

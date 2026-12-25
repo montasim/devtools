@@ -12,6 +12,7 @@ import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -82,11 +83,11 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
                 <>
                     <StatusNote>
                         {typed.trim()
-                            ? run.summary.join(' · ') || setup.hint
-                            : 'Updates as you type'}
+                            ? run.summary.join(' · ') || t(setup.hint)
+                            : t('Updates as you type')}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Worked out on this device</StatusNote>
+                    <StatusNote>{t('Worked out on this device')}</StatusNote>
                 </>
             }
         />

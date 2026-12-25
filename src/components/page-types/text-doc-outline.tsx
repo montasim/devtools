@@ -3,6 +3,7 @@ import { HashtagIcon } from '@hugeicons/core-free-icons';
 import { outlineOf, type TextDocTool } from '@/components/page-types/text-doc-tools';
 import { HistoryItem, HistoryList, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useTextDoc } from '@/hooks/use-text-doc';
+import { t } from '@/lib/language';
 
 const EXAMPLE_OUTLINE = ['Release notes', 'Fixed'];
 
@@ -28,7 +29,7 @@ export function TextDocOutline({
     if (headings && !headings.length)
         return (
             <InspectorSection title={showTitle ? 'Outline' : undefined}>
-                <KeyValue label="Headings">{empty}</KeyValue>
+                <KeyValue label="Headings">{t(empty)}</KeyValue>
             </InspectorSection>
         );
     return outline.length ? (

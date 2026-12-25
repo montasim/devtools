@@ -43,7 +43,7 @@ export function ChmodGrid() {
                         aria-pressed={octalOf(mode) === preset}
                         onClick={() => setMode(parseInt(preset, 8))}
                     >
-                        {preset}
+                        <>{preset}</>
                     </Button>
                 ))}
             </ControlRow>

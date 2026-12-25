@@ -68,7 +68,9 @@ export const httpOptions = z.object({
     authToken: z
         .string()
         .default('')
-        .describe('The bearer token, or user:password for basic. Never saved or shared'),
+        .describe(
+            'The bearer token, or user:password for basic. Never saved; hidden when shared unless you include it',
+        ),
     sendVia: z
         .enum(SEND_VIA)
         .default('Server')

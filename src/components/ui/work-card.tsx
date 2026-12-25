@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-work-progress';
 import { cn } from '@/lib/utils';
 import { formatAmount, formatDuration, formatLeft, formatSpeed } from '@/lib/work-format';
+import { t } from '@/lib/language';
 
 function WorkBar({ work }: { work: WorkProgress }) {
     const steps = work.plan?.steps ?? [];
@@ -23,7 +24,7 @@ function WorkBar({ work }: { work: WorkProgress }) {
             aria-valuenow={work.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={work.plan?.title}
+            aria-label={t(work.plan?.title)}
             className="flex gap-1"
         >
             {steps.map((step, index) => {
@@ -97,7 +98,7 @@ function WorkSteps({ work }: { work: WorkProgress }) {
                                 current && 'font-medium',
                             )}
                         >
-                            {step.label}
+                            {t(step.label)}
                         </span>
                         <span className="text-xs text-muted-foreground tabular-nums">
                             {finished
@@ -105,7 +106,7 @@ function WorkSteps({ work }: { work: WorkProgress }) {
                                 : current
                                   ? `${Math.round(work.step.fraction * 100)}%`
                                   : index === work.step.index + 1
-                                    ? 'Next'
+                                    ? t('Next')
                                     : ''}
                         </span>
                     </li>
@@ -161,12 +162,12 @@ function WorkStrip({
 }) {
     return (
         <section
-            aria-label={title}
+            aria-label={t(title)}
             className="mx-3 mt-3 grid flex-none gap-2 rounded-xl border border-border bg-card px-3.5 py-3 shadow-[0_8px_24px_-16px_rgb(15_23_42/0.3)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1"
         >
             <div className="flex items-center gap-3">
                 <div role="status" aria-live="polite" className="grid min-w-0 flex-1 gap-0.5">
-                    <b className="truncate text-[13px] font-semibold">{title}</b>
+                    <b className="truncate text-[13px] font-semibold">{t(title)}</b>
                     {line ? (
                         <span className="truncate text-xs text-muted-foreground tabular-nums">
                             {line}
@@ -177,7 +178,7 @@ function WorkStrip({
                     <div className="flex flex-none items-center gap-2">{actions}</div>
                 ) : null}
             </div>
-            {children}
+            {t(children)}
         </section>
     );
 }
@@ -223,11 +224,11 @@ function PlanStrip({ work }: { work: WorkProgress }) {
                 actions={
                     <>
                         <Button size="sm" onClick={work.dismiss}>
-                            Close
+                            {t('Close')}
                         </Button>
                         <Button size="sm" variant="primary" onClick={work.restart}>
                             <HugeiconsIcon icon={ReloadIcon} />
-                            Start again
+                            {t('Start again')}
                         </Button>
                     </>
                 }
@@ -250,12 +251,12 @@ function PlanStrip({ work }: { work: WorkProgress }) {
                             onClick={paused ? work.resume : work.pause}
                         >
                             <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} />
-                            {paused ? 'Resume' : 'Pause'}
+                            {paused ? t('Resume') : t('Pause')}
                         </Button>
                     ) : null}
                     <Button size="sm" onClick={work.cancel}>
                         <HugeiconsIcon icon={Cancel01Icon} />
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                 </>
             }
@@ -286,7 +287,7 @@ function WorkOverlay({
     return (
         <div className="relative flex min-h-0 flex-1 flex-col">
             {strip}
-            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+            <div className="flex min-h-0 flex-1 flex-col">{t(children)}</div>
         </div>
     );
 }
@@ -328,15 +329,15 @@ function LiveWork({
         return (
             <span className="flex items-center gap-1.5 text-sm text-primary-text">
                 <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2.4} />
-                Done in {formatDuration(work.total)}
+                {t('Done in')} {formatDuration(work.total)}
             </span>
         );
     if (work.status === 'cancelled')
         return (
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                Cancelled · nothing was changed
+                {t('Cancelled · nothing was changed')}
                 <Button size="sm" variant="link" onClick={work.restart}>
-                    Start again
+                    {t('Start again')}
                 </Button>
             </span>
         );
@@ -354,7 +355,7 @@ function LiveWork({
                     <Button
                         size="mini"
                         variant="ghost"
-                        aria-label={work.status === 'paused' ? 'Resume' : 'Pause'}
+                        aria-label={work.status === 'paused' ? t('Resume') : t('Pause')}
                         onClick={work.status === 'paused' ? work.resume : work.pause}
                     >
                         <HugeiconsIcon icon={work.status === 'paused' ? PlayIcon : PauseIcon} />
@@ -364,7 +365,7 @@ function LiveWork({
                     <Button
                         size="mini"
                         variant="ghost"
-                        aria-label="Cancel"
+                        aria-label={t('Cancel')}
                         onClick={() => {
                             work.cancel();
                             onCancel?.();

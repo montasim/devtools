@@ -12,6 +12,7 @@ import { CodeBlock, CodeSurface, PaneRow } from '@/components/ui/code';
 import { BarSpacer, FileChip, TaskBar, TaskTitle, WorkspaceFrame } from '@/components/ui/workspace';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { downloadText } from '@/lib/download';
+import { t } from '@/lib/language';
 
 const INPUT = ['{"orders":[{"id":"A1","total":120},', '{"id":"A2","total":85.5}]}'];
 const OUTPUT = [
@@ -37,15 +38,15 @@ export function ToolBackdrop({ size }: { size: WorkspaceSize }) {
                     <>
                         <Button variant="ghost" onClick={() => open('guide', 'ready')}>
                             <HugeiconsIcon icon={HelpCircleIcon} />
-                            Guide
+                            {t('Guide')}
                         </Button>
                         <Button onClick={() => open('save', 'empty')}>
                             <HugeiconsIcon icon={Bookmark02Icon} />
-                            Save
+                            {t('Save')}
                         </Button>
                         <Button onClick={() => open('save', 'ready')}>
                             <HugeiconsIcon icon={Share08Icon} />
-                            Share
+                            {t('Share')}
                         </Button>
                     </>
                 )}
@@ -56,7 +57,7 @@ export function ToolBackdrop({ size }: { size: WorkspaceSize }) {
                     }
                 >
                     <HugeiconsIcon icon={Download04Icon} />
-                    Download
+                    {t('Download')}
                 </Button>
             </TaskBar>
             <PaneRow>

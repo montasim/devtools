@@ -6,6 +6,7 @@ import {
     sweepSamples,
     toneSamples,
 } from '@/lib/signal';
+import { t } from '@/lib/language';
 
 export type SignalKind = 'tone' | 'noise' | 'sweep' | 'binaural' | 'dtmf';
 
@@ -53,7 +54,7 @@ function SignalPlot({ kind, phone }: { kind: SignalKind; phone?: boolean }) {
     return (
         <svg
             role="img"
-            aria-label="Signal preview"
+            aria-label={t('Signal preview')}
             viewBox="0 0 400 100"
             preserveAspectRatio="none"
             className={

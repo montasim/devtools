@@ -15,6 +15,7 @@ import { LanguageChips } from '@/components/ui/language-chips';
 import { StripBar } from '@/components/ui/work-card';
 import { consentText, type ModelNeed } from '@/lib/model-consent';
 import { formatAmount } from '@/lib/work-format';
+import { t } from '@/lib/language';
 
 export type ModelDownload = { done: number; total: number; stage?: string; failed?: string };
 
@@ -63,18 +64,24 @@ export function ModelConsentDialog({
                 <DialogHeader>
                     <DialogTitle>
                         {progress?.failed
-                            ? 'The download didn’t finish'
+                            ? t('The download didn’t finish')
                             : progress
                               ? (progress.stage ??
-                                `Downloading the ${needs.map((need) => need.name).join(' and ')}`)
-                              : text.title}
+                                t('Downloading the {{a}}', {
+                                    a: needs.map((need) => need.name).join(' and '),
+                                }))
+                              : t(text.title)}
                     </DialogTitle>
                     <DialogDescription>
                         {progress?.failed
-                            ? `${progress.failed} Nothing was lost; try again when you’re ready.`
+                            ? t('{{a}} Nothing was lost; try again when you’re ready.', {
+                                  a: progress.failed,
+                              })
                             : progress
-                              ? 'It stays on this device, so this happens only once. Hiding this keeps it going.'
-                              : `${reason} It has to be downloaded first.`}
+                              ? t(
+                                    'It stays on this device, so this happens only once. Hiding this keeps it going.',
+                                )
+                              : t('{{a}} It has to be downloaded first.', { a: reason })}
                     </DialogDescription>
                 </DialogHeader>
                 <ul className="m-0 grid list-none gap-2 p-0">
@@ -115,20 +122,20 @@ export function ModelConsentDialog({
                             aria-live="polite"
                             className="text-xs text-muted-foreground tabular-nums"
                         >
-                            {progress.stage ? 'Almost there' : downloadLine(progress)}
+                            {progress.stage ? t('Almost there') : downloadLine(progress)}
                         </span>
                     </div>
                 ) : null}
                 <span className="flex items-start gap-2 text-xs text-muted-foreground">
                     <HugeiconsIcon icon={LockIcon} className="mt-px size-3.5 flex-none" />
-                    {text.detail}
+                    {t(text.detail)}
                 </span>
                 <DialogFooter>
                     {progress && !progress.failed ? (
-                        <Button onClick={onHide ?? onClose}>Hide</Button>
+                        <Button onClick={onHide ?? onClose}>{t('Hide')}</Button>
                     ) : (
                         <DialogClose asChild>
-                            <Button>Not now</Button>
+                            <Button>{t('Not now')}</Button>
                         </DialogClose>
                     )}
                     {fallback && onFallback && !progress ? (
@@ -137,7 +144,7 @@ export function ModelConsentDialog({
                     {progress && !progress.failed ? null : (
                         <Button variant="primary" onClick={onDownload} autoFocus>
                             <HugeiconsIcon icon={Download04Icon} />
-                            {progress?.failed ? 'Try again' : 'Download'}
+                            {progress?.failed ? t('Try again') : t('Download')}
                         </Button>
                     )}
                 </DialogFooter>

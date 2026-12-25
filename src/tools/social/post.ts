@@ -185,13 +185,10 @@ export const socialCharacterCounter = defineTool({
 });
 
 function sentences(text: string) {
-    return (
-        text
-            .replace(/\s+/g, ' ')
-            .trim()
-            .match(/[^.!?…]+(?:[.!?…]+["”’)\]]*|$)\s*/g) ?? []
-    )
-        .map((part) => part.trim())
+    return text
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(/(?<=[.!?…]["”’)\]]*) /)
         .filter(Boolean);
 }
 
@@ -249,6 +246,12 @@ export function splitThread(text: string, platformId: string, numbering: string)
 console.assert(
     splitThread('One. Two.', 'x', 'plain').join('|') === 'One. Two.',
     'text that fits in one post is not numbered',
+);
+
+console.assert(
+    splitThread('Write to ann@site.com. See https://a.co/b?c=1 for 3.5 tips.', 'x', 'plain')[0] ===
+        'Write to ann@site.com. See https://a.co/b?c=1 for 3.5 tips.',
+    'addresses, links and decimals are never cut at their dots',
 );
 
 const THREAD_OPTIONS = z.object({

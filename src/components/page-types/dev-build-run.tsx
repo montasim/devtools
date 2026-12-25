@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { DevBuildResult } from '@/components/page-types/dev-build-result';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -6,12 +6,14 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { StatusNote } from '@/components/ui/code';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { BarSpacer } from '@/components/ui/workspace';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
 import { useToolRun } from '@/hooks/use-tool-run';
 import { DEV_BUILD_GUIDES } from '@/lib/dev-guides';
 import { dataDownloads } from '@/lib/data-views';
 import { downloadResult } from '@/lib/result-downloads';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import type { AnyTool } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -33,7 +35,7 @@ export function DevBuildRun({
     state,
 }: PageTypeProps & { definition: AnyTool }) {
     const saved = useToolValuesStore((store) => store.tools[definition.id] ?? NO_VALUES);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [secrets, setSecrets] = useTypedSecrets(definition.id);
     const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
     const run = useToolRun(definition, null, values);
     const shown = run.status === 'ready' ? run.result : run.previous;
@@ -82,10 +84,10 @@ export function DevBuildRun({
             status={
                 <>
                     <StatusNote>
-                        {problem ? 'Waiting for the settings' : run.summary.join(' · ')}
+                        {problem ? t('Waiting for the settings') : run.summary.join(' · ')}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Updates as you change it</StatusNote>
+                    <StatusNote>{t('Updates as you change it')}</StatusNote>
                 </>
             }
         />

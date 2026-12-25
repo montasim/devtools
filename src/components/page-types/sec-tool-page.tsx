@@ -7,11 +7,13 @@ import type { SecToolSetup } from '@/components/page-types/sec-tool-setups';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -37,7 +39,7 @@ export function SecToolPage({
 }: PageTypeProps & { id: string; setup: SecToolSetup }) {
     const tool = toolDefinition(id);
     const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [secrets, setSecrets] = useTypedSecrets(id);
     const [now, setNow] = useState(0);
     const totp = setup.kind === 'totp';
     const secret = typeof secrets.secret === 'string' ? secrets.secret.trim() : '';
@@ -118,13 +120,13 @@ export function SecToolPage({
             status={
                 <>
                     <StatusNote>
-                        {totp ? 'Worked out on this device' : 'Made on this device'}
+                        {totp ? t('Worked out on this device') : t('Made on this device')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
                         {tool?.effects === 'secret'
-                            ? 'Never saved, shared or emailed'
-                            : 'Save keeps the settings and the result'}
+                            ? t('Never saved; hidden when shared unless you include it')
+                            : t('Save keeps the settings and the result')}
                     </StatusNote>
                 </>
             }

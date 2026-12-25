@@ -6,6 +6,7 @@ import { ConfirmButton } from '@/components/ui/confirm-button';
 import { PrefsModelCard } from '@/components/ui/prefs';
 import { megabytes, removeModel, usedAgo, type StoredModel } from '@/lib/model-storage';
 import { ART_HUES } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 export function StoredModelCard({
     model,
@@ -29,11 +30,11 @@ export function StoredModelCard({
             name={model.name}
             model={label ?? model.id}
             size={megabytes(model.bytes)}
-            detail={`${usedAgo(lastUsed)} · used by ${model.use}`}
+            detail={t('{{a}} · used by {{b}}', { a: usedAgo(lastUsed), b: model.use })}
             actions={
                 <ConfirmButton
                     confirmation={{
-                        title: `Remove the ${model.name} from this device?`,
+                        title: t('Remove the {{a}} from this device?', { a: model.name }),
                         action: 'Remove',
                         description:
                             'It frees the space. It can be downloaded again here, and the app asks before downloading it again.',
@@ -43,7 +44,7 @@ export function StoredModelCard({
                     onClick={() => void removeModel(model.id)}
                 >
                     <HugeiconsIcon icon={Delete02Icon} />
-                    Remove
+                    {t('Remove')}
                 </ConfirmButton>
             }
         >

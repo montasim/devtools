@@ -1,6 +1,4 @@
 import {
-    ArrowLeft01Icon,
-    ArrowRight01Icon,
     CheckmarkSquare02Icon,
     Copy01Icon,
     Delete02Icon,
@@ -10,6 +8,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
 import type { PdfOrder } from '@/hooks/use-pdf-order';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 export function PdfOrderActions({ order }: { order: PdfOrder }) {
     const chosen = order.chosen.length;
@@ -26,8 +26,8 @@ export function PdfOrderActions({ order }: { order: PdfOrder }) {
             <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={all ? 'Choose no pages' : 'Choose all pages'}
-                title={all ? 'Choose no pages' : 'Choose all pages'}
+                aria-label={all ? t('Choose no pages') : t('Choose all pages')}
+                title={all ? t('Choose no pages') : t('Choose all pages')}
                 aria-pressed={all}
                 onClick={() => order.chooseAll(!all)}
             >
@@ -38,7 +38,7 @@ export function PdfOrderActions({ order }: { order: PdfOrder }) {
                     key={action.label}
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={action.label}
+                    aria-label={t(action.label)}
                     title={`${action.label} (${action.keys})`}
                     disabled={!chosen}
                     onClick={action.run}

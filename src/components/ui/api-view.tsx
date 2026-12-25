@@ -37,6 +37,7 @@ import {
 } from '@/lib/api-docs';
 import { formatProblem } from '@/lib/field-rules';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const ORIGIN = SITE;
 
@@ -54,14 +55,16 @@ function ApiCard({
     return (
         <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
             <div className="flex h-11 flex-none items-center gap-2 border-b border-border px-3">
-                {title}
+                {t(title)}
                 <span className="flex-1" />
                 {actions}
             </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto p-3">{children}</div>
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto p-3">
+                {t(children)}
+            </div>
             {footer ? (
                 <div className="flex flex-none items-center gap-2 border-t border-border px-3 py-2">
-                    {footer}
+                    {t(footer)}
                 </div>
             ) : null}
         </section>
@@ -94,13 +97,13 @@ function ApiChoice({
 }) {
     return (
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger aria-label={label} className="min-w-[170px]">
+            <SelectTrigger aria-label={t(label)} className="min-w-[170px]">
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
                 {choices.map((choice) => (
                     <SelectItem key={choice.value} value={choice.value}>
-                        {choice.label}
+                        {t(choice.label)}
                     </SelectItem>
                 ))}
             </SelectContent>
@@ -166,7 +169,7 @@ function ApiView({
             )}
         >
             <ApiCard
-                title={<b>Request</b>}
+                title={<b>{t('Request')}</b>}
                 actions={
                     phone ? null : (
                         <CopyButton
@@ -177,7 +180,7 @@ function ApiView({
                 }
                 footer={
                     <>
-                        <span className="text-xs text-muted-foreground">⌘ ↵ sends</span>
+                        <span className="text-xs text-muted-foreground">{t('⌘ ↵ sends')}</span>
                         <span className="flex-1" />
                         <Button
                             variant="primary"
@@ -186,13 +189,13 @@ function ApiView({
                             onClick={send}
                         >
                             <HugeiconsIcon icon={SentIcon} />
-                            {sending ? 'Sending…' : 'Send request'}
+                            {sending ? t('Sending…') : t('Send request')}
                         </Button>
                     </>
                 }
             >
                 <span className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-                    Task
+                    {t('Task')}
                     <ApiChoice
                         label="Task"
                         value={endpoint.slug}
@@ -202,13 +205,13 @@ function ApiView({
                 </span>
                 <span className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-muted px-2.5 py-[7px] font-mono text-[12.5px]">
                     <span className="rounded-[4px] bg-primary px-1.5 py-px text-[11px] font-bold text-primary-foreground">
-                        POST
+                        {t('POST')}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{path}</span>
                     <Button
                         variant="ghost"
                         size="mini"
-                        aria-label="Copy the address"
+                        aria-label={t('Copy the address')}
                         onClick={() =>
                             void navigator.clipboard
                                 .writeText(ORIGIN + path)
@@ -218,25 +221,25 @@ function ApiView({
                         <HugeiconsIcon icon={pathCopied ? Tick02Icon : Copy01Icon} />
                     </Button>
                 </span>
-                <span className="text-xs text-muted-foreground">{endpoint.d}</span>
+                <span className="text-xs text-muted-foreground">{t(endpoint.d)}</span>
                 <span className="grid gap-1.5">
                     <span className="text-xs font-semibold text-muted-foreground uppercase">
-                        API key
+                        {t('API key')}
                     </span>
                     <Input
                         icon={LockIcon}
                         tone="secret"
                         type="password"
                         value={key}
-                        placeholder="Your API key (dtk_…)"
-                        aria-label="API key"
+                        placeholder={t('Your API key (dtk_…)')}
+                        aria-label={t('API key')}
                         autoComplete="off"
                         aria-invalid={Boolean(keyProblem)}
                         onChange={(event) => setKey(event.target.value)}
                     />
                     {keyProblem ? <FieldProblem>{keyProblem}</FieldProblem> : null}
                     <span className="text-xs text-muted-foreground">
-                        Kept only in this tab, never saved or shared.
+                        {t('Kept only in this tab, never saved or shared.')}
                     </span>
                 </span>
                 <span className="flex items-center gap-2">
@@ -244,11 +247,11 @@ function ApiView({
                         type="single"
                         value={part}
                         onValueChange={(next) => next && setPart(next)}
-                        aria-label="Request part"
+                        aria-label={t('Request part')}
                     >
-                        <ToggleGroupItem value="body">Body</ToggleGroupItem>
-                        <ToggleGroupItem value="parameters">Parameters</ToggleGroupItem>
-                        <ToggleGroupItem value="schema">Schema</ToggleGroupItem>
+                        <ToggleGroupItem value="body">{t('Body')}</ToggleGroupItem>
+                        <ToggleGroupItem value="parameters">{t('Parameters')}</ToggleGroupItem>
+                        <ToggleGroupItem value="schema">{t('Schema')}</ToggleGroupItem>
                     </ToggleGroup>
                     <span className="flex-1" />
                     {phone ? null : (
@@ -258,14 +261,14 @@ function ApiView({
                             onClick={() => setBody(requestBody(endpoint))}
                         >
                             <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
-                            Example
+                            {t('Example')}
                         </Button>
                     )}
                 </span>
                 {part === 'body' ? (
                     <>
                         <Textarea
-                            aria-label="Request body"
+                            aria-label={t('Request body')}
                             placeholder={'{"input": "…"}'}
                             aria-invalid={Boolean(bodyProblem)}
                             spellCheck={false}
@@ -285,7 +288,7 @@ function ApiView({
                     <ApiCode>
                         {part === 'schema'
                             ? bodySchema(body)
-                            : bodyParameters(body).join('\n') || 'No parameters'}
+                            : bodyParameters(body).join('\n') || t('No parameters')}
                     </ApiCode>
                 )}
                 <span className="flex items-center gap-2">
@@ -298,7 +301,7 @@ function ApiView({
                     <span className="text-xs text-muted-foreground">
                         {phone
                             ? '10 languages'
-                            : 'Also JavaScript, TypeScript, Python, Go and 5 more'}
+                            : t('Also JavaScript, TypeScript, Python, Go and 5 more')}
                     </span>
                 </span>
                 <ApiCode short>{snippet(language, ORIGIN + path)}</ApiCode>
@@ -306,7 +309,7 @@ function ApiView({
             <ApiCard
                 title={
                     <>
-                        <b>Response</b>
+                        <b>{t('Response')}</b>
                         <Badge
                             tone={
                                 !answer || answer.ok
@@ -318,7 +321,7 @@ function ApiView({
                         >
                             {answer
                                 ? `${answer.status || 'No reply'} · ${answer.ms} ms`
-                                : 'Example · 200 OK'}
+                                : t('Example · 200 OK')}
                         </Badge>
                     </>
                 }
@@ -328,7 +331,7 @@ function ApiView({
                     type="single"
                     value={view}
                     onValueChange={(next) => next && setView(next)}
-                    aria-label="Response view"
+                    aria-label={t('Response view')}
                 >
                     {views.map((item) => (
                         <ToggleGroupItem key={item} value={item}>
@@ -339,8 +342,9 @@ function ApiView({
                 {endpoint.sec ? (
                     <span className="flex items-start gap-2 rounded-[10px] bg-warning-soft px-2.5 py-2 text-[12.5px] text-warning">
                         <HugeiconsIcon icon={LockIcon} className="size-[17px] flex-none" />
-                        This reply holds a secret: it is shown here once and is left out of Copy
-                        all, Save and Share.
+                        {t(
+                            'This reply holds a secret: it is shown here once and is left out of Copy all, Save and Share.',
+                        )}
                     </span>
                 ) : null}
                 <ApiCode grow>{shownResponse}</ApiCode>

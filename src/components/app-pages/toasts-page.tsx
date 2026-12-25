@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { NoticeBar, Toast, ToastStack } from '@/components/ui/overlays';
 import { LiveWork } from '@/components/ui/work-card';
 import type { WorkPlan } from '@/hooks/use-work-progress';
+import { t } from '@/lib/language';
 
 const SAVED = {
     icon: CheckmarkCircle02Icon,
@@ -104,14 +105,16 @@ export default function ToastsPage({ state }: { state: string }) {
                         action={
                             offline ? null : (
                                 <Button size="sm" onClick={() => undefined}>
-                                    Reload
+                                    {t('Reload')}
                                 </Button>
                             )
                         }
                     >
                         {offline
-                            ? 'You’re offline. Tools that work on your device still work; saving, sharing and lookups wait for a connection.'
-                            : 'A new version is ready.'}
+                            ? t(
+                                  'You’re offline. Tools that work on your device still work; saving, sharing and lookups wait for a connection.',
+                              )
+                            : t('A new version is ready.')}
                     </NoticeBar>
                     <ToolBackdrop size={size} />
                 </>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/language';
 import { SITE } from '@/lib/site';
 
 const NAME = 'DevTools';
@@ -6,13 +7,15 @@ const ABOUT =
 
 export function pageHead(title: string, path?: string, description = ABOUT) {
     const full =
-        title === NAME ? `${NAME} · Small jobs, done in your browser` : `${title} · ${NAME}`;
+        title === NAME
+            ? `${NAME} · ${t('Small jobs, done in your browser')}`
+            : `${t(title)} · ${NAME}`;
     return {
         meta: [
             { title: full },
-            { name: 'description', content: description },
+            { name: 'description', content: t(description) },
             { property: 'og:title', content: full },
-            { property: 'og:description', content: description },
+            { property: 'og:description', content: t(description) },
             { property: 'og:site_name', content: NAME },
             { property: 'og:type', content: 'website' },
             { name: 'twitter:card', content: 'summary' },

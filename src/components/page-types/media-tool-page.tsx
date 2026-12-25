@@ -36,6 +36,7 @@ import { idleContext } from '@/tools/define';
 import { toolDefinition } from '@/tools/index';
 import { VIDEO_EDITS } from '@/tools/media/index';
 import type { MediaMade } from '@/tools/media/report';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const SETTLE_MS = 250;
@@ -177,7 +178,9 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
         error: !enough
             ? {
                   title: 'Add another recording',
-                  detail: `${first?.name ?? 'One file'} is open. Joining needs at least two.`,
+                  detail: t('{{a}} is open. Joining needs at least two.', {
+                      a: first?.name ?? 'One file',
+                  }),
                   tone: 'info',
                   action: 'Choose audio',
                   onAction: () => void choose(),
@@ -231,7 +234,7 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
         <>
             {shows && picture && pictures.length > 1 ? (
                 <Button size="sm" onClick={() => setOpened(undefined)}>
-                    All frames
+                    {t('All frames')}
                 </Button>
             ) : null}
             {madeFirst && !joins ? (
@@ -239,10 +242,10 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                     type="single"
                     value={view}
                     onValueChange={(next) => next && setView(next)}
-                    aria-label="Show"
+                    aria-label={t('Show')}
                 >
-                    <ToggleGroupItem value="result">Result</ToggleGroupItem>
-                    <ToggleGroupItem value="original">Original</ToggleGroupItem>
+                    <ToggleGroupItem value="result">{t('Result')}</ToggleGroupItem>
+                    <ToggleGroupItem value="original">{t('Original')}</ToggleGroupItem>
                 </ToggleGroup>
             ) : null}
         </>
@@ -287,7 +290,7 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                         title={
                             shows
                                 ? pictures.length > 1 && !picture
-                                    ? `${pictures.length} frames`
+                                    ? t('{{a}} frames', { a: pictures.length })
                                     : (picture?.name ?? madeFirst?.name)
                                 : first.name
                         }
@@ -325,14 +328,14 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                     <StatusNote tone={made?.warning ? 'warning' : 'muted'}>
                         {made?.status[0] ??
                             (player.failed
-                                ? 'This browser can’t play this file here'
+                                ? t('This browser can’t play this file here')
                                 : edits
-                                  ? 'Set it up, then press Download to make it'
+                                  ? t('Set it up, then press Download to make it')
                                   : run.error?.consent
-                                    ? 'Download the model to start'
+                                    ? t('Download the model to start')
                                     : run.status === 'error'
-                                      ? 'Not made yet'
-                                      : 'Working')}
+                                      ? t('Not made yet')
+                                      : t('Working'))}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote>

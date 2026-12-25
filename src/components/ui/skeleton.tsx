@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const skeletonVariants = cva(
     'block flex-none rounded-md bg-[linear-gradient(90deg,var(--border),color-mix(in_srgb,var(--border-strong)_70%,var(--border))_50%,var(--border))] bg-size-[200%_100%] motion-safe:animate-work-sheen',
@@ -55,7 +56,7 @@ function ValueSkeleton({ like }: { like: string }) {
 
 function SkeletonRegion({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div role="status" aria-busy="true" aria-label={label} className="contents">
+        <div role="status" aria-busy="true" aria-label={t(label)} className="contents">
             {children}
         </div>
     );
@@ -68,7 +69,7 @@ function LinesSkeleton() {
         <div
             role="status"
             aria-busy="true"
-            aria-label="Loading"
+            aria-label={t('Loading')}
             className="flex min-h-full w-full flex-1 flex-col gap-3.5 bg-card p-5"
         >
             {LINE_WIDTHS.map((width) => (

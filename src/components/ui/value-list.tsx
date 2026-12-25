@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ValueSkeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { t } from '@/lib/language';
 
 function ValueRow({ index, value, like }: { index: number; value: string; like: string }) {
     const [copied, setCopied] = useState(false);
@@ -15,11 +16,14 @@ function ValueRow({ index, value, like }: { index: number; value: string; like: 
     }, [copied]);
     const label = copied ? 'Copied' : `Copy ${index + 1}`;
     return (
-        <li className="group flex items-center gap-2 rounded-md py-0.5 pr-1 pl-2.5 hover:bg-secondary">
-            <span className="w-5 flex-none font-mono text-xs text-muted-foreground opacity-60 select-none">
+        <li className="group flex items-center gap-2 rounded-md py-0.5 ps-2.5 pe-1 hover:bg-secondary">
+            <span
+                data-line-number
+                className="w-5 flex-none font-mono text-xs text-muted-foreground opacity-60 select-none"
+            >
                 {index + 1}
             </span>
-            <output className="min-w-0 flex-1 font-mono text-xs leading-[1.75] [overflow-wrap:anywhere] text-foreground">
+            <output className="min-w-0 flex-1 code-text [overflow-wrap:anywhere] text-foreground">
                 {value || <ValueSkeleton like={like} />}
             </output>
             <Tooltip>
@@ -27,7 +31,7 @@ function ValueRow({ index, value, like }: { index: number; value: string; like: 
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={label}
+                        aria-label={t(label)}
                         aria-live="polite"
                         onClick={() =>
                             void navigator.clipboard.writeText(value).then(() => setCopied(true))
@@ -36,7 +40,7 @@ function ValueRow({ index, value, like }: { index: number; value: string; like: 
                         <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
                     </Button>
                 </TooltipTrigger>
-                <TooltipContent>{label}</TooltipContent>
+                <TooltipContent>{t(label)}</TooltipContent>
             </Tooltip>
         </li>
     );
@@ -45,7 +49,7 @@ function ValueRow({ index, value, like }: { index: number; value: string; like: 
 function ValueList({ values, like = '' }: { values: string[]; like?: string }) {
     return (
         <ol
-            aria-label="Generated values"
+            aria-label={t('Generated values')}
             className="m-0 grid list-none gap-0.5 rounded-lg border border-border bg-muted p-1"
         >
             {values.map((value, index) => (

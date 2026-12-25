@@ -9,6 +9,7 @@ import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { playSamples } from '@/lib/beep';
 import { signalAudio, signalFacts, signalStereo } from '@/lib/signal';
+import { t, tMeaning } from '@/lib/language';
 
 export function SignalPlayer({
     kind,
@@ -50,7 +51,7 @@ export function SignalPlayer({
         <RecorderControls>
             <Button variant="primary" onClick={play}>
                 <HugeiconsIcon icon={playing ? StopIcon : PlayIcon} />
-                {playing ? 'Stop' : 'Play'}
+                {playing ? t('Stop') : tMeaning('Play', 'sound')}
             </Button>
             <Timecode size="lg">{`00:${facts.seconds.toFixed(1).padStart(4, '0')}`}</Timecode>
         </RecorderControls>

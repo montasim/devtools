@@ -586,6 +586,7 @@
    "bmi-calculator",
    "tdee-calculator",
    "age-calculator",
+   "life-countdown",
    "fuel-cost-calculator",
    "electricity-cost",
    "running-pace-calculator",
@@ -3489,7 +3490,7 @@
    "f": []
   },
   "batch-rotate-flip-crop": {
-   "n": "Rotate, Flip & Crop (Batch)",
+   "n": "Rotate, Flip & Crop (batch)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
@@ -3935,7 +3936,7 @@
    ]
   },
   "stitch-screenshots": {
-   "n": "Stitch Screenshots (Vertical)",
+   "n": "Stitch Screenshots (vertical)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
@@ -3994,7 +3995,7 @@
    ]
   },
   "stitch-images-side-by-side": {
-   "n": "Stitch Images (Side by Side)",
+   "n": "Stitch Images (side by side)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
     {
@@ -8558,7 +8559,8 @@
      "l": "Date (empty for today)",
      "k": "text",
      "i": "",
-     "d": "Enter a date in YYYY-MM-DD format or leave it empty to use today."
+     "d": "Enter a date in YYYY-MM-DD format or leave it empty to use today.",
+     "pick": "date"
     },
     {
      "key": "range",
@@ -9651,7 +9653,7 @@
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. No New open password; Owner password required; Allow checkboxes start unchecked. Labels lowercase with CSS capitalize."
   },
   "n-up-pdf": {
-   "n": "N-up PDF (Pages per Sheet)",
+   "n": "N-up PDF (pages per sheet)",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
     {
@@ -19322,19 +19324,19 @@
      "key": "from",
      "l": "From",
      "k": "choice",
-     "i": "Metres",
+     "i": "Meters",
      "c": [
-      "Millimetres",
-      "Centimetres",
-      "Metres",
-      "Kilometres",
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Kilometers",
       "Inches",
       "Feet",
       "Yards",
       "Miles",
       "Nautical miles"
      ],
-     "d": "Choose Millimetres, Centimetres, Metres, Kilometres, Inches, Feet, Yards, Miles, Nautical miles."
+     "d": "Choose Millimeters, Centimeters, Meters, Kilometers, Inches, Feet, Yards, Miles, Nautical miles."
     },
     {
      "key": "to",
@@ -19342,17 +19344,17 @@
      "k": "choice",
      "i": "Feet",
      "c": [
-      "Millimetres",
-      "Centimetres",
-      "Metres",
-      "Kilometres",
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Kilometers",
       "Inches",
       "Feet",
       "Yards",
       "Miles",
       "Nautical miles"
      ],
-     "d": "Choose Millimetres, Centimetres, Metres, Kilometres, Inches, Feet, Yards, Miles, Nautical miles."
+     "d": "Choose Millimeters, Centimeters, Meters, Kilometers, Inches, Feet, Yards, Miles, Nautical miles."
     }
    ]
   },
@@ -19373,19 +19375,19 @@
      "key": "from",
      "l": "From",
      "k": "choice",
-     "i": "Metres",
+     "i": "Meters",
      "c": [
-      "Millimetres",
-      "Centimetres",
-      "Metres",
-      "Kilometres",
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Kilometers",
       "Inches",
       "Feet",
       "Yards",
       "Miles",
       "Nautical miles"
      ],
-     "d": "Choose Millimetres, Centimetres, Metres, Kilometres, Inches, Feet, Yards, Miles, Nautical miles."
+     "d": "Choose Millimeters, Centimeters, Meters, Kilometers, Inches, Feet, Yards, Miles, Nautical miles."
     },
     {
      "key": "to",
@@ -19393,17 +19395,17 @@
      "k": "choice",
      "i": "Feet",
      "c": [
-      "Millimetres",
-      "Centimetres",
-      "Metres",
-      "Kilometres",
+      "Millimeters",
+      "Centimeters",
+      "Meters",
+      "Kilometers",
       "Inches",
       "Feet",
       "Yards",
       "Miles",
       "Nautical miles"
      ],
-     "d": "Choose Millimetres, Centimetres, Metres, Kilometres, Inches, Feet, Yards, Miles, Nautical miles."
+     "d": "Choose Millimeters, Centimeters, Meters, Kilometers, Inches, Feet, Yards, Miles, Nautical miles."
     }
    ]
   },
@@ -19512,15 +19514,15 @@
      "key": "from",
      "l": "From",
      "k": "choice",
-     "i": "Kilometres per hour",
+     "i": "Kilometers per hour",
      "c": [
-      "Metres per second",
-      "Kilometres per hour",
+      "Meters per second",
+      "Kilometers per hour",
       "Miles per hour",
       "Knots",
       "Feet per second"
      ],
-     "d": "Choose Metres per second, Kilometres per hour, Miles per hour, Knots, Feet per second."
+     "d": "Choose Meters per second, Kilometers per hour, Miles per hour, Knots, Feet per second."
     },
     {
      "key": "to",
@@ -19528,13 +19530,13 @@
      "k": "choice",
      "i": "Miles per hour",
      "c": [
-      "Metres per second",
-      "Kilometres per hour",
+      "Meters per second",
+      "Kilometers per hour",
       "Miles per hour",
       "Knots",
       "Feet per second"
      ],
-     "d": "Choose Metres per second, Kilometres per hour, Miles per hour, Knots, Feet per second."
+     "d": "Choose Meters per second, Kilometers per hour, Miles per hour, Knots, Feet per second."
     }
    ]
   },
@@ -19555,11 +19557,11 @@
      "key": "from",
      "l": "From",
      "k": "choice",
-     "i": "Square metres",
+     "i": "Square meters",
      "c": [
-      "Square centimetres",
-      "Square metres",
-      "Square kilometres",
+      "Square centimeters",
+      "Square meters",
+      "Square kilometers",
       "Square inches",
       "Square feet",
       "Square yards",
@@ -19567,7 +19569,7 @@
       "Hectares",
       "Square miles"
      ],
-     "d": "Choose Square centimetres, Square metres, Square kilometres, Square inches, Square feet, Square yards, Acres, Hectares, Square miles."
+     "d": "Choose Square centimeters, Square meters, Square kilometers, Square inches, Square feet, Square yards, Acres, Hectares, Square miles."
     },
     {
      "key": "to",
@@ -19575,9 +19577,9 @@
      "k": "choice",
      "i": "Square feet",
      "c": [
-      "Square centimetres",
-      "Square metres",
-      "Square kilometres",
+      "Square centimeters",
+      "Square meters",
+      "Square kilometers",
       "Square inches",
       "Square feet",
       "Square yards",
@@ -19585,7 +19587,7 @@
       "Hectares",
       "Square miles"
      ],
-     "d": "Choose Square centimetres, Square metres, Square kilometres, Square inches, Square feet, Square yards, Acres, Hectares, Square miles."
+     "d": "Choose Square centimeters, Square meters, Square kilometers, Square inches, Square feet, Square yards, Acres, Hectares, Square miles."
     }
    ]
   },
@@ -19606,11 +19608,11 @@
      "key": "from",
      "l": "From",
      "k": "choice",
-     "i": "Litres",
+     "i": "Liters",
      "c": [
-      "Millilitres",
-      "Litres",
-      "Cubic metres",
+      "Milliliters",
+      "Liters",
+      "Cubic meters",
       "US fluid ounces",
       "US cups",
       "US pints",
@@ -19619,7 +19621,7 @@
       "Imperial gallons",
       "US tablespoons"
      ],
-     "d": "Choose Millilitres, Litres, Cubic metres, US fluid ounces, US cups, US pints, US quarts, US gallons, Imperial gallons, US tablespoons."
+     "d": "Choose Milliliters, Liters, Cubic meters, US fluid ounces, US cups, US pints, US quarts, US gallons, Imperial gallons, US tablespoons."
     },
     {
      "key": "to",
@@ -19627,9 +19629,9 @@
      "k": "choice",
      "i": "US gallons",
      "c": [
-      "Millilitres",
-      "Litres",
-      "Cubic metres",
+      "Milliliters",
+      "Liters",
+      "Cubic meters",
       "US fluid ounces",
       "US cups",
       "US pints",
@@ -19638,7 +19640,7 @@
       "Imperial gallons",
       "US tablespoons"
      ],
-     "d": "Choose Millilitres, Litres, Cubic metres, US fluid ounces, US cups, US pints, US quarts, US gallons, Imperial gallons, US tablespoons."
+     "d": "Choose Milliliters, Liters, Cubic meters, US fluid ounces, US cups, US pints, US quarts, US gallons, Imperial gallons, US tablespoons."
     }
    ]
   },
@@ -20020,12 +20022,14 @@
     {
      "key": "start",
      "l": "Start",
-     "k": "text"
+     "k": "text",
+     "pick": "date"
     },
     {
      "key": "end",
      "l": "End",
-     "k": "text"
+     "k": "text",
+     "pick": "date"
     },
     {
      "key": "includeEnd",
@@ -20057,7 +20061,8 @@
      "key": "time",
      "l": "Date and time",
      "k": "text",
-     "d": "The wall-clock time to convert, as read in the In zone."
+     "d": "The wall-clock time to convert, as read in the In zone.",
+     "pick": "time"
     },
     {
      "key": "from",
@@ -20320,8 +20325,8 @@
       "Pieces",
       "Grams",
       "Kilograms",
-      "Millilitres",
-      "Litres",
+      "Milliliters",
+      "Liters",
       "Ounces (weight)",
       "Pounds",
       "US fluid ounces"
@@ -20353,8 +20358,8 @@
       "Pieces",
       "Grams",
       "Kilograms",
-      "Millilitres",
-      "Litres",
+      "Milliliters",
+      "Liters",
       "Ounces (weight)",
       "Pounds",
       "US fluid ounces"
@@ -20987,7 +20992,8 @@
      "k": "text",
      "i": "2026-01-01",
      "max": 10,
-     "d": "Enter the date."
+     "d": "Enter the date.",
+     "pick": "date"
     }
    ]
   },
@@ -21000,14 +21006,16 @@
      "l": "Date and time",
      "k": "text",
      "i": "2026-01-08T00:00",
-     "max": 30
+     "max": 30,
+     "pick": "time"
     },
     {
      "key": "reference",
      "l": "Reference time",
      "k": "text",
      "i": "2026-01-01T00:00",
-     "max": 30
+     "max": 30,
+     "pick": "time"
     },
     {
      "key": "style",
@@ -21033,7 +21041,8 @@
      "k": "text",
      "i": "",
      "g": "Panel settings (datetime-local input, 208px)",
-     "d": "Choose the target date and time in your browser’s time zone."
+     "d": "Choose the target date and time in your browser’s time zone.",
+     "pick": "time"
     }
    ],
    "in": [
@@ -21070,14 +21079,16 @@
      "l": "Start date",
      "k": "text",
      "i": "2026-01-01",
-     "max": 10
+     "max": 10,
+     "pick": "date"
     },
     {
      "key": "end",
      "l": "End date",
      "k": "text",
      "i": "2026-01-07",
-     "max": 10
+     "max": 10,
+     "pick": "date"
     },
     {
      "key": "inclusive",
@@ -21106,7 +21117,8 @@
     {
      "key": "start",
      "l": "Start",
-     "k": "text"
+     "k": "text",
+     "pick": "date"
     },
     {
      "key": "amount",
@@ -21330,7 +21342,7 @@
    ]
   },
   "amount-in-words": {
-   "n": "Amount in Words (Cheque Writer)",
+   "n": "Amount in Words (check writer)",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
     {
@@ -21603,7 +21615,8 @@
      "l": "Birth date",
      "k": "text",
      "i": "1990-01-01",
-     "max": 10
+     "max": 10,
+     "pick": "date"
     },
     {
      "key": "asOf",
@@ -21611,7 +21624,311 @@
      "k": "text",
      "i": "2026-01-01",
      "max": 10,
-     "d": "Enter the as of."
+     "d": "Enter the as of.",
+     "pick": "date"
+    }
+   ]
+  },
+  "life-countdown": {
+   "n": "Life Countdown",
+   "src": "the calculator’s own setting list (utilityFields)",
+   "f": [
+    {
+     "key": "birth",
+     "l": "Birth date",
+     "k": "text",
+     "max": 10,
+     "req": 1,
+     "ph": "1990-01-31",
+     "fmt": "day",
+     "pick": "date"
+    },
+    {
+     "key": "estimate",
+     "l": "Estimate",
+     "k": "choice",
+     "i": "UN average",
+     "c": [
+      "UN average",
+      "My own"
+     ]
+    },
+    {
+     "key": "country",
+     "l": "Country",
+     "k": "choice",
+     "i": "World",
+     "c": [
+      "World",
+      "Afghanistan",
+      "Albania",
+      "Algeria",
+      "American Samoa",
+      "Andorra",
+      "Angola",
+      "Anguilla",
+      "Antigua and Barbuda",
+      "Argentina",
+      "Armenia",
+      "Aruba",
+      "Australia",
+      "Austria",
+      "Azerbaijan",
+      "Bahamas",
+      "Bahrain",
+      "Bangladesh",
+      "Barbados",
+      "Belarus",
+      "Belgium",
+      "Belize",
+      "Benin",
+      "Bermuda",
+      "Bhutan",
+      "Bolivia (Plurinational State of)",
+      "Bonaire, Sint Eustatius and Saba",
+      "Bosnia and Herzegovina",
+      "Botswana",
+      "Brazil",
+      "British Virgin Islands",
+      "Brunei Darussalam",
+      "Bulgaria",
+      "Burkina Faso",
+      "Burundi",
+      "Cabo Verde",
+      "Cambodia",
+      "Cameroon",
+      "Canada",
+      "Cayman Islands",
+      "Central African Republic",
+      "Chad",
+      "Chile",
+      "China",
+      "China, Hong Kong SAR",
+      "China, Macao SAR",
+      "China, Taiwan Province of China",
+      "Colombia",
+      "Comoros",
+      "Congo",
+      "Cook Islands",
+      "Costa Rica",
+      "Côte d'Ivoire",
+      "Croatia",
+      "Cuba",
+      "Curaçao",
+      "Cyprus",
+      "Czechia",
+      "Dem. People's Republic of Korea",
+      "Democratic Republic of the Congo",
+      "Denmark",
+      "Djibouti",
+      "Dominica",
+      "Dominican Republic",
+      "Ecuador",
+      "Egypt",
+      "El Salvador",
+      "Equatorial Guinea",
+      "Eritrea",
+      "Estonia",
+      "Eswatini",
+      "Ethiopia",
+      "Falkland Islands (Malvinas)",
+      "Faroe Islands",
+      "Fiji",
+      "Finland",
+      "France",
+      "French Guiana",
+      "French Polynesia",
+      "Gabon",
+      "Gambia",
+      "Georgia",
+      "Germany",
+      "Ghana",
+      "Gibraltar",
+      "Greece",
+      "Greenland",
+      "Grenada",
+      "Guadeloupe",
+      "Guam",
+      "Guatemala",
+      "Guernsey",
+      "Guinea",
+      "Guinea-Bissau",
+      "Guyana",
+      "Haiti",
+      "Holy See",
+      "Honduras",
+      "Hungary",
+      "Iceland",
+      "India",
+      "Indonesia",
+      "Iran (Islamic Republic of)",
+      "Iraq",
+      "Ireland",
+      "Isle of Man",
+      "Israel",
+      "Italy",
+      "Jamaica",
+      "Japan",
+      "Jersey",
+      "Jordan",
+      "Kazakhstan",
+      "Kenya",
+      "Kiribati",
+      "Kosovo (under UNSC res. 1244)",
+      "Kuwait",
+      "Kyrgyzstan",
+      "Lao People's Democratic Republic",
+      "Latvia",
+      "Lebanon",
+      "Lesotho",
+      "Liberia",
+      "Libya",
+      "Liechtenstein",
+      "Lithuania",
+      "Luxembourg",
+      "Madagascar",
+      "Malawi",
+      "Malaysia",
+      "Maldives",
+      "Mali",
+      "Malta",
+      "Marshall Islands",
+      "Martinique",
+      "Mauritania",
+      "Mauritius",
+      "Mayotte",
+      "Mexico",
+      "Micronesia (Fed. States of)",
+      "Monaco",
+      "Mongolia",
+      "Montenegro",
+      "Montserrat",
+      "Morocco",
+      "Mozambique",
+      "Myanmar",
+      "Namibia",
+      "Nauru",
+      "Nepal",
+      "Netherlands",
+      "New Caledonia",
+      "New Zealand",
+      "Nicaragua",
+      "Niger",
+      "Nigeria",
+      "Niue",
+      "North Macedonia",
+      "Northern Mariana Islands",
+      "Norway",
+      "Oman",
+      "Pakistan",
+      "Palau",
+      "Panama",
+      "Papua New Guinea",
+      "Paraguay",
+      "Peru",
+      "Philippines",
+      "Poland",
+      "Portugal",
+      "Puerto Rico",
+      "Qatar",
+      "Republic of Korea",
+      "Republic of Moldova",
+      "Réunion",
+      "Romania",
+      "Russian Federation",
+      "Rwanda",
+      "Saint Barthélemy",
+      "Saint Helena",
+      "Saint Kitts and Nevis",
+      "Saint Lucia",
+      "Saint Martin (French part)",
+      "Saint Pierre and Miquelon",
+      "Saint Vincent and the Grenadines",
+      "Samoa",
+      "San Marino",
+      "Sao Tome and Principe",
+      "Saudi Arabia",
+      "Senegal",
+      "Serbia",
+      "Seychelles",
+      "Sierra Leone",
+      "Singapore",
+      "Sint Maarten (Dutch part)",
+      "Slovakia",
+      "Slovenia",
+      "Solomon Islands",
+      "Somalia",
+      "South Africa",
+      "South Sudan",
+      "Spain",
+      "Sri Lanka",
+      "State of Palestine",
+      "Sudan",
+      "Suriname",
+      "Sweden",
+      "Switzerland",
+      "Syrian Arab Republic",
+      "Tajikistan",
+      "Thailand",
+      "Timor-Leste",
+      "Togo",
+      "Tokelau",
+      "Tonga",
+      "Trinidad and Tobago",
+      "Tunisia",
+      "Türkiye",
+      "Turkmenistan",
+      "Turks and Caicos Islands",
+      "Tuvalu",
+      "Uganda",
+      "Ukraine",
+      "United Arab Emirates",
+      "United Kingdom",
+      "United Republic of Tanzania",
+      "United States of America",
+      "United States Virgin Islands",
+      "Uruguay",
+      "Uzbekistan",
+      "Vanuatu",
+      "Venezuela (Bolivarian Republic of)",
+      "Viet Nam",
+      "Wallis and Futuna Islands",
+      "Western Sahara",
+      "Yemen",
+      "Zambia",
+      "Zimbabwe"
+     ],
+     "when": "Estimate = UN average"
+    },
+    {
+     "key": "sex",
+     "l": "Sex",
+     "k": "choice",
+     "i": "Both",
+     "c": [
+      "Both",
+      "Female",
+      "Male"
+     ],
+     "when": "Estimate = UN average"
+    },
+    {
+     "key": "years",
+     "l": "Years you expect to live",
+     "k": "number",
+     "i": 80,
+     "min": 1,
+     "max": 130,
+     "when": "Estimate = My own"
+    },
+    {
+     "key": "asOf",
+     "l": "As of",
+     "k": "text",
+     "max": 10,
+     "opt": 1,
+     "fmt": "day",
+     "pick": "date"
     }
    ]
   },
@@ -21623,9 +21940,9 @@
      "key": "units",
      "l": "Distance",
      "k": "choice",
-     "i": "Kilometres",
+     "i": "Kilometers",
      "c": [
-      "Kilometres",
+      "Kilometers",
       "Miles"
      ]
     },
@@ -21636,7 +21953,7 @@
      "i": 300,
      "min": 0.000001,
      "max": 1000000000,
-     "d": "Choose Kilometres, Miles."
+     "d": "Choose Kilometers, Miles."
     },
     {
      "key": "economyUnit",
@@ -21661,7 +21978,7 @@
     },
     {
      "key": "price",
-     "l": "Price per litre or US gallon",
+     "l": "Price per liter or US gallon",
      "k": "number",
      "i": 1.5,
      "min": 0.000001,
@@ -21743,12 +22060,12 @@
      "key": "units",
      "l": "Distance units",
      "k": "choice",
-     "i": "Kilometres",
+     "i": "Kilometers",
      "c": [
-      "Kilometres",
+      "Kilometers",
       "Miles"
      ],
-     "d": "Choose Kilometres, Miles."
+     "d": "Choose Kilometers, Miles."
     },
     {
      "key": "distance",
@@ -27872,7 +28189,7 @@
    ]
   },
   "change-tempo": {
-   "n": "Change Tempo (Keep Pitch)",
+   "n": "Change Tempo (keep pitch)",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
     {

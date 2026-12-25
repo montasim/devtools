@@ -31,6 +31,7 @@ import { FORM_FORMATS, formCode, formFile, formHtml, type FormFormat } from '@/l
 import { FORM_TOOL, formProblem, type FieldType } from '@/lib/form-fields';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const VIEWS = [
     { value: 'build', label: 'Build' },
@@ -70,11 +71,11 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
             {...(full ? { width: 'full' as const } : {})}
             value={view}
             onValueChange={(next) => next && setView(next)}
-            aria-label="Show"
+            aria-label={t('Show')}
         >
             {VIEWS.map((item) => (
                 <ToggleGroupItem key={item.value} value={item.value}>
-                    {item.label}
+                    {t(item.label)}
                 </ToggleGroupItem>
             ))}
         </ToggleGroup>
@@ -86,7 +87,7 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
                     type="single"
                     value={format}
                     onValueChange={(next) => next && set(FORM_TOOL, 'format', next)}
-                    aria-label="Code"
+                    aria-label={t('Code')}
                 >
                     {FORM_FORMATS.map((name) => (
                         <ToggleGroupItem key={name} value={name}>
@@ -139,6 +140,7 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
         >
             <ToolWorkspace
                 state={state}
+                idle={!started}
                 title={title}
                 tasks={tasks ?? [{ label: title }]}
                 canUndo={draft.canUndo}
@@ -196,11 +198,11 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
                     <>
                         <StatusNote tone={started && problem ? 'warning' : undefined}>
                             {started
-                                ? (problem?.title ?? run.summary.join(' · '))
-                                : 'Updates as you build'}
+                                ? (t(problem?.title) ?? run.summary.join(' · '))
+                                : t('Updates as you build')}
                         </StatusNote>
                         <BarSpacer />
-                        <StatusNote>Draft kept in this browser</StatusNote>
+                        <StatusNote>{t('Draft kept in this browser')}</StatusNote>
                     </>
                 }
             />

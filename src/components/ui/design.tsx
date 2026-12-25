@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -48,7 +49,7 @@ function ColorField({
                 <ColorField label={label} color={color} name={name} outlined={outlined} />
                 <input
                     type="color"
-                    aria-label={label}
+                    aria-label={t(label)}
                     value={color}
                     onChange={(event) => onChange(event.target.value)}
                     className="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -58,7 +59,7 @@ function ColorField({
     return (
         <span
             role="textbox"
-            aria-label={label}
+            aria-label={t(label)}
             className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground phone:h-9"
         >
             <Swatch color={color} outlined={outlined} />
@@ -71,7 +72,7 @@ function ColorValue({ color, children }: { color: string } & Children) {
     return (
         <span className="flex items-center gap-1.5">
             <Swatch color={color} size="md" />
-            <span className="font-mono text-xs">{children}</span>
+            <span className="font-mono text-xs">{t(children)}</span>
         </span>
     );
 }
@@ -88,7 +89,7 @@ function ShadowSample({
     return (
         <div
             role="img"
-            aria-label="Shadow preview"
+            aria-label={t('Shadow preview')}
             className={shadowSampleVariants({ size })}
             style={{ boxShadow: shadow }}
         />
@@ -96,7 +97,7 @@ function ShadowSample({
 }
 
 const contrastSampleVariants = cva(
-    'rounded-xl px-[26px] py-[22px] shadow-[0_1px_3px_rgb(0_0_0/0.1)]',
+    'rounded-xl px-[26px] py-[22px] font-output shadow-[0_1px_3px_rgb(0_0_0/0.1)]',
     {
         variants: { size: { md: 'w-[440px]', sm: 'w-[300px]' } },
         defaultVariants: { size: 'md' },
@@ -110,8 +111,8 @@ function ContrastSample({
 }: { text: string; background: string } & VariantProps<typeof contrastSampleVariants>) {
     return (
         <div className={contrastSampleVariants({ size })} style={{ color: text, background }}>
-            <div className="text-[24px] font-semibold">Large heading</div>
-            <div className="text-base">Body text at 16 px reads like this.</div>
+            <div className="text-[24px] font-semibold">{t('Large heading')}</div>
+            <div className="text-base">{t('Body text at 16 px reads like this.')}</div>
         </div>
     );
 }
@@ -122,7 +123,7 @@ const chipRowVariants = cva('flex flex-wrap', {
 });
 
 function ChipRow({ align, children }: VariantProps<typeof chipRowVariants> & Children) {
-    return <div className={chipRowVariants({ align })}>{children}</div>;
+    return <div className={chipRowVariants({ align })}>{t(children)}</div>;
 }
 
 function TypeSample({
@@ -146,7 +147,7 @@ function TypeSample({
 }) {
     return (
         <div
-            className="grid max-w-[560px] gap-3 rounded-xl px-[26px] py-[22px] shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
+            className="grid max-w-[560px] gap-3 rounded-xl px-[26px] py-[22px] font-output shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
             style={{ color, background }}
         >
             {heading ? (
@@ -154,7 +155,7 @@ function TypeSample({
                     className="leading-tight font-semibold"
                     style={{ fontFamily: headingFont, fontSize: headingSize }}
                 >
-                    {heading}
+                    {t(heading)}
                 </div>
             ) : null}
             <div className="leading-normal" style={{ fontFamily: bodyFont, fontSize: bodySize }}>
@@ -194,7 +195,7 @@ function SvgStage({ svg, background }: { svg: string } & VariantProps<typeof svg
     return (
         <div className={svgStageVariants({ background })}>
             <img
-                alt="SVG preview"
+                alt={t('SVG preview')}
                 className="max-h-full max-w-full"
                 src={`data:image/svg+xml,${encodeURIComponent(withNamespace(svg))}`}
             />
@@ -222,7 +223,7 @@ function DiagramStage({
             )}
         >
             <img
-                alt="Diagram"
+                alt={t('Diagram')}
                 className={cn('m-auto', zoom === 'fit' && 'max-h-full max-w-full')}
                 style={
                     zoom === 'fit' ? undefined : { width: (width * zoom) / 100, maxWidth: 'none' }
@@ -237,7 +238,7 @@ function DiagramStage({
 
 function DesignPreview({ look }: { look: DesignLook }) {
     const box = (
-        <div role="img" aria-label="Design preview" style={look.box}>
+        <div role="img" aria-label={t('Design preview')} className="font-output" style={look.box}>
             {look.text}
             {look.swatches?.map((color, index) => (
                 <span key={index} className="flex-1" style={{ background: color }} />
@@ -248,7 +249,8 @@ function DesignPreview({ look }: { look: DesignLook }) {
                     className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground"
                 >
                     <span className="h-3 rounded-sm bg-primary" style={{ width }} />
-                    {width}px
+                    {width}
+                    {t('px')}
                 </span>
             ))}
             {look.lines?.map((line, index) => (

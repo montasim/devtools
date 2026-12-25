@@ -1,10 +1,19 @@
 import { useEffect } from 'react';
 
+import { noteSettingChange } from '@/stores/settings-history';
 import { useThemeStore, type Theme } from '@/stores/theme';
 
 export type { Theme };
 
 const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
+
+const LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+
+function change(theme: Theme) {
+    const before = useThemeStore.getState().theme;
+    useThemeStore.getState().setTheme(theme);
+    noteSettingChange('Appearance: Theme', LABELS[before], LABELS[theme]);
+}
 
 function apply(theme: Theme) {
     const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -13,7 +22,6 @@ function apply(theme: Theme) {
 
 export function useTheme() {
     const theme = useThemeStore((state) => state.theme);
-    const set = useThemeStore((state) => state.setTheme);
     useEffect(() => {
         apply(useThemeStore.getState().theme);
         const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -21,5 +29,5 @@ export function useTheme() {
         media.addEventListener('change', follow);
         return () => media.removeEventListener('change', follow);
     }, [theme]);
-    return { theme, cycle: () => set(NEXT[useThemeStore.getState().theme]), set };
+    return { theme, cycle: () => change(NEXT[useThemeStore.getState().theme]), set: change };
 }

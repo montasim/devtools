@@ -21,6 +21,9 @@ import { TextSource } from '@/components/ui/text-source';
 import { useTextXform } from '@/hooks/use-text-xform';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { clipForPreview, foundStyles } from '@/lib/text-tools';
+import { reportLines } from '@/lib/bangla-reports';
+import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { t } from '@/lib/language';
 
 export function TextXformMain({
     size,
@@ -53,6 +56,8 @@ export function TextXformMain({
     view?: { shown: ReactNode; copy: string };
 }) {
     const shown = useTextXform(tool, fallback);
+    const id = useToolIdentity()?.id;
+    const report = useMemo(() => reportLines(id, shown.result), [id, shown.result]);
     const [side, setSide] = useState(editor ? 'input' : 'result');
     const typed = editor?.value.trim() ? editor.value : '';
     const makeCards = tool?.cards;
@@ -64,11 +69,13 @@ export function TextXformMain({
     const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
     const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
     const empty = editor && !typed && !editor.file;
+    const blank = !shown.result.some((line) => line.trim());
+    const nothing = Boolean(empty || (problem && blank));
     const resultView = empty ? (
         <CodeSurface>
             <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
         </CodeSurface>
-    ) : problem && !shown.result.length ? (
+    ) : problem && blank ? (
         <CodeSurface>
             <ResultEmpty title={problem.title} hint={problem.detail} />
         </CodeSurface>
@@ -97,16 +104,17 @@ export function TextXformMain({
         <CodeSurface>
             {tool?.loads ? (
                 <ResultFade key={shown.result.length ? 'result' : 'none'}>
-                    <CodeBlock lines={shown.result} wrap={tool.narrow} />
+                    <CodeBlock lines={report} worded={report !== shown.result} wrap={tool.narrow} />
                 </ResultFade>
             ) : (
-                <CodeBlock lines={shown.result} wrap={tool?.narrow} />
+                <CodeBlock lines={report} worded={report !== shown.result} wrap={tool?.narrow} />
             )}
         </CodeSurface>
     );
     const copy = tool?.cards ? (
         <CopyButton
             label="Copy all"
+            disabled={nothing}
             get={() =>
                 fullCards()
                     .map((card) => card.text)
@@ -114,7 +122,7 @@ export function TextXformMain({
             }
         />
     ) : (
-        <CopyButton text={view?.copy} />
+        <CopyButton text={view?.copy} disabled={nothing} />
     );
     const source = (bare: boolean) =>
         editor ? (
@@ -149,10 +157,10 @@ export function TextXformMain({
                         width="full"
                         value={side}
                         onValueChange={(next) => next && setSide(next)}
-                        aria-label="Show"
+                        aria-label={t('Show')}
                     >
-                        <ToggleGroupItem value="input">Input</ToggleGroupItem>
-                        <ToggleGroupItem value="result">Result</ToggleGroupItem>
+                        <ToggleGroupItem value="input">{t('Input')}</ToggleGroupItem>
+                        <ToggleGroupItem value="result">{t('Result')}</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
                 {side === 'input' ? source(true) : found}

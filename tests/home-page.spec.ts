@@ -134,3 +134,15 @@ test('search by meaning asks before its download on Home, and Enter starts it', 
     await expect(dialog).toHaveCount(0);
     await expect(search).toHaveValue('hide who is in my picture');
 });
+
+test('Ask instead takes a full row when there is no room beside the toolkit', async ({ page }) => {
+    const top = async (name: string) =>
+        (await page.getByRole('heading', { name, exact: true }).boundingBox())?.y ?? NaN;
+    await page.setViewportSize({ width: 1060, height: 900 });
+    await page.goto('/');
+    await expect
+        .poll(async () => (await top('Ask instead')) - (await top('Your toolkit')))
+        .toBeGreaterThan(60);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(async () => (await top('Ask instead')) - (await top('Your toolkit'))).toBe(0);
+});

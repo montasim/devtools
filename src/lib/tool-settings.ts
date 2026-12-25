@@ -41,6 +41,7 @@ export type SettingField = {
     opt?: number;
     req?: number | string;
     fmt?: FieldFormat;
+    pick?: 'date' | 'time';
 };
 
 export type SubTool = { name: string; f: SettingField[] };

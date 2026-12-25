@@ -9,6 +9,7 @@ import {
     Waveform,
 } from '@/components/ui/media';
 import { Notice } from '@/components/ui/state';
+import { t } from '@/lib/language';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { useRecorder } from '@/hooks/use-recorder';
 import { useToolValues } from '@/hooks/use-tool-values';
@@ -68,7 +69,7 @@ export function MediaRecordStage({
                     size={size}
                     mirrored={kind === 'photo' && on(get('flipX'))}
                 >
-                    {idle}
+                    {t(idle)}
                 </CapturePreview>
             )}
             <RecorderControls>

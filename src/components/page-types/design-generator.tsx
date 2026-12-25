@@ -18,6 +18,7 @@ import { downloadBlob, downloadText } from '@/lib/download';
 import { isDesignPicture } from '@/tools/design/pictures';
 import type { ToolValue } from '@/stores/tool-values';
 import { drawSvg } from '@/tools/images/page-engines';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     work: { title: 'Rendering', steps: [{ label: 'Draw the preview', seconds: 1 }] },
@@ -111,7 +112,7 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
                     {made && code ? (
                         <CodeGraphic
                             code={made}
-                            label={`${code.name} preview`}
+                            label={t('{{a}} preview', { a: code.name })}
                             fit={code.kind === 'shot' ? 'actual' : 'code'}
                         />
                     ) : (
@@ -123,16 +124,16 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
                 <>
                     {code ? (
                         <>
-                            <StatusNote>{drawn ? drawn.status : 'Nothing made yet'}</StatusNote>
+                            <StatusNote>{drawn ? drawn.status : t('Nothing made yet')}</StatusNote>
                             <BarSpacer />
                         </>
                     ) : null}
                     <StatusNote>
                         {code?.kind === 'shot'
-                            ? 'Exported exactly as shown'
+                            ? t('Exported exactly as shown')
                             : code
-                              ? 'Scan it with a phone to check'
-                              : 'Updates as you change it'}
+                              ? t('Scan it with a phone to check')
+                              : t('Updates as you change it')}
                     </StatusNote>
                 </>
             }

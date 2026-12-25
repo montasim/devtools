@@ -3,6 +3,7 @@ import { z } from 'zod';
 import EXAMPLES from '@/data/calc-examples.json' with { type: 'json' };
 import DESCRIPTIONS from '@/data/tool-descriptions.json' with { type: 'json' };
 import { calcResult, missingFields, type CalcResult } from '@/lib/calc-results';
+import { lifeCountdown, loadLifeTables } from '@/lib/life-countdown';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
 import { defineTool, ToolError } from '@/tools/define';
 
@@ -30,15 +31,18 @@ function optionOf(field: SettingField) {
     return initial(z.string().max(100_000), field.i).describe(about);
 }
 
-function read(id: string, fields: SettingField[], values: Values): CalcResult {
+function checked(fields: SettingField[], values: Values, result: () => CalcResult | undefined) {
     const missing = missingFields(fields, values);
     if (missing.length)
         throw new ToolError('Some values are missing', `Enter ${missing.join(', ')}.`);
-    const result = calcResult(id, values);
-    if (!result || result.value === '—')
-        throw new ToolError('Check the values', result?.detail ?? 'One of them can’t be read.');
-    return result;
+    const found = result();
+    if (!found || found.value === '—')
+        throw new ToolError('Check the values', found?.detail ?? 'One of them can’t be read.');
+    return JSON.parse(JSON.stringify(found)) as CalcResult;
 }
+
+const read = (id: string, fields: SettingField[], values: Values) =>
+    checked(fields, values, () => calcResult(id, values));
 
 const lines = ({ value, detail, rows }: CalcResult) => [
     value,
@@ -48,7 +52,7 @@ const lines = ({ value, detail, rows }: CalcResult) => [
 
 const about = (id: string) => (DESCRIPTIONS as Record<string, string>)[id] ?? id;
 
-export const calcTools = Object.entries(EXAMPLES).map(([id, { api, options }]) => {
+function shapeOf(id: string) {
     const fields = (settingsFor(id, 'util-calc')?.f ?? []).filter((field) => !field.view);
     const known = Object.fromEntries(
         fields
@@ -57,20 +61,58 @@ export const calcTools = Object.entries(EXAMPLES).map(([id, { api, options }]) =
             )
             .map((field) => [field.key, optionOf(field)]),
     );
-    const schema = z.object(known);
+    return { fields, schema: z.object(known) };
+}
+
+const LIFE = 'life-countdown';
+const life = shapeOf(LIFE);
+
+const base = (id: string) => ({
+    id,
+    description: `${about(id)}.`,
+    input: 'none' as const,
+    output: 'json' as const,
+    summary: (result: CalcResult) => [result.value, ...(result.detail ? [result.detail] : [])],
+    downloads: ['Text'],
+    emailText: (result: CalcResult) => lines(result).join('\n'),
+    effects: 'none' as const,
+    runsIn: 'page' as const,
+});
+
+const lifeTool = defineTool<z.ZodObject, unknown, CalcResult>({
+    ...base(LIFE),
+    options: life.schema,
+    run: async (_input, options) => {
+        const tables = await loadLifeTables();
+        const values = options as Values;
+        return checked(life.fields, values, () => lifeCountdown(values, tables).result);
+    },
+    api: { group: 'daily-tools', slug: LIFE },
+    examples: [
+        {
+            input: null,
+            options: { birth: '1990-01-01', asOf: '2026-01-01' },
+            result: {
+                value: '15,515 days left',
+                detail: 'Based on the UN average for people this age in the world. It is not a prediction for one person.',
+                rows: [
+                    ['Estimated date', 'Sun, 24 Jun 2068'],
+                    ['Life expectancy', '78.5 years'],
+                    ['Days lived', '13,149'],
+                    ['Life so far', '45.9%'],
+                    ['Source', 'UN World Population Prospects 2024 (CC BY 3.0 IGO), year 2026'],
+                ],
+            },
+        },
+    ],
+});
+
+const exampleTools = Object.entries(EXAMPLES).map(([id, { api, options }]) => {
+    const { fields, schema } = shapeOf(id);
     return defineTool<z.ZodObject, unknown, CalcResult>({
-        id,
-        description: `${about(id)}.`,
-        input: 'none',
-        output: 'json',
+        ...base(id),
         options: schema,
-        run: (_input, values) =>
-            JSON.parse(JSON.stringify(read(id, fields, values as Values))) as CalcResult,
-        summary: (result) => [result.value, ...(result.detail ? [result.detail] : [])],
-        downloads: ['Text'],
-        emailText: (result) => lines(result).join('\n'),
-        effects: 'none',
-        runsIn: 'page',
+        run: (_input, values) => read(id, fields, values as Values),
         varies: id === 'unix-timestamp',
         api: { group: api[0] ?? '', slug: api[1] ?? '' },
         examples: [
@@ -78,11 +120,11 @@ export const calcTools = Object.entries(EXAMPLES).map(([id, { api, options }]) =
                 input: null,
                 options,
                 get result() {
-                    return JSON.parse(
-                        JSON.stringify(read(id, fields, { ...schema.parse(options) } as Values)),
-                    ) as CalcResult;
+                    return read(id, fields, { ...schema.parse(options) } as Values);
                 },
             },
         ],
     });
 });
+
+export const calcTools = [...exampleTools, lifeTool];

@@ -5,6 +5,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 
 import { useZoomScale } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -58,7 +59,7 @@ function PageThumb({
     return (
         <Tag
             type={onSelect ? 'button' : undefined}
-            aria-label={onSelect ? (caption ?? `Page ${number}`) : undefined}
+            aria-label={onSelect ? (t(caption) ?? t('Page {{a}}', { a: number })) : undefined}
             aria-pressed={onSelect ? selected : undefined}
             onClick={onSelect ? (event) => onSelect(event.shiftKey) : undefined}
             onKeyDown={onKeys}
@@ -126,10 +127,10 @@ function PageThumb({
                     <i className="block h-[3px] w-1/2 rounded-[1px] bg-[#111]" />
                 ) : null}
                 {marked && preview ? (
-                    <i className="absolute top-1 right-1 size-2 rounded-full bg-[#ef4444]" />
+                    <i className="absolute end-1 top-1 size-2 rounded-full bg-[#ef4444]" />
                 ) : null}
             </div>
-            {caption ? <span className="max-w-full truncate">{caption}</span> : number}
+            {caption ? <span className="max-w-full truncate">{t(caption)}</span> : number}
         </Tag>
     );
 }
@@ -138,11 +139,11 @@ function PageStrip({ size, children }: { size: 'sm' | 'md' } & Children) {
     return (
         <div
             className={cn(
-                'grid flex-none content-start justify-items-center gap-3 overflow-auto border-r border-border bg-card px-2 py-3',
+                'grid flex-none content-start justify-items-center gap-3 overflow-auto border-e border-border bg-card px-2 py-3',
                 size === 'sm' ? 'w-[90px]' : 'w-[110px]',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -174,7 +175,7 @@ function DocumentPage({
         <div
             className={cn(
                 documentPageVariants({ size }),
-                serif && 'font-serif',
+                serif ? 'font-serif' : 'font-output',
                 'origin-top transition-[scale] duration-200',
             )}
             style={{ scale: scale === 1 ? undefined : String(scale) }}
@@ -221,10 +222,10 @@ function DocumentLine({
                     : undefined
             }
         >
-            <span className="min-w-0 break-words">{label}</span>
+            <span className="min-w-0 break-words">{t(label)}</span>
             <span
                 className={cn(
-                    'min-w-0 text-right break-words',
+                    'min-w-0 text-end break-words',
                     multiline ? 'whitespace-pre-wrap' : 'flex-none tabular-nums',
                 )}
             >
@@ -245,7 +246,7 @@ function MissingMark({ children, color }: Children & { color?: string }) {
             className="w-max max-w-full truncate rounded-sm border-[1.5px] border-dashed border-[#f59e0b] bg-[#fffaeb] px-1.5 py-1 text-[#93370d]"
             style={color ? { borderColor: color, color } : undefined}
         >
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -264,7 +265,7 @@ function PageWatermark({
     color: string;
 }) {
     return (
-        <div className="grid h-24 place-items-center overflow-hidden" aria-label="Watermark">
+        <div className="grid h-24 place-items-center overflow-hidden" aria-label={t('Watermark')}>
             <span
                 className="font-bold whitespace-nowrap"
                 style={{
@@ -319,7 +320,7 @@ function PageLayers({ base, top, opacity }: { base: ReactNode; top: ReactNode; o
 }
 
 function FileOrderList({ children }: Children) {
-    return <div className="grid gap-1.5">{children}</div>;
+    return <div className="grid gap-1.5">{t(children)}</div>;
 }
 
 function FileOrderItem({ colour, name, detail }: { colour: string; name: string; detail: string }) {
@@ -328,7 +329,7 @@ function FileOrderItem({ colour, name, detail }: { colour: string; name: string;
             <HugeiconsIcon icon={DragDropVerticalIcon} className="size-[17px] cursor-grab" />
             <span className="size-2.5 rounded-[2px]" style={{ background: colour }} />
             <span className="flex-1 text-foreground">{name}</span>
-            <span>{detail}</span>
+            <span>{t(detail)}</span>
         </div>
     );
 }

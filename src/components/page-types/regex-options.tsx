@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SettingControl, SettingFields } from '@/components/ui/tool-settings';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { ownFields, type SettingField } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const FLAGS = ['g', 'i', 'm', 's', 'u', 'y'];
 
@@ -28,7 +29,7 @@ export function RegexOptions({
                     onValueChange={(next) =>
                         values?.set('flags', FLAGS.filter((flag) => next.includes(flag)).join(''))
                     }
-                    aria-label="Flags"
+                    aria-label={t('Flags')}
                 >
                     {FLAGS.map((flag) => (
                         <ToggleGroupItem key={flag} value={flag}>
@@ -39,7 +40,7 @@ export function RegexOptions({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Pattern reference"
+                    aria-label={t('Pattern reference')}
                     aria-pressed={reference}
                     onClick={onReference}
                 >

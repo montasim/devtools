@@ -9,6 +9,7 @@ import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { downloadBlob } from '@/lib/download';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { byteLabel } from '@/lib/text-counts';
+import { t } from '@/lib/language';
 
 export function QrScannerPage({ title = 'QR code scanner', tasks, state }: PageTypeProps) {
     const [file] = useOpenedFiles('qr-code-scanner');
@@ -61,7 +62,7 @@ export function QrScannerPage({ title = 'QR code scanner', tasks, state }: PageT
                 <>
                     <BarSpacer />
                     <Text size="inherit" tone="muted">
-                        The image is read on this device
+                        {t('The image is read on this device')}
                     </Text>
                 </>
             }

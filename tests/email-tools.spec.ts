@@ -34,8 +34,8 @@ test('a signature starts empty, follows the form and copies with public icons', 
 }) => {
     await open(page, SIGNATURE);
     await expect(main(page).getByText('Your signature will appear here')).toBeVisible();
-    await copy(page, 'HTML');
-    expect((await recorded(page)).copied).toEqual([]);
+    for (const name of ['Copy signature', 'HTML', 'Text', 'Download'])
+        await expect(page.getByRole('button', { name, exact: true }).first()).toBeDisabled();
 
     await field(page, 'First name').fill('Zoë <b>');
     await field(page, 'Email').fill('zoe@example.com');
@@ -61,6 +61,23 @@ test('a signature starts empty, follows the form and copies with public icons', 
     expect(await lastCopied(page)).toBe(
         'Zoë <b>\n\nzoe@example.com\nLinkedIn: linkedin.com/in/zoe',
     );
+});
+
+test('a changed font or template shows before any detail is typed', async ({ page }) => {
+    await open(page, SIGNATURE);
+    for (const [setting, choice] of [
+        ['Font', 'Georgia'],
+        ['Template', 'Banner'],
+    ] as const) {
+        await page.getByRole('combobox', { name: setting }).click();
+        await page.getByRole('option', { name: choice, exact: true }).click();
+        const name = main(page).getByText('Your Name').first();
+        await expect(name).toBeVisible();
+        await expect(name).toHaveCSS('font-family', /Georgia/);
+    }
+    await expect(page.getByRole('button', { name: 'Copy signature' })).toBeDisabled();
+    await field(page, 'First name').fill('Zoë');
+    await expect(main(page).getByText('Your Name')).toHaveCount(0);
 });
 
 test('Copy signature writes formatted and plain text', async ({ page }) => {
@@ -229,7 +246,7 @@ for (const [ask, id, name] of [
         await ready(page);
         const dialog = page.getByRole('dialog');
         await expect(async () => {
-            if (!(await dialog.isVisible())) await page.keyboard.press('Control+k');
+            if (!(await dialog.isVisible())) await page.keyboard.press('Control+Shift+P');
             await dialog.getByRole('combobox').fill(ask, { timeout: 2000 });
             await expect(dialog.getByRole('option').first()).toContainText(name, {
                 timeout: 3000,

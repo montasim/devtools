@@ -29,6 +29,7 @@ import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import type { MediaPlayer } from '@/hooks/use-media-player';
 import { clock, type MediaView } from '@/lib/media-edit';
 import { barsOf } from '@/lib/media-peaks';
+import { t, tMeaning } from '@/lib/language';
 
 export function VideoPreview({
     size,
@@ -68,14 +69,14 @@ export function VideoPreview({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Back to start"
+                    aria-label={t('Back to start')}
                     onClick={() => player.seekTo(range?.[0] ?? 0)}
                 >
                     <HugeiconsIcon icon={PreviousIcon} />
                 </Button>
                 <Button
                     size="icon-sm"
-                    aria-label={player.playing ? 'Pause' : 'Play'}
+                    aria-label={player.playing ? t('Pause') : tMeaning('Play', 'sound')}
                     onClick={player.toggle}
                 >
                     <HugeiconsIcon icon={player.playing ? PauseIcon : PlayIcon} />
@@ -83,7 +84,7 @@ export function VideoPreview({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Forward to end"
+                    aria-label={t('Forward to end')}
                     onClick={() => player.seekTo(range?.[1] ?? whole)}
                 >
                     <HugeiconsIcon icon={NextIcon} />

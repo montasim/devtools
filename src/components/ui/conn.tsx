@@ -20,7 +20,9 @@ import {
 import { PrefsKeyCap } from '@/components/ui/prefs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { VoiceSearch } from '@/components/ui/voice-search';
+import { colorName } from '@/lib/setting-colors';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -30,9 +32,9 @@ const SCROLLS =
 const connBoxVariants = cva('', {
     variants: {
         kind: {
-            nav: 'flex w-[210px] flex-none flex-col gap-px overflow-hidden border-r border-border bg-background py-2.5',
+            nav: 'flex w-[210px] flex-none flex-col gap-px overflow-hidden border-e border-border bg-background py-2.5',
             'nav-wide':
-                'flex w-[220px] flex-none flex-col gap-px overflow-y-auto border-r border-border bg-background py-2.5',
+                'flex w-[220px] flex-none flex-col gap-px overflow-y-auto border-e border-border bg-background py-2.5',
             'search-bar': 'flex flex-none items-center gap-2 border-b border-border px-5 py-3',
             'tool-search': 'flex flex-none gap-2 border-b border-border px-5 py-2.5',
             chips: 'flex flex-none gap-2 overflow-x-auto border-b border-border px-5 py-2 [mask-image:linear-gradient(90deg,#000_85%,transparent)] [scrollbar-width:none]',
@@ -85,7 +87,7 @@ const connBoxVariants = cva('', {
             pair: 'grid grid-cols-[1fr_1.4fr] gap-3.5',
             split: 'flex min-h-0 flex-1',
             squeeze:
-                'grid [&_[data-slot=toggle-group-item]]:text-left [&_[data-slot=toggle-group-item]]:whitespace-normal',
+                'grid [&_[data-slot=toggle-group-item]]:text-start [&_[data-slot=toggle-group-item]]:whitespace-normal',
             'split-open': 'flex flex-none',
             'grow-grid': 'grid flex-1 text-xs text-muted-foreground',
             'tool-list': cn('max-h-[400px] overflow-y-auto [scrollbar-width:none]', SCROLLS),
@@ -100,7 +102,7 @@ const connBoxVariants = cva('', {
 });
 
 function ConnBox({ kind, children }: VariantProps<typeof connBoxVariants> & Children) {
-    return <div className={connBoxVariants({ kind })}>{children}</div>;
+    return <div className={connBoxVariants({ kind })}>{t(children)}</div>;
 }
 
 const connTextVariants = cva('', {
@@ -135,7 +137,7 @@ const connTextVariants = cva('', {
 });
 
 function ConnText({ kind, children }: VariantProps<typeof connTextVariants> & Children) {
-    return <span className={connTextVariants({ kind })}>{children}</span>;
+    return <span className={connTextVariants({ kind })}>{t(children)}</span>;
 }
 
 function ConnIcon({ icon, tone }: { icon: IconSvgElement; tone?: 'muted' | 'brand' }) {
@@ -168,7 +170,7 @@ const connStatusVariants = cva(
 );
 
 function ConnStatus({ tone, children }: VariantProps<typeof connStatusVariants> & Children) {
-    return <span className={connStatusVariants({ tone })}>{children}</span>;
+    return <span className={connStatusVariants({ tone })}>{t(children)}</span>;
 }
 
 function ConnSelect({
@@ -186,7 +188,7 @@ function ConnSelect({
 }) {
     return (
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger aria-label={label} style={{ minWidth: width }}>
+            <SelectTrigger aria-label={t(label)} style={{ minWidth: width }}>
                 <SelectValue>{value}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -212,7 +214,7 @@ function ConnCheck({
     return (
         <label className="inline-flex items-center gap-1.5">
             <Checkbox checked={checked} onCheckedChange={(next) => onChange(next === true)} />{' '}
-            {label}
+            {t(label)}
         </label>
     );
 }
@@ -233,7 +235,7 @@ function ConnIconButton({
             <TooltipTrigger asChild>
                 <button
                     type="button"
-                    aria-label={label}
+                    aria-label={t(label)}
                     onClick={onClick}
                     className={cn(
                         'inline-flex flex-none cursor-pointer rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-primary-soft',
@@ -243,40 +245,76 @@ function ConnIconButton({
                     <HugeiconsIcon icon={icon} className="size-[17px] flex-none" />
                 </button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">{label}</TooltipContent>
+            <TooltipContent side="bottom">{t(label)}</TooltipContent>
         </Tooltip>
     );
 }
 
+const SWATCH =
+    'block size-[22px] cursor-pointer rounded-full outline-offset-2 focus-visible:ring-3 focus-visible:ring-primary-soft';
+
+const swatchOutline = (on: boolean) => (on ? '2px solid var(--swatch-ring)' : 'none');
+
 function ConnSwatches({
+    label,
+    paints,
     colors,
     selected,
     onSelect,
+    custom,
 }: {
+    label?: string;
+    paints: 'accent' | 'tint';
+    custom?: { value: string; onChange: (color: string) => void };
     colors: string[];
     selected: number;
     onSelect: (index: number) => void;
 }) {
     return (
-        <span className="flex gap-2.5" role="radiogroup">
+        <span className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t(label)}>
             {colors.map((colour, index) => (
                 <button
                     type="button"
                     role="radio"
                     aria-checked={index === selected}
                     key={colour}
-                    aria-label={colour}
+                    aria-label={colorName(colour)}
+                    title={colorName(colour)}
                     onClick={() => onSelect(index)}
-                    className="block size-[22px] cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-primary-soft"
-                    style={{
-                        background: colour,
-                        boxShadow:
-                            index === selected
-                                ? `0 0 0 2px var(--card),0 0 0 4px ${colour}`
-                                : undefined,
-                    }}
+                    data-swatch={index ? paints : `plain-${paints}`}
+                    className={SWATCH}
+                    style={
+                        {
+                            '--swatch': colour,
+                            outline: swatchOutline(index === selected),
+                        } as CSSProperties
+                    }
                 />
             ))}
+            {custom ? (
+                <label
+                    title={t('Any color')}
+                    data-swatch={selected < 0 ? `any-${paints}` : 'rainbow'}
+                    className={cn(
+                        SWATCH,
+                        'relative focus-within:ring-3 focus-within:ring-primary-soft',
+                    )}
+                    style={
+                        {
+                            '--swatch': custom.value,
+                            outline: swatchOutline(selected < 0),
+                        } as CSSProperties
+                    }
+                >
+                    <input
+                        type="color"
+                        aria-label={t('{{a}}: any color', { a: label })}
+                        value={custom.value}
+                        onChange={(event) => custom.onChange(event.target.value)}
+                        className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    />
+                </label>
+            ) : null}
         </span>
     );
 }
@@ -325,7 +363,7 @@ function ConnField({
                     value={input.value}
                     onKeyDown={input.onKeyDown}
                     placeholder={input.placeholder}
-                    aria-label={input.label}
+                    aria-label={t(input.label)}
                     onChange={(event) => input.onChange(event.target.value)}
                     className={cn(
                         'h-full min-w-0 bg-transparent text-ellipsis outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden',
@@ -337,7 +375,7 @@ function ConnField({
             {input?.type === 'password' ? (
                 <button
                     type="button"
-                    aria-label={shown ? 'Hide the password' : 'Show the password'}
+                    aria-label={shown ? t('Hide the password') : t('Show the password')}
                     aria-pressed={shown}
                     onClick={() => setShown(!shown)}
                     className="tap-area flex flex-none cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
@@ -359,7 +397,7 @@ function ConnField({
                         truncate && 'overflow-hidden text-ellipsis whitespace-nowrap',
                     )}
                 >
-                    {children}
+                    {t(children)}
                 </span>
             ) : (
                 children
@@ -383,10 +421,10 @@ function ConnPill({ on, onSelect, children }: { on?: boolean; onSelect?: () => v
                 'cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-primary-soft',
             )}
         >
-            {children}
+            {t(children)}
         </button>
     ) : (
-        <span className={className}>{children}</span>
+        <span className={className}>{t(children)}</span>
     );
 }
 
@@ -423,7 +461,7 @@ const connSectionVariants = cva(
 );
 
 function ConnSection({ inset, children }: VariantProps<typeof connSectionVariants> & Children) {
-    return <div className={connSectionVariants({ inset })}>{children}</div>;
+    return <div className={connSectionVariants({ inset })}>{t(children)}</div>;
 }
 
 function ConnKeys({ groups, separator }: { groups: string[][]; separator?: string }) {
@@ -458,18 +496,18 @@ function ConnKeyRecorder({
         <button
             type="button"
             autoFocus
-            aria-label={`${label}: press the new keys`}
+            aria-label={t('{{a}}: press the new keys', { a: label })}
             aria-invalid={invalid}
             onKeyDown={onKeyDown}
-            className="flex h-10 w-full cursor-text items-center gap-2 rounded-lg border border-primary bg-card px-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-primary/25 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/20"
+            className="flex h-10 w-full cursor-text items-center gap-2 rounded-lg border border-primary bg-card px-3 text-start outline-none focus-visible:ring-3 focus-visible:ring-primary/25 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/20"
         >
             <span className="size-2 flex-none rounded-full bg-destructive motion-safe:animate-pulse" />
             {waiting ? (
-                <span className="text-muted-foreground">Press the new keys…</span>
+                <span className="text-muted-foreground">{t('Press the new keys…')}</span>
             ) : (
                 <ConnKeys groups={[keys]} />
             )}
-            <span className="ml-auto text-2xs text-muted-foreground">Esc cancels</span>
+            <span className="ms-auto text-2xs text-muted-foreground">{t('Esc cancels')}</span>
         </button>
     );
 }
@@ -504,13 +542,13 @@ function ConnCard({
             onClick={onSelect}
             className={cn(
                 className,
-                'cursor-pointer text-left outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
+                'cursor-pointer text-start outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
             )}
         >
-            {children}
+            {t(children)}
         </button>
     ) : (
-        <div className={className}>{children}</div>
+        <div className={className}>{t(children)}</div>
     );
 }
 
@@ -580,21 +618,23 @@ function ConnTitle({ icon, size, children }: { icon?: IconSvgElement; size?: 'md
                     />{' '}
                 </>
             ) : null}
-            {children}
+            {t(children)}
         </b>
     );
 }
 
 function ConnBody({ children }: Children) {
-    return <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card">{children}</div>;
+    return (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card">{t(children)}</div>
+    );
 }
 
 function ConnPageHeader({ title, detail }: { title: string; detail: string }) {
     return (
         <div className="flex flex-none flex-wrap items-center gap-2.5 border-b border-border px-5 py-3.5">
             <div className="min-w-0">
-                <b className="flex items-center gap-2 text-xl font-semibold">{title}</b>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{detail}</span>
+                <b className="flex items-center gap-2 text-xl font-semibold">{t(title)}</b>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{t(detail)}</span>
             </div>
             <span className="flex-1" />
         </div>
@@ -604,8 +644,8 @@ function ConnPageHeader({ title, detail }: { title: string; detail: string }) {
 function ConnFormField({ label, children }: { label: string } & Children) {
     return (
         <div className="grid gap-1 [&_span]:text-xs [&_span]:text-muted-foreground">
-            <span>{label}</span>
-            {children}
+            <span>{t(label)}</span>
+            {t(children)}
         </div>
     );
 }
@@ -620,7 +660,7 @@ function ConnSecret({ children }: Children) {
 
 function ConnCode({ lines }: { lines: string[] }) {
     return (
-        <div className="font-mono text-xs leading-[1.75] whitespace-pre text-foreground">
+        <div dir="ltr" className="code-text whitespace-pre text-foreground">
             {lines.map((line, index) => (
                 <div key={index}>
                     <span className="inline-block w-[2.2em] text-muted-foreground opacity-60 select-none">
@@ -636,7 +676,7 @@ function ConnCode({ lines }: { lines: string[] }) {
 function ConnTopBar({ children }: Children) {
     return (
         <div className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -654,7 +694,7 @@ const connColumnsVariants = cva(cn('min-w-0 flex-1 p-5 [column-gap:24px]', SCROL
 function ConnColumns({ count, children }: VariantProps<typeof connColumnsVariants> & Children) {
     return (
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-            <div className={connColumnsVariants({ count })}>{children}</div>
+            <div className={connColumnsVariants({ count })}>{t(children)}</div>
         </div>
     );
 }
@@ -663,10 +703,10 @@ function ConnToolGroup({ name, count, children }: { name: string; count: number 
     return (
         <div className="mb-4 grid break-inside-avoid gap-0.5">
             <ConnSection inset="tools">
-                <span>{name}</span>
+                <span>{t(name)}</span>
                 <span>{count}</span>
             </ConnSection>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -690,16 +730,16 @@ function ConnTool({
                 aria-expanded={expanded}
                 onClick={onSelect}
                 className={cn(
-                    'flex w-full min-w-0 cursor-pointer items-baseline gap-2 rounded-md text-left text-sm hover:bg-secondary focus-visible:outline-primary',
+                    'flex w-full min-w-0 cursor-pointer items-baseline gap-2 rounded-md text-start text-sm hover:bg-secondary focus-visible:outline-primary',
                     expanded ? 'flex-wrap' : 'px-1.5 py-1',
                 )}
             >
                 <code className="max-w-[58%] flex-none truncate font-mono text-xs leading-[16px] text-primary">
-                    {name}
+                    {t(name)}
                 </code>
-                <span className="min-w-0 truncate text-muted-foreground">{detail}</span>
+                <span className="min-w-0 truncate text-muted-foreground">{t(detail)}</span>
             </button>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -710,15 +750,17 @@ function ConnToolOpen({
 }: { description: string; hint?: string } & Children) {
     return (
         <div className="mt-2 grid min-w-0 gap-2 text-sm">
-            <span>{description}</span>
-            {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-            <div className="flex flex-wrap items-center gap-2">{children}</div>
+            <span>{t(description)}</span>
+            {hint && <span className="text-xs text-muted-foreground">{t(hint)}</span>}
+            <div className="flex flex-wrap items-center gap-2">{t(children)}</div>
         </div>
     );
 }
 
 function ConnStatGrid({ two, children }: { two?: boolean } & Children) {
-    return <div className={cn('grid gap-3', two ? 'grid-cols-2' : 'grid-cols-4')}>{children}</div>;
+    return (
+        <div className={cn('grid gap-3', two ? 'grid-cols-2' : 'grid-cols-4')}>{t(children)}</div>
+    );
 }
 
 function ConnStatTile({
@@ -734,9 +776,9 @@ function ConnStatTile({
 }) {
     return (
         <div className="grid min-w-0 gap-1 rounded-xl border border-border bg-card p-3.5">
-            <span className="text-sm text-muted-foreground">{label}</span>
-            <b className="text-[26px] font-semibold tracking-[-.02em]">{value}</b>
-            <span className="text-xs text-muted-foreground">{detail}</span>
+            <span className="text-sm text-muted-foreground">{t(label)}</span>
+            <b className="text-[26px] font-semibold tracking-[-.02em]">{t(value)}</b>
+            <span className="text-xs text-muted-foreground">{t(detail)}</span>
             <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="h-7 w-full" aria-hidden>
                 <polyline
                     fill="none"
@@ -752,9 +794,9 @@ function ConnStatTile({
 function ConnCardHead({ title, children }: { title: string } & Children) {
     return (
         <span className="flex items-center">
-            <b className="font-semibold">{title}</b>
+            <b className="font-semibold">{t(title)}</b>
             <span className="flex-1" />
-            <span className="text-xs text-muted-foreground">{children}</span>
+            <span className="text-xs text-muted-foreground">{t(children)}</span>
         </span>
     );
 }
@@ -763,7 +805,7 @@ function ConnHeat({ rows }: { rows: { label: string; cells: number[] }[] }) {
     return (
         <div className="grid grid-cols-[30px_repeat(24,1fr)] items-center gap-[3px] text-2xs text-muted-foreground">
             {rows.flatMap((row) => [
-                <span key={row.label}>{row.label}</span>,
+                <span key={row.label}>{t(row.label)}</span>,
                 ...row.cells.map((cell, index) => (
                     <span
                         key={`${row.label}-${index}`}
@@ -778,9 +820,9 @@ function ConnHeat({ rows }: { rows: { label: string; cells: number[] }[] }) {
 
 function ConnHeatAxis({ labels }: { labels: string[] }) {
     return (
-        <span className="flex justify-between pl-[34px] text-2xs text-muted-foreground">
+        <span className="flex justify-between ps-[34px] text-2xs text-muted-foreground">
             {labels.map((label) => (
-                <span key={label}>{label}</span>
+                <span key={label}>{t(label)}</span>
             ))}
         </span>
     );
@@ -803,7 +845,7 @@ function ConnCalendar({ cells }: { cells: number[] }) {
 function ConnScale({ steps }: { steps: number[] }) {
     return (
         <>
-            Less{' '}
+            {t('Less')}{' '}
             {steps.map((step) => (
                 <span
                     key={step}
@@ -811,7 +853,7 @@ function ConnScale({ steps }: { steps: number[] }) {
                     style={{ opacity: step }}
                 />
             ))}{' '}
-            More
+            {t('More')}
         </>
     );
 }

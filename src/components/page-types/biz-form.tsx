@@ -30,6 +30,7 @@ import {
     type BizField,
     type BizPaper,
 } from '@/lib/biz-paper';
+import { t } from '@/lib/language';
 
 export function BizForm({
     id,
@@ -80,7 +81,7 @@ export function BizForm({
         <>
             <FormHeading
                 title="Needed"
-                detail={`${done} of ${needs} done`}
+                detail={t('{{a}} of {{b}} done', { a: done, b: needs })}
                 progress={(done / needs) * 100}
             />
             <FieldGrid columns={inline ? 'single' : 'pair'}>
@@ -93,7 +94,7 @@ export function BizForm({
             </FieldGrid>
             {['from', 'to'].map((key) => (
                 <FormField key={key} label={label(key)}>
-                    <Textarea {...area(key)} rows={2} placeholder="Name, address, contact" />
+                    <Textarea {...area(key)} rows={2} placeholder={t('Name, address, contact')} />
                 </FormField>
             ))}
             {id === 'credit-note' ? (
@@ -105,12 +106,12 @@ export function BizForm({
                 {items.map((item, index) => (
                     <ItemCard key={item.id}>
                         <ItemHead>
-                            Item {index + 1}
+                            {t('Item {{a}}', { a: index + 1 })}
                             {items.length > 1 ? (
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label={`Remove item ${index + 1}`}
+                                    aria-label={t('Remove item {{a}}', { a: index + 1 })}
                                     onClick={() =>
                                         onChange({
                                             ...draft,
@@ -136,7 +137,10 @@ export function BizForm({
                                                 ? 'biz-items'
                                                 : undefined
                                         }
-                                        aria-label={`${column.l}, item ${index + 1}`}
+                                        aria-label={t('{{a}}, item {{b}}', {
+                                            a: column.l,
+                                            b: index + 1,
+                                        })}
                                         type={column.key === 'item-date' ? 'date' : undefined}
                                         inputMode={
                                             /quantity|hours|price|rate|amount|discount|tax/.test(
@@ -175,7 +179,10 @@ export function BizForm({
                                             key={key}
                                             variant="dashed"
                                             size="field"
-                                            aria-label={`Add ${l.toLowerCase()} to item ${index + 1}`}
+                                            aria-label={t('Add {{a}} to item {{b}}', {
+                                                a: l.toLowerCase(),
+                                                b: index + 1,
+                                            })}
                                             onClick={() =>
                                                 onChange({
                                                     ...draft,
@@ -194,7 +201,7 @@ export function BizForm({
                                             }
                                         >
                                             <HugeiconsIcon icon={Add01Icon} />
-                                            {l}
+                                            {t(l)}
                                         </Button>
                                     ))}
                             </ChipRow>
@@ -219,7 +226,7 @@ export function BizForm({
                         }
                     >
                         <HugeiconsIcon icon={Add01Icon} />
-                        Add item
+                        {t('Add item')}
                     </Button>
                 </ChipRow>
             </FormField>
@@ -232,7 +239,7 @@ export function BizForm({
                                 <Textarea
                                     {...area(key)}
                                     rows={3}
-                                    placeholder="Thank you. Payment is due in 14 days."
+                                    placeholder={t('Thank you. Payment is due in 14 days.')}
                                 />
                             ) : (
                                 <ValidInput
@@ -252,20 +259,22 @@ export function BizForm({
                                         })
                                     }
                                 >
-                                    <SelectTrigger aria-label="Tax type">
+                                    <SelectTrigger aria-label={t('Tax type')}>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="exclusive">Added on top</SelectItem>
+                                        <SelectItem value="exclusive">
+                                            {t('Added on top')}
+                                        </SelectItem>
                                         <SelectItem value="inclusive">
-                                            Included in the prices
+                                            {t('Included in the prices')}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             ) : null}
                             <Button variant="ghost" size="sm" onClick={() => drop(key)}>
                                 <HugeiconsIcon icon={Cancel01Icon} />
-                                Remove {label(key).toLowerCase()}
+                                {t('Remove {{a}}', { a: label(key).toLowerCase() })}
                             </Button>
                         </ChipRow>
                     </Fragment>
@@ -281,7 +290,7 @@ export function BizForm({
                                 onClick={() => set(key, '')}
                             >
                                 <HugeiconsIcon icon={Add01Icon} />
-                                {label(key)}
+                                {t(label(key))}
                             </Button>
                         ))}
                 </ChipRow>

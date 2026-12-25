@@ -8,6 +8,8 @@ import { useZoom, zoomPercent } from '@/hooks/use-zoom';
 import { renderWord, WORD_FRAME_CSS } from '@/lib/docx-view';
 import { drawPdfPage, pdfMessage, pdfPageSize, type PdfDocument } from '@/lib/pdf-view';
 import { cn } from '@/lib/utils';
+import { uiZoom } from '@/lib/appearance';
+import { t } from '@/lib/language';
 
 const POINTS_TO_PIXELS = 96 / 72;
 const NO_ZOOM_FIT = 75;
@@ -47,7 +49,9 @@ function usePageScroll(
         reported.current = page;
         const before = box.scrollTop;
         box.scrollBy({
-            top: target.getBoundingClientRect().top - box.getBoundingClientRect().top - 16,
+            top:
+                (target.getBoundingClientRect().top - box.getBoundingClientRect().top) / uiZoom() -
+                16,
         });
         if (box.scrollTop !== before) skip.current = true;
     }, [scrollerRef, pages, count, page]);
@@ -141,7 +145,7 @@ function PdfCanvas({
         <div
             ref={box}
             role="img"
-            aria-label={`Page ${number}`}
+            aria-label={t('Page {{a}}', { a: number })}
             data-page={number}
             data-rendered={canvas ? 'true' : undefined}
             className="relative bg-white shadow-[0_2px_10px_rgb(0_0_0/0.15)]"
@@ -548,7 +552,7 @@ function PdfSlides({
         <div
             ref={stage}
             role="dialog"
-            aria-label={`Slide ${page} of ${total}`}
+            aria-label={t('Slide {{a}} of {{b}}', { a: page, b: total })}
             tabIndex={-1}
             className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black outline-none"
             onKeyDown={(event) => {
@@ -575,7 +579,7 @@ function PdfSlides({
             >
                 <PageNav page={page} total={total} onPage={onPage} />
                 <Button size="sm" variant="ghost" onClick={onClose}>
-                    Stop
+                    {t('Stop')}
                 </Button>
             </div>
         </div>

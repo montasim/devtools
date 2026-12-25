@@ -20,7 +20,7 @@ function ProseHeading({ children }: Children) {
 
 function ProseList({ items }: { items: ReactNode[] }) {
     return (
-        <ul className="m-0 list-disc pl-[18px]">
+        <ul className="m-0 list-disc ps-[18px]">
             {items.map((item, index) => (
                 <li key={index}>{item}</li>
             ))}

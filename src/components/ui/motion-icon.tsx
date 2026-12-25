@@ -3,11 +3,7 @@ import {
     ArrowDataTransferHorizontalIcon,
     ArrowDown01Icon,
     ArrowExpandIcon,
-    ArrowLeft01Icon,
-    ArrowLeft02Icon,
     ArrowReloadHorizontalIcon,
-    ArrowRight01Icon,
-    ArrowRight02Icon,
     ArrowShrink02Icon,
     ArrowShrinkIcon,
     ArrowTurnBackwardIcon,
@@ -67,7 +63,6 @@ import {
     SettingsIcon,
     Share01Icon,
     Share08Icon,
-    SidebarLeft01Icon,
     SparklesIcon,
     StarIcon,
     Sun03Icon,
@@ -83,6 +78,14 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as BaseIcon, type IconSvgElement } from '@hugeicons/react';
 import type * as React from 'react';
+
+import {
+    ArrowLeft01Icon,
+    ArrowLeft02Icon,
+    ArrowRight01Icon,
+    ArrowRight02Icon,
+    SidebarLeft01Icon,
+} from '@/lib/arrow-icons';
 
 const MOTIONS: [string, IconSvgElement[]][] = [
     ['send', [SentIcon]],

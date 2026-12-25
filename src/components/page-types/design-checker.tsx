@@ -37,6 +37,7 @@ import { useOwnValues } from '@/hooks/use-own-values';
 import { drawSvg } from '@/tools/images/page-engines';
 import { settingsFor } from '@/lib/tool-settings';
 import type { HistorySeed } from '@/lib/tool-history';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     work: {
@@ -219,7 +220,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                             }}
                         >
                             <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
-                            Swap colors
+                            {t('Swap colors')}
                         </Button>
                         <FormField inline label="Background">
                             <ColorField
@@ -251,7 +252,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
                                     tone={ratio >= result.needs ? 'success' : 'danger'}
                                     size="lg"
                                 >
-                                    {result.label}
+                                    {t(result.label)}
                                     <HugeiconsIcon
                                         icon={ratio >= result.needs ? Tick02Icon : Cancel01Icon}
                                     />
@@ -267,7 +268,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
             }
             status={
                 example ? (
-                    <StatusNote>WCAG 2.2</StatusNote>
+                    <StatusNote>{t('WCAG 2.2')}</StatusNote>
                 ) : bangla ? (
                     <BanglaFontStatus />
                 ) : undefined
@@ -276,10 +277,10 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
             inspector={
                 example ? (
                     <InspectorSection title="Suggestions">
-                        <Text size="inherit">{advice.note}</Text>
+                        <Text size="inherit">{t(advice.note)}</Text>
                         {advice.color ? (
                             <Button size="sm" onClick={() => setText(advice.color ?? text)}>
-                                Use {advice.color}
+                                {t('Use')} {advice.color}
                             </Button>
                         ) : null}
                     </InspectorSection>

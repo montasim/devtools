@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/typography';
 import { BarSpacer, InspectorField, InspectorSettings } from '@/components/ui/workspace';
 import type { useHttpRequest } from '@/hooks/use-http-request';
 import { takesBody } from '@/tools/dev-net/http';
+import { t } from '@/lib/language';
 
 const AUTH_NAMES = { none: 'None', bearer: 'Bearer token', basic: 'User name and password' };
 const BODY_NAMES = { json: 'JSON', text: 'Text', form: 'Form' };
@@ -39,18 +40,22 @@ export function HttpRequestPane({
                     type="single"
                     value={part}
                     onValueChange={(next) => next && setPart(next)}
-                    aria-label="Request part"
+                    aria-label={t('Request part')}
                 >
-                    <ToggleGroupItem value="params">Params{count(counts.params)}</ToggleGroupItem>
-                    <ToggleGroupItem value="headers">
-                        Headers{count(counts.headers)}
+                    <ToggleGroupItem value="params">
+                        {t('Params')}
+                        {count(counts.params)}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="body">Body</ToggleGroupItem>
-                    <ToggleGroupItem value="auth">Auth</ToggleGroupItem>
+                    <ToggleGroupItem value="headers">
+                        {t('Headers')}
+                        {count(counts.headers)}
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="body">{t('Body')}</ToggleGroupItem>
+                    <ToggleGroupItem value="auth">{t('Auth')}</ToggleGroupItem>
                 </ToggleGroup>
                 {part === 'body' && takesBody(fields.method) ? (
                     <Select value={fields.bodyType} onValueChange={(next) => set('bodyType', next)}>
-                        <SelectTrigger aria-label="Body type">
+                        <SelectTrigger aria-label={t('Body type')}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -72,7 +77,7 @@ export function HttpRequestPane({
                             value={fields.authType}
                             onValueChange={(next) => set('authType', next)}
                         >
-                            <SelectTrigger aria-label="Sign in with">
+                            <SelectTrigger aria-label={t('Sign in with')}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -94,21 +99,27 @@ export function HttpRequestPane({
                                 placeholder={
                                     fields.authType === 'basic'
                                         ? 'name:password'
-                                        : 'Paste the token'
+                                        : t('Paste the token')
                                 }
-                                aria-label={fields.authType === 'basic' ? 'user:password' : 'Token'}
+                                aria-label={
+                                    fields.authType === 'basic' ? 'user:password' : t('Token')
+                                }
                                 value={fields.authToken}
                                 onChange={(event) => set('authToken', event.target.value)}
                             />
                         </InspectorField>
                     )}
                     <Text size="sm" tone="muted">
-                        Stays on this page: never saved, shared or put in History.
+                        {t(
+                            'Stays on this page: never saved or put in History, and shared only if you turn on Include secrets.',
+                        )}
                     </Text>
                 </InspectorSettings>
             ) : part === 'body' && !takesBody(fields.method) ? (
                 <Placeholder tone="muted">
-                    A {fields.method} request sends no body. Pick another method to add one.
+                    {t('A {{a}} request sends no body. Pick another method to add one.', {
+                        a: fields.method,
+                    })}
                 </Placeholder>
             ) : part === 'body' ? (
                 <CodeSurface key="body">
@@ -123,7 +134,7 @@ export function HttpRequestPane({
                 <CodeSurface key="headers">
                     <CodeInput
                         label="Request headers"
-                        placeholder={'Accept: application/json\nOne header per line'}
+                        placeholder={t('Accept: application/json\nOne header per line')}
                         value={fields.headers}
                         onChange={(next) => set('headers', next)}
                     />
@@ -132,7 +143,7 @@ export function HttpRequestPane({
                 <CodeSurface key="params">
                     <CodeInput
                         label="Query parameters"
-                        placeholder={'name=value\nOne parameter per line'}
+                        placeholder={t('name=value\nOne parameter per line')}
                         value={fields.params}
                         onChange={(next) => set('params', next)}
                     />

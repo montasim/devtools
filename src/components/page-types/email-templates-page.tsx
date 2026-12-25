@@ -17,6 +17,7 @@ import { downloadText, openGmailDraft } from '@/lib/download';
 import { EMAIL_TOOL, fillEmail } from '@/lib/email-templates';
 import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const HINTS: Record<string, string> = {
@@ -53,7 +54,7 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
         <>
             <FormHeading
                 title="Blanks"
-                detail={`${done} of ${needs} filled`}
+                detail={t('{{a}} of {{b}} filled', { a: done, b: needs })}
                 progress={(done / needs) * 100}
             />
             {fields
@@ -66,7 +67,7 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
     const preview = (
         <>
             <PaneToolbar>
-                <StatusNote>{email.template.when}</StatusNote>
+                <StatusNote>{t(email.template.when)}</StatusNote>
                 <BarSpacer />
                 <ControlRow>
                     <CopyButton label="Copy subject" text={email.subject} />
@@ -127,14 +128,14 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
                                 <ToggleGroupItem value="edit">
                                     {email.missing.length
-                                        ? `Edit · ${email.missing.length} empty`
-                                        : 'Edit'}
+                                        ? t('Edit · {{a}} empty', { a: email.missing.length })
+                                        : t('Edit')}
                                 </ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                         {phoneView === 'edit' ? (
@@ -162,11 +163,13 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
                 <>
                     <StatusNote tone={email.missing.length ? 'warning' : undefined}>
                         {email.missing.length
-                            ? `Still empty: ${email.missing.join(', ')}`
-                            : 'Ready to send'}
+                            ? t('Still empty: {{a}}', {
+                                  a: email.missing.map((one) => t(one)).join(', '),
+                              })
+                            : t('Ready to send')}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Draft kept in this browser</StatusNote>
+                    <StatusNote>{t('Draft kept in this browser')}</StatusNote>
                 </>
             }
         />

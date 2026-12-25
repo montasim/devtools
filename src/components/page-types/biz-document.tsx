@@ -41,6 +41,7 @@ import { ownFields } from '@/lib/tool-settings';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useShellStore } from '@/stores/shell';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
     work: { title: 'Making the PDF', steps: [{ label: 'Lay out the pages', seconds: 1 }] },
@@ -96,7 +97,7 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
     };
     const change = (next: typeof draft) => set(id, 'draft', JSON.stringify(next));
     const issue = paper.missing.length
-        ? `Needed: ${paper.missing.map((one) => one.label).join(', ')}`
+        ? t('Needed: {{a}}', { a: paper.missing.map((one) => t(one.label)).join(', ') })
         : paper.problems[0];
     const finished = (save: () => void | Promise<void>) => () => {
         if (!issue) return save();
@@ -187,7 +188,7 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                 <Fragment key={choice.label}>
                     <FormField label={choice.label} inline>
                         <Select value={choice.value} onValueChange={choice.pick}>
-                            <SelectTrigger aria-label={choice.label}>
+                            <SelectTrigger aria-label={t(choice.label)}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -212,7 +213,7 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                                 }
                             >
                                 <HugeiconsIcon icon={Upload04Icon} />
-                                Use my own PDF
+                                {t('Use my own PDF')}
                             </Button>
                         </FormField>
                     ) : null}
@@ -227,14 +228,14 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(view) => view && setPhoneView(view)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
                                 <ToggleGroupItem value="edit">
                                     {paper.missing.length
-                                        ? `Edit · ${paper.missing.length} needed`
-                                        : 'Edit'}
+                                        ? t('Edit · {{a}} needed', { a: paper.missing.length })
+                                        : t('Edit')}
                                 </ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                         {phoneView === 'preview' ? (
@@ -263,11 +264,11 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                     <StatusNote tone={issue ? 'warning' : undefined}>
                         {issue ??
                             (fitsPdfFont(paper)
-                                ? `Ready: ${paper.filename}.pdf`
-                                : 'PDF opens the print dialog: this script needs system fonts')}
+                                ? t('Ready: {{a}}.pdf', { a: paper.filename })
+                                : t('PDF opens the print dialog: this script needs system fonts'))}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Draft kept in this browser</StatusNote>
+                    <StatusNote>{t('Draft kept in this browser')}</StatusNote>
                 </>
             }
         />

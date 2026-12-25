@@ -26,6 +26,7 @@ import { resultActions } from '@/lib/result-actions';
 import { fileNameFor } from '@/lib/shown-result';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { ownFields } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const TYPING_MS = 700;
 
@@ -139,12 +140,12 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                     type="single"
                     value={layout}
                     onValueChange={(next) => next && setLayout(next)}
-                    aria-label="Layout"
+                    aria-label={t('Layout')}
                 >
-                    <ToggleGroupItem value="split" aria-label="Side by side">
+                    <ToggleGroupItem value="split" aria-label={t('Side by side')}>
                         <HugeiconsIcon icon={LayoutTwoColumnIcon} />
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="grid" aria-label="Stacked">
+                    <ToggleGroupItem value="grid" aria-label={t('Stacked')}>
                         <HugeiconsIcon icon={SquareGridIcon} />
                     </ToggleGroupItem>
                 </ToggleGroup>
@@ -199,14 +200,16 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="code">Code</ToggleGroupItem>
+                                <ToggleGroupItem value="code">{t('Code')}</ToggleGroupItem>
                                 {preview ? (
-                                    <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+                                    <ToggleGroupItem value="preview">
+                                        {t('Preview')}
+                                    </ToggleGroupItem>
                                 ) : null}
                                 <ToggleGroupItem value="console">
-                                    Console · {run?.lines.length ?? 0}
+                                    {t('Console ·')} {run?.lines.length ?? 0}
                                 </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
@@ -242,17 +245,17 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                 <>
                     <StatusNote tone={problems ? 'danger' : undefined}>
                         {!run
-                            ? 'Nothing has run yet'
+                            ? t('Nothing has run yet')
                             : run.status === 'stopped'
-                              ? 'Stopped'
+                              ? t('Stopped')
                               : problems
                                 ? `${problems} ${problems === 1 ? 'error' : 'errors'}`
-                                : 'No errors'}
+                                : t('No errors')}
                     </StatusNote>
                     <StatusNote>{playground.file?.language}</StatusNote>
                     <BarSpacer />
                     <StatusNote>
-                        {auto ? 'Runs as you type' : 'Runs when you press Run or Ctrl+Enter'}
+                        {auto ? t('Runs as you type') : t('Runs when you press Run or Ctrl+Enter')}
                     </StatusNote>
                 </>
             }

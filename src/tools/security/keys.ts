@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { base64Of } from '@/lib/secure-random';
+import { SECRET_MASK } from '@/lib/secret-mask';
 import {
     keyName,
     makeKey,
@@ -42,7 +43,7 @@ const keyPairOptions = z.object({
 export const keyPairGenerator = defineTool<typeof keyPairOptions, unknown, KeyPairResult>({
     id: 'key-pair-generator',
     description:
-        'A new signing key pair as PEM (SPKI public, PKCS #8 private), JWK and OpenSSH, with its SSH fingerprint. Made on this device; the private key is never saved, shared or kept.',
+        'A new signing key pair as PEM (SPKI public, PKCS #8 private), JWK and OpenSSH, with its SSH fingerprint. Made on this device; the private key is never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'json',
     options: keyPairOptions,
@@ -68,6 +69,8 @@ export const keyPairGenerator = defineTool<typeof keyPairOptions, unknown, KeyPa
         'JWK',
     ],
     emailText: (result) => result.publicPem,
+    shareText: (result, withSecrets) =>
+        `${result.publicPem.trim()}\n\n${withSecrets ? result.privatePem.trim() : `Private key: ${SECRET_MASK}`}`,
     effects: 'secret',
     runsIn: 'page',
     varies: true,
@@ -127,7 +130,7 @@ const sshFrom = (key: KeyMaterial, settings: z.infer<typeof sshOptions>): SshKey
 export const sshKeyGenerator = defineTool<typeof sshOptions, unknown, SshKeyResult>({
     id: 'ssh-key-generator',
     description:
-        'A new SSH key pair: the public key line for authorized_keys, the private key (OpenSSH or PKCS #8, no passphrase) and the SHA256 fingerprint ssh-keygen -l shows. Made on this device; never saved, shared or kept.',
+        'A new SSH key pair: the public key line for authorized_keys, the private key (OpenSSH or PKCS #8, no passphrase) and the SHA256 fingerprint ssh-keygen -l shows. Made on this device; never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'json',
     options: sshOptions,
@@ -135,6 +138,8 @@ export const sshKeyGenerator = defineTool<typeof sshOptions, unknown, SshKeyResu
     summary: (result) => [result.type, result.fingerprint],
     downloads: ['Private key', 'Public key (.pub)'],
     emailText: (result) => result.publicKey,
+    shareText: (result, withSecrets) =>
+        `${result.publicKey.trim()}\n\n${withSecrets ? result.privateKey.trim() : `Private key: ${SECRET_MASK}`}`,
     effects: 'secret',
     runsIn: 'page',
     varies: true,
@@ -169,7 +174,7 @@ const rsaOptions = z.object({
 export const rsaKeyGenerator = defineTool<typeof rsaOptions, unknown, RsaKeyResult>({
     id: 'rsa-key-generator',
     description:
-        'A new RSA key pair (public SPKI, private PKCS #8) with the SHA-256 fingerprint of the public key. Made on this device; the private key is never saved, shared or kept.',
+        'A new RSA key pair (public SPKI, private PKCS #8) with the SHA-256 fingerprint of the public key. Made on this device; the private key is never saved, and shared only if you turn on Include secrets.',
     input: 'none',
     output: 'json',
     options: rsaOptions,
@@ -189,6 +194,8 @@ export const rsaKeyGenerator = defineTool<typeof rsaOptions, unknown, RsaKeyResu
     ],
     downloads: ['Private key', 'Public key'],
     emailText: (result) => result.publicKey,
+    shareText: (result, withSecrets) =>
+        `${result.publicKey.trim()}\n\n${withSecrets ? result.privateKey.trim() : `Private key: ${SECRET_MASK}`}`,
     effects: 'secret',
     runsIn: 'page',
     varies: true,

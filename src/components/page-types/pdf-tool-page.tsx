@@ -40,6 +40,7 @@ import { readsScans, SCAN_TITLE } from '@/tools/pdf/read-options';
 import { toolDefinition } from '@/tools/index';
 import { PDF_MARKS, type PdfMark, type PdfMarkKind } from '@/tools/pdf/options';
 import type { PdfResult } from '@/tools/pdf/report';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const SETTLE_MS = 300;
@@ -234,7 +235,9 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
               : needsMore
                 ? {
                       title: 'Add the scan of the backs',
-                      detail: `${files[0]?.name ?? 'The first PDF'} has the fronts. Add the PDF with the backs.`,
+                      detail: t('{{a}} has the fronts. Add the PDF with the backs.', {
+                          a: files[0]?.name ?? 'The first PDF',
+                      }),
                       tone: 'info',
                       action: 'Choose PDF',
                       onAction: () => void choose(),
@@ -294,28 +297,28 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
                 setLeft(kindOfView === 'result' ? next !== 'left' : next === 'left');
                 setChosen(undefined);
             }}
-            aria-label="Show"
+            aria-label={t('Show')}
         >
             <ToggleGroupItem value="left">
-                {LEFT_LABEL[id] ?? LEFT_LABEL[kindOfView] ?? 'Original'}
+                {LEFT_LABEL[id] ?? LEFT_LABEL[kindOfView] ?? t('Original')}
             </ToggleGroupItem>
-            <ToggleGroupItem value="result">Result</ToggleGroupItem>
+            <ToggleGroupItem value="result">{t('Result')}</ToggleGroupItem>
         </ToggleGroup>
     ) : result?.html ? (
         <ToggleGroup
             type="single"
             value={asCode ? 'code' : 'page'}
             onValueChange={(next) => next && setAsCode(next === 'code')}
-            aria-label="Show"
+            aria-label={t('Show')}
         >
-            <ToggleGroupItem value="page">Page</ToggleGroupItem>
-            <ToggleGroupItem value="code">Code</ToggleGroupItem>
+            <ToggleGroupItem value="page">{t('Page')}</ToggleGroupItem>
+            <ToggleGroupItem value="code">{t('Code')}</ToggleGroupItem>
         </ToggleGroup>
     ) : undefined;
     const back =
         chosen !== undefined && (result?.files.length ?? 0) > 1 ? (
             <Button size="sm" onClick={() => setChosen(undefined)}>
-                All files
+                {t('All files')}
             </Button>
         ) : null;
     const downloads =

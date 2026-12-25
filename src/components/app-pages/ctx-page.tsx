@@ -1,7 +1,6 @@
 import {
     FileCodeIcon,
     ArrowDataTransferHorizontalIcon,
-    ArrowRight02Icon,
     Bookmark02Icon,
     ChatBotIcon,
     ClipboardIcon,
@@ -46,8 +45,10 @@ import {
     type ContextMenuEntry,
 } from '@/components/ui/overlays';
 import { FileChip, TaskBar, TaskTitle, WorkspaceFrame } from '@/components/ui/workspace';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { toCsv, toYaml, type Json } from '@/lib/result-formats';
+import { t } from '@/lib/language';
 
 type Menu = {
     title: string;
@@ -381,7 +382,10 @@ export default function CtxPage({ state }: { state: string }) {
             overlay={(size, openSearch) => {
                 const menu = menuFor(openSearch);
                 return size === 'phone' ? (
-                    <ContextMenuSheet title={`Long-press · ${menu.title}`} entries={menu.entries} />
+                    <ContextMenuSheet
+                        title={t('Long-press · {{a}}', { a: menu.title })}
+                        entries={menu.entries}
+                    />
                 ) : (
                     <ContextMenuPanel
                         label={menu.title}

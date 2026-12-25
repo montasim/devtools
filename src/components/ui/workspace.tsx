@@ -31,12 +31,14 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Expand } from '@/components/ui/expand';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { splitFormat } from '@/lib/file-extension';
 import { PanelRightIcon } from '@/lib/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useZoom, zoomPercent, zoomStep } from '@/hooks/use-zoom';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -64,17 +66,17 @@ function WorkspaceFrame({
                 !measured && '@max-[739px]:*:invisible',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
 
 function WorkspaceBody({ children }: Children) {
-    return <div className="relative flex min-h-0 flex-1">{children}</div>;
+    return <div className="relative flex min-h-0 flex-1">{t(children)}</div>;
 }
 
 function WorkspaceStack({ children }: Children) {
-    return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>;
+    return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{t(children)}</div>;
 }
 
 function WorkspaceMain({ children }: Children) {
@@ -83,7 +85,7 @@ function WorkspaceMain({ children }: Children) {
             data-slot="workspace-main"
             className="@container/main flex min-h-0 min-w-0 flex-1 flex-col"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -93,17 +95,17 @@ function TaskBar({ children, external = false }: { external?: boolean } & Childr
         <header
             data-slot="task-bar"
             className={cn(
-                'sticky top-0 z-30 flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 phone:[&_[data-slot=toggle-group]]:h-9 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 phone:[&_[data-variant]]:h-9 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2',
+                'sticky top-0 z-30 flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 phone:[&_[data-slot=toggle-group]]:h-9 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 phone:[&_[data-variant]]:h-9 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ms-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ms-2',
                 external && 'z-30',
             )}
         >
-            {children}
+            {t(children)}
         </header>
     );
 }
 
 function WideOnly({ children }: Children) {
-    return <span className="contents phone:hidden">{children}</span>;
+    return <span className="contents phone:hidden">{t(children)}</span>;
 }
 
 function BarSpacer() {
@@ -114,7 +116,7 @@ function WorkNote({ children }: Children) {
     return (
         <span data-slot="work-note" className="flex items-center gap-2.5 @max-[739px]:sr-only">
             <BarDivider />
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -125,7 +127,7 @@ function BarActions({ children }: Children) {
             data-slot="bar-actions"
             className="flex min-w-[311.5px] items-center gap-2 [&>:last-child]:flex-1 [&>:last-child>:first-child]:flex-1"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -135,7 +137,7 @@ function BarDivider() {
         <span
             aria-hidden
             data-slot="bar-divider"
-            className="h-[22px] w-px flex-none bg-border [&:has(+:not([data-variant=ghost]))]:mr-[7.5px] [:not([data-variant=ghost])+&]:ml-[7.5px]"
+            className="h-[22px] w-px flex-none bg-border [&:has(+:not([data-variant=ghost]))]:me-[7.5px] [:not([data-variant=ghost])+&]:ms-[7.5px]"
         />
     );
 }
@@ -146,10 +148,10 @@ function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] 
         return (
             <span
                 data-slot="task-title"
-                title={title}
+                title={t(title)}
                 className="min-w-12 truncate text-md font-semibold phone:line-clamp-2 phone:text-base phone:leading-tight phone:whitespace-normal"
             >
-                {title}
+                {t(title)}
             </span>
         );
     return (
@@ -157,9 +159,9 @@ function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] 
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="-mx-1 flex flex-none cursor-pointer items-center gap-1 rounded-md px-1 text-md font-semibold whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-primary phone:shrink phone:text-left phone:text-base phone:leading-tight phone:whitespace-normal"
+                    className="-mx-1 flex flex-none cursor-pointer items-center gap-1 rounded-md px-1 text-md font-semibold whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-primary phone:shrink phone:text-start phone:text-base phone:leading-tight phone:whitespace-normal"
                 >
-                    {title}
+                    {t(title)}
                     <HugeiconsIcon
                         icon={ArrowDown01Icon}
                         className="size-3.5 flex-none text-muted-foreground"
@@ -169,7 +171,7 @@ function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] 
             <DropdownMenuContent align="start">
                 {items.map((item) => (
                     <DropdownMenuItem key={item.label} onSelect={item.onSelect}>
-                        {item.label}
+                        {t(item.label)}
                     </DropdownMenuItem>
                 ))}
             </DropdownMenuContent>
@@ -182,7 +184,7 @@ const fileChipVariants = cva(
     {
         variants: {
             placement: {
-                bar: 'h-7 min-w-24 shrink-[4] rounded-md bg-secondary pr-1.5 pl-2',
+                bar: 'h-7 min-w-24 shrink-[4] rounded-md bg-secondary pe-1.5 ps-2',
                 row: 'border-b border-border px-5 py-1.5 text-xs whitespace-nowrap [&_svg]:size-[17px] [&>button]:size-[17px]',
             },
         },
@@ -206,12 +208,12 @@ function FileChip({
         <div data-slot="file-chip" className={cn(fileChipVariants({ placement }))}>
             <HugeiconsIcon icon={icon} className="size-3.5 flex-none" />
             <span className="truncate font-medium text-foreground">{name}</span>
-            {detail ? <span className="shrink-[3] truncate">{detail}</span> : null}
+            {detail ? <span className="shrink-[3] truncate">{t(detail)}</span> : null}
             {placement === 'row' ? <span aria-hidden className="flex-1" /> : null}
             {onRemove ? (
                 <button
                     type="button"
-                    aria-label={`Close ${name}`}
+                    aria-label={t('Close {{a}}', { a: name })}
                     onClick={onRemove}
                     className="tap-area grid size-5 flex-none cursor-pointer place-items-center rounded-sm hover:bg-border hover:text-foreground"
                 >
@@ -272,7 +274,7 @@ function MenuButton({
                     ) : null}
                     {splitFormat(item.label).name}
                     {splitFormat(item.label).extension ? (
-                        <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
+                        <span className="ms-auto ps-5 font-mono text-xs text-muted-foreground">
                             {splitFormat(item.label).extension}
                         </span>
                     ) : null}
@@ -286,22 +288,22 @@ function MenuButton({
                 <Button
                     variant={variant}
                     size={compact ? 'icon' : 'default'}
-                    aria-label={compact ? label : undefined}
+                    aria-label={compact ? t(label) : undefined}
                     disabled={disabled}
                     onClick={onClick}
-                    className="rounded-r-none"
+                    className="rounded-e-none"
                 >
                     {icon ? <HugeiconsIcon icon={icon} /> : null}
-                    {compact ? null : label}
+                    {compact ? null : t(label)}
                 </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant={variant}
                             size="icon-sm"
-                            aria-label={menuLabel ?? `${label} options`}
+                            aria-label={menuLabel ?? t('{{a}} options', { a: label })}
                             disabled={disabled}
-                            className="rounded-l-none border-l-0"
+                            className="rounded-s-none border-s-0"
                         >
                             <HugeiconsIcon icon={ArrowDown01Icon} />
                         </Button>
@@ -317,11 +319,11 @@ function MenuButton({
                 <Button
                     variant={variant}
                     size={compact ? 'icon' : 'default'}
-                    aria-label={compact ? label : undefined}
+                    aria-label={compact ? t(label) : undefined}
                     disabled={disabled}
                 >
                     {icon ? <HugeiconsIcon icon={icon} /> : null}
-                    {compact ? null : label}
+                    {compact ? null : t(label)}
                 </Button>
             </DropdownMenuTrigger>
             {menu}
@@ -334,9 +336,9 @@ function OptionsStrip({ children }: Children) {
         <div
             data-copy="skip"
             data-slot="options-strip"
-            className="flex min-h-[43px] flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-5 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
+            className="flex min-h-[43px] flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-5 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ms-1.5"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -344,7 +346,7 @@ function OptionsStrip({ children }: Children) {
 function StripTitle({ children }: Children) {
     return (
         <span data-slot="strip-title" className="text-base font-semibold text-foreground">
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -352,8 +354,8 @@ function StripTitle({ children }: Children) {
 function StripField({ label, children }: { label: string } & Children) {
     return (
         <label className="inline-flex items-center gap-1.5">
-            {label}
-            {children}
+            {t(label)}
+            {t(children)}
         </label>
     );
 }
@@ -391,15 +393,15 @@ function RailButton({
     const button = (
         <button
             type="button"
-            aria-label={placement === 'side' ? label : undefined}
+            aria-label={placement === 'side' ? t(label) : undefined}
             aria-pressed={active ?? false}
             onClick={onClick}
             className={cn(railButtonVariants({ placement }))}
         >
             <HugeiconsIcon icon={icon} className="size-[17px]" />
-            {placement === 'bottom' ? label : null}
+            {placement === 'bottom' ? t(label) : null}
             {marked ? (
-                <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
+                <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-primary" />
             ) : null}
         </button>
     );
@@ -407,7 +409,7 @@ function RailButton({
     return (
         <Tooltip>
             <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent side="right">{label}</TooltipContent>
+            <TooltipContent side="right">{t(label)}</TooltipContent>
         </Tooltip>
     );
 }
@@ -415,7 +417,7 @@ function RailButton({
 const toolRailVariants = cva('flex flex-none', {
     variants: {
         placement: {
-            side: 'w-[52px] flex-col items-center gap-1 border-r border-border pt-0.5 pb-2',
+            side: 'w-[52px] flex-col items-center gap-1 border-e border-border pt-0.5 pb-2',
             bottom: 'h-[60px] snap-x items-center overflow-x-auto overscroll-x-contain border-t border-border bg-card px-1 [scrollbar-width:none] [&>*]:min-w-14 [&>*]:flex-1 [&>*]:snap-start',
         },
     },
@@ -434,14 +436,14 @@ function RailMore({ items }: { items: RailItem[] }) {
                     className={cn(railButtonVariants({ placement: 'bottom' }))}
                 >
                     <HugeiconsIcon icon={MoreHorizontalIcon} className="size-[17px]" />
-                    More
+                    {t('More')}
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end">
                 {items.map((item) => (
                     <DropdownMenuItem key={item.label} onSelect={item.onClick}>
                         <HugeiconsIcon icon={item.icon} />
-                        {item.label}
+                        {t(item.label)}
                     </DropdownMenuItem>
                 ))}
             </DropdownMenuContent>
@@ -461,7 +463,7 @@ function ToolRail({
     const overflow = placement === 'bottom' && items.length > BOTTOM_VISIBLE + 1;
     const shown = overflow ? items.slice(0, BOTTOM_VISIBLE) : items;
     return (
-        <nav aria-label={label} className={cn(toolRailVariants({ placement }))}>
+        <nav aria-label={t(label)} className={cn(toolRailVariants({ placement }))}>
             {shown.map((item) => (
                 <RailButton key={item.label} placement={placement} {...item} />
             ))}
@@ -497,7 +499,11 @@ function Canvas({
     surface,
     children,
 }: VariantProps<typeof canvasVariants> & Children) {
-    return <div className={cn(canvasVariants({ align, gap, pad, surface }))}>{children}</div>;
+    return (
+        <div data-slot="canvas" className={cn(canvasVariants({ align, gap, pad, surface }))}>
+            {children}
+        </div>
+    );
 }
 
 const THUMB_COLOURS = ['#9fe1cb', '#fac775', '#b5d4f4', '#f4c0d1', '#c0dd97', '#cecbf6'];
@@ -522,7 +528,7 @@ function ThumbGrid({
                 backgroundColor: background,
             }}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -562,7 +568,7 @@ function Thumb({
             aria-pressed={selected}
             onClick={onSelect}
             className={cn(
-                'cursor-pointer text-left focus-visible:outline-primary',
+                'cursor-pointer text-start focus-visible:outline-primary',
                 row ? 'flex items-center gap-3' : 'grid gap-1',
             )}
         >
@@ -599,17 +605,17 @@ function Thumb({
                     />
                 ) : null}
                 {selected ? (
-                    <span className="absolute top-[5px] left-[5px] flex size-[18px] items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
+                    <span className="absolute start-[5px] top-[5px] flex size-[18px] items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
                         <HugeiconsIcon icon={Tick02Icon} className="size-[17px]" />
                     </span>
                 ) : null}
             </div>
             {caption ? (
                 <span
-                    title={caption}
+                    title={t(caption)}
                     className={cn('truncate text-muted-foreground', row ? 'text-sm' : 'text-2xs')}
                 >
-                    {caption}
+                    {t(caption)}
                 </span>
             ) : null}
         </button>
@@ -623,15 +629,15 @@ function InspectorField({
 }: { label: string; inline?: boolean } & Children) {
     if (inline)
         return (
-            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-36! [&_[data-slot=input]]:flex-none phone:[&_[data-slot=input]]:w-44!">
-                <span>{label}</span>
-                {children}
+            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-44! [&_[data-slot=input]]:flex-none">
+                <span>{t(label)}</span>
+                {t(children)}
             </label>
         );
     return (
         <label className="grid gap-1 text-muted-foreground [&_*]:text-xs [&_[data-slot=input]]:text-muted-foreground [&_[data-slot=select-value]]:text-muted-foreground">
-            <span>{label}</span>
-            {children}
+            <span>{t(label)}</span>
+            {t(children)}
         </label>
     );
 }
@@ -657,7 +663,7 @@ function Inspector({
             data-slot="inspector-frame"
             data-state={open ? 'open' : 'closed'}
             className={cn(
-                'flex flex-none flex-col overflow-hidden border-l border-border bg-card',
+                'flex flex-none flex-col overflow-hidden border-s border-border bg-card',
                 open ? 'w-[348px]' : 'w-10',
                 animate && 'ease-out motion-safe:transition-[width] motion-safe:duration-200',
             )}
@@ -670,13 +676,19 @@ function Inspector({
                     )}
                 >
                     {open ? (
-                        <b className="min-w-0 flex-1 truncate text-base font-semibold">{label}</b>
+                        <b className="min-w-0 flex-1 truncate text-base font-semibold">
+                            {t(label)}
+                        </b>
                     ) : null}
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`${action} the side panel`}
-                        title={toggleKeys ? `${action} the side panel (${toggleKeys})` : undefined}
+                        aria-label={t('{{a}} the side panel', { a: action })}
+                        title={
+                            toggleKeys
+                                ? t('{{a}} the side panel ({{b}})', { a: action, b: toggleKeys })
+                                : undefined
+                        }
                         aria-expanded={open}
                         onClick={onToggle}
                     >
@@ -686,14 +698,14 @@ function Inspector({
             ) : null}
             {open ? (
                 <aside
-                    aria-label={label}
+                    aria-label={t(label)}
                     data-slot="inspector"
                     className={cn(
                         'flex min-h-0 w-[348px] flex-1 [scrollbar-color:var(--border-strong)_transparent] flex-col overflow-x-hidden overflow-y-auto [&>*]:w-[348px]',
                         '[&>[data-slot=inspector-settings]+[data-slot=inspector-settings]]:pt-0',
                     )}
                 >
-                    {children}
+                    {t(children)}
                 </aside>
             ) : null}
         </div>
@@ -705,15 +717,15 @@ function InspectorSection({
     action,
     children,
 }: { title?: string; action?: ReactNode; defaultOpen?: boolean } & Children) {
-    if (!title) return <InspectorSettings>{children}</InspectorSettings>;
+    if (!title) return <InspectorSettings>{t(children)}</InspectorSettings>;
     return (
         <section className="group/section">
-            <div className="flex h-[38px] items-center gap-2 pr-3 pl-5">
-                <h3 className="min-w-0 flex-1 truncate text-sm font-bold">{title}</h3>
-                {action}
+            <div className="flex h-[38px] items-center gap-2 ps-5 pe-3">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-bold">{t(title)}</h3>
+                {t(action)}
             </div>
             <div className="grid gap-2 px-5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
-                {children}
+                {t(children)}
             </div>
         </section>
     );
@@ -723,9 +735,9 @@ function InspectorSettings({ children }: Children) {
     return (
         <div
             data-slot="inspector-settings"
-            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit] [&>[data-slot=bar-divider]]:hidden"
+            className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=bar-divider]]:hidden [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -740,16 +752,17 @@ function CopyValue({
     mono?: boolean;
 }) {
     const [copied, setCopied] = useState(false);
+    const shown = mono ? value : t(value);
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span className="shrink-0 whitespace-nowrap">{label}</span>
+            <span className="shrink-0 whitespace-nowrap">{t(label)}</span>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <button
                         type="button"
-                        aria-label={`Copy ${label}: ${value}`}
+                        aria-label={t('Copy {{a}}: {{b}}', { a: label, b: shown })}
                         onClick={() =>
-                            navigator.clipboard.writeText(value).then(
+                            navigator.clipboard.writeText(shown).then(
                                 () => {
                                     setCopied(true);
                                     setTimeout(() => setCopied(false), 1400);
@@ -762,7 +775,7 @@ function CopyValue({
                             mono && 'font-mono',
                         )}
                     >
-                        <span className="truncate">{copied ? 'Copied' : value}</span>
+                        <span className="truncate">{copied ? t('Copied') : shown}</span>
                         <HugeiconsIcon
                             icon={copied ? Tick02Icon : Copy01Icon}
                             className="text-muted-foreground opacity-60 group-hover:opacity-100"
@@ -772,7 +785,7 @@ function CopyValue({
                 <TooltipContent
                     className={cn('max-w-80 [overflow-wrap:anywhere]', mono && 'font-mono')}
                 >
-                    {copied ? 'Copied' : value}
+                    {copied ? t('Copied') : shown}
                 </TooltipContent>
             </Tooltip>
         </div>
@@ -792,8 +805,8 @@ function KeyValue({ label, children }: { label: string } & Children) {
         return <CopyValue label={label} value={children} mono={!/\s/.test(children)} />;
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span className="shrink-0">{label}</span>
-            <span className="min-w-0 truncate text-right text-foreground">{children}</span>
+            <span className="shrink-0">{t(label)}</span>
+            <span className="min-w-0 truncate text-end text-foreground">{t(children)}</span>
         </div>
     );
 }
@@ -803,7 +816,7 @@ const historyItemVariants = cva(
     {
         variants: {
             current: { true: 'bg-secondary font-semibold text-foreground', false: '' },
-            nested: { true: 'pl-5', false: '' },
+            nested: { true: 'ps-5', false: '' },
         },
         defaultVariants: { current: false, nested: false },
     },
@@ -811,8 +824,8 @@ const historyItemVariants = cva(
 
 function HistoryList({ label, children }: { label: string } & Children) {
     return (
-        <ol aria-label={label} className="grid">
-            {children}
+        <ol aria-label={t(label)} className="grid">
+            {t(children)}
         </ol>
     );
 }
@@ -841,19 +854,19 @@ function HistoryItem({
                 <button
                     type="button"
                     onClick={onSelect}
-                    className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left outline-none hover:text-foreground focus-visible:text-foreground"
+                    className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-start outline-none hover:text-foreground focus-visible:text-foreground"
                 >
                     <HugeiconsIcon icon={icon} />
-                    <span className="min-w-0 flex-1 truncate">{children}</span>
+                    <span className="min-w-0 flex-1 truncate">{t(children)}</span>
                 </button>
             ) : (
                 <>
                     <HugeiconsIcon icon={icon} />
-                    <span className="min-w-0 flex-1 truncate">{children}</span>
+                    <span className="min-w-0 flex-1 truncate">{t(children)}</span>
                 </>
             )}
             {action ? (
-                <Button variant="ghost" size="mini" aria-label={action} onClick={onAction}>
+                <Button variant="ghost" size="mini" aria-label={t(action)} onClick={onAction}>
                     <HugeiconsIcon icon={Download04Icon} />
                 </Button>
             ) : null}
@@ -862,7 +875,7 @@ function HistoryItem({
 }
 
 const zoomPart =
-    'tap-area inline-flex h-full cursor-pointer items-center px-2 outline-none first:rounded-l-[7px] last:rounded-r-[7px] not-first:border-l not-first:border-border-strong hover:text-foreground focus-visible:bg-secondary disabled:cursor-default disabled:opacity-45 data-[on=true]:bg-primary-soft data-[on=true]:font-semibold data-[on=true]:text-primary-text [&>svg]:size-3.5';
+    'tap-area inline-flex h-full cursor-pointer items-center px-2 outline-none first:rounded-s-[7px] last:rounded-e-[7px] not-first:border-s not-first:border-border-strong hover:text-foreground focus-visible:bg-secondary disabled:cursor-default disabled:opacity-45 data-[on=true]:bg-primary-soft data-[on=true]:font-semibold data-[on=true]:text-primary-text [&>svg]:size-3.5';
 
 function ZoomControl() {
     const ctx = useZoom();
@@ -874,8 +887,8 @@ function ZoomControl() {
     return (
         <div
             role="group"
-            aria-label="Zoom"
-            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs phone:h-9"
+            aria-label={t('Zoom')}
+            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs phone:h-[38px]"
         >
             <button
                 type="button"
@@ -883,11 +896,11 @@ function ZoomControl() {
                 onClick={() => setZoom('fit')}
                 className={zoomPart}
             >
-                Fit
+                {t('Fit')}
             </button>
             <button
                 type="button"
-                aria-label="Zoom out"
+                aria-label={t('Zoom out')}
                 disabled={zoomStep(zoom, -1, fit) === percent}
                 onClick={() => setZoom(zoomStep(zoom, -1, fit))}
                 className={zoomPart}
@@ -896,13 +909,13 @@ function ZoomControl() {
             </button>
             <span
                 aria-live="polite"
-                className="inline-flex h-full w-12 items-center justify-center border-l border-border-strong text-foreground tabular-nums"
+                className="inline-flex h-full w-12 items-center justify-center border-s border-border-strong text-foreground tabular-nums"
             >
                 {percent ? `${percent}%` : <Skeleton width="3ch" />}
             </span>
             <button
                 type="button"
-                aria-label="Zoom in"
+                aria-label={t('Zoom in')}
                 disabled={zoomStep(zoom, 1, fit) === percent}
                 onClick={() => setZoom(zoomStep(zoom, 1, fit))}
                 className={zoomPart}
@@ -929,10 +942,10 @@ function StatusBar({ split = false, children }: { split?: boolean } & Children) 
             className={cn(
                 'relative flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground phone:h-auto phone:min-h-[33px] phone:flex-wrap phone:justify-between phone:gap-y-1 phone:py-2 phone:whitespace-normal [&_[data-slot=input]]:h-6 phone:[&_[data-slot=input]]:h-9 [&_[data-slot=select-trigger]]:h-6 phone:[&_[data-slot=select-trigger]]:h-9 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 phone:[&_[data-slot=toggle-group]]:h-9 [&>*]:shrink-0 phone:[&>*]:max-w-full phone:[&>*]:shrink [&>[data-slot=bar-spacer]]:order-2 phone:[&>[data-slot=bar-spacer]]:hidden [&>[data-slot=bar-spacer]~:not([data-slot=work-note])]:order-2 [&>[data-slot=bar-spacer]~[data-slot=status-note]]:shrink-[99] [&>[data-slot=status-note]]:shrink',
                 split &&
-                    "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:border-l after:border-border after:content-['']",
+                    "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:border-s after:border-border after:content-['']",
             )}
         >
-            {children}
+            {t(children)}
         </footer>
     );
 }
@@ -965,13 +978,13 @@ function SettingsSheet({
     const grow = () => setHeight(NEXT_HEIGHT[height]);
     return (
         <section
-            aria-label={title}
+            aria-label={t(title)}
             className="flex min-h-0 flex-none flex-col rounded-t-2xl border-t border-border bg-card shadow-[0_-10px_24px_-14px_rgb(0_0_0/0.3)]"
         >
             <button
                 type="button"
                 onClick={grow}
-                aria-label="Resize the settings sheet"
+                aria-label={t('Resize the settings sheet')}
                 className="tap-area mx-auto mt-1.5 mb-0.5 block h-4 w-11 cursor-pointer after:absolute after:inset-x-1 after:top-1.5 after:h-[5px] after:rounded-[3px] after:bg-border-strong"
             />
             <button
@@ -980,27 +993,30 @@ function SettingsSheet({
                 aria-expanded={height !== 'closed'}
                 className="flex cursor-pointer items-center justify-between px-5 pb-1.5 font-semibold aria-[expanded=false]:font-medium aria-[expanded=false]:text-muted-foreground"
             >
-                {title}
+                {t(title)}
                 <HugeiconsIcon
-                    icon={height === 'full' ? ArrowDown01Icon : ArrowUp01Icon}
-                    className="size-[17px]"
+                    icon={ArrowUp01Icon}
+                    className={cn(
+                        'size-[17px] motion-safe:transition-transform motion-safe:duration-200',
+                        height === 'full' && 'rotate-180',
+                    )}
                 />
             </button>
-            {height === 'closed' ? null : (
+            <Expand open={height !== 'closed'}>
                 <div
                     className={cn(
-                        '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground',
-                        height === 'options' ? 'max-h-[120px]' : 'max-h-[360px]',
+                        '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground ease-out motion-safe:transition-[max-height] motion-safe:duration-250',
+                        height === 'full' ? 'max-h-[360px]' : 'max-h-[120px]',
                     )}
                 >
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&_[data-slot=form-heading]]:text-foreground [&>:has([data-slot=input],[data-slot=select-trigger],[data-slot=textarea])]:basis-full [&>[data-setting]]:basis-full [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-2 [&>[data-slot=form-field]]:basis-full [&>[data-slot=form-group]]:basis-full [&>[data-slot=form-heading]]:basis-full [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&_[data-slot=form-heading]]:text-foreground [&>:has([data-slot=input],[data-slot=select-trigger],[data-slot=textarea])]:basis-full [&>[data-setting]]:basis-full [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ms-2 [&>[data-slot=form-field]]:basis-full [&>[data-slot=form-group]]:basis-full [&>[data-slot=form-heading]]:basis-full [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
                         {options}
                     </div>
                     {height === 'full' && details ? (
                         <div className="-mx-5 mt-2.5 border-t border-border">{details}</div>
                     ) : null}
                 </div>
-            )}
+            </Expand>
         </section>
     );
 }

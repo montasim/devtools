@@ -3533,7 +3533,7 @@
             ],
             [
                 "Can I save or share the result?",
-                "Share is off here, as results with secrets are never shared, and Save never keeps the file or the password. Download the .enc file to keep it.",
+                "Share sends the details, not the file, and hides the password unless you turn on Include secrets. Save never keeps the file or the password. Download the .enc file to keep it.",
                 "lock",
                 "save-files"
             ]
@@ -3625,7 +3625,7 @@
             ],
             [
                 "Can I save or share the decrypted file?",
-                "Share is off here, as results with secrets are never shared, and Save never keeps the file or the password. Download the decrypted file to keep it.",
+                "Share sends the details, not the file, and hides the password unless you turn on Include secrets. Save never keeps the file or the password. Download the decrypted file to keep it.",
                 "lock",
                 "save-files"
             ]
@@ -8832,7 +8832,7 @@
         ]
     },
     "batch-rotate-flip-crop": {
-        "title": "How to use Rotate, flip & crop (Batch)",
+        "title": "How to use Rotate, flip & crop (batch)",
         "lead": "Crop, rotate, mirror and frame a set of pictures with the same settings. It works in your browser and leaves your original file as it was.",
         "stages": [
             [
@@ -8880,7 +8880,7 @@
         ],
         "faq": [
             [
-                "What does Rotate, flip & crop (Batch) do?",
+                "What does Rotate, flip & crop (batch) do?",
                 "Crop, rotate, mirror and frame a set of pictures with the same settings. Your original file is never changed.",
                 "help",
                 "privacy"
@@ -9072,7 +9072,7 @@
         ]
     },
     "stitch-screenshots": {
-        "title": "How to use Stitch screenshots (Vertical)",
+        "title": "How to use Stitch screenshots (vertical)",
         "lead": "Stack screenshots top to bottom into one long image. It works in your browser and leaves your original file as it was.",
         "stages": [
             [
@@ -9120,7 +9120,7 @@
         ],
         "faq": [
             [
-                "What does Stitch screenshots (Vertical) do?",
+                "What does Stitch screenshots (vertical) do?",
                 "Stack screenshots top to bottom into one long image. Your original file is never changed.",
                 "help",
                 "privacy"
@@ -9152,7 +9152,7 @@
         ]
     },
     "stitch-images-side-by-side": {
-        "title": "How to use Stitch images (Side by Side)",
+        "title": "How to use Stitch images (side by side)",
         "lead": "Line pictures up side by side into one wide image. It works in your browser and leaves your original file as it was.",
         "stages": [
             [
@@ -9200,7 +9200,7 @@
         ],
         "faq": [
             [
-                "What does Stitch images (Side by Side) do?",
+                "What does Stitch images (side by side) do?",
                 "Line pictures up side by side into one wide image. Your original file is never changed.",
                 "help",
                 "privacy"
@@ -15392,7 +15392,7 @@
         ]
     },
     "n-up-pdf": {
-        "title": "How to use N-up PDF (Pages per Sheet)",
+        "title": "How to use N-up PDF (pages per sheet)",
         "lead": "Fit 2 to 16 PDF pages on each sheet for printing. Use the real controls, review the result and finish with the available task-bar action. The arranged pages are available as a finished PDF or selected page files.",
         "stages": [
             [
@@ -15440,7 +15440,7 @@
         ],
         "faq": [
             [
-                "What does N-up PDF (Pages per Sheet) do?",
+                "What does N-up PDF (pages per sheet) do?",
                 "Fit 2 to 16 PDF pages on each sheet for printing. The result area shows the output for this task.",
                 "help",
                 "privacy-files"
@@ -35894,7 +35894,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres) in the settings panel.",
+                "Adjust Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers) in the settings panel.",
                 "tool-stage:unit-converter:1"
             ],
             [
@@ -35916,7 +35916,7 @@
             ],
             [
                 "Settings",
-                "The settings are Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres).",
+                "The settings are Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers).",
                 "settings"
             ],
             [
@@ -35945,7 +35945,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres). Their starting values are shown on the page.",
+                "The settings are Quantity (Length, Mass, Temperature, Speed), Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -35965,7 +35965,7 @@
     },
     "length-converter": {
         "title": "How to use Length converter",
-        "lead": "Convert lengths between millimetres, metres, kilometres, inches and miles. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Convert lengths between millimeters, meters, kilometers, inches and miles. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -35974,7 +35974,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres) in the settings panel.",
+                "Adjust Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers) in the settings panel.",
                 "tool-stage:length-converter:1"
             ],
             [
@@ -35996,12 +35996,12 @@
             ],
             [
                 "Settings",
-                "The settings are Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres).",
+                "The settings are Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers).",
                 "settings"
             ],
             [
                 "Result",
-                "Convert lengths between millimetres, metres, kilometres, inches and miles. The workspace shows the result and status details.",
+                "Convert lengths between millimeters, meters, kilometers, inches and miles. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -36013,7 +36013,7 @@
         "faq": [
             [
                 "What does Length converter do?",
-                "Convert lengths between millimetres, metres, kilometres, inches and miles. The result area shows the output for this task.",
+                "Convert lengths between millimeters, meters, kilometers, inches and miles. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -36025,7 +36025,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Value (0–1000000000000), From (Millimetres, Centimetres, Metres, Kilometres), To (Millimetres, Centimetres, Metres, Kilometres). Their starting values are shown on the page.",
+                "The settings are Value (0–1000000000000), From (Millimeters, Centimeters, Meters, Kilometers), To (Millimeters, Centimeters, Meters, Kilometers). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -36205,7 +36205,7 @@
     },
     "speed-converter": {
         "title": "How to use Speed converter",
-        "lead": "Convert speed between km/h, mph, metres per second and knots. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Convert speed between km/h, mph, meters per second and knots. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -36214,7 +36214,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Value (0–1000000000000), From (Metres per second, Kilometres per hour, Miles per hour, Knots), To (Metres per second, Kilometres per hour, Miles per hour, Knots) in the settings panel.",
+                "Adjust Value (0–1000000000000), From (Meters per second, Kilometers per hour, Miles per hour, Knots), To (Meters per second, Kilometers per hour, Miles per hour, Knots) in the settings panel.",
                 "tool-stage:speed-converter:1"
             ],
             [
@@ -36236,12 +36236,12 @@
             ],
             [
                 "Settings",
-                "The settings are Value (0–1000000000000), From (Metres per second, Kilometres per hour, Miles per hour, Knots), To (Metres per second, Kilometres per hour, Miles per hour, Knots).",
+                "The settings are Value (0–1000000000000), From (Meters per second, Kilometers per hour, Miles per hour, Knots), To (Meters per second, Kilometers per hour, Miles per hour, Knots).",
                 "settings"
             ],
             [
                 "Result",
-                "Convert speed between km/h, mph, metres per second and knots. The workspace shows the result and status details.",
+                "Convert speed between km/h, mph, meters per second and knots. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -36253,7 +36253,7 @@
         "faq": [
             [
                 "What does Speed converter do?",
-                "Convert speed between km/h, mph, metres per second and knots. The result area shows the output for this task.",
+                "Convert speed between km/h, mph, meters per second and knots. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -36265,7 +36265,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Value (0–1000000000000), From (Metres per second, Kilometres per hour, Miles per hour, Knots), To (Metres per second, Kilometres per hour, Miles per hour, Knots). Their starting values are shown on the page.",
+                "The settings are Value (0–1000000000000), From (Meters per second, Kilometers per hour, Miles per hour, Knots), To (Meters per second, Kilometers per hour, Miles per hour, Knots). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -36285,7 +36285,7 @@
     },
     "area-converter": {
         "title": "How to use Area converter",
-        "lead": "Convert area between square metres, square feet, acres and hectares. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Convert area between square meters, square feet, acres and hectares. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -36294,7 +36294,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Value (0–1000000000000), From (Square centimetres, Square metres, Square kilometres, Square inches), To (Square centimetres, Square metres, Square kilometres, Square inches) in the settings panel.",
+                "Adjust Value (0–1000000000000), From (Square centimeters, Square meters, Square kilometers, Square inches), To (Square centimeters, Square meters, Square kilometers, Square inches) in the settings panel.",
                 "tool-stage:area-converter:1"
             ],
             [
@@ -36316,12 +36316,12 @@
             ],
             [
                 "Settings",
-                "The settings are Value (0–1000000000000), From (Square centimetres, Square metres, Square kilometres, Square inches), To (Square centimetres, Square metres, Square kilometres, Square inches).",
+                "The settings are Value (0–1000000000000), From (Square centimeters, Square meters, Square kilometers, Square inches), To (Square centimeters, Square meters, Square kilometers, Square inches).",
                 "settings"
             ],
             [
                 "Result",
-                "Convert area between square metres, square feet, acres and hectares. The workspace shows the result and status details.",
+                "Convert area between square meters, square feet, acres and hectares. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -36333,7 +36333,7 @@
         "faq": [
             [
                 "What does Area converter do?",
-                "Convert area between square metres, square feet, acres and hectares. The result area shows the output for this task.",
+                "Convert area between square meters, square feet, acres and hectares. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -36345,7 +36345,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Value (0–1000000000000), From (Square centimetres, Square metres, Square kilometres, Square inches), To (Square centimetres, Square metres, Square kilometres, Square inches). Their starting values are shown on the page.",
+                "The settings are Value (0–1000000000000), From (Square centimeters, Square meters, Square kilometers, Square inches), To (Square centimeters, Square meters, Square kilometers, Square inches). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -36365,7 +36365,7 @@
     },
     "volume-converter": {
         "title": "How to use Volume converter",
-        "lead": "Convert volume between millilitres, litres, cubic metres and US measures. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Convert volume between milliliters, liters, cubic meters and US measures. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -36374,7 +36374,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Value (0–1000000000000), From (Millilitres, Litres, Cubic metres, US fluid ounces), To (Millilitres, Litres, Cubic metres, US fluid ounces) in the settings panel.",
+                "Adjust Value (0–1000000000000), From (Milliliters, Liters, Cubic meters, US fluid ounces), To (Milliliters, Liters, Cubic meters, US fluid ounces) in the settings panel.",
                 "tool-stage:volume-converter:1"
             ],
             [
@@ -36396,12 +36396,12 @@
             ],
             [
                 "Settings",
-                "The settings are Value (0–1000000000000), From (Millilitres, Litres, Cubic metres, US fluid ounces), To (Millilitres, Litres, Cubic metres, US fluid ounces).",
+                "The settings are Value (0–1000000000000), From (Milliliters, Liters, Cubic meters, US fluid ounces), To (Milliliters, Liters, Cubic meters, US fluid ounces).",
                 "settings"
             ],
             [
                 "Result",
-                "Convert volume between millilitres, litres, cubic metres and US measures. The workspace shows the result and status details.",
+                "Convert volume between milliliters, liters, cubic meters and US measures. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -36413,7 +36413,7 @@
         "faq": [
             [
                 "What does Volume converter do?",
-                "Convert volume between millilitres, litres, cubic metres and US measures. The result area shows the output for this task.",
+                "Convert volume between milliliters, liters, cubic meters and US measures. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -36425,7 +36425,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Value (0–1000000000000), From (Millilitres, Litres, Cubic metres, US fluid ounces), To (Millilitres, Litres, Cubic metres, US fluid ounces). Their starting values are shown on the page.",
+                "The settings are Value (0–1000000000000), From (Milliliters, Liters, Cubic meters, US fluid ounces), To (Milliliters, Liters, Cubic meters, US fluid ounces). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -37885,7 +37885,7 @@
     },
     "unit-price-comparison": {
         "title": "How to use Unit price comparison",
-        "lead": "Compare two products by price per gram, litre or piece. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Compare two products by price per gram, liter or piece. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -37894,7 +37894,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Millilitres), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more in the settings panel.",
+                "Adjust Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Milliliters), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more in the settings panel.",
                 "tool-stage:unit-price-comparison:1"
             ],
             [
@@ -37916,12 +37916,12 @@
             ],
             [
                 "Settings",
-                "The settings are Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Millilitres), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more.",
+                "The settings are Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Milliliters), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more.",
                 "settings"
             ],
             [
                 "Result",
-                "Compare two products by price per gram, litre or piece. The workspace shows the result and status details.",
+                "Compare two products by price per gram, liter or piece. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -37933,7 +37933,7 @@
         "faq": [
             [
                 "What does Unit price comparison do?",
-                "Compare two products by price per gram, litre or piece. The result area shows the output for this task.",
+                "Compare two products by price per gram, liter or piece. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -37945,7 +37945,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Millilitres), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more. Their starting values are shown on the page.",
+                "The settings are Price A (0–1000000000000), Quantity A (0.000001–1000000000000), Unit A (Pieces, Grams, Kilograms, Milliliters), Price B (0–1000000000000), Quantity B (0.000001–1000000000000) and 1 more. Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -39723,6 +39723,86 @@
             ]
         ]
     },
+    "life-countdown": {
+        "title": "How to use Life countdown",
+        "lead": "Count down the days you may have left, from UN life expectancy or your own estimate. The clock runs live while the page is open.",
+        "stages": [
+            [
+                "Enter your birth date",
+                "Type it as year-month-day, such as 1990-01-31.",
+                "tool-stage:life-countdown:0"
+            ],
+            [
+                "Choose the estimate",
+                "Pick UN average with your country and sex, or My own with the years you expect to live.",
+                "tool-stage:life-countdown:1"
+            ],
+            [
+                "Watch the clock",
+                "See the days left, the estimated date and how much of the time you have used.",
+                "tool-stage:life-countdown:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the result, or download it as text.",
+                "tool-stage:life-countdown:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Your birth date, as year-month-day.",
+                "file"
+            ],
+            [
+                "Settings",
+                "The settings are Birth date, Estimate, Country, Sex, Years you expect to live and As of.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Days left with a live clock, the estimated date, life expectancy, days lived and life so far.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Is this a prediction?",
+                "No. The UN average covers everyone your age in the country you pick. It knows nothing about your health, work or family.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Where do the numbers come from?",
+                "The life tables for 2026 in the United Nations World Population Prospects 2024, used under CC BY 3.0 IGO.",
+                "file",
+                "copy"
+            ],
+            [
+                "Why is the estimate higher than life expectancy at birth?",
+                "You have already lived through your earlier years, so the average for people your age is higher than for a newborn.",
+                "settings",
+                "formats"
+            ],
+            [
+                "What is bonus time?",
+                "When you use your own estimate and have already passed it, the clock counts up and calls it bonus time.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my birth date?",
+                "The page works it out in this browser and keeps your input here. It leaves only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
     "fuel-cost-calculator": {
         "title": "How to use Fuel cost calculator",
         "lead": "Work out the fuel used and the cost of a trip, split between people. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
@@ -39734,7 +39814,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Distance (Kilometres, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more in the settings panel.",
+                "Adjust Distance (Kilometers, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more in the settings panel.",
                 "tool-stage:fuel-cost-calculator:1"
             ],
             [
@@ -39756,7 +39836,7 @@
             ],
             [
                 "Settings",
-                "The settings are Distance (Kilometres, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more.",
+                "The settings are Distance (Kilometers, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more.",
                 "settings"
             ],
             [
@@ -39785,7 +39865,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Distance (Kilometres, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more. Their starting values are shown on the page.",
+                "The settings are Distance (Kilometers, Miles), Trip distance (0.000001–1000000000), Fuel economy unit (L/100 km, km/L, mpg (US), mpg (UK)), Fuel economy (0.000001–1000000000), Fuel price (0.000001–1000000000) and 1 more. Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -39894,7 +39974,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Solve for (Pace, Elapsed time, Distance), Distance units (Kilometres, Miles), Distance (0.000001–1000000000), Elapsed time, Pace in the settings panel.",
+                "Adjust Solve for (Pace, Elapsed time, Distance), Distance units (Kilometers, Miles), Distance (0.000001–1000000000), Elapsed time, Pace in the settings panel.",
                 "tool-stage:running-pace-calculator:1"
             ],
             [
@@ -39916,7 +39996,7 @@
             ],
             [
                 "Settings",
-                "The settings are Solve for (Pace, Elapsed time, Distance), Distance units (Kilometres, Miles), Distance (0.000001–1000000000), Elapsed time, Pace.",
+                "The settings are Solve for (Pace, Elapsed time, Distance), Distance units (Kilometers, Miles), Distance (0.000001–1000000000), Elapsed time, Pace.",
                 "settings"
             ],
             [
@@ -39945,7 +40025,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Solve for (Pace, Elapsed time, Distance), Distance units (Kilometres, Miles), Distance (0.000001–1000000000), Elapsed time, Pace. Their starting values are shown on the page.",
+                "The settings are Solve for (Pace, Elapsed time, Distance), Distance units (Kilometers, Miles), Distance (0.000001–1000000000), Elapsed time, Pace. Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -43324,8 +43404,8 @@
         ]
     },
     "amount-in-words": {
-        "title": "How to use Amount in words (Cheque Writer)",
-        "lead": "Spell a money amount in words for a cheque, with its currency. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "title": "How to use Amount in words (check writer)",
+        "lead": "Spell a money amount in words for a check, with its currency. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -43361,7 +43441,7 @@
             ],
             [
                 "Result",
-                "Spell a money amount in words for a cheque, with its currency. The workspace shows the result and status details.",
+                "Spell a money amount in words for a check, with its currency. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -43372,8 +43452,8 @@
         ],
         "faq": [
             [
-                "What does Amount in words (Cheque Writer) do?",
-                "Spell a money amount in words for a cheque, with its currency. The result area shows the output for this task.",
+                "What does Amount in words (check writer) do?",
+                "Spell a money amount in words for a check, with its currency. The result area shows the output for this task.",
                 "help",
                 "numbers"
             ],
@@ -46364,7 +46444,7 @@
         ]
     },
     "change-tempo": {
-        "title": "How to use Change tempo (Keep Pitch)",
+        "title": "How to use Change tempo (keep pitch)",
         "lead": "Change how fast audio plays while keeping its pitch. Use the real controls, review the result and finish with the available task-bar action. The processed audio, waveform or transcript is shown in the result.",
         "stages": [
             [
@@ -46412,7 +46492,7 @@
         ],
         "faq": [
             [
-                "What does Change tempo (Keep Pitch) do?",
+                "What does Change tempo (keep pitch) do?",
                 "Change how fast audio plays while keeping its pitch. The result area shows the output for this task.",
                 "help",
                 "privacy-files"
@@ -49305,7 +49385,7 @@
             ],
             [
                 "Is the value saved anywhere?",
-                "No. It is never saved, shared or emailed, so copy it before you leave the page.",
+                "No. It is never saved, and shared or emailed only if you turn on Include secrets, so copy it before you leave the page.",
                 "file",
                 "limits"
             ],

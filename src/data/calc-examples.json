@@ -98,7 +98,7 @@
         "options": {
             "category": "Length",
             "value": 1,
-            "from": "Metres",
+            "from": "Meters",
             "to": "Feet"
         }
     },
@@ -109,7 +109,7 @@
         ],
         "options": {
             "value": 1,
-            "from": "Metres",
+            "from": "Meters",
             "to": "Feet"
         }
     },
@@ -142,7 +142,7 @@
         ],
         "options": {
             "value": 1,
-            "from": "Kilometres per hour",
+            "from": "Kilometers per hour",
             "to": "Miles per hour"
         }
     },
@@ -153,7 +153,7 @@
         ],
         "options": {
             "value": 1,
-            "from": "Square metres",
+            "from": "Square meters",
             "to": "Square feet"
         }
     },
@@ -164,7 +164,7 @@
         ],
         "options": {
             "value": 1,
-            "from": "Litres",
+            "from": "Liters",
             "to": "US gallons"
         }
     },
@@ -615,7 +615,7 @@
             "fuel"
         ],
         "options": {
-            "units": "Kilometres",
+            "units": "Kilometers",
             "distance": 300,
             "economyUnit": "L/100 km",
             "economy": 7.5,
@@ -643,7 +643,7 @@
         ],
         "options": {
             "mode": "Pace",
-            "units": "Kilometres",
+            "units": "Kilometers",
             "distance": 5,
             "time": "00:25:00",
             "pace": "5m"

@@ -1,10 +1,13 @@
-import { ArrowRight01Icon, CheckmarkCircle02Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { CheckmarkCircle02Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { Expand } from '@/components/ui/expand';
 import { KeepTileIcon } from '@/components/ui/keep';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -14,7 +17,7 @@ const rise =
     'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:fill-mode-backwards';
 
 function McpScroll({ children }: Children) {
-    return <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{children}</div>;
+    return <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{t(children)}</div>;
 }
 
 const mcpColumnVariants = cva('mx-auto grid w-full max-w-[1180px] content-start', {
@@ -28,7 +31,7 @@ const mcpColumnVariants = cva('mx-auto grid w-full max-w-[1180px] content-start'
 });
 
 function McpColumn({ size, children }: VariantProps<typeof mcpColumnVariants> & Children) {
-    return <div className={mcpColumnVariants({ size })}>{children}</div>;
+    return <div className={mcpColumnVariants({ size })}>{t(children)}</div>;
 }
 
 function McpSplit({ stack, children }: { stack?: boolean } & Children) {
@@ -39,7 +42,7 @@ function McpSplit({ stack, children }: { stack?: boolean } & Children) {
                 stack ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(300px,380px)]',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -68,7 +71,7 @@ function McpStatus({ tone, children }: VariantProps<typeof statusVariants> & Chi
                 ) : null}
                 <span className="relative size-2 rounded-full bg-(--dot)" />
             </span>
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -76,7 +79,7 @@ function McpStatus({ tone, children }: VariantProps<typeof statusVariants> & Chi
 function McpSteps({ children }: Children) {
     return (
         <ol className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/.04)]">
-            {children}
+            {t(children)}
         </ol>
     );
 }
@@ -116,28 +119,30 @@ function McpStep({
                 )}
             </span>
             <span className="grid min-w-0 content-center gap-0.5">
-                <b className="text-[15px] leading-[1.3] font-semibold tracking-[-.01em]">{title}</b>
-                {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
+                <b className="text-[15px] leading-[1.3] font-semibold tracking-[-.01em]">
+                    {t(title)}
+                </b>
+                {detail ? <span className="text-sm text-muted-foreground">{t(detail)}</span> : null}
             </span>
             <div className="col-start-2 grid min-w-0 gap-3 max-sm:col-span-2 max-sm:col-start-1">
-                {children}
+                {t(children)}
             </div>
         </li>
     );
 }
 
 function McpRow({ children }: Children) {
-    return <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>;
+    return <div className="flex min-w-0 flex-wrap items-center gap-2">{t(children)}</div>;
 }
 
 function McpClientGrid({ children }: Children) {
     return (
         <div
             role="radiogroup"
-            aria-label="Your assistant"
+            aria-label={t('Your assistant')}
             className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -165,7 +170,7 @@ function McpClientTile({
             onClick={onSelect}
             style={hueStyle(hue)}
             className={cn(
-                'group relative grid cursor-pointer justify-items-start gap-2 rounded-xl border p-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-primary-soft motion-safe:transition-[border-color,background-color,box-shadow,translate] motion-safe:duration-200',
+                'group relative grid cursor-pointer justify-items-start gap-2 rounded-xl border p-2.5 text-start outline-none focus-visible:ring-3 focus-visible:ring-primary-soft motion-safe:transition-[border-color,background-color,box-shadow,translate] motion-safe:duration-200',
                 selected
                     ? 'border-[color-mix(in_oklab,var(--h)_55%,var(--border))] bg-[color-mix(in_oklab,var(--h)_7%,var(--card))] shadow-[0_0_0_3px_color-mix(in_oklab,var(--h)_16%,transparent)]'
                     : 'border-border bg-card hover:border-border-strong hover:shadow-[0_10px_22px_-16px_rgb(0_0_0/.4)] motion-safe:hover:-translate-y-px',
@@ -173,12 +178,12 @@ function McpClientTile({
         >
             <KeepTileIcon icon={icon} hue={hue} />
             <span className="grid min-w-0 gap-px">
-                <b className="truncate text-sm font-semibold">{name}</b>
-                <span className="truncate text-xs text-muted-foreground">{detail}</span>
+                <b className="truncate text-sm font-semibold">{t(name)}</b>
+                <span className="truncate text-xs text-muted-foreground">{t(detail)}</span>
             </span>
             <span
                 className={cn(
-                    'absolute top-2 right-2 text-[color-mix(in_oklab,var(--h)_80%,var(--foreground))] motion-safe:transition-[opacity,scale] motion-safe:duration-200',
+                    'absolute end-2 top-2 text-[color-mix(in_oklab,var(--h)_80%,var(--foreground))] motion-safe:transition-[opacity,scale] motion-safe:duration-200',
                     selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
                 )}
             >
@@ -201,13 +206,13 @@ function McpCodePanel({
 }) {
     return (
         <div className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-canvas">
-            <div className="flex h-11 items-center gap-2 border-b border-border bg-card/60 pr-1.5 pl-3 text-xs text-muted-foreground">
+            <div className="flex h-11 items-center gap-2 border-b border-border bg-card/60 ps-3 pe-1.5 text-xs text-muted-foreground">
                 <HugeiconsIcon icon={icon} size={15} className="flex-none" />
-                <span className="min-w-0 flex-1 truncate font-mono">{label}</span>
-                {action}
+                <span className="min-w-0 flex-1 truncate font-mono">{t(label)}</span>
+                {t(action)}
             </div>
-            <div className="[scrollbar-width:thin] overflow-x-auto px-3 py-3">
-                <div className="w-max min-w-full font-mono text-xs leading-[1.75] whitespace-pre text-foreground">
+            <div dir="ltr" className="[scrollbar-width:thin] overflow-x-auto px-3 py-3">
+                <div className="w-max min-w-full code-text whitespace-pre text-foreground">
                     {lines.map((line, index) => (
                         <div key={index}>
                             <span className="inline-block w-[2.4em] text-muted-foreground opacity-60 select-none">
@@ -247,8 +252,8 @@ function McpResult({
         <div role="status" className={resultVariants({ tone })}>
             <HugeiconsIcon icon={icon} />
             <span className="grid min-w-0 gap-0.5">
-                <b className="font-semibold">{title}</b>
-                {children ? <span className="text-foreground/80">{children}</span> : null}
+                <b className="font-semibold">{t(title)}</b>
+                {children ? <span className="text-foreground/80">{t(children)}</span> : null}
             </span>
         </div>
     );
@@ -262,7 +267,7 @@ function McpText({ tone = 'muted', children }: { tone?: 'muted' | 'plain' } & Ch
                 tone === 'muted' ? 'text-muted-foreground' : 'text-foreground',
             )}
         >
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -282,18 +287,18 @@ function McpCard({
             style={{ animationDelay: '120ms' }}
         >
             <div className="flex min-h-7 items-center gap-2">
-                <b className="text-[15px] font-semibold tracking-[-.01em]">{title}</b>
-                {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
+                <b className="text-[15px] font-semibold tracking-[-.01em]">{t(title)}</b>
+                {detail ? <span className="text-xs text-muted-foreground">{t(detail)}</span> : null}
                 <span className="flex-1" />
-                {action}
+                {t(action)}
             </div>
-            {children}
+            {t(children)}
         </section>
     );
 }
 
 function McpGroupList({ children }: Children) {
-    return <div className="-mx-2 grid gap-px">{children}</div>;
+    return <div className="-mx-2 grid gap-px">{t(children)}</div>;
 }
 
 function McpGroupRow({
@@ -315,13 +320,13 @@ function McpGroupRow({
         <button
             type="button"
             onClick={onSelect}
-            className="group flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-left outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft motion-safe:transition-colors"
+            className="group flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-start outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft motion-safe:transition-colors"
         >
             <KeepTileIcon icon={icon} hue={hue} />
             <span className="grid min-w-0 flex-1 gap-px">
-                <b className="truncate text-sm font-medium">{name}</b>
+                <b className="truncate text-sm font-medium">{t(name)}</b>
                 <span className="truncate font-mono text-[11px] text-muted-foreground">
-                    {detail}
+                    {t(detail)}
                 </span>
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
@@ -335,16 +340,16 @@ function McpGroupRow({
 }
 
 function McpCatalog({ children }: Children) {
-    return <div className="flex min-h-0 flex-1">{children}</div>;
+    return <div className="flex min-h-0 flex-1">{t(children)}</div>;
 }
 
 function McpNav({ children }: Children) {
     return (
         <nav
-            aria-label="MCP tool groups"
-            className="flex w-[240px] flex-none [scrollbar-width:thin] flex-col gap-px overflow-y-auto border-r border-border bg-background py-2.5 max-[1320px]:w-[208px]"
+            aria-label={t('MCP tool groups')}
+            className="flex w-[240px] flex-none [scrollbar-width:thin] flex-col gap-px overflow-y-auto border-e border-border bg-background py-2.5 max-[1320px]:w-[208px]"
         >
-            {children}
+            {t(children)}
         </nav>
     );
 }
@@ -369,7 +374,7 @@ function McpNavItem({
             aria-current={current ? 'true' : undefined}
             style={hue ? hueStyle(hue) : undefined}
             className={cn(
-                'mx-1.5 flex min-h-8 flex-none cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
+                'mx-1.5 flex min-h-8 flex-none cursor-pointer items-center gap-2.5 rounded-lg px-3 text-start text-sm outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
                 current && 'bg-primary-soft font-semibold text-primary-text hover:bg-primary-soft',
             )}
         >
@@ -380,7 +385,7 @@ function McpNavItem({
                     !current && 'opacity-80',
                 )}
             />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
+            <span className="min-w-0 flex-1 truncate">{t(label)}</span>
             <span className="text-label font-normal text-muted-foreground tabular-nums">
                 {count}
             </span>
@@ -396,7 +401,7 @@ const sectionsVariants = cva('min-w-0 flex-1 [column-gap:20px] px-5 pt-4 pb-10 m
 function McpSections({ columns, children }: VariantProps<typeof sectionsVariants> & Children) {
     return (
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-            <div className={sectionsVariants({ columns })}>{children}</div>
+            <div className={sectionsVariants({ columns })}>{t(children)}</div>
         </div>
     );
 }
@@ -417,12 +422,12 @@ function McpGroupSection({
         >
             <div className="flex items-center gap-2.5 px-1.5 pt-0.5 pb-1">
                 <KeepTileIcon icon={icon} hue={hue} />
-                <b className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</b>
+                <b className="min-w-0 flex-1 truncate text-sm font-semibold">{t(name)}</b>
                 <span className="rounded-full bg-secondary px-2 py-px text-label text-muted-foreground tabular-nums">
                     {count}
                 </span>
             </div>
-            {children}
+            {t(children)}
         </section>
     );
 }
@@ -452,15 +457,15 @@ function McpToolRow({
                 aria-expanded={expanded}
                 onClick={onSelect}
                 className={cn(
-                    'group flex min-h-8 cursor-pointer items-baseline gap-2 rounded-xl px-2 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-primary-soft',
+                    'group flex min-h-8 cursor-pointer items-baseline gap-2 rounded-xl px-2 py-1.5 text-start outline-none focus-visible:ring-3 focus-visible:ring-primary-soft',
                     !expanded && 'hover:bg-secondary',
                 )}
             >
                 <code className="min-w-0 truncate font-mono text-xs font-medium text-primary-text">
-                    {name}
+                    {t(name)}
                 </code>
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                    {detail}
+                    {t(detail)}
                 </span>
                 <HugeiconsIcon
                     icon={ArrowRight01Icon}
@@ -471,11 +476,9 @@ function McpToolRow({
                     )}
                 />
             </button>
-            {expanded ? (
-                <div className="grid gap-2.5 px-2 pt-0.5 pb-2.5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-1">
-                    {children}
-                </div>
-            ) : null}
+            <Expand open={Boolean(expanded)}>
+                <div className="grid gap-2.5 px-2 pt-0.5 pb-2.5">{t(children)}</div>
+            </Expand>
         </div>
     );
 }
@@ -483,7 +486,7 @@ function McpToolRow({
 function McpHint({ children }: Children) {
     return (
         <span className="rounded-lg border border-dashed border-border-strong bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
-            {children}
+            {t(children)}
         </span>
     );
 }

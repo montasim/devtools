@@ -232,7 +232,10 @@ function checksFor(tool: Tool): [string, Check][] {
             async (page, example, browser) => {
                 if (example.secret) {
                     const dialog = await shareDialog(page, 'Link');
-                    await expect(dialog).toContainText('Results with secrets are never shared.');
+                    await expect(
+                        dialog.getByRole('switch', { name: 'Include secrets' }),
+                    ).not.toBeChecked();
+                    await expect(dialog).toContainText('Hidden:');
                     return;
                 }
                 const url = await makeLink(page);

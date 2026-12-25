@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { said } from '@/lib/language';
 
 function ToggleGroup({
     className,
@@ -49,10 +50,10 @@ function ToggleGroupItem({
         <ToggleGroupPrimitive.Item
             data-slot="toggle-group-item"
             className={cn(
-                'tap-area inline-flex min-w-6 cursor-pointer items-center justify-center gap-1 px-[9px] text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none not-first:border-l not-first:border-border-strong first:rounded-l-[7px] last:rounded-r-[7px] hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text [&_svg]:size-[17px] [&_svg]:shrink-0',
+                'tap-area inline-flex min-w-6 cursor-pointer items-center justify-center gap-1 px-[9px] text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none not-first:border-s not-first:border-border-strong first:rounded-s-[7px] last:rounded-e-[7px] hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-primary-soft data-[state=on]:font-semibold data-[state=on]:text-primary-text [&_svg]:size-[17px] [&_svg]:shrink-0',
                 className,
             )}
-            {...props}
+            {...said(props)}
         />
     );
 }

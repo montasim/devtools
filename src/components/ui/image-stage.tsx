@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type StageArea = { x: number; y: number; width: number; height: number };
 type StageStroke = { size: number; points: [number, number][] };
@@ -128,7 +129,7 @@ function CompareSlider({
         <div
             role="slider"
             tabIndex={0}
-            aria-label="Divider position"
+            aria-label={t('Divider position')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={position}
@@ -311,7 +312,10 @@ function AreaMarker({
                     key={index}
                     type="button"
                     data-area={index}
-                    aria-label={`Area ${index + 1}. Arrow keys move it, Shift with arrow keys resize it, Delete removes it`}
+                    aria-label={t(
+                        'Area {{a}}. Arrow keys move it, Shift with arrow keys resize it, Delete removes it',
+                        { a: index + 1 },
+                    )}
                     onKeyDown={(event) => press(event, index)}
                     onFocus={() => onChoose?.(index)}
                     className={cn(
@@ -379,7 +383,7 @@ function BrushMarker({
     return (
         <svg
             role="img"
-            aria-label="Painted marks"
+            aria-label={t('Painted marks')}
             viewBox={`0 0 ${wide} ${tall}`}
             preserveAspectRatio="none"
             className="absolute inset-0 size-full cursor-crosshair touch-none"
@@ -445,7 +449,7 @@ function PixelPicker({ onPick }: { onPick: (x: number, y: number) => void }) {
     return (
         <button
             type="button"
-            aria-label="Pick a color from the picture"
+            aria-label={t('Pick a color from the picture')}
             className="absolute inset-0 cursor-crosshair outline-none focus-visible:ring-3 focus-visible:ring-primary"
             onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
@@ -491,12 +495,12 @@ function ImageRows({
                             className="grid min-w-0 flex-1 cursor-pointer text-left hover:underline"
                         >
                             <span className="truncate text-foreground">{row.name}</span>
-                            <span className="text-2xs text-muted-foreground">{row.detail}</span>
+                            <span className="text-2xs text-muted-foreground">{t(row.detail)}</span>
                         </button>
                     ) : (
                         <span className="grid min-w-0 flex-1">
                             <span className="truncate text-foreground">{row.name}</span>
-                            <span className="text-2xs text-muted-foreground">{row.detail}</span>
+                            <span className="text-2xs text-muted-foreground">{t(row.detail)}</span>
                         </span>
                     )}
                     {ordered && rows.length > 1 ? (
@@ -504,7 +508,7 @@ function ImageRows({
                             <Button
                                 variant="ghost"
                                 size="mini"
-                                aria-label={`Move ${row.name} up`}
+                                aria-label={t('Move {{a}} up', { a: row.name })}
                                 disabled={index === 0}
                                 onClick={() => onMove?.(index, index - 1)}
                             >
@@ -513,7 +517,7 @@ function ImageRows({
                             <Button
                                 variant="ghost"
                                 size="mini"
-                                aria-label={`Move ${row.name} down`}
+                                aria-label={t('Move {{a}} down', { a: row.name })}
                                 disabled={index === rows.length - 1}
                                 onClick={() => onMove?.(index, index + 1)}
                             >
@@ -524,7 +528,7 @@ function ImageRows({
                     <Button
                         variant="ghost"
                         size="mini"
-                        aria-label={`Remove ${row.name}`}
+                        aria-label={t('Remove {{a}}', { a: row.name })}
                         onClick={() => onRemove(index)}
                     >
                         <HugeiconsIcon icon={Cancel01Icon} />
@@ -534,7 +538,7 @@ function ImageRows({
             {onAdd ? (
                 <Button variant="dashed" size="sm" onClick={onAdd}>
                     <HugeiconsIcon icon={PlusSignIcon} />
-                    Add
+                    {t('Add')}
                 </Button>
             ) : null}
         </div>

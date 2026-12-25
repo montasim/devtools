@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { SharedSecrets } from '@/lib/share-secrets';
 import { qrImage } from '@/lib/qr';
 import { createShare, revokeShare } from '@/server/share.functions';
 import type { Expiry } from '@/server/share-inputs';
@@ -22,6 +23,7 @@ export function useShareLink(tool: string, name: string) {
         options: Record<string, unknown>;
         expiry: Expiry;
         password?: string;
+        secrets?: SharedSecrets;
     }) => {
         setBusy(true);
         setProblem('');
@@ -34,6 +36,7 @@ export function useShareLink(tool: string, name: string) {
                     options: share.options,
                     expiry: share.expiry,
                     password: share.password || undefined,
+                    secrets: share.secrets,
                 },
             });
             const qr = await qrImage(link.url);

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { usePhone, useTouchText } from '@/hooks/use-phone';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 function DropZone({
     icon,
@@ -57,7 +58,7 @@ function DropZone({
                 <div className="flex flex-wrap justify-center gap-2">
                     <Button variant="primary" onClick={() => void onChoose?.()}>
                         {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
-                        {action}
+                        {t(action)}
                     </Button>
                     {onUrl ? (
                         <FileImportMenu
@@ -74,13 +75,13 @@ function DropZone({
                     {folder ? (
                         <Button onClick={() => void onFolder?.()}>
                             <HugeiconsIcon icon={folderIcon} />
-                            {folder}
+                            {t(folder)}
                         </Button>
                     ) : null}
                 </div>
                 {kind === 'file' ? (
                     <p className="m-0 text-sm text-muted-foreground">
-                        {phone ? limit : `${limit} · or paste with Ctrl+V`}
+                        {phone ? limit : t('{{a}} · or paste with Ctrl+V', { a: limit })}
                     </p>
                 ) : null}
             </div>
@@ -118,20 +119,21 @@ function Notice({
     onAction?: () => void;
     onDismiss?: () => void;
 }) {
+    const worded = useTouchText();
     return (
         <div role={tone === 'error' ? 'alert' : 'status'} className={noticeVariants({ tone })}>
             <HugeiconsIcon icon={NOTICE_ICONS[tone ?? 'info']} />
             <div className="grid flex-1 gap-0.5">
-                <b className="font-semibold text-inherit">{title}</b>
-                <span>{detail}</span>
+                <b className="font-semibold text-inherit">{worded(title)}</b>
+                <span>{worded(detail)}</span>
             </div>
             {action ? (
                 <Button size="sm" onClick={onAction}>
-                    {action}
+                    {t(action)}
                 </Button>
             ) : null}
             {onDismiss ? (
-                <Button variant="ghost" size="bare" aria-label="Dismiss" onClick={onDismiss}>
+                <Button variant="ghost" size="bare" aria-label={t('Dismiss')} onClick={onDismiss}>
                     <HugeiconsIcon icon={Cancel01Icon} />
                 </Button>
             ) : null}
@@ -142,8 +144,10 @@ function Notice({
 function NoticeLayout({ notice, children }: { notice?: ReactNode; children: ReactNode }) {
     return (
         <div className={cn('flex min-h-0 flex-1 flex-col', notice && 'bg-canvas')}>
-            {notice}
-            <div className={cn('flex min-h-0 flex-1 flex-col', notice && 'mt-2.5')}>{children}</div>
+            {t(notice)}
+            <div className={cn('flex min-h-0 flex-1 flex-col', notice && 'mt-2.5')}>
+                {t(children)}
+            </div>
         </div>
     );
 }

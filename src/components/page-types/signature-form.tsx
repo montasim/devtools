@@ -8,6 +8,7 @@ import { FormGroup, FormHeading } from '@/components/ui/form-fields';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { SIGNATURE_TOOL, type SignatureValues } from '@/lib/signature/config';
 import { fieldShown, ownFields } from '@/lib/tool-settings';
+import { t } from '@/lib/language';
 
 const GROUPS = [
     {
@@ -82,7 +83,7 @@ export function SignatureForm({
                     <ChipRow align="buttons">
                         <Button variant="dashed" size="field" onClick={() => setOpened(true)}>
                             <HugeiconsIcon icon={Add01Icon} />
-                            Use your own icons
+                            {t('Use your own icons')}
                         </Button>
                     </ChipRow>
                 )}

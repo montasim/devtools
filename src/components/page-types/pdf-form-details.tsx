@@ -15,6 +15,7 @@ import { InspectorSection } from '@/components/ui/workspace';
 import { usePdfJob } from '@/hooks/use-pdf-job';
 import type { PdfMarks } from '@/hooks/use-pdf-marks';
 import type { FormField as PdfField } from '@/tools/pdf/marks';
+import { t } from '@/lib/language';
 
 const fieldsOf = (json: string | undefined): PdfField[] =>
     json ? (JSON.parse(json) as PdfField[]) : [];
@@ -28,7 +29,7 @@ export function PdfFormDetails({ file, marks }: { file: File; marks: PdfMarks })
         <InspectorSection title="Form fields">
             {read && !fields.length ? (
                 <Text size="xs" tone="muted">
-                    This PDF has no fields to fill in.
+                    {t('This PDF has no fields to fill in.')}
                 </Text>
             ) : null}
             {fields.map((field) => {
@@ -60,7 +61,7 @@ export function PdfFormDetails({ file, marks }: { file: File; marks: PdfMarks })
                             </Select>
                         ) : field.long ? (
                             <Textarea
-                                placeholder="What to write here"
+                                placeholder={t('What to write here')}
                                 aria-label={field.name}
                                 value={value}
                                 onChange={(event) => set(field.name, event.target.value)}
@@ -68,7 +69,7 @@ export function PdfFormDetails({ file, marks }: { file: File; marks: PdfMarks })
                         ) : (
                             <Input
                                 width="full"
-                                placeholder="What to write here"
+                                placeholder={t('What to write here')}
                                 aria-label={field.name}
                                 value={value}
                                 onChange={(event) => set(field.name, event.target.value)}

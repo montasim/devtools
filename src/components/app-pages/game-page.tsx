@@ -1,5 +1,4 @@
 import {
-    ArrowLeft02Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
     InformationCircleIcon,
@@ -43,7 +42,9 @@ import {
 } from '@/components/ui/games';
 import { PlainPageBody } from '@/components/ui/misc-pages';
 import { BarDivider, BarSpacer, TaskBar } from '@/components/ui/workspace';
+import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { findGame, type Game, GAMES } from '@/lib/games';
+import { t } from '@/lib/language';
 
 function playStats(played: string) {
     const [sessions = '', time = '', last = ''] = played.split(' · ');
@@ -78,9 +79,11 @@ function frameContent(game: Game, state: string, frame: Frame): ReactNode {
                 {state === 'load' ? (
                     <GameMessage>
                         <GameIcon game={game} size="lg" />
-                        <GameMessageTitle>Loading {game.name}…</GameMessageTitle>
+                        <GameMessageTitle>
+                            {t('Loading')} {t(game.name)}…
+                        </GameMessageTitle>
                         <GameMessageText size="xs" fade="most">
-                            Opening the game from {game.host}
+                            {t('Opening the game from')} {game.host}
                         </GameMessageText>
                     </GameMessage>
                 ) : null}
@@ -91,10 +94,12 @@ function frameContent(game: Game, state: string, frame: Frame): ReactNode {
         return (
             <GameMessage>
                 <GameIcon game={game} size="lg" />
-                <GameMessageTitle>Loading {game.name}…</GameMessageTitle>
+                <GameMessageTitle>
+                    {t('Loading')} {t(game.name)}…
+                </GameMessageTitle>
                 <GameProgress value={frame.progress} accent={game.accent} />
                 <GameMessageText size="xs" fade="most">
-                    Opening the game from {game.host}
+                    {t('Opening the game from')} {game.host}
                 </GameMessageText>
             </GameMessage>
         );
@@ -103,18 +108,21 @@ function frameContent(game: Game, state: string, frame: Frame): ReactNode {
         return (
             <GameMessage>
                 <GameIcon game={game} size="lg" muted />
-                <GameMessageTitle>{game.name} didn’t load</GameMessageTitle>
+                <GameMessageTitle>
+                    {t(game.name)} {t('didn’t load')}
+                </GameMessageTitle>
                 <GameMessageText>
-                    It’s hosted at {game.host}, which couldn’t be reached. Check your connection.
+                    {t('It’s hosted at')} {game.host}
+                    {t(', which couldn’t be reached. Check your connection.')}
                 </GameMessageText>
                 <GameMessageActions>
                     <Button variant="primary" onClick={frame.onPlay}>
                         <HugeiconsIcon icon={RefreshIcon} />
-                        Try again
+                        {t('Try again')}
                     </Button>
                     {frame.onOpenSite ? (
                         <GameGlassButton icon={LinkSquare02Icon} onClick={frame.onOpenSite}>
-                            Open in a new tab
+                            {t('Open in a new tab')}
                         </GameGlassButton>
                     ) : null}
                 </GameMessageActions>
@@ -125,11 +133,11 @@ function frameContent(game: Game, state: string, frame: Frame): ReactNode {
         return (
             <GameIntro game={game}>
                 <GameIcon game={game} size="lg" />
-                <GameIntroTitle>{game.name}</GameIntroTitle>
+                <GameIntroTitle>{t(game.name)}</GameIntroTitle>
                 <GameMessageText fade="some">
                     {game.length ?? game.tags.join(' · ')}
                 </GameMessageText>
-                <GameBigPlay onClick={frame.onPlay}>Play</GameBigPlay>
+                <GameBigPlay onClick={frame.onPlay}>{t('Play')}</GameBigPlay>
             </GameIntro>
         );
     }
@@ -209,7 +217,7 @@ export default function GamePage({
                             </GameSideSection>
                         ) : null}
                         <GameSideSection title="About">
-                            <GameAbout>{game.description}</GameAbout>
+                            <GameAbout>{t(game.description)}</GameAbout>
                         </GameSideSection>
                         <GameSideActions game={game}>
                             <GameSideAction
@@ -220,7 +228,7 @@ export default function GamePage({
                                     setCopied(true);
                                 }}
                             >
-                                {copied ? 'Copied' : 'Copy link'}
+                                {copied ? t('Copied') : t('Copy link')}
                             </GameSideAction>
                             <GameSideAction
                                 icon={RefreshIcon}
@@ -229,18 +237,20 @@ export default function GamePage({
                                     frame.onPlay();
                                 }}
                             >
-                                Reload
+                                {t('Reload')}
                             </GameSideAction>
                             <GameSideAction icon={LinkSquare02Icon} onClick={openSite}>
-                                New tab
+                                {t('New tab')}
                             </GameSideAction>
                         </GameSideActions>
                         <GameSideSection title="Play next">
                             <GameNextList games={nextGames(game)} onOpen={open} />
                         </GameSideSection>
                         <GamesPrivacyNote>
-                            {game.name} runs on its own site. DevTools only counts your time on this
-                            device.
+                            {t(game.name)}{' '}
+                            {t(
+                                'runs on its own site. DevTools only counts your time on this device.',
+                            )}
                         </GamesPrivacyNote>
                     </GameSide>
                 );
@@ -261,11 +271,11 @@ export default function GamePage({
                             <Button
                                 variant="ghost"
                                 size={phone ? 'icon-sm' : 'sm'}
-                                aria-label="Games"
+                                aria-label={t('Games')}
                                 onClick={() => void navigate({ to: '/games' })}
                             >
                                 <HugeiconsIcon icon={ArrowLeft02Icon} />
-                                {phone ? null : 'Games'}
+                                {phone ? null : t('Games')}
                             </Button>
                             <BarDivider />
                             <GameTitleBlock
@@ -277,8 +287,8 @@ export default function GamePage({
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label="Open in a new tab"
-                                    title={`Open ${game.host} in a new tab`}
+                                    aria-label={t('Open in a new tab')}
+                                    title={t('Open {{a}} in a new tab', { a: game.host })}
                                     onClick={openSite}
                                 >
                                     <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -288,7 +298,7 @@ export default function GamePage({
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label="About this game"
+                                    aria-label={t('About this game')}
                                     aria-pressed={info}
                                     onClick={() => setInfo(!info)}
                                 >
@@ -298,7 +308,7 @@ export default function GamePage({
                             <Button
                                 variant="primary"
                                 size={phone ? 'icon-sm' : 'sm'}
-                                aria-label="Full screen"
+                                aria-label={t('Full screen')}
                                 onClick={() => {
                                     setFullScreen(true);
                                     if (live)
@@ -309,7 +319,7 @@ export default function GamePage({
                                 }}
                             >
                                 <HugeiconsIcon icon={Maximize01Icon} />
-                                {phone ? null : 'Full screen'}
+                                {phone ? null : t('Full screen')}
                             </Button>
                         </TaskBar>
                         {phone && info ? (
@@ -329,7 +339,7 @@ export default function GamePage({
                                     {frameContent(game, phase, frame)}
                                 </GameFrame>
                                 {phone && phase === 'ready' ? (
-                                    <GameHint>Turn your phone for a bigger view</GameHint>
+                                    <GameHint>{t('Turn your phone for a bigger view')}</GameHint>
                                 ) : null}
                             </GameStageArea>
                         )}

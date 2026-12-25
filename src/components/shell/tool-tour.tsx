@@ -1,7 +1,9 @@
 import { useState, useSyncExternalStore, type RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { uiZoom } from '@/lib/appearance';
 import { OverlayLayout, OverlayText, TourCard } from '@/components/ui/overlays';
+import { t } from '@/lib/language';
 
 export type TourStep = { slot?: string; button?: string; title: string; text: string };
 
@@ -26,7 +28,9 @@ const targetOf = (root: Element | null, step: TourStep) =>
 const spotOf = (root: Element | null, step: TourStep) => {
     const box = targetOf(root, step)?.getBoundingClientRect();
     return box && box.width > 0 && box.height > 0
-        ? [box.top, box.left, box.width, box.height].map(Math.round).join(',')
+        ? [box.top, box.left, box.width, box.height]
+              .map((value) => Math.round(value / uiZoom()))
+              .join(',')
         : '';
 };
 
@@ -68,13 +72,13 @@ export function ToolTour({
             <OverlayLayout>
                 {last ? null : (
                     <Button variant="ghost" onClick={onClose}>
-                        Skip the tour
+                        {t('Skip the tour')}
                     </Button>
                 )}
                 <OverlayText kind="spacer" />
-                {at > 0 ? <Button onClick={() => setIndex(at - 1)}>Back</Button> : null}
+                {at > 0 ? <Button onClick={() => setIndex(at - 1)}>{t('Back')}</Button> : null}
                 <Button variant="primary" onClick={() => (last ? onClose() : setIndex(at + 1))}>
-                    {last ? 'Done' : 'Next'}
+                    {last ? t('Done') : t('Next')}
                 </Button>
             </OverlayLayout>
         </TourCard>

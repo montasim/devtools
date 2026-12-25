@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/typography';
 import { Canvas } from '@/components/ui/workspace';
 import { useHydrated } from '@/hooks/use-hydrated';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { t } from '@/lib/language';
 
 export type SecGenMade = { lines: string[]; label: string; detail: string; meter?: number };
 
@@ -50,7 +51,7 @@ export function SecGenResult({
                     />
                     <Button size="sm" onClick={onNew}>
                         <HugeiconsIcon icon={RefreshIcon} />
-                        New
+                        {t('New')}
                     </Button>
                 </ControlRow>
                 {meter ? (

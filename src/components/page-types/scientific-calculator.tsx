@@ -23,6 +23,7 @@ import {
     randomPart,
     type Notation,
 } from '@/lib/calculator';
+import { t } from '@/lib/language';
 
 type Action = 'second' | 'random' | 'clear' | 'back' | 'equals' | 'mc' | 'mr' | 'mplus' | 'mminus';
 type Tone = 'digit' | 'function' | 'memory' | 'operator' | 'clear' | 'equals';
@@ -226,15 +227,17 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
                                 type="single"
                                 value={angle}
                                 onValueChange={(next) => next && ctx?.set('angle', next)}
-                                aria-label="Angle"
+                                aria-label={t('Angle')}
                             >
-                                <ToggleGroupItem value="Degrees">DEG</ToggleGroupItem>
-                                <ToggleGroupItem value="Radians">RAD</ToggleGroupItem>
+                                <ToggleGroupItem value="Degrees">{t('DEG')}</ToggleGroupItem>
+                                <ToggleGroupItem value="Radians">{t('RAD')}</ToggleGroupItem>
                                 {pro ? (
-                                    <ToggleGroupItem value="Gradians">GRAD</ToggleGroupItem>
+                                    <ToggleGroupItem value="Gradians">{t('GRAD')}</ToggleGroupItem>
                                 ) : null}
                             </ToggleGroup>
-                            <CalcFlag>Ans {displayNumber(ans)}</CalcFlag>
+                            <CalcFlag>
+                                {t('Ans')} {displayNumber(ans)}
+                            </CalcFlag>
                             <CalcFlag active={mem !== 0}>M {displayNumber(mem)}</CalcFlag>
                         </>
                     }
@@ -270,7 +273,9 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
                         />
                     ))
                 ) : (
-                    <CalcNote>Press = to keep a result here. Select one to use it again.</CalcNote>
+                    <CalcNote>
+                        {t('Press = to keep a result here. Select one to use it again.')}
+                    </CalcNote>
                 )}
             </CalcHistory>
         </CalcSurface>

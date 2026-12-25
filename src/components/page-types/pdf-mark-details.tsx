@@ -9,6 +9,7 @@ import { InspectorSection } from '@/components/ui/workspace';
 import { Text } from '@/components/ui/typography';
 import type { PdfMarks } from '@/hooks/use-pdf-marks';
 import type { PdfMarkKind } from '@/tools/pdf/options';
+import { t } from '@/lib/language';
 
 export function PdfMarkDetails({
     marks,
@@ -34,8 +35,8 @@ export function PdfMarkDetails({
                 <InspectorSection title={mark.was ? 'Chosen line' : 'Chosen mark'}>
                     {written ? (
                         <Textarea
-                            aria-label="Words"
-                            placeholder="The words on the page"
+                            aria-label={t('Words')}
+                            placeholder={t('The words on the page')}
                             value={mark.text}
                             onChange={(event) => marks.edit(chosen, { text: event.target.value })}
                         />
@@ -52,7 +53,7 @@ export function PdfMarkDetails({
             {typing && !mark ? (
                 <InspectorSection title="Edit a line">
                     <Text size="xs" tone="muted">
-                        Click an outlined line on the page, then type the new words here.
+                        {t('Click an outlined line on the page, then type the new words here.')}
                     </Text>
                 </InspectorSection>
             ) : null}
@@ -61,7 +62,7 @@ export function PdfMarkDetails({
                     rows={marks.marks.slice(0, 200).map((one, index) => ({
                         key: String(index),
                         name: one.asset === undefined && one.text ? one.text : one.kind,
-                        detail: `Page ${one.page + 1}`,
+                        detail: t('Page {{a}}', { a: one.page + 1 }),
                     }))}
                     onOpen={(index) => {
                         marks.choose(index);
@@ -78,7 +79,7 @@ export function PdfMarkDetails({
                         onClick={() => marks.change({ marks: [] })}
                     >
                         <HugeiconsIcon icon={Delete02Icon} />
-                        {typing ? 'Remove all changes' : 'Remove all marks'}
+                        {typing ? t('Remove all changes') : t('Remove all marks')}
                     </Button>
                 ) : null}
             </InspectorSection>

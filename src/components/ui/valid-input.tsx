@@ -1,10 +1,13 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 
+import { DatePick } from '@/components/ui/date-pick';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { problemIn } from '@/lib/field-rules';
 import { placeholderFor } from '@/lib/placeholders';
+import { cn } from '@/lib/utils';
 import { valueText, type SettingField } from '@/lib/tool-settings';
+import { said, t } from '@/lib/language';
 
 type Saved = string | number;
 
@@ -16,7 +19,7 @@ function FieldProblem({ id, children }: { id?: string; children: ReactNode }) {
             data-slot="field-problem"
             className="basis-full text-xs text-destructive!"
         >
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -66,7 +69,7 @@ function ValidInput({
         else if (!wrong) send(Number(next));
     };
     const shared = {
-        'aria-label': props['aria-label'] ?? field.l,
+        'aria-label': props['aria-label'] ?? t(field.l),
         'aria-required': needed || undefined,
         'aria-invalid': visible ? true : undefined,
         'aria-describedby': visible ? id : undefined,
@@ -77,18 +80,31 @@ function ValidInput({
             if (!draft.trim()) setDraft(valueText(value));
         },
     };
+    const input = (
+        <Input
+            tone={needed && !draft.trim() ? 'missing' : undefined}
+            {...said(props)}
+            {...shared}
+            className={cn(props.className, field.pick && 'pe-7')}
+            onChange={(event) => type(event.target.value)}
+        />
+    );
     return (
         <>
             {layout(
                 multiline ? (
                     <Textarea rows={2} {...shared} onChange={(event) => type(event.target.value)} />
+                ) : field.pick ? (
+                    <DatePick
+                        kind={field.pick}
+                        label={shared['aria-label'].toLowerCase()}
+                        value={draft}
+                        onPick={type}
+                    >
+                        {input}
+                    </DatePick>
                 ) : (
-                    <Input
-                        tone={needed && !draft.trim() ? 'missing' : undefined}
-                        {...props}
-                        {...shared}
-                        onChange={(event) => type(event.target.value)}
-                    />
+                    input
                 ),
             )}
             {visible ? <FieldProblem id={id}>{visible}</FieldProblem> : null}

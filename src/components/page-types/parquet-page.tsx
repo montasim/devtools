@@ -1,4 +1,4 @@
-import { ArrowLeft01Icon, ArrowRight01Icon, DatabaseIcon } from '@hugeicons/core-free-icons';
+import { DatabaseIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
@@ -12,6 +12,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { problemOf, runMessage, useToolRun } from '@/hooks/use-tool-run';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { withPaths } from '@/lib/file-paths';
@@ -21,6 +22,7 @@ import { useChosenFiles } from '@/stores/chosen-files';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { PARQUET_PAGE, type ParquetPage } from '@/tools/data/parquet';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const ID = 'parquet-viewer';
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -121,7 +123,9 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
             optionsRight
             main={
                 !page ? null : !page.info.columns.length || !total ? (
-                    <Placeholder tone="centered">This file has columns but no rows.</Placeholder>
+                    <Placeholder tone="centered">
+                        {t('This file has columns but no rows.')}
+                    </Placeholder>
                 ) : (
                     <DataTable
                         columns={['#', ...page.info.columns.map(({ name }) => name)]}
@@ -144,7 +148,10 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
                         ) : (
                             <StatusNote>
                                 {now
-                                    ? `Writing every row as ${now.label} · ${Math.round(now.share * 100)}%`
+                                    ? t('Writing every row as {{a}} · {{b}}%', {
+                                          a: now.label,
+                                          b: Math.round(now.share * 100),
+                                      })
                                     : run.summary.join(' · ')}
                             </StatusNote>
                         )}
@@ -158,7 +165,7 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
                                     onClick={() => go(Math.max(0, page.start - PARQUET_PAGE))}
                                 >
                                     <HugeiconsIcon icon={ArrowLeft01Icon} />
-                                    Previous
+                                    {t('Previous')}
                                 </Button>
                                 <StatusNote>
                                     {`${(page.start + 1).toLocaleString('en')}–${end.toLocaleString('en')} of ${total.toLocaleString('en')}`}
@@ -169,7 +176,7 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
                                     disabled={end >= total}
                                     onClick={() => go(end)}
                                 >
-                                    Next
+                                    {t('Next')}
                                     <HugeiconsIcon icon={ArrowRight01Icon} />
                                 </Button>
                             </>

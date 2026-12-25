@@ -34,7 +34,7 @@ const layoutOptions = z.object({
         .default('sans')
         .describe('The typeface: sans, serif or mono'),
     fontSize: z.number().int().min(8).max(24).default(11).describe('The text size in points'),
-    margin: z.number().int().min(5).max(50).default(20).describe('The page margins in millimetres'),
+    margin: z.number().int().min(5).max(50).default(20).describe('The page margins in millimeters'),
     pageNumbers: z.boolean().default(false).describe('Print “1 / 3” at the foot of each page'),
     title: z.string().max(200).default('').describe('A title printed above the text'),
 });

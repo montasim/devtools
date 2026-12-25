@@ -14,6 +14,7 @@ import type { VideoLook } from '@/lib/media-edit';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -31,7 +32,7 @@ function MediaStack({ children, onSpace }: Children & { onSpace?: () => void }) 
             }}
             className="flex min-h-0 flex-1 flex-col outline-none"
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -100,7 +101,7 @@ function Scrubber({
         <div
             role="slider"
             tabIndex={0}
-            aria-label={label}
+            aria-label={t(label)}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(value * 100)}
@@ -129,7 +130,7 @@ function Scrubber({
 function WaveSkeleton() {
     return (
         <span
-            aria-label="Reading the sound"
+            aria-label={t('Reading the sound')}
             role="img"
             className="block h-full w-full bg-secondary motion-safe:animate-pulse"
         />
@@ -203,7 +204,7 @@ function VideoFrame({
             <span className="absolute bottom-2 left-2.5 text-2xs opacity-80">{time}</span>
             {look?.label ? (
                 <span className="absolute right-2.5 bottom-2 text-2xs opacity-80">
-                    {look.label}
+                    {t(look.label)}
                 </span>
             ) : null}
         </div>
@@ -213,7 +214,7 @@ function VideoFrame({
 function PlayerBar({ children }: Children) {
     return (
         <div className="flex flex-none items-center gap-2 border-t border-border bg-card px-5 py-2">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -224,13 +225,13 @@ const timecodeVariants = cva('font-mono whitespace-pre text-foreground', {
 });
 
 function Timecode({ size, children }: VariantProps<typeof timecodeVariants> & Children) {
-    return <span className={timecodeVariants({ size })}>{children}</span>;
+    return <span className={timecodeVariants({ size })}>{t(children)}</span>;
 }
 
 function Timeline({ children }: Children) {
     return (
         <div className="grid flex-none gap-1.5 border-t border-border bg-card px-3 py-2.5">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -249,7 +250,7 @@ const trackVariants = cva('relative overflow-hidden rounded-md', {
 });
 
 function Track({ kind, children }: VariantProps<typeof trackVariants> & { children?: ReactNode }) {
-    return <div className={trackVariants({ kind })}>{children}</div>;
+    return <div className={trackVariants({ kind })}>{t(children)}</div>;
 }
 
 function Waveform({
@@ -321,7 +322,7 @@ function TimeScale({ labels }: { labels: string[] }) {
     return (
         <div className="flex justify-between text-2xs text-muted-foreground">
             {labels.map((label, index) => (
-                <span key={index}>{label}</span>
+                <span key={index}>{t(label)}</span>
             ))}
         </div>
     );
@@ -342,7 +343,7 @@ function ScreenPreview({ size, children }: VariantProps<typeof screenPreviewVari
 }
 
 function RecorderControls({ children }: Children) {
-    return <div className="flex items-center gap-3.5">{children}</div>;
+    return <div className="flex items-center gap-3.5">{t(children)}</div>;
 }
 
 function RecordButton({
@@ -361,7 +362,7 @@ function RecordButton({
     return (
         <button
             type="button"
-            aria-label={recording ? 'Stop recording' : label}
+            aria-label={recording ? t('Stop recording') : t(label)}
             aria-pressed={recording}
             disabled={busy}
             onClick={() => {
@@ -405,11 +406,11 @@ function IconSlider({
                 <Slider
                     value={[value]}
                     max={100}
-                    aria-label={label}
+                    aria-label={t(label)}
                     onValueChange={([next]) => onChange(next ?? 0)}
                 />
             ) : (
-                <Slider defaultValue={[value]} max={100} aria-label={label} />
+                <Slider defaultValue={[value]} max={100} aria-label={t(label)} />
             )}
             {endIcon ? <HugeiconsIcon icon={endIcon} className="size-[17px]" /> : null}
         </span>
@@ -417,7 +418,7 @@ function IconSlider({
 }
 
 function TakeList({ children }: Children) {
-    return <div className="grid gap-1.5">{children}</div>;
+    return <div className="grid gap-1.5">{t(children)}</div>;
 }
 
 function TakeItem({
@@ -457,17 +458,22 @@ function TakeItem({
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`${playing ? 'Pause' : url && !audio ? 'Open' : 'Play'} ${label}`}
+                aria-label={t(
+                    playing ? 'Pause {{a}}' : url && !audio ? 'Open {{a}}' : 'Play {{a}}',
+                    { a: label },
+                )}
                 aria-pressed={playing}
                 onClick={play}
             >
                 <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} />
             </Button>
-            <span className="flex-1">{label}</span>
+            <span className="flex-1">{t(label)}</span>
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label={saved ? `Downloaded ${label}` : `Download ${label}`}
+                aria-label={
+                    saved ? t('Downloaded {{a}}', { a: label }) : t('Download {{a}}', { a: label })
+                }
                 onClick={() => {
                     onDownload?.();
                     setSaved(true);
@@ -476,10 +482,10 @@ function TakeItem({
                 <HugeiconsIcon icon={saved ? Tick02Icon : Download04Icon} />
             </Button>
             <ConfirmButton
-                confirmation={{ title: `Delete ${label}?`, action: 'Delete' }}
+                confirmation={{ title: t('Delete {{a}}?', { a: label }), action: 'Delete' }}
                 variant="outline-danger"
                 size="icon"
-                aria-label={`Delete ${label}`}
+                aria-label={t('Delete {{a}}', { a: label })}
                 onClick={onDelete}
             >
                 <HugeiconsIcon icon={Delete02Icon} />

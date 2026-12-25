@@ -1,3 +1,4 @@
+import { americanUnit } from '@/lib/american-units';
 import { evaluate, notedNumber, type Notation } from '@/lib/calculator';
 import { DEV_CALCS, type DevCalcResult } from '@/lib/dev-calc';
 import { below, fromPool } from '@/lib/sec-gen';
@@ -31,7 +32,7 @@ const short = (x: number) =>
                     .replace('^+', '^')
               : x.toLocaleString('en-GB', { maximumSignificantDigits: 5 })
           : fmt(x, 4);
-const plural = (count: number, one: string, many = `${one}s`) =>
+export const plural = (count: number, one: string, many = `${one}s`) =>
     `${fmt(count)} ${Math.abs(count) === 1 ? one : many}`;
 const ordinal = (x: number) => {
     const last = Math.abs(x) % 100;
@@ -65,7 +66,7 @@ const ratio = (a: number, b: number) => {
     const g = gcd(x, y);
     return g ? `${x / g} : ${y / g}` : '—';
 };
-const problem = (detail: string): CalcResult => ({ value: '—', detail });
+export const problem = (detail: string): CalcResult => ({ value: '—', detail });
 const whole = (v: Value | undefined) => {
     const text = s(v)
         .trim()
@@ -115,7 +116,7 @@ const zoned = (d: Date, zone: string) => {
     }
 };
 const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/;
-const date = (v: Value | undefined) => {
+export const date = (v: Value | undefined) => {
     const text = s(v).trim().replace(' ', 'T');
     if (!DATE.test(text)) return new Date(NaN);
     const read = new Date(`${text.length > 10 ? text : `${text}T00:00`}Z`);
@@ -127,9 +128,10 @@ const today = () => {
     const now = new Date();
     return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString();
 };
-const orNow = (v: Value | undefined, length: number) => s(v).trim() || today().slice(0, length);
+export const orNow = (v: Value | undefined, length: number) =>
+    s(v).trim() || today().slice(0, length);
 const weekday = (d: Date) => d.getUTCDay() % 6 !== 0;
-const addMonths = (d: Date, months: number) => {
+export const addMonths = (d: Date, months: number) => {
     const to = new Date(d);
     to.setUTCDate(1);
     to.setUTCMonth(to.getUTCMonth() + months);
@@ -162,7 +164,7 @@ const dateList = (v: Value | undefined) => {
         bad: items.filter((x) => !DATE.test(x)),
     };
 };
-const checkDates = (v: Values, labels: Record<string, string>, holidays?: string) => {
+export const checkDates = (v: Values, labels: Record<string, string>, holidays?: string) => {
     const bad = Object.entries(labels)
         .filter(([key]) => Number.isNaN(date(v[key]).getTime()))
         .map(([, label]) => label);
@@ -173,7 +175,7 @@ const checkDates = (v: Values, labels: Record<string, string>, holidays?: string
         : undefined;
 };
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
-const dateText = (d: Date) =>
+export const dateText = (d: Date) =>
     Number.isNaN(d.getTime())
         ? '—'
         : d.toLocaleDateString('en-GB', {
@@ -354,10 +356,10 @@ function growthTable(years: number, at: (years: number) => [paid: number, total:
 }
 
 const LENGTH: Record<string, number> = {
-    Millimetres: 0.001,
-    Centimetres: 0.01,
-    Metres: 1,
-    Kilometres: 1000,
+    Millimeters: 0.001,
+    Centimeters: 0.01,
+    Meters: 1,
+    Kilometers: 1000,
     Inches: 0.0254,
     Feet: 0.3048,
     Yards: 0.9144,
@@ -375,16 +377,16 @@ const MASS: Record<string, number> = {
     'US tons': 907.18474,
 };
 const SPEED: Record<string, number> = {
-    'Metres per second': 1,
-    'Kilometres per hour': 1 / 3.6,
+    'Meters per second': 1,
+    'Kilometers per hour': 1 / 3.6,
     'Miles per hour': 0.44704,
     Knots: 0.514444,
     'Feet per second': 0.3048,
 };
 const AREA: Record<string, number> = {
-    'Square centimetres': 1e-4,
-    'Square metres': 1,
-    'Square kilometres': 1e6,
+    'Square centimeters': 1e-4,
+    'Square meters': 1,
+    'Square kilometers': 1e6,
     'Square inches': 0.00064516,
     'Square feet': 0.09290304,
     'Square yards': 0.83612736,
@@ -393,9 +395,9 @@ const AREA: Record<string, number> = {
     'Square miles': 2589988.110336,
 };
 const VOLUME: Record<string, number> = {
-    Millilitres: 0.001,
-    Litres: 1,
-    'Cubic metres': 1000,
+    Milliliters: 0.001,
+    Liters: 1,
+    'Cubic meters': 1000,
     'US fluid ounces': 0.0295735,
     'US cups': 0.236588,
     'US pints': 0.473176,
@@ -410,7 +412,7 @@ const PRESSURE: Record<string, number> = {
     Bar: 100_000,
     'Pounds per square inch': 6894.757293168,
     Atmospheres: 101_325,
-    'Millimetres of mercury': 133.322387415,
+    'Millimeters of mercury': 133.322387415,
 };
 const ENERGY: Record<string, number> = {
     Joules: 1,
@@ -433,8 +435,8 @@ const UNIT_PRICE: Record<string, number> = {
     Pieces: 1,
     Grams: 1,
     Kilograms: 1000,
-    Millilitres: 1,
-    Litres: 1000,
+    Milliliters: 1,
+    Liters: 1000,
     'Ounces (weight)': 28.3495,
     Pounds: 453.592,
     'US fluid ounces': 29.5735,
@@ -457,14 +459,14 @@ const UNIT_KIND: Record<string, string> = {
     Kilograms: 'weight',
     'Ounces (weight)': 'weight',
     Pounds: 'weight',
-    Millilitres: 'volume',
-    Litres: 'volume',
+    Milliliters: 'volume',
+    Liters: 'volume',
     'US fluid ounces': 'volume',
 };
 const PER: Record<string, [string, number]> = {
     pieces: ['piece', 1],
     weight: ['kg', 1000],
-    volume: ['litre', 1000],
+    volume: ['liter', 1000],
 };
 const toKelvin: Record<string, (x: number) => number> = {
     Celsius: (x) => x + 273.15,
@@ -483,14 +485,14 @@ const ONE: Record<string, string> = {
     inches: 'inch',
     'square feet': 'square foot',
     'square inches': 'square inch',
-    'metres per second': 'metre per second',
-    'kilometres per hour': 'kilometre per hour',
+    'meters per second': 'meter per second',
+    'kilometers per hour': 'kilometer per hour',
     'miles per hour': 'mile per hour',
     'feet per second': 'foot per second',
     hertz: 'hertz',
     bar: 'bar',
     'pounds per square inch': 'pound per square inch',
-    'millimetres of mercury': 'millimetre of mercury',
+    'millimeters of mercury': 'millimeter of mercury',
     stone: 'stone',
 };
 const unitText = (amount: number, name: string) => {
@@ -1516,17 +1518,17 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     'fuel-cost-calculator': (v) => {
         const km = s(v.units) === 'Miles' ? n(v.distance) * 1.609344 : n(v.distance);
         const unit = s(v.economyUnit);
-        const litres =
+        const liters =
             unit === 'L/100 km'
                 ? (km * n(v.economy)) / 100
                 : unit === 'km/L'
                   ? km / n(v.economy)
                   : (km / 1.609344 / n(v.economy)) * (unit === 'mpg (UK)' ? 4.54609 : 3.785411784);
         const gallons = unit === 'mpg (US)';
-        const cost = (gallons ? litres / 3.785411784 : litres) * n(v.price);
+        const cost = (gallons ? liters / 3.785411784 : liters) * n(v.price);
         return {
             value: money(cost),
-            detail: `${gallons ? `${fmt(litres / 3.785411784, 1)} US gallons` : `${fmt(litres, 1)} L`}${n(v.people) > 1 ? ` · ${money(cost / n(v.people))} each` : ''}`,
+            detail: `${gallons ? `${fmt(liters / 3.785411784, 1)} US gallons` : `${fmt(liters, 1)} L`}${n(v.people) > 1 ? ` · ${money(cost / n(v.people))} each` : ''}`,
         };
     },
     'electricity-cost': (v) => {
@@ -1670,11 +1672,20 @@ export const missingFields = (fields: SettingField[], values: Values) =>
         )
         .map((field) => field.l);
 
+const UNIT_KEYS = new Set(['from', 'to', 'ua', 'ub', 'units']);
+
 export function calcResult(id: string, values: Values): CalcResult | undefined {
     const run = DEV_CALCS[id] ?? CALCS[id];
     if (!run) return undefined;
     try {
-        const result = run(values);
+        const result = run(
+            Object.fromEntries(
+                Object.entries(values).map(([key, value]) => [
+                    key,
+                    UNIT_KEYS.has(key) && typeof value === 'string' ? americanUnit(value) : value,
+                ]),
+            ),
+        );
         return /—|NaN|∞|undefined/.test(result.value) && result.value !== '—'
             ? problem(
                   'These values don’t give an answer. Check for a 0 or a value that is too large.',

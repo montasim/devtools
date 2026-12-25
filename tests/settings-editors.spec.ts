@@ -72,6 +72,60 @@ test.describe('Editors settings change the code editors', () => {
         expect(await style(page, 'white-space')).toBe('pre-wrap');
     });
 
+    test('a font picked on the Settings page reaches inputs and results', async ({ page }) => {
+        await stubBrowser(page);
+        await page.goto('/settings?section=editors');
+        await page.waitForLoadState('networkidle');
+        await page.getByLabel('Font', { exact: true }).click();
+        await page.getByRole('option', { name: 'Fira Code' }).click();
+        await page.getByLabel('Font size', { exact: true }).click();
+        await page.getByRole('option', { name: '16 px' }).click();
+        await page.getByRole('switch', { name: 'Line numbers' }).click();
+        await openTool(page, 'sort-lines');
+        await main(page).getByRole('textbox', { name: 'Input' }).first().fill('b\na');
+        const result = main(page).locator('[data-copy-source]').first();
+        await expect(result).toContainText('a');
+        await expect.poll(() => style(page, 'font-family')).toContain('Fira Code Variable');
+        await expect(result).toHaveCSS('font-family', /Fira Code Variable/);
+        await expect(result).toHaveCSS('font-size', '14px');
+        await expect(result.locator('[data-line-number]').first()).toBeHidden();
+        await expect
+            .poll(() =>
+                page.evaluate(() =>
+                    [...document.fonts].some(
+                        (font) => font.family.includes('Fira Code') && font.status === 'loaded',
+                    ),
+                ),
+            )
+            .toBe(true);
+    });
+
+    test('the preview on the Settings page shows each change at once', async ({ page }) => {
+        await stubBrowser(page);
+        await page.goto('/settings?section=editors');
+        await page.waitForLoadState('networkidle');
+        const input = page.getByRole('textbox', { name: 'Try your editor settings' });
+        const result = page.locator('[data-copy-source]').first();
+        for (const [name, family] of [
+            ['Fira Code', /^"Fira Code Variable"/],
+            ['System mono', /^ui-monospace/],
+            ['JetBrains Mono', /^"JetBrains Mono Variable"/],
+        ] as const) {
+            await page.getByLabel('Font', { exact: true }).click();
+            await page.getByRole('option', { name }).click();
+            await expect(input).toHaveCSS('font-family', family);
+            await expect(result).toHaveCSS('font-family', family);
+        }
+        await page.getByLabel('Font size', { exact: true }).click();
+        await page.getByRole('option', { name: '16 px' }).click();
+        await expect(input).toHaveCSS('font-size', '16px');
+        await expect(result).toHaveCSS('font-size', '14px');
+        await page.getByRole('switch', { name: 'Line numbers' }).click();
+        await expect(result.locator('[data-line-number]').first()).toBeHidden();
+        await input.fill('hello');
+        await expect(result).toContainText('hello');
+    });
+
     test('line numbers, current line and whitespace', async ({ page }) => {
         const field = await open(page, { 'Editors: Show whitespace': 'Trailing' }, 'a  \nb\tc\nd');
         const backdrop = main(page).locator('[data-slot=code-editor-backdrop]').first();

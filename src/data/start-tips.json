@@ -1,0 +1,8 @@
+[
+    { "tip": "Press Ctrl K, or ⌘ K on a Mac, to find any tool", "keys": true },
+    { "tip": "Press ? to see every keyboard shortcut", "keys": true },
+    { "tip": "Drop a file on Home to see the tools that open it" },
+    { "tip": "Star a tool to keep it under Favorites" },
+    { "tip": "Pick your own colors in Settings, under Appearance" },
+    { "tip": "Tell the AI workspace what you need and it finds the tool" }
+]

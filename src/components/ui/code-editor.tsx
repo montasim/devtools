@@ -25,13 +25,7 @@ import { cn } from '@/lib/utils';
 import { usePhone } from '@/hooks/use-phone';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
-
-const FONTS: Record<string, string> = {
-    'JetBrains Mono': "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace",
-    'Fira Code':
-        "'Fira Code', 'Fira Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace",
-    'System mono': "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
-};
+import { t } from '@/lib/language';
 
 const LINE_HEIGHTS: Record<string, number> = { Tight: 1.45, Normal: 1.75, Roomy: 2.05 };
 
@@ -90,7 +84,6 @@ export function CodeEditor({
     const changes = useSettingsStore((state) => state.changes);
     const setting = <T extends SettingValue>(name: string, fallback: T): T =>
         ((hydrated ? changes[`Editors: ${name}`] : undefined) ?? fallback) as T;
-    const font = setting<string>('Font', 'JetBrains Mono');
     const fontSize = setting<string>('Font size', '14 px');
     const lineHeight = setting<string>('Line height', 'Normal');
     const ligatures = setting<boolean>('Ligatures', false);
@@ -127,7 +120,7 @@ export function CodeEditor({
     const gutter = decorated && numbers ? `calc(${String(lines.length).length}ch + 1rem)` : '0px';
     const vimOn = bindings === 'Vim';
     const look: CSSProperties = {
-        fontFamily: FONTS[font] ?? FONTS['JetBrains Mono'],
+        fontFamily: 'var(--code-font)',
         fontSize: `${Math.max(parseInt(fontSize, 10) || 14, phone ? 16 : 0)}px`,
         lineHeight: LINE_HEIGHTS[lineHeight] ?? 1.75,
         fontVariantLigatures: ligatures ? 'normal' : 'none',
@@ -215,6 +208,7 @@ export function CodeEditor({
     };
     return (
         <div
+            dir="ltr"
             className={cn('relative h-full w-full', short ? 'min-h-0' : 'min-h-40')}
             style={{ ...look, '--gutter': gutter } as CSSProperties}
         >
@@ -301,7 +295,7 @@ export function CodeEditor({
             ) : null}
             <textarea
                 ref={attach}
-                aria-label={label}
+                aria-label={t(label)}
                 value={value}
                 placeholder={placeholder}
                 spellCheck={false}
@@ -344,7 +338,7 @@ export function CodeEditor({
                     data-slot="vim-mode"
                     className="pointer-events-none absolute right-2 bottom-1 z-20 rounded-sm bg-muted px-1.5 font-sans text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
                 >
-                    {vim.mode === 'normal' ? 'Normal' : 'Insert'}
+                    {vim.mode === 'normal' ? t('Normal') : t('Insert')}
                 </span>
             ) : null}
         </div>

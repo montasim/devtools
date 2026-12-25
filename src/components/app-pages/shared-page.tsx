@@ -48,11 +48,14 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
 import { isDiffTool } from '@/lib/diff-look';
+import { handSecrets } from '@/lib/share-secrets';
 import { goneText, sharedContent } from '@/lib/shared-view';
+import { SharedSecretsNote } from '@/components/app-pages/shared-secrets-note';
 import { useSharedResult } from '@/hooks/use-shared-result';
 import { fileNameFor } from '@/lib/shown-result';
 import { unlockShare, type SharedView } from '@/server/share.functions';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const RESULT = [
     '{',
@@ -155,6 +158,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
         }
         if (real) {
             const { set } = useToolValuesStore.getState();
+            handSecrets(real.toolId, real.typed);
             for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
             void navigate({ to: '/tools/$toolId', params: { toolId: real.toolId } });
             return;
@@ -182,11 +186,13 @@ export default function SharedPage({ state, link: given }: { state: string; link
                 const shownView = noInput ? 'result' : (view ?? (phone ? 'result' : 'side'));
                 const top = (
                     <KeepLayout kind="top-bar">
-                        <KeepRouteLink kind="home" to="/" aria-label="DevTools home">
+                        <KeepRouteLink kind="home" to="/" aria-label={t('DevTools home')}>
                             <KeepLogo icon={CommandLineIcon} />
-                            <KeepText kind="strong">DevTools</KeepText>
+                            <KeepText kind="strong">{t('DevTools')}</KeepText>
                         </KeepRouteLink>
-                        {phone ? null : <KeepText kind="muted-sm">· Shared with you</KeepText>}
+                        {phone ? null : (
+                            <KeepText kind="muted-sm">{t('· Shared with you')}</KeepText>
+                        )}
                         <KeepText kind="spacer" />
                         {opened ? (
                             <>
@@ -196,7 +202,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         onClick={() => copyText(window.location.href)}
                                     >
                                         <HugeiconsIcon icon={Link01Icon} />
-                                        Copy link
+                                        {t('Copy link')}
                                     </Button>
                                 )}
                                 <Button
@@ -209,31 +215,31 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                 >
                                     <HugeiconsIcon icon={Edit02Icon} />
                                     {shown === 'doc' || sharedText
-                                        ? 'Edit a copy'
+                                        ? t('Edit a copy')
                                         : phone
-                                          ? 'Open'
-                                          : `Open in ${toolName}`}
+                                          ? t('Open')
+                                          : t('Open in {{a}}', { a: toolName })}
                                 </Button>
                             </>
                         ) : shown === 'load' ? null : (
-                            <Button onClick={home}>Open DevTools</Button>
+                            <Button onClick={home}>{t('Open DevTools')}</Button>
                         )}
                     </KeepLayout>
                 );
                 const foot = phone ? null : (
                     <KeepLayout kind="page-foot">
-                        DevTools · {TOOL_TOTAL} free tools that run in your browser ·{' '}
-                        <KeepText kind="underline">Report this link</KeepText>
+                        {t('DevTools ·')} {TOOL_TOTAL} {t('free tools that run in your browser ·')}{' '}
+                        <KeepText kind="underline">{t('Report this link')}</KeepText>
                     </KeepLayout>
                 );
                 const badges = (
                     <KeepLayout kind="badge-row">
                         <Badge>
-                            <HugeiconsIcon icon={File01Icon} /> Shared text
+                            <HugeiconsIcon icon={File01Icon} /> {t('Shared text')}
                         </Badge>
                         <Badge>
                             <HugeiconsIcon icon={Clock01Icon} />{' '}
-                            {link ? 'Password protected' : 'Expires 19 Dec'}
+                            {link ? t('Password protected') : t('Expires 19 Dec')}
                         </Badge>
                     </KeepLayout>
                 );
@@ -253,8 +259,9 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                 <KeepGhostPage phone={phone} />
                                 {phone ? null : (
                                     <KeepLayout kind="stage-note">
-                                        Still opening after 3 seconds? It says so here and offers
-                                        Try again.
+                                        {t(
+                                            'Still opening after 3 seconds? It says so here and offers Try again.',
+                                        )}
                                     </KeepLayout>
                                 )}
                             </KeepLayout>
@@ -278,16 +285,16 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             />
                                             <KeepLayout kind="card-title">
                                                 <KeepHeading size="card">
-                                                    Enter the password to open
+                                                    {t('Enter the password to open')}
                                                 </KeepHeading>
                                                 <KeepText kind="muted-sm">
-                                                    The sender protected this link.
+                                                    {t('The sender protected this link.')}
                                                 </KeepText>
                                             </KeepLayout>
                                         </KeepLayout>
                                         {badges}
                                         <KeepLayout kind="field-group">
-                                            <KeepText kind="label">Password</KeepText>
+                                            <KeepText kind="label">{t('Password')}</KeepText>
                                             <KeepField
                                                 width="full"
                                                 tone={tries > 0 ? 'invalid' : undefined}
@@ -297,13 +304,24 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                                 onValueChange={setPassword}
                                                 onEnter={password && tries < 5 ? unlock : undefined}
                                             >
-                                                The password you were given
+                                                {t('The password you were given')}
                                             </KeepField>
                                             {tries > 0 ? (
                                                 <KeepErrorLine icon={AlertCircleIcon} size="xs">
                                                     {tries >= 5
-                                                        ? 'Too many tries. Wait a minute, then try again.'
-                                                        : `That password isn’t right. ${5 - tries} ${5 - tries === 1 ? 'try' : 'tries'} left before a short wait.`}
+                                                        ? t(
+                                                              'Too many tries. Wait a minute, then try again.',
+                                                          )
+                                                        : t(
+                                                              'That password isn’t right. {{a}} {{b}} left before a short wait.',
+                                                              {
+                                                                  a: 5 - tries,
+                                                                  b:
+                                                                      5 - tries === 1
+                                                                          ? 'try'
+                                                                          : 'tries',
+                                                              },
+                                                          )}
                                                 </KeepErrorLine>
                                             ) : null}
                                         </KeepLayout>
@@ -313,13 +331,14 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             onClick={unlock}
                                         >
                                             <HugeiconsIcon icon={SquareLock02Icon} />
-                                            Unlock
+                                            {t('Unlock')}
                                         </Button>
                                         <KeepLayout kind="note-row">
                                             <HugeiconsIcon icon={InformationCircleIcon} size={17} />
                                             <KeepText>
-                                                Don’t have it? Ask the person who sent the link;
-                                                DevTools can’t recover it.
+                                                {t(
+                                                    'Don’t have it? Ask the person who sent the link; DevTools can’t recover it.',
+                                                )}
                                             </KeepText>
                                         </KeepLayout>
                                     </>,
@@ -339,11 +358,13 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     <>
                                         <KeepTileIcon icon={Clock01Icon} size="lg" tone="grey" />
                                         <KeepHeading size="notice">
-                                            {gone?.title ?? 'This link has expired'}
+                                            {t(gone?.title) ?? t('This link has expired')}
                                         </KeepHeading>
                                         <KeepText kind="muted">
-                                            {gone?.detail ??
-                                                'The sender set it to work for 7 days. What it shared is no longer kept, so only they can send it again.'}
+                                            {t(gone?.detail) ??
+                                                t(
+                                                    'The sender set it to work for 7 days. What it shared is no longer kept, so only they can send it again.',
+                                                )}
                                         </KeepText>
                                         {gone ? null : (
                                             <KeepStats
@@ -362,7 +383,9 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             />
                                         )}
                                         <KeepLayout kind="ask-box">
-                                            <KeepText kind="label">Ask for a new one</KeepText>
+                                            <KeepText kind="label">
+                                                {t('Ask for a new one')}
+                                            </KeepText>
                                             <KeepText kind="sm">
                                                 “{askAgain(link, hydrated)}”
                                             </KeepText>
@@ -371,20 +394,20 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                                 onClick={() => copyText(askAgain(link, hydrated))}
                                             >
                                                 <HugeiconsIcon icon={Copy01Icon} />
-                                                Copy this message
+                                                {t('Copy this message')}
                                             </Button>
                                         </KeepLayout>
                                         <KeepLayout kind="wrap-row">
-                                            <Button onClick={home}>Explore DevTools</Button>
+                                            <Button onClick={home}>{t('Explore DevTools')}</Button>
                                             <KeepText kind="spacer" />
                                             <KeepText kind="muted-xs">
-                                                Sent it yourself?{' '}
+                                                {t('Sent it yourself?')}{' '}
                                                 <KeepRouteLink
                                                     kind="underline"
                                                     to="/library"
                                                     search={{ view: 'shared' }}
                                                 >
-                                                    Find it in your Library
+                                                    {t('Find it in your Library')}
                                                 </KeepRouteLink>
                                             </KeepText>
                                         </KeepLayout>
@@ -399,7 +422,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                         <KeepLayout kind="badge-row">{kinds}</KeepLayout>
                         <KeepHeading size={phone ? 'page-phone' : 'page'}>{title}</KeepHeading>
                         <KeepText kind="muted-sm">
-                            {real?.meta ?? 'Shared 2 hours ago · 14 views · expires in 6 days'}
+                            {real?.meta ?? t('Shared 2 hours ago · 14 views · expires in 6 days')}
                         </KeepText>
                     </KeepLayout>
                 );
@@ -413,10 +436,11 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         'Deploy checklist',
                                         <>
                                             <Badge>
-                                                <HugeiconsIcon icon={FileEditIcon} /> Markdown
+                                                <HugeiconsIcon icon={FileEditIcon} />{' '}
+                                                {t('Markdown')}
                                             </Badge>
                                             <Badge>
-                                                <HugeiconsIcon icon={ViewIcon} /> Read-only
+                                                <HugeiconsIcon icon={ViewIcon} /> {t('Read-only')}
                                             </Badge>
                                         </>,
                                     )}
@@ -429,10 +453,10 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             }}
                                         >
                                             <ToggleGroupItem value="formatted">
-                                                Formatted
+                                                {t('Formatted')}
                                             </ToggleGroupItem>
                                             <ToggleGroupItem value="plain">
-                                                Plain text
+                                                {t('Plain text')}
                                             </ToggleGroupItem>
                                         </ToggleGroup>
                                         <KeepText kind="spacer" />
@@ -441,11 +465,11 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             onClick={() => copyText(DOC_TEXT.join('\n'))}
                                         >
                                             <HugeiconsIcon icon={Copy01Icon} />
-                                            Copy text
+                                            {t('Copy text')}
                                         </Button>
                                         <Button
                                             size="sm"
-                                            aria-label="Download"
+                                            aria-label={t('Download')}
                                             onClick={() =>
                                                 download(
                                                     'deploy-checklist.md',
@@ -461,18 +485,22 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         <KeepCode lines={DOC_TEXT} />
                                     ) : (
                                         <KeepArticle>
-                                            <KeepParagraph>Before Friday’s release:</KeepParagraph>
+                                            <KeepParagraph>
+                                                {t('Before Friday’s release:')}
+                                            </KeepParagraph>
                                             <KeepOrderedList>
                                                 <KeepListItem>
-                                                    Run the migrations on staging
+                                                    {t('Run the migrations on staging')}
                                                 </KeepListItem>
                                                 <KeepListItem>
-                                                    Turn on the{' '}
-                                                    <KeepInlineCode>new-checkout</KeepInlineCode>{' '}
-                                                    flag for 10%
+                                                    {t('Turn on the')}{' '}
+                                                    <KeepInlineCode>
+                                                        {t('new-checkout')}
+                                                    </KeepInlineCode>{' '}
+                                                    {t('flag for 10%')}
                                                 </KeepListItem>
                                                 <KeepListItem>
-                                                    Watch the error rate for 15 min
+                                                    {t('Watch the error rate for 15 min')}
                                                 </KeepListItem>
                                             </KeepOrderedList>
                                         </KeepArticle>
@@ -493,10 +521,10 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     <>
                                         <Badge>
                                             <HugeiconsIcon icon={BracesIcon} />{' '}
-                                            {real?.name ?? 'JSON formatter · Format'}
+                                            {real?.name ?? t('JSON formatter · Format')}
                                         </Badge>
                                         <Badge>
-                                            <HugeiconsIcon icon={ViewIcon} /> Read-only
+                                            <HugeiconsIcon icon={ViewIcon} /> {t('Read-only')}
                                         </Badge>
                                     </>,
                                 )}
@@ -509,11 +537,15 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                                 if (value) setView(value);
                                             }}
                                         >
-                                            <ToggleGroupItem value="result">Result</ToggleGroupItem>
-                                            <ToggleGroupItem value="input">Input</ToggleGroupItem>
+                                            <ToggleGroupItem value="result">
+                                                {t('Result')}
+                                            </ToggleGroupItem>
+                                            <ToggleGroupItem value="input">
+                                                {t('Input')}
+                                            </ToggleGroupItem>
                                             {phone ? null : (
                                                 <ToggleGroupItem value="side">
-                                                    Side by side
+                                                    {t('Side by side')}
                                                 </ToggleGroupItem>
                                             )}
                                         </ToggleGroup>
@@ -521,7 +553,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     <KeepText kind="spacer" />
                                     <Button
                                         size="sm"
-                                        aria-label="Copy"
+                                        aria-label={t('Copy')}
                                         onClick={() =>
                                             copyText(
                                                 shownView === 'input'
@@ -531,11 +563,11 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         }
                                     >
                                         <HugeiconsIcon icon={Copy01Icon} />
-                                        {phone ? null : 'Copy'}
+                                        {phone ? null : t('Copy')}
                                     </Button>
                                     <Button
                                         size="sm"
-                                        aria-label="Download"
+                                        aria-label={t('Download')}
                                         onClick={() =>
                                             real
                                                 ? download(
@@ -553,10 +585,13 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         <HugeiconsIcon icon={Download04Icon} />
                                     </Button>
                                 </KeepLayout>
+                                {real?.secrets ? (
+                                    <SharedSecretsNote secrets={real.secrets} />
+                                ) : null}
                                 <KeepLayout kind={phone ? 'panes-phone' : 'panes'}>
                                     {shownView === 'input' ? null : (
                                         <KeepCard kind="pane">
-                                            <KeepText kind="label">Result</KeepText>
+                                            <KeepText kind="label">{t('Result')}</KeepText>
                                             {working ? (
                                                 <KeepSkeleton width="60%" height={14} />
                                             ) : real && isDiffTool(real.toolId) ? (
@@ -568,7 +603,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     )}
                                     {shownView === 'result' ? null : (
                                         <KeepCard kind="pane-muted">
-                                            <KeepText kind="label">Input</KeepText>
+                                            <KeepText kind="label">{t('Input')}</KeepText>
                                             <CodeBlock lines={real?.input ?? INPUT} />
                                         </KeepCard>
                                     )}
@@ -578,13 +613,16 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         <KeepTileIcon icon={BracesIcon} tone="quiet" />
                                         <KeepText kind="grow">
                                             <KeepText kind="strong-ink">
-                                                Made with the {toolName}.
+                                                {t('Made with the')} {toolName}.
                                             </KeepText>{' '}
-                                            Open it with this input to change the settings or try
-                                            your own.
+                                            {t(
+                                                'Open it with this input to change the settings or try your own.',
+                                            )}
                                         </KeepText>
                                         {phone ? null : (
-                                            <Button onClick={openTool}>Open in {toolName}</Button>
+                                            <Button onClick={openTool}>
+                                                {t('Open in')} {toolName}
+                                            </Button>
                                         )}
                                     </KeepCard>
                                 )}

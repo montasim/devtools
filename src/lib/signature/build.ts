@@ -243,7 +243,12 @@ function createKit(s: SignatureState, origin: string) {
     const contactItems = () => {
         const phones = [f.office, f.mobile].filter(Boolean);
         const items: Array<{ key: ContactIconKey; html: string }> = [];
-        if (phones.length)
+        if (phones.length > 1 && s.customIcons.mobile.trim())
+            items.push(
+                { key: 'phone', html: a(tel(f.office), f.office) },
+                { key: 'mobile', html: a(tel(f.mobile), f.mobile) },
+            );
+        else if (phones.length)
             items.push({
                 key: f.office ? 'phone' : 'mobile',
                 html: phones
@@ -1200,6 +1205,17 @@ console.assert(
         );
     }),
     'every template escapes what is typed and links only to web, mail and phone addresses',
+);
+console.assert(
+    buildSignature(
+        {
+            ...PROBE,
+            fields: { ...PROBE.fields, office: '+15550101', mobile: '+15550102' },
+            customIcons: { ...PROBE.customIcons, mobile: 'https://a.co/m.png' },
+        },
+        'https://icons.test',
+    ).includes('https://a.co/m.png'),
+    'the mobile number shows its own icon beside an office number',
 );
 console.assert(
     buildPlainText(PROBE) ===

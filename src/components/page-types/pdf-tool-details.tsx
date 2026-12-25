@@ -15,6 +15,7 @@ import { byteLabel } from '@/lib/text-counts';
 import { settingsFor } from '@/lib/tool-settings';
 import type { PdfMark, PdfMarkKind } from '@/tools/pdf/options';
 import type { PdfResult } from '@/tools/pdf/report';
+import { t } from '@/lib/language';
 
 export function PdfToolDetails({
     id,
@@ -74,7 +75,7 @@ export function PdfToolDetails({
                             )
                         }
                     >
-                        {stamp.picture?.name ?? 'Choose image'}
+                        {stamp.picture?.name ?? t('Choose image')}
                     </Button>
                 </InspectorSection>
             ) : null}
@@ -101,11 +102,11 @@ export function PdfToolDetails({
                         }
                     >
                         {more.asset === undefined
-                            ? 'Choose image'
-                            : (marks.pictures[more.asset]?.name ?? 'Choose image')}
+                            ? t('Choose image')
+                            : (marks.pictures[more.asset]?.name ?? t('Choose image'))}
                     </Button>
                     <Text size="xs" tone="muted">
-                        Then click the page where it goes.
+                        {t('Then click the page where it goes.')}
                     </Text>
                 </InspectorSection>
             ) : null}
@@ -125,7 +126,7 @@ export function PdfToolDetails({
                 />
             ) : null}
             {editing ? (
-                <InspectorSection title={`Page ${page}`}>
+                <InspectorSection title={t('Page {{a}}', { a: page })}>
                     <Button
                         size="sm"
                         onClick={() =>
@@ -137,10 +138,12 @@ export function PdfToolDetails({
                             })
                         }
                     >
-                        Turn right
+                        {t('Turn right')}
                     </Button>
                     {marks.turns[page - 1] ? (
-                        <KeyValue label="Turned">{`${marks.turns[page - 1]}° in the result`}</KeyValue>
+                        <KeyValue label="Turned">
+                            {t('{{a}}° in the result', { a: marks.turns[page - 1] })}
+                        </KeyValue>
                     ) : null}
                     {marks.crops[page - 1] ? (
                         <Button
@@ -155,7 +158,7 @@ export function PdfToolDetails({
                                 })
                             }
                         >
-                            Remove the crop
+                            {t('Remove the crop')}
                         </Button>
                     ) : null}
                 </InspectorSection>
@@ -164,7 +167,7 @@ export function PdfToolDetails({
             {scans ? (
                 <InspectorSection title="Scanned pages">
                     <Button size="sm" onClick={onScans}>
-                        Read scanned pages
+                        {t('Read scanned pages')}
                     </Button>
                 </InspectorSection>
             ) : null}
@@ -184,7 +187,7 @@ export function PdfToolDetails({
                 </InspectorSection>
             ) : null}
             {setup.most > 1 ? (
-                <InspectorSection title={`Files · ${files.length}`}>
+                <InspectorSection title={t('Files · {{a}}', { a: files.length })}>
                     <ImageRows
                         rows={files.map((one, index) => ({
                             key: `${index}:${one.name}`,

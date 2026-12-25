@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { MentionTool } from '@/hooks/use-mention-tools';
+import { t } from '@/lib/language';
 
 export function ChatMention({
     id,
@@ -26,7 +27,7 @@ export function ChatMention({
                 <ul
                     id={id}
                     role="listbox"
-                    aria-label="Tools"
+                    aria-label={t('Tools')}
                     className="grid max-h-72 gap-0.5 overflow-y-auto p-1"
                 >
                     {tools.map((tool, at) => (
@@ -51,14 +52,16 @@ export function ChatMention({
                                 <HugeiconsIcon icon={tool.icon} />
                             </span>
                             <span className="grid min-w-0 flex-1">
-                                <span className="truncate text-sm font-semibold">{tool.name}</span>
+                                <span className="truncate text-sm font-semibold">
+                                    {t(tool.name)}
+                                </span>
                                 <span className="truncate text-xs text-muted-foreground">
-                                    {tool.detail}
+                                    {t(tool.detail)}
                                 </span>
                             </span>
                             {tool.meaning ? (
                                 <Badge tone="ai" size="xs">
-                                    AI
+                                    {t('AI')}
                                 </Badge>
                             ) : null}
                         </li>
@@ -70,7 +73,7 @@ export function ChatMention({
                     role="status"
                     className="grid gap-2 p-3 text-sm [&>button]:justify-self-start"
                 >
-                    {empty}
+                    {t(empty)}
                 </div>
             )}
         </div>

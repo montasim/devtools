@@ -112,7 +112,7 @@ test('every value of every setting is read by its name in the AI workspace', asy
         }
         return { tools: ids.length, asked, wrong: wrong.slice(0, 40) };
     });
-    expect(found.tools).toBe(612);
+    expect(found.tools).toBe(613);
     expect(found.asked).toBeGreaterThan(15_000);
     expect(found.wrong).toEqual([]);
 });

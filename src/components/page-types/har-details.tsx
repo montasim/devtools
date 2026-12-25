@@ -1,5 +1,6 @@
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { harMs, harSize, harStatus, type HarEntry } from '@/lib/har';
+import { t } from '@/lib/language';
 
 export function HarDetails({ entry }: { entry: HarEntry | undefined }) {
     if (!entry) return null;
@@ -17,7 +18,7 @@ export function HarDetails({ entry }: { entry: HarEntry | undefined }) {
     ];
     return (
         <>
-            <InspectorSection title={`Request ${entry.id}`}>
+            <InspectorSection title={t('Request {{a}}', { a: entry.id })}>
                 {facts
                     .filter(([, value]) => value)
                     .map(([label, value]) => (

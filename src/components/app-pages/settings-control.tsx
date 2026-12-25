@@ -3,11 +3,16 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { runSettingAction } from '@/components/app-pages/setting-actions';
-import type { SettingControl, SettingValue } from '@/components/app-pages/settings-data';
+import type {
+    SettingAction,
+    SettingControl,
+    SettingValue,
+} from '@/components/app-pages/settings-data';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { ConnAddress, ConnBox, ConnCheck, ConnSelect, ConnSwatches } from '@/components/ui/conn';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { t } from '@/lib/language';
 
 const ICONS = { download: Download04Icon, upload: Upload04Icon, trash: Delete02Icon };
 
@@ -17,12 +22,16 @@ export function SettingsControl({
     value,
     onChange,
     onReset,
+    onNote,
+    nothingToClear,
 }: {
     control: SettingControl;
     label: string;
     value: SettingValue | undefined;
     onChange: (value: SettingValue) => void;
     onReset: () => void;
+    onNote: (note: string) => void;
+    nothingToClear: (action: SettingAction | undefined) => boolean;
 }) {
     const navigate = useNavigate();
     if (control.kind === 'seg') {
@@ -31,7 +40,7 @@ export function SettingsControl({
                 type="single"
                 value={String(value)}
                 onValueChange={(next) => (next ? onChange(next) : undefined)}
-                aria-label={label}
+                aria-label={t(label)}
             >
                 {control.options.map((option) =>
                     typeof option === 'string' ? (
@@ -41,7 +50,7 @@ export function SettingsControl({
                     ) : (
                         <ToggleGroupItem key={option.label} value={option.label}>
                             <HugeiconsIcon icon={option.icon} />
-                            {option.label}
+                            {t(option.label)}
                         </ToggleGroupItem>
                     ),
                 )}
@@ -49,7 +58,7 @@ export function SettingsControl({
         );
     }
     if (control.kind === 'switch')
-        return <Switch checked={value === true} onCheckedChange={onChange} aria-label={label} />;
+        return <Switch checked={value === true} onCheckedChange={onChange} aria-label={t(label)} />;
     if (control.kind === 'select')
         return (
             <ConnSelect
@@ -63,9 +72,12 @@ export function SettingsControl({
     if (control.kind === 'swatches')
         return (
             <ConnSwatches
+                paints={control.paints}
+                label={label}
                 colors={control.colours}
                 selected={control.colours.indexOf(String(value))}
                 onSelect={(index) => onChange(control.colours[index])}
+                custom={control.custom ? { value: String(value), onChange: onChange } : undefined}
             />
         );
     if (control.kind === 'address') {
@@ -104,24 +116,22 @@ export function SettingsControl({
             {control.buttons.map((button) => (
                 <ConfirmButton
                     confirmation={button.confirmation}
-                    disabled={Boolean(button.clearedDescription && value === true)}
+                    disabled={nothingToClear(button.action)}
                     key={button.label}
                     variant={button.confirmation ? 'outline-danger' : 'outline'}
                     size="sm"
                     onClick={
                         button.action
-                            ? () => runSettingAction(button.action, onChange)
+                            ? () => runSettingAction(button.action, onNote)
                             : button.href
                               ? () => void navigate({ href: button.href })
                               : button.reset
                                 ? onReset
-                                : button.clearedDescription
-                                  ? () => onChange(true)
-                                  : undefined
+                                : undefined
                     }
                 >
                     {button.icon ? <HugeiconsIcon icon={ICONS[button.icon]} /> : null}
-                    {button.label}
+                    {t(button.label)}
                 </ConfirmButton>
             ))}
         </ConnBox>

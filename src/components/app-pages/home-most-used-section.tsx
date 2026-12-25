@@ -5,6 +5,7 @@ import { RankList, RankRow } from '@/components/ui/home-sections';
 import { HomeSection, HomeSectionTitle } from '@/components/ui/launcher';
 import { findTool } from '@/lib/catalog';
 import { mostUsed } from '@/server/visits.functions';
+import { t } from '@/lib/language';
 
 const FEWEST = 10;
 
@@ -24,7 +25,7 @@ export function HomeMostUsedSection({
     return (
         <>
             <HomeSection
-                title={<HomeSectionTitle>Most used</HomeSectionTitle>}
+                title={<HomeSectionTitle>{t('Most used')}</HomeSectionTitle>}
                 aside="Last 30 days, from anonymous counts"
             />
             <RankList columns={phone ? 'one' : 'two'}>

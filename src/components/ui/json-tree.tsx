@@ -1,10 +1,13 @@
-import { ArrowDown01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useState } from 'react';
 
 import { Token } from '@/components/ui/code';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { textOf, type JsonRow } from '@/lib/json-rows';
 import { pathOf } from '@/lib/json-path';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const TONES = {
     string: 'string',
@@ -29,10 +32,21 @@ function JsonTree({
     onSelect: (row: JsonRow) => void;
     onFold: (id: string) => void;
 }) {
+    const [moved, setMoved] = useState(false);
+    const fold = (id: string) => {
+        setMoved(true);
+        onFold(id);
+    };
     const move = (list: HTMLElement, from: number, step: number) =>
         list.querySelectorAll<HTMLElement>('[role=treeitem]')[from + step]?.focus();
     return (
-        <div role="tree" aria-label="JSON tree" className="py-1.5 font-mono text-xs leading-[1.9]">
+        <div
+            data-moved={moved ? '' : undefined}
+            role="tree"
+            dir="ltr"
+            aria-label={t('JSON tree')}
+            className="py-1.5 code-text leading-[1.9]"
+        >
             {rows.map((row, index) => (
                 <div
                     key={row.id}
@@ -43,11 +57,11 @@ function JsonTree({
                     tabIndex={row.id === selected || (!selected && !index) ? 0 : -1}
                     style={{ paddingLeft: 20 + row.depth * 16 }}
                     className={cn(
-                        'flex cursor-pointer items-start gap-1 pr-5 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                        'flex cursor-pointer items-start gap-1 pe-5 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                         row.id === selected && 'bg-primary-soft hover:bg-primary-soft',
                     )}
                     onClick={() => onSelect(row)}
-                    onDoubleClick={() => row.open !== undefined && onFold(row.id)}
+                    onDoubleClick={() => row.open !== undefined && fold(row.id)}
                     onKeyDown={(event) => {
                         const list = event.currentTarget.parentElement;
                         if (event.key === 'ArrowDown' && list) move(list, index, 1);
@@ -57,7 +71,7 @@ function JsonTree({
                             (event.key === 'ArrowRight' && row.open === false) ||
                             (event.key === 'ArrowLeft' && row.open)
                         )
-                            onFold(row.id);
+                            fold(row.id);
                         else return;
                         event.preventDefault();
                     }}
@@ -68,11 +82,11 @@ function JsonTree({
                         <button
                             type="button"
                             tabIndex={-1}
-                            aria-label={row.open ? 'Fold' : 'Unfold'}
+                            aria-label={row.open ? t('Fold') : t('Unfold')}
                             className="mt-[3px] flex size-4 flex-none cursor-pointer items-center justify-center text-muted-foreground [&>svg]:size-3.5"
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onFold(row.id);
+                                fold(row.id);
                             }}
                         >
                             <HugeiconsIcon icon={row.open ? ArrowDown01Icon : ArrowRight01Icon} />

@@ -22,6 +22,7 @@ import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import type { MediaPlayer } from '@/hooks/use-media-player';
 import { clock } from '@/lib/media-edit';
 import { barsOf } from '@/lib/media-peaks';
+import { t, tMeaning } from '@/lib/language';
 
 export function AudioPreview({
     size,
@@ -71,7 +72,7 @@ export function AudioPreview({
             <PlayerBar>
                 <Button
                     size="icon-sm"
-                    aria-label={player.playing ? 'Pause' : 'Play'}
+                    aria-label={player.playing ? t('Pause') : tMeaning('Play', 'sound')}
                     onClick={player.toggle}
                 >
                     <HugeiconsIcon icon={player.playing ? PauseIcon : PlayIcon} />
@@ -79,7 +80,7 @@ export function AudioPreview({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={range ? 'Loop the selection' : 'Loop'}
+                    aria-label={range ? t('Loop the selection') : t('Loop')}
                     aria-pressed={looping}
                     onClick={() => setLooping(!looping)}
                 >

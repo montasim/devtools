@@ -8,6 +8,7 @@ import { DocumentFrame, Pane, PaneRow } from '@/components/ui/code';
 import { PdfPages } from '@/components/ui/document-preview';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { isPicture, type PdfResult } from '@/tools/pdf/report';
+import { t } from '@/lib/language';
 
 export function PdfToolMain({
     result,
@@ -75,7 +76,11 @@ export function PdfToolMain({
     }));
     const one = made.length === 1 ? made[0] : made[chosen ?? -1];
     return (
-        <Pane title={shown?.name ?? `${files.length} files`} titleSize="xs" actions={actions}>
+        <Pane
+            title={shown?.name ?? t('{{a}} files', { a: files.length })}
+            titleSize="xs"
+            actions={actions}
+        >
             {!pictures ? (
                 <PdfResultView files={files} chosen={chosen} size={size} onOpen={onOpen} />
             ) : one ? (

@@ -16,13 +16,16 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { matchTools, TOOL_TOTAL } from '@/lib/catalog';
+import { PAGE_PATHS } from '@/lib/app-routes';
 import { dropQuery, opensFile } from '@/lib/drop-query';
 import { sizeText } from '@/lib/files-browse';
 import { handFile } from '@/lib/hand-file';
 import { clipboardFile } from '@/lib/pasted-file';
 import { useState, type Ref } from 'react';
 
-import { hitRows, rows, toolRows } from '@/components/shell/search-dialog';
+import { hitRows, rows, toolRows } from '@/components/shell/search-results';
+import { SearchPages } from '@/components/shell/search-pages';
+import { HomeNews } from '@/components/app-pages/home-news';
 import { SearchMore } from '@/components/shell/search-more';
 import { CommandEmpty, CommandFooter, CommandGroup, CommandList } from '@/components/ui/command';
 import {
@@ -34,6 +37,7 @@ import {
 } from '@/components/ui/launcher';
 import { Button } from '@/components/ui/button';
 import { DropCard, HeroLead } from '@/components/ui/home-sections';
+import { foundIn, t } from '@/lib/language';
 
 const KINDS = ['Images', 'PDF', 'CSV', 'JSON', 'Text', 'Audio', 'Video', 'ZIP', 'SVG', 'Fonts'];
 
@@ -87,20 +91,25 @@ export function HomeHeroSection({
               (row, index, all) =>
                   all.findIndex((other) => other.id === row.id) === index &&
                   opensFile(row.title, kind) &&
-                  (!typed || row.title.toLowerCase().includes(typed)),
+                  foundIn(typed, [row.title]),
           )
         : hitRows(keywordHits, open);
     const fileIcon =
         kind === 'pdf' ? Pdf01Icon : held?.type.startsWith('image/') ? Image01Icon : File01Icon;
     return (
         <HomeHero>
-            <HeroBadge icon={Shield01Icon}>{TOOL_TOTAL} free tools · no account needed</HeroBadge>
+            <HomeNews>
+                <HeroBadge icon={Shield01Icon}>
+                    {TOOL_TOTAL} {t('free tools · no account needed')}
+                </HeroBadge>
+            </HomeNews>
             <HeroTitle size={phone ? 'compact' : 'default'}>
-                Small jobs, done in your browser
+                {t('Small jobs, done in your browser')}
             </HeroTitle>
             <HeroLead>
-                Edit photos, sign PDFs, clean up data, format code and more. Files you open stay on
-                your device.
+                {t(
+                    'Edit photos, sign PDFs, clean up data, format code and more. Files you open stay on your device.',
+                )}
             </HeroLead>
             <CommandBar
                 icon={Search01Icon}
@@ -122,10 +131,10 @@ export function HomeHeroSection({
                 }
                 placeholder={
                     held
-                        ? 'Narrow the tools for this file'
+                        ? t('Narrow the tools for this file')
                         : phone
-                          ? `Search ${TOOL_TOTAL} tools`
-                          : `Search ${TOOL_TOTAL} tools, or describe what you need`
+                          ? t('Search {{a}} tools', { a: TOOL_TOTAL })
+                          : t('Search {{a}} tools, or describe what you need', { a: TOOL_TOTAL })
                 }
                 shortcut={phone ? undefined : '⌘K'}
                 results={
@@ -133,19 +142,33 @@ export function HomeHeroSection({
                         <CommandList>
                             {held ? (
                                 <CommandEmpty
-                                    title={`No tool opens ${held.name}${typed ? ` for “${query.trim()}”` : ''}`}
+                                    title={t('No tool opens {{a}}{{b}}', {
+                                        a: held.name,
+                                        b: typed ? ` for “${query.trim()}”` : '',
+                                    })}
                                     hint="Clear the file to search all tools, or try a shorter word."
                                 />
                             ) : (
                                 <CommandEmpty
-                                    title={`Nothing matches “${query.trim()}”`}
+                                    title={t('Nothing matches “{{a}}”', { a: query.trim() })}
                                     hint="Try a tool name like “resize”, or describe the job in the AI workspace."
+                                />
+                            )}
+                            {held ? null : (
+                                <SearchPages
+                                    query={query}
+                                    onPage={(label) => {
+                                        onQuery('');
+                                        void navigate({ to: PAGE_PATHS[label] });
+                                    }}
                                 />
                             )}
                             {found.length ? (
                                 <CommandGroup
                                     heading={
-                                        held ? `Open ${held.name} with` : `Tools · ${found.length}`
+                                        held
+                                            ? t('Open {{a}} with', { a: held.name })
+                                            : t('Tools · {{a}}', { a: found.length })
                                     }
                                     scroll="tall"
                                 >
@@ -182,11 +205,11 @@ export function HomeHeroSection({
                 error={worded(pasteError)}
             >
                 <Button variant="primary" onClick={() => pickFile(([file]) => take(file))}>
-                    Choose file
+                    {t('Choose file')}
                 </Button>
                 <Button onClick={() => void paste()}>
                     <HugeiconsIcon icon={ClipboardIcon} />
-                    Paste
+                    {t('Paste')}
                 </Button>
             </DropCard>
             <SpeechConsent dictation={voice} />

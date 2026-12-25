@@ -1,6 +1,5 @@
 import {
     ArrowDown01Icon,
-    ArrowRight02Icon,
     ArrowUp01Icon,
     CheckmarkCircle02Icon,
     CpuIcon,
@@ -24,6 +23,8 @@ import {
     ChatThinkSpinner,
 } from '@/components/ui/chat';
 import { tokenLabel, useTokenCount } from '@/hooks/use-token-count';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 export type DecisionTrace = {
     request: string;
@@ -116,7 +117,7 @@ export function AiDecision({
                           <ChatText kind="strong">{setting.value}</ChatText>
                       </ChatSetting>
                   ))
-                : 'No settings in your words, so the tool’s defaults are used.'}
+                : t('No settings in your words, so the tool’s defaults are used.')}
         </ChatStep>,
     ].filter((step) => step !== null);
     return (
@@ -128,16 +129,21 @@ export function AiDecision({
                     thinking ? (
                         <>
                             <ChatThinkSpinner />
-                            <ChatShimmer>Matching your request by meaning…</ChatShimmer>
+                            <ChatShimmer>{t('Matching your request by meaning…')}</ChatShimmer>
                         </>
                     ) : (
                         <>
                             <HugeiconsIcon icon={SparklesIcon} />
-                            <ChatText kind="nowrap">Decided in {trace.time}</ChatText>
+                            <ChatText kind="nowrap">
+                                {t('Decided in')} {trace.time}
+                            </ChatText>
                             <ChatText kind="muted-truncate">
                                 {open
-                                    ? `· on this device${tokens}`
-                                    : `· ${steps.length} steps · on this device${tokens}`}
+                                    ? t('· on this device{{a}}', { a: tokens })
+                                    : t('· {{a}} steps · on this device{{b}}', {
+                                          a: steps.length,
+                                          b: tokens,
+                                      })}
                             </ChatText>
                             <ChatText kind="spacer" />
                             <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} />
@@ -150,7 +156,9 @@ export function AiDecision({
                             <HugeiconsIcon icon={CpuIcon} />
                             <ChatText kind="spacer">
                                 {trace.engine ??
-                                    'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device'}
+                                    t(
+                                        'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device',
+                                    )}
                             </ChatText>
                         </>
                     ) : undefined

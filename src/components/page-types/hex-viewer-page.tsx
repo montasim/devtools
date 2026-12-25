@@ -1,9 +1,4 @@
-import {
-    ArrowLeft01Icon,
-    ArrowRight01Icon,
-    BinaryIcon,
-    Search01Icon,
-} from '@hugeicons/core-free-icons';
+import { BinaryIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
@@ -35,6 +30,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { withPaths } from '@/lib/file-paths';
 import { sizeText } from '@/lib/files-browse';
@@ -43,6 +39,7 @@ import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { HEX_PAGE, type HexPage } from '@/tools/files/single';
 import { useSavedReports } from '@/stores/saved-reports';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const ID = 'hex-viewer';
@@ -174,8 +171,10 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                     <Input
                         icon={Search01Icon}
                         width="full"
-                        placeholder={mode === 'Hex' ? 'Find bytes, like 7F 45 4C 46' : 'Find text'}
-                        aria-label="Find bytes or text"
+                        placeholder={
+                            mode === 'Hex' ? t('Find bytes, like 7F 45 4C 46') : t('Find text')
+                        }
+                        aria-label={t('Find bytes or text')}
                         value={query}
                         onChange={(event) =>
                             change({ query: event.target.value, backwards: false })
@@ -187,10 +186,10 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                             type="single"
                             value={mode}
                             onValueChange={(next) => next && change({ mode: next })}
-                            aria-label="Search as"
+                            aria-label={t('Search as')}
                         >
-                            <ToggleGroupItem value="Hex">Hex</ToggleGroupItem>
-                            <ToggleGroupItem value="UTF-8 text">Text</ToggleGroupItem>
+                            <ToggleGroupItem value="Hex">{t('Hex')}</ToggleGroupItem>
+                            <ToggleGroupItem value="UTF-8 text">{t('Text')}</ToggleGroupItem>
                         </ToggleGroup>
                     </FormField>
                     <ControlRow>
@@ -202,7 +201,7 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                             }
                         >
                             <HugeiconsIcon icon={ArrowLeft01Icon} />
-                            Previous
+                            {t('Previous')}
                         </Button>
                         <Button
                             size="sm"
@@ -212,7 +211,7 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                                 change({ address: hex(page.hit.at + 1), backwards: false })
                             }
                         >
-                            Next
+                            {t('Next')}
                             <HugeiconsIcon icon={ArrowRight01Icon} />
                         </Button>
                     </ControlRow>
@@ -230,15 +229,15 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                             type="single"
                             value={show}
                             onValueChange={(next) => next && setShow(next)}
-                            aria-label="Show"
+                            aria-label={t('Show')}
                         >
-                            <ToggleGroupItem value="hex">Hex</ToggleGroupItem>
-                            <ToggleGroupItem value="text">Text</ToggleGroupItem>
+                            <ToggleGroupItem value="hex">{t('Hex')}</ToggleGroupItem>
+                            <ToggleGroupItem value="text">{t('Text')}</ToggleGroupItem>
                         </ToggleGroup>
                     </FormField>
                     <FormField inline label="Bytes per row">
                         <Select value={width} onValueChange={setWidth}>
-                            <SelectTrigger aria-label="Bytes per row">
+                            <SelectTrigger aria-label={t('Bytes per row')}>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -253,7 +252,7 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
             main={
                 page?.size === 0 ? (
                     <Placeholder tone="centered">
-                        {page.name} is empty: it has 0 bytes to show. Choose another file.
+                        {page.name} {t('is empty: it has 0 bytes to show. Choose another file.')}
                     </Placeholder>
                 ) : (
                     <CodeSurface overflow="clip">
@@ -269,8 +268,11 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                         ) : (
                             <StatusNote>
                                 {page.hit
-                                    ? `Found at ${hex(page.hit.at)} · ${page.hit.length} bytes`
-                                    : `Offset ${hex(page.at)}`}
+                                    ? t('Found at {{a}} · {{b}} bytes', {
+                                          a: hex(page.hit.at),
+                                          b: page.hit.length,
+                                      })
+                                    : t('Offset {{a}}', { a: hex(page.at) })}
                             </StatusNote>
                         )}
                         <BarSpacer />
@@ -281,16 +283,22 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                             onClick={() => go(page.start - HEX_PAGE)}
                         >
                             <HugeiconsIcon icon={ArrowLeft01Icon} />
-                            Previous page
+                            {t('Previous page')}
                         </Button>
-                        <StatusNote>{`${hex(page.start)}–${hex(Math.max(page.start, end - 1))} of ${page.size.toLocaleString('en-US')} bytes`}</StatusNote>
+                        <StatusNote>
+                            {t('{{a}}–{{b}} of {{c}} bytes', {
+                                a: hex(page.start),
+                                b: hex(Math.max(page.start, end - 1)),
+                                c: page.size.toLocaleString('en-US'),
+                            })}
+                        </StatusNote>
                         <Button
                             size="sm"
                             variant="ghost"
                             disabled={end >= page.size}
                             onClick={() => go(page.start + HEX_PAGE)}
                         >
-                            Next page
+                            {t('Next page')}
                             <HugeiconsIcon icon={ArrowRight01Icon} />
                         </Button>
                     </>
@@ -318,17 +326,21 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                                 type="single"
                                 value={order}
                                 onValueChange={(next) => next && change({ order: next })}
-                                aria-label="Byte order"
+                                aria-label={t('Byte order')}
                             >
                                 <ToggleGroupItem value="Little-endian">
-                                    Little-endian
+                                    {t('Little-endian')}
                                 </ToggleGroupItem>
-                                <ToggleGroupItem value="Big-endian">Big-endian</ToggleGroupItem>
+                                <ToggleGroupItem value="Big-endian">
+                                    {t('Big-endian')}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                         </InspectorSection>
                         <InspectorSection title="File">
                             <KeyValue label="Type">{page.type}</KeyValue>
-                            <KeyValue label="Size">{`${page.size.toLocaleString('en-US')} bytes`}</KeyValue>
+                            <KeyValue label="Size">
+                                {t('{{a}} bytes', { a: page.size.toLocaleString('en-US') })}
+                            </KeyValue>
                         </InspectorSection>
                     </>
                 ) : undefined

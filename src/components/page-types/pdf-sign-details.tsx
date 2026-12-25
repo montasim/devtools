@@ -11,6 +11,7 @@ import type { PdfMarks } from '@/hooks/use-pdf-marks';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { signaturePicture } from '@/lib/signature-picture';
 import type { PdfMark } from '@/tools/pdf/options';
+import { t } from '@/lib/language';
 
 const INK = '#1d3a8a';
 
@@ -51,7 +52,7 @@ export function PdfSignDetails({
                     setStrokes([]);
                     onMore({ color: ink });
                 }}
-                aria-label="Signature"
+                aria-label={t('Signature')}
             >
                 {['Type', 'Draw', 'Image'].map((one) => (
                     <ToggleGroupItem key={one} value={one}>
@@ -62,8 +63,8 @@ export function PdfSignDetails({
             {mode === 'Type' ? (
                 <Input
                     width="full"
-                    aria-label="Your name"
-                    placeholder="Your name"
+                    aria-label={t('Your name')}
+                    placeholder={t('Your name')}
                     value={more.text ?? ''}
                     onChange={(event) =>
                         onMore({ color: ink, text: event.target.value || undefined })
@@ -74,7 +75,7 @@ export function PdfSignDetails({
                 <>
                     <DrawingPad strokes={strokes} ink={ink} onStrokes={(next) => draw(next)} />
                     <Button size="sm" disabled={!strokes.length} onClick={() => draw([])}>
-                        Clear
+                        {t('Clear')}
                     </Button>
                 </>
             ) : null}
@@ -92,8 +93,8 @@ export function PdfSignDetails({
                     }
                 >
                     {more.asset === undefined
-                        ? 'Choose image'
-                        : (marks.pictures[more.asset]?.name ?? 'Choose image')}
+                        ? t('Choose image')
+                        : (marks.pictures[more.asset]?.name ?? t('Choose image'))}
                 </Button>
             ) : (
                 <ColorField
@@ -105,7 +106,7 @@ export function PdfSignDetails({
                 />
             )}
             <Text size="xs" tone="muted">
-                Click the page where the signature goes.
+                {t('Click the page where the signature goes.')}
             </Text>
         </InspectorSection>
     );

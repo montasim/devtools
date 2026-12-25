@@ -209,6 +209,14 @@ const WRITTEN = DETAIL_KEYS.filter(
 
 export const isStarted = ({ fields }: SignatureState) => WRITTEN.some((key) => fields[key] !== '');
 
+export const isStyled = (saved: SignatureValues) =>
+    FIELDS.some(
+        ({ key }) =>
+            !WRITTEN.some((written) => written === key) &&
+            saved[key] !== undefined &&
+            saved[key] !== START[key],
+    );
+
 const SAMPLE: Partial<SignatureFields> = {
     first: 'Your',
     last: 'Name',
@@ -253,4 +261,11 @@ console.assert(
         isStarted(readSignature({ first: 'Ada' })) &&
         readSignature({ template: 'gone', color: 'red' }).color === DEFAULT_COLOR,
     'a signature starts empty and ignores settings it doesn’t know',
+);
+console.assert(
+    !isStyled({}) &&
+        !isStyled({ font: 'Arial', first: 'Ada' }) &&
+        isStyled({ font: 'Georgia' }) &&
+        isStyled({ template: 'Banner' }),
+    'a changed style is shown even before any detail is typed',
 );

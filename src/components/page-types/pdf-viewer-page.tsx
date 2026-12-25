@@ -30,6 +30,7 @@ import { pdfMessage } from '@/lib/pdf-view';
 import { byteLabel } from '@/lib/text-counts';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const ACCEPT = 'application/pdf,.pdf';
 
@@ -220,7 +221,7 @@ export function PdfViewerPage({ id, title, tasks, state }: PageTypeProps & { id:
                 usable ? (
                     <>
                         <ZoomControl />
-                        <StatusNote>{`Page ${page} of ${total}`}</StatusNote>
+                        <StatusNote>{t('Page {{a}} of {{b}}', { a: page, b: total })}</StatusNote>
                         <BarSpacer />
                         <StatusNote>{paper ?? ''}</StatusNote>
                     </>
@@ -238,17 +239,17 @@ export function PdfViewerPage({ id, title, tasks, state }: PageTypeProps & { id:
                                             {`${current + 1} of ${found.length}`}
                                         </KeyValue>
                                         <Button size="sm" onClick={() => go(current + 1)}>
-                                            Next match
+                                            {t('Next match')}
                                         </Button>
                                         <Button size="sm" onClick={() => go(current - 1)}>
-                                            Previous match
+                                            {t('Previous match')}
                                         </Button>
                                     </>
                                 ) : (
                                     <Text size="xs" tone="muted">
                                         {searched
-                                            ? 'Not found. Scanned pages have no words to search.'
-                                            : 'Searching'}
+                                            ? t('Not found. Scanned pages have no words to search.')
+                                            : t('Searching')}
                                     </Text>
                                 )}
                             </InspectorSection>

@@ -1,5 +1,4 @@
 import {
-    ArrowLeft02Icon,
     Cancel01Icon,
     Bookmark02Icon,
     SentIcon,
@@ -44,6 +43,8 @@ import {
     TaskTitle,
 } from '@/components/ui/workspace';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { ArrowLeft02Icon } from '@/lib/arrow-icons';
+import { t } from '@/lib/language';
 
 export type SavePlace = 'google-drive' | 'onedrive' | 'dropbox';
 
@@ -107,14 +108,24 @@ export function ToolTaskBar({
     };
     const chat = useChatLink();
     const fromChat = chat?.closable ? (
-        <Button variant="ghost" size="icon-sm" aria-label="Close the tool" onClick={chat.onBack}>
+        <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('Close the tool')}
+            onClick={chat.onBack}
+        >
             <HugeiconsIcon icon={Cancel01Icon} />
         </Button>
     ) : chat ? (
         <>
-            <Button variant="ghost" size="sm" aria-label="Back to the chat" onClick={chat.onBack}>
+            <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t('Back to the chat')}
+                onClick={chat.onBack}
+            >
                 <HugeiconsIcon icon={ArrowLeft02Icon} />
-                {size === 'phone' ? null : 'Chat'}
+                {size === 'phone' ? null : t('Chat')}
             </Button>
         </>
     ) : null;
@@ -122,19 +133,19 @@ export function ToolTaskBar({
         chat && size !== 'phone' ? (
             <Badge tone="ai">
                 <HugeiconsIcon icon={SparklesIcon} />
-                From chat
+                {t('From chat')}
             </Badge>
         ) : null;
     const sendToChat = chat ? (
         <Button
             variant="primary"
             size={size === 'desktop' ? 'default' : 'icon-sm'}
-            aria-label={size === 'desktop' ? undefined : 'Send to chat'}
+            aria-label={size === 'desktop' ? undefined : t('Send to chat')}
             disabled={!ready}
             onClick={chat.onSend}
         >
             <HugeiconsIcon icon={SentIcon} />
-            {size === 'desktop' ? 'Send to chat' : null}
+            {size === 'desktop' ? t('Send to chat') : null}
         </Button>
     ) : null;
     const undoable = canUndo || history?.canUndo;
@@ -156,7 +167,7 @@ export function ToolTaskBar({
                 <TaskTitle title={title} items={tasks} />
                 <Badge>
                     <HugeiconsIcon icon={ViewIcon} />
-                    Shared · read-only
+                    {t('Shared · read-only')}
                 </Badge>
                 {file && !phone ? (
                     <FileChip
@@ -169,11 +180,11 @@ export function ToolTaskBar({
                 <Button
                     variant="primary"
                     size={phone ? 'icon' : 'default'}
-                    aria-label={phone ? 'Open a copy' : undefined}
+                    aria-label={phone ? t('Open a copy') : undefined}
                     onClick={onOpenCopy}
                 >
                     <HugeiconsIcon icon={Copy01Icon} />
-                    {phone ? null : 'Open a copy'}
+                    {phone ? null : t('Open a copy')}
                 </Button>
             </TaskBar>
         );
@@ -199,7 +210,7 @@ export function ToolTaskBar({
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Undo"
+                    aria-label={t('Undo')}
                     disabled={!ready || !undoable}
                     onClick={undo}
                 >
@@ -207,19 +218,19 @@ export function ToolTaskBar({
                 </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" aria-label="More actions">
+                        <Button variant="ghost" size="icon" aria-label={t('More actions')}>
                             <HugeiconsIcon icon={MoreHorizontalIcon} />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" fit>
                         <DropdownMenuItem disabled={!redoable} onSelect={redo}>
                             <HugeiconsIcon icon={RedoIcon} />
-                            Redo
+                            {t('Redo')}
                         </DropdownMenuItem>
                         {onApi ? (
                             <DropdownMenuItem onSelect={onApi}>
                                 <HugeiconsIcon icon={SourceCodeIcon} />
-                                API
+                                {t('API')}
                             </DropdownMenuItem>
                         ) : null}
                         {saveItems.map((item) => (
@@ -229,12 +240,12 @@ export function ToolTaskBar({
                                 onSelect={item.onSelect}
                             >
                                 <HugeiconsIcon icon={item.icon} />
-                                {item.label}
+                                {t(item.label)}
                             </DropdownMenuItem>
                         ))}
                         <DropdownMenuItem disabled={!ready} onSelect={onShare}>
                             <HugeiconsIcon icon={Share08Icon} />
-                            Share
+                            {t('Share')}
                         </DropdownMenuItem>
                         {history ? <HistorySection history={history} /> : null}
                     </DropdownMenuContent>
@@ -259,12 +270,12 @@ export function ToolTaskBar({
             />
             <Button
                 size={compact ? 'icon-sm' : 'default'}
-                aria-label={compact ? 'Share' : undefined}
+                aria-label={compact ? t('Share') : undefined}
                 disabled={!ready}
                 onClick={onShare}
             >
                 <HugeiconsIcon icon={Share08Icon} />
-                {compact ? null : 'Share'}
+                {compact ? null : t('Share')}
             </Button>
             {sendToChat}
             <MenuButton
@@ -303,7 +314,7 @@ export function ToolTaskBar({
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Undo"
+                aria-label={t('Undo')}
                 disabled={!ready || !undoable}
                 onClick={undo}
             >
@@ -312,7 +323,7 @@ export function ToolTaskBar({
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Redo"
+                aria-label={t('Redo')}
                 disabled={!redoable}
                 onClick={redo}
             >

@@ -62,7 +62,9 @@ import {
     KeepTileIcon,
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { ArtStage, ToolArt } from '@/components/ui/tool-art';
+import { ArtStage } from '@/components/ui/art-stage';
+import { ToolArt } from '@/components/ui/tool-art';
+import { foundIn, t } from '@/lib/language';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
 
@@ -339,7 +341,7 @@ export default function LibraryPage({
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const shown = entries
         .filter((entry) => tool === ALL_TOOLS || entry.tool === tool)
-        .filter((entry) => words.every((word) => entry.words.toLowerCase().includes(word)));
+        .filter((entry) => words.every((word) => foundIn(word, [entry.words, entry.tool])));
     const ordered = sort === 'Oldest first' ? [...shown].reverse() : shown;
     const groups = [...new Set(ordered.map((entry) => entry.group))].map((group) => {
         const rows = ordered.filter((entry) => entry.group === group);
@@ -364,7 +366,7 @@ export default function LibraryPage({
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Copy ${entry.title}`}
+                        aria-label={t('Copy {{a}}', { a: entry.title })}
                         onClick={() => copyText(item?.preview.join('\n') ?? '')}
                     >
                         <HugeiconsIcon icon={Copy01Icon} />
@@ -372,7 +374,7 @@ export default function LibraryPage({
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Open ${entry.title} in ${entry.tool}`}
+                        aria-label={t('Open {{a}} in {{b}}', { a: entry.title, b: entry.tool })}
                         onClick={() => openTool(entry.tool, entry.reopen)}
                     >
                         <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -386,7 +388,7 @@ export default function LibraryPage({
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Copy the link to ${entry.title}`}
+                        aria-label={t('Copy the link to {{a}}', { a: entry.title })}
                         onClick={() => copyText(linkOf(entry.key))}
                     >
                         <HugeiconsIcon icon={Copy01Icon} />
@@ -395,7 +397,7 @@ export default function LibraryPage({
                 <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Open ${entry.title}`}
+                    aria-label={t('Open {{a}}', { a: entry.title })}
                     onClick={() => openLink(entry.key)}
                 >
                     <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -404,9 +406,9 @@ export default function LibraryPage({
                     <ConfirmButton
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Delete ${entry.title}`}
+                        aria-label={t('Delete {{a}}', { a: entry.title })}
                         confirmation={{
-                            title: `Delete “${entry.title}” from the list?`,
+                            title: t('Delete “{{a}}” from the list?', { a: entry.title }),
                             action: 'Delete',
                         }}
                         onClick={() => remove([entry.key])}
@@ -419,11 +421,11 @@ export default function LibraryPage({
                         size="icon-sm"
                         aria-label={
                             view === 'shared'
-                                ? `Stop sharing ${entry.title}`
-                                : `Stop ${entry.title}`
+                                ? t('Stop sharing {{a}}', { a: entry.title })
+                                : t('Stop {{a}}', { a: entry.title })
                         }
                         confirmation={{
-                            title: `Stop “${entry.title}”?`,
+                            title: t('Stop “{{a}}”?', { a: entry.title }),
                             description: 'Anyone who opens the link is told it has ended.',
                             action: view === 'shared' ? 'Stop sharing' : 'Stop the link',
                         }}
@@ -442,47 +444,47 @@ export default function LibraryPage({
                 <LibraryPreview item={item} />
             </ArtStage>
             <KeepLayout kind="field-group">
-                <KeepHeading size="preview">{item.title}</KeepHeading>
+                <KeepHeading size="preview">{t(item.title)}</KeepHeading>
                 <KeepText kind="muted-sm">
                     {item.tool} · {view === 'saved' ? 'saved' : 'opened'} {item.time} · {item.size}
                 </KeepText>
             </KeepLayout>
             <KeepText kind="sm">
-                {item.detail}{' '}
+                {t(item.detail)}{' '}
                 <KeepTextButton kind="underline-muted" onClick={() => describe(item)}>
-                    Edit
+                    {t('Edit')}
                 </KeepTextButton>
             </KeepText>
             <KeepLayout kind="library-actions">
                 <Button variant="primary" onClick={() => openTool(item.tool, item.reopen)}>
                     <HugeiconsIcon icon={LinkSquare02Icon} />
-                    Open in {item.tool}
+                    {t('Open in')} {item.tool}
                 </Button>
                 <KeepLayout kind="button-row">
                     <KeepLayout kind="grow-button">
                         <Button onClick={() => void navigate({ to: '/share' })}>
                             <HugeiconsIcon icon={Share08Icon} />
-                            Share
+                            {t('Share')}
                         </Button>
                     </KeepLayout>
                     <Button
                         size="icon-sm"
-                        aria-label="Copy"
+                        aria-label={t('Copy')}
                         onClick={() => copyText(item.preview.join('\n'))}
                     >
                         <HugeiconsIcon icon={Copy01Icon} />
                     </Button>
-                    <Button size="icon-sm" aria-label="Rename" onClick={() => rename(item)}>
+                    <Button size="icon-sm" aria-label={t('Rename')} onClick={() => rename(item)}>
                         <HugeiconsIcon icon={Edit02Icon} />
                     </Button>
                     <ConfirmButton
                         confirmation={{
-                            title: `Delete “${item.title}” from your Library?`,
+                            title: t('Delete “{{a}}” from your Library?', { a: item.title }),
                             action: 'Delete',
                         }}
                         size="icon-sm"
                         variant="outline-danger"
-                        aria-label="Delete"
+                        aria-label={t('Delete')}
                         onClick={() => remove([item.title])}
                     >
                         <HugeiconsIcon icon={Delete02Icon} />
@@ -500,11 +502,17 @@ export default function LibraryPage({
             <>
                 {artStage(entry.tool)}
                 <KeepLayout kind="field-group">
-                    <KeepHeading size="preview">{entry.title}</KeepHeading>
+                    <KeepHeading size="preview">{t(entry.title)}</KeepHeading>
                     <KeepText kind="muted-sm">
                         {sharedLink
-                            ? `${sharedLink.tool} · shared ${sharedLink.created}`
-                            : `Goes to ${shortLink?.site ?? ''} · made ${shortLink?.created ?? ''}`}
+                            ? t('{{a}} · shared {{b}}', {
+                                  a: sharedLink.tool,
+                                  b: sharedLink.created,
+                              })
+                            : t('Goes to {{a}} · made {{b}}', {
+                                  a: shortLink?.site ?? '',
+                                  b: shortLink?.created ?? '',
+                              })}
                     </KeepText>
                 </KeepLayout>
                 <KeepField icon={Link01Icon} width="full">
@@ -536,23 +544,23 @@ export default function LibraryPage({
                     {entry.ended ? null : (
                         <Button variant="primary" onClick={() => copyText(href)}>
                             <HugeiconsIcon icon={Copy01Icon} />
-                            Copy link
+                            {t('Copy link')}
                         </Button>
                     )}
                     <KeepLayout kind="button-row">
                         <KeepLayout kind="grow-button">
                             <Button onClick={() => openLink(entry.key)}>
                                 <HugeiconsIcon icon={LinkSquare02Icon} />
-                                {view === 'shared' ? 'Open the page' : 'Open where it goes'}
+                                {view === 'shared' ? t('Open the page') : t('Open where it goes')}
                             </Button>
                         </KeepLayout>
                         {entry.ended ? (
                             <ConfirmButton
                                 size="icon-sm"
                                 variant="outline-danger"
-                                aria-label="Delete"
+                                aria-label={t('Delete')}
                                 confirmation={{
-                                    title: `Delete “${entry.title}” from the list?`,
+                                    title: t('Delete “{{a}}” from the list?', { a: entry.title }),
                                     action: 'Delete',
                                 }}
                                 onClick={() => remove([entry.key])}
@@ -564,14 +572,14 @@ export default function LibraryPage({
                                 size="sm"
                                 variant="outline-danger"
                                 confirmation={{
-                                    title: `Stop “${entry.title}”?`,
+                                    title: t('Stop “{{a}}”?', { a: entry.title }),
                                     description: 'Anyone who opens the link is told it has ended.',
                                     action: view === 'shared' ? 'Stop sharing' : 'Stop the link',
                                 }}
                                 onClick={() => stop(entry.key)}
                             >
                                 <HugeiconsIcon icon={Unlink01Icon} />
-                                {view === 'shared' ? 'Stop sharing' : 'Stop'}
+                                {view === 'shared' ? t('Stop sharing') : t('Stop')}
                             </ConfirmButton>
                         )}
                     </KeepLayout>
@@ -618,9 +626,9 @@ export default function LibraryPage({
                     <KeepLayout kind="row">
                         {phone ? null : (
                             <KeepLayout kind="library-nav">
-                                <KeepSectionLabel inset="nav">Your work</KeepSectionLabel>
+                                <KeepSectionLabel inset="nav">{t('Your work')}</KeepSectionLabel>
                                 {navGroup(VIEWS.slice(0, 2))}
-                                <KeepSectionLabel inset="nav">Shared</KeepSectionLabel>
+                                <KeepSectionLabel inset="nav">{t('Shared')}</KeepSectionLabel>
                                 {navGroup(VIEWS.slice(2))}
                             </KeepLayout>
                         )}
@@ -643,7 +651,7 @@ export default function LibraryPage({
                                     </ToggleGroup>
                                 ) : (
                                     <KeepLayout kind="library-title">
-                                        <KeepHeading size="title">{meta.label}</KeepHeading>
+                                        <KeepHeading size="title">{t(meta.label)}</KeepHeading>
                                         <KeepText kind="muted-sm">
                                             {loading ? '' : countText}
                                         </KeepText>
@@ -653,15 +661,15 @@ export default function LibraryPage({
                                     <KeepField
                                         icon={Search01Icon}
                                         width="library"
-                                        label={`Search ${meta.label.toLowerCase()}`}
+                                        label={t('Search {{a}}', { a: meta.label.toLowerCase() })}
                                         value={query}
                                         onValueChange={setQuery}
                                     >
                                         {linkView
-                                            ? 'Search titles and links'
+                                            ? t('Search titles and links')
                                             : phone
-                                              ? 'Search your Library'
-                                              : 'Search titles, descriptions and content'}
+                                              ? t('Search your Library')
+                                              : t('Search titles, descriptions and content')}
                                     </KeepField>
                                     {phone ? null : (
                                         <>
@@ -695,7 +703,7 @@ export default function LibraryPage({
                                     title={empty.title}
                                     action={
                                         <Button onClick={() => void navigate({ to: empty.to })}>
-                                            {empty.action}
+                                            {t(empty.action)}
                                         </Button>
                                     }
                                 >
@@ -712,19 +720,20 @@ export default function LibraryPage({
                                                 setTool(ALL_TOOLS);
                                             }}
                                         >
-                                            Show everything
+                                            {t('Show everything')}
                                         </Button>
                                     }
                                 >
-                                    Nothing in {meta.where} matches that. Try fewer words
-                                    {view === 'short' ? '.' : ', or another tool.'}
+                                    {t('Nothing in')} {meta.where}{' '}
+                                    {t('matches that. Try fewer words')}
+                                    {view === 'short' ? '.' : t(', or another tool.')}
                                 </KeepEmpty>
                             ) : (
                                 <>
                                     {picked.length > 0 && !phone ? (
                                         <KeepSelectionBar
                                             onClear={() => setChecked([])}
-                                            label={`${picked.length} selected`}
+                                            label={t('{{a}} selected', { a: picked.length })}
                                         >
                                             {linkView ? (
                                                 <Button
@@ -738,7 +747,7 @@ export default function LibraryPage({
                                                     }
                                                 >
                                                     <HugeiconsIcon icon={Copy01Icon} />
-                                                    Copy links
+                                                    {t('Copy links')}
                                                 </Button>
                                             ) : (
                                                 <>
@@ -749,7 +758,7 @@ export default function LibraryPage({
                                                         }
                                                     >
                                                         <HugeiconsIcon icon={Share08Icon} />
-                                                        Share
+                                                        {t('Share')}
                                                     </Button>
                                                     <Button
                                                         size="sm"
@@ -774,15 +783,27 @@ export default function LibraryPage({
                                                         }
                                                     >
                                                         <HugeiconsIcon icon={Download04Icon} />
-                                                        Export
+                                                        {t('Export')}
                                                     </Button>
                                                 </>
                                             )}
                                             <ConfirmButton
                                                 confirmation={{
                                                     title: linkView
-                                                        ? `Delete ${picked.length} selected link${picked.length === 1 ? '' : 's'}? They stop working.`
-                                                        : `Delete ${picked.length} selected Library item${picked.length === 1 ? '' : 's'}?`,
+                                                        ? t(
+                                                              'Delete {{a}} selected link{{b}}? They stop working.',
+                                                              {
+                                                                  a: picked.length,
+                                                                  b: picked.length === 1 ? '' : 's',
+                                                              },
+                                                          )
+                                                        : t(
+                                                              'Delete {{a}} selected Library item{{b}}?',
+                                                              {
+                                                                  a: picked.length,
+                                                                  b: picked.length === 1 ? '' : 's',
+                                                              },
+                                                          ),
                                                     action: 'Delete',
                                                 }}
                                                 size="sm"
@@ -792,7 +813,7 @@ export default function LibraryPage({
                                                 }
                                             >
                                                 <HugeiconsIcon icon={Delete02Icon} />
-                                                Delete
+                                                {t('Delete')}
                                             </ConfirmButton>
                                         </KeepSelectionBar>
                                     ) : null}
@@ -828,7 +849,10 @@ export default function LibraryPage({
                                                                 phone ? undefined : (
                                                                     <Checkbox
                                                                         look="box"
-                                                                        aria-label={`Select ${entry.title}`}
+                                                                        aria-label={t(
+                                                                            'Select {{a}}',
+                                                                            { a: entry.title },
+                                                                        )}
                                                                         checked={selection.includes(
                                                                             entry.key,
                                                                         )}
@@ -851,13 +875,15 @@ export default function LibraryPage({
                                                             title={entry.title}
                                                             badge={
                                                                 entry.ended ? (
-                                                                    <Badge size="xs">Ended</Badge>
+                                                                    <Badge size="xs">
+                                                                        {t('Ended')}
+                                                                    </Badge>
                                                                 ) : entry.locked ? (
                                                                     <Badge size="xs" tone="warning">
                                                                         <HugeiconsIcon
                                                                             icon={SquareLock02Icon}
                                                                         />
-                                                                        Password
+                                                                        {t('Password')}
                                                                     </Badge>
                                                                 ) : null
                                                             }

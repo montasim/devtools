@@ -18,6 +18,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -40,7 +41,7 @@ const PLATFORM =
 function GameArt({ game, fill = 'cover' }: { game: GameLook; fill?: 'cover' | 'frame' }) {
     const place = fill === 'cover' ? 'absolute inset-0 overflow-hidden' : 'relative flex-1';
     if (game.id === 'air-traffic-control') {
-        const runway = 'absolute left-[15%] h-[14%] w-[70%] rounded-[3px]';
+        const runway = 'absolute start-[15%] h-[14%] w-[70%] rounded-[3px]';
         const stripes = {
             background:
                 'repeating-linear-gradient(90deg,rgb(255 255 255/.5) 0 6%,transparent 6% 12%) center/100% 2px no-repeat,#33524a',
@@ -63,13 +64,13 @@ function GameArt({ game, fill = 'cover' }: { game: GameLook; fill?: 'cover' | 'f
                     <path d="M-5 160 C 80 120,130 150,190 80 S 270 30,305 25" />
                     <path d="M10 -5 C 70 60,120 40,165 105 S 250 170,305 185" />
                 </svg>
-                <span className="absolute top-[36%] left-[58%] rotate-[-35deg] text-white drop-shadow-[0_0_6px_#5fd3a1]">
+                <span className="absolute start-[58%] top-[36%] rotate-[-35deg] text-white drop-shadow-[0_0_6px_#5fd3a1]">
                     <HugeiconsIcon
                         icon={Airplane01Icon}
                         className="absolute inset-0 size-[22px] [&_path]:fill-none [&_path]:stroke-[#5fd3a1] [&_path]:stroke-2 [&_path]:opacity-80 [&_path]:[stroke-dasharray:6_6]"
                     />
                 </span>
-                <span className="absolute top-[58%] left-[46%] rotate-[40deg] text-white drop-shadow-[0_0_6px_#5fd3a1]">
+                <span className="absolute start-[46%] top-[58%] rotate-[40deg] text-white drop-shadow-[0_0_6px_#5fd3a1]">
                     <HugeiconsIcon
                         icon={Airplane01Icon}
                         className="absolute inset-0 size-[22px] [&_path]:fill-none [&_path]:stroke-[#5fd3a1] [&_path]:stroke-2 [&_path]:opacity-80 [&_path]:[stroke-dasharray:6_6]"
@@ -87,10 +88,10 @@ function GameArt({ game, fill = 'cover' }: { game: GameLook; fill?: 'cover' | 'f
                     'bg-[#050b1a] bg-[radial-gradient(50%_60%_at_50%_30%,rgb(56_189_248/.35),transparent)]',
                 )}
             >
-                <span className="absolute -right-[20%] bottom-0 -left-[20%] h-[55%] origin-bottom transform-[perspective(200px)_rotateX(55deg)] bg-[repeating-linear-gradient(90deg,rgb(56_189_248/.5)_0_1px,transparent_1px_12%),repeating-linear-gradient(0deg,rgb(56_189_248/.35)_0_1px,transparent_1px_14%)]" />
-                <span className="absolute top-[42%] left-[44%] aspect-square w-[12%] rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff,#38bdf8_45%,#0369a1)] shadow-[0_0_30px_8px_rgb(56_189_248/.6)]" />
-                <span className="absolute top-[30%] left-[30%] size-1 rounded-full bg-white shadow-[0_0_8px_2px_#38bdf8]" />
-                <span className="absolute top-[22%] left-[72%] size-1 rounded-full bg-white shadow-[0_0_8px_2px_#38bdf8]" />
+                <span className="absolute -start-[20%] -end-[20%] bottom-0 h-[55%] origin-bottom transform-[perspective(200px)_rotateX(55deg)] bg-[repeating-linear-gradient(90deg,rgb(56_189_248/.5)_0_1px,transparent_1px_12%),repeating-linear-gradient(0deg,rgb(56_189_248/.35)_0_1px,transparent_1px_14%)]" />
+                <span className="absolute start-[44%] top-[42%] aspect-square w-[12%] rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff,#38bdf8_45%,#0369a1)] shadow-[0_0_30px_8px_rgb(56_189_248/.6)]" />
+                <span className="absolute start-[30%] top-[30%] size-1 rounded-full bg-white shadow-[0_0_8px_2px_#38bdf8]" />
+                <span className="absolute start-[72%] top-[22%] size-1 rounded-full bg-white shadow-[0_0_8px_2px_#38bdf8]" />
             </div>
         );
     }
@@ -118,17 +119,17 @@ function GameArt({ game, fill = 'cover' }: { game: GameLook; fill?: 'cover' | 'f
     }
     return (
         <div aria-hidden className={cn(place, 'block', SCENE)}>
-            <i className={cn(PLATFORM, 'bottom-[18%] left-[8%] w-[34%]')} />
-            <i className={cn(PLATFORM, 'bottom-[38%] left-[48%] w-[22%]')} />
-            <i className={cn(PLATFORM, 'bottom-[58%] left-[72%] w-[20%]')} />
-            <span className="absolute bottom-[calc(18%+12px)] left-[26%] size-[26px] rounded-full bg-[#c4b8ff] shadow-[0_0_30px_10px_rgb(139_123_255/.7)]" />
+            <i className={cn(PLATFORM, 'start-[8%] bottom-[18%] w-[34%]')} />
+            <i className={cn(PLATFORM, 'start-[48%] bottom-[38%] w-[22%]')} />
+            <i className={cn(PLATFORM, 'start-[72%] bottom-[58%] w-[20%]')} />
+            <span className="absolute start-[26%] bottom-[calc(18%+12px)] size-[26px] rounded-full bg-[#c4b8ff] shadow-[0_0_30px_10px_rgb(139_123_255/.7)]" />
         </div>
     );
 }
 
 const GAME_ICON_SIZES = {
     sm: 'size-6 rounded-[7px] text-[10px]',
-    card: 'absolute bottom-2.5 left-2.5 size-9 rounded-[11px] text-[13px] shadow-[0_8px_24px_rgb(0_0_0/.35),inset_0_1px_0_rgb(255_255_255/.3)]',
+    card: 'absolute bottom-2.5 start-2.5 size-9 rounded-[11px] text-[13px] shadow-[0_8px_24px_rgb(0_0_0/.35),inset_0_1px_0_rgb(255_255_255/.3)]',
     md: 'relative size-14 rounded-2xl text-[19px] shadow-[0_8px_24px_rgb(0_0_0/.35),inset_0_1px_0_rgb(255_255_255/.3)]',
     lg: 'relative size-[84px] rounded-[22px] text-[28px] shadow-[0_8px_24px_rgb(0_0_0/.35),inset_0_1px_0_rgb(255_255_255/.3)]',
 };
@@ -172,7 +173,7 @@ function GameGlassButton({
             onClick={onClick}
         >
             <HugeiconsIcon icon={icon} />
-            {children}
+            {t(children)}
         </Button>
     );
 }
@@ -186,7 +187,7 @@ function GamesLibrary({ loading, children }: { loading?: boolean } & Children) {
                 loading ? 'gap-[18px]' : 'gap-4',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -221,32 +222,35 @@ function GamesHero({
             <div className="relative z-1 grid max-w-[560px] gap-3 p-7 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
                 <span className="inline-flex items-center gap-1.5 justify-self-start rounded-full border border-white/20 bg-white/14 px-2.5 py-1 text-xs">
                     <HugeiconsIcon icon={StarIcon} className="size-[17px]" />
-                    Featured
+                    {t('Featured')}
                 </span>
                 <span className="flex items-center gap-3">
                     <GameIcon game={game} />
-                    <b className="text-[30px] font-semibold tracking-[-0.02em]">{game.name}</b>
+                    <b className="text-[30px] font-semibold tracking-[-0.02em]">{t(game.name)}</b>
                 </span>
-                <span className="leading-normal opacity-85">{description}</span>
+                <span className="leading-normal opacity-85">{t(description)}</span>
                 <div className="flex flex-wrap gap-2">
                     <Button variant="primary" onClick={onPlay}>
                         <HugeiconsIcon icon={PlayIcon} />
-                        Play
+                        {t('Play')}
                     </Button>
                     {onTrailer ? (
                         <GameGlassButton icon={Video01Icon} onClick={onTrailer}>
-                            {compact ? 'Trailer' : 'Watch the trailer'}
+                            {compact ? t('Trailer') : t('Watch the trailer')}
                         </GameGlassButton>
                     ) : null}
                 </div>
             </div>
             {compact || slides < 2 ? null : (
-                <span className="absolute right-3 bottom-3 z-1 flex">
+                <span className="absolute end-3 bottom-3 z-1 flex">
                     {Array.from({ length: slides }, (_, index) => (
                         <button
                             key={index}
                             type="button"
-                            aria-label={`Show featured game ${index + 1} of ${slides}`}
+                            aria-label={t('Show featured game {{a}} of {{b}}', {
+                                a: index + 1,
+                                b: slides,
+                            })}
                             aria-current={index === slide}
                             onClick={() => onSlide?.(index)}
                             className="group grid h-6 cursor-pointer place-items-center px-[3px]"
@@ -272,12 +276,12 @@ function GamesHeading({
     return (
         <div className="mt-1 flex items-center gap-2">
             <h2 className="m-0 flex items-baseline gap-2 text-lg font-normal">
-                <b className="font-semibold">{title}</b>
+                <b className="font-semibold">{t(title)}</b>
                 {count === undefined ? null : (
                     <span className="text-muted-foreground">{count}</span>
                 )}
             </h2>
-            {aside ? <span className="-my-2 ml-auto">{aside}</span> : null}
+            {aside ? <span className="-my-2 ms-auto">{t(aside)}</span> : null}
         </div>
     );
 }
@@ -290,7 +294,7 @@ function GamesColumns({ columns, children }: { columns: 1 | 2 | 3 | 4 } & Childr
                 { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[columns],
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -328,19 +332,19 @@ function GameResume({
             <div className="grid min-w-0 flex-1 content-center gap-1.5">
                 <span className="flex min-w-0 items-center gap-2">
                     <GameIcon game={game} size="sm" />
-                    <b className="truncate font-semibold">{game.name}</b>
+                    <b className="truncate font-semibold">{t(game.name)}</b>
                 </span>
-                <span className="truncate text-sm text-muted-foreground">{detail}</span>
+                <span className="truncate text-sm text-muted-foreground">{t(detail)}</span>
             </div>
             <span className="self-center">
                 <Button
                     variant="primary"
                     size={compact ? 'icon-sm' : 'sm'}
-                    aria-label={`Play ${game.name}`}
+                    aria-label={t('Play {{a}}', { a: game.name })}
                     onClick={onPlay}
                 >
                     <HugeiconsIcon icon={PlayIcon} />
-                    {compact ? null : 'Play'}
+                    {compact ? null : t('Play')}
                 </Button>
             </span>
         </div>
@@ -371,7 +375,7 @@ function GameCover({
         >
             <button
                 type="button"
-                aria-label={`Open ${game.name}`}
+                aria-label={t('Open {{a}}', { a: game.name })}
                 onClick={onOpen}
                 className="relative block aspect-square cursor-pointer overflow-hidden rounded-2xl bg-(--c) shadow-[0_1px_0_var(--border),inset_0_0_0_1px_rgb(255_255_255/.06)] outline-none hover:shadow-[0_22px_40px_-22px_var(--a),0_10px_24px_-16px_rgb(0_0_0/.5)] focus-visible:ring-3 focus-visible:ring-(--a) focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-1"
             >
@@ -386,20 +390,20 @@ function GameCover({
                 </span>
                 <GameIcon game={game} size="card" />
                 {badge ? (
-                    <span className="absolute top-2.5 right-2.5 rounded-full border border-white/20 bg-black/40 px-2 py-0.5 text-2xs font-semibold tracking-[.02em] text-white backdrop-blur-sm">
-                        {badge}
+                    <span className="absolute end-2.5 top-2.5 rounded-full border border-white/20 bg-black/40 px-2 py-0.5 text-2xs font-semibold tracking-[.02em] text-white backdrop-blur-sm">
+                        {t(badge)}
                     </span>
                 ) : null}
             </button>
             <div className="grid min-w-0 gap-1">
                 <span className="flex min-w-0 items-center gap-1.5">
-                    <b className="min-w-0 flex-1 truncate font-semibold">{game.name}</b>
+                    <b className="min-w-0 flex-1 truncate font-semibold">{t(game.name)}</b>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                aria-label={`More about ${game.name}`}
+                                aria-label={t('More about {{a}}', { a: game.name })}
                             >
                                 <HugeiconsIcon icon={MoreHorizontalIcon} />
                             </Button>
@@ -407,7 +411,7 @@ function GameCover({
                         <DropdownMenuContent align="end" fit>
                             {actions.map((action) => (
                                 <DropdownMenuItem key={action.label} onSelect={action.onSelect}>
-                                    {action.label}
+                                    {t(action.label)}
                                 </DropdownMenuItem>
                             ))}
                         </DropdownMenuContent>
@@ -419,7 +423,7 @@ function GameCover({
                             key={tag}
                             className="truncate rounded-full bg-[color-mix(in_oklab,var(--a)_12%,var(--secondary))] px-2 py-px text-xs text-[color-mix(in_oklab,var(--a)_55%,var(--foreground))]"
                         >
-                            {tag}
+                            {t(tag)}
                         </span>
                     ))}
                 </span>
@@ -431,7 +435,7 @@ function GameCover({
 function GamesChips({ children }: Children) {
     return (
         <div className="-mx-1 -mt-1 flex min-h-8 flex-none [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-0.5 phone:-mx-5 phone:min-h-10 phone:px-5">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -440,7 +444,7 @@ function GamesPrivacyNote({ children }: Children) {
     return (
         <span className="text-xs text-muted-foreground">
             <HugeiconsIcon icon={LockIcon} className="inline-block size-[17px] align-[-2.55px]" />{' '}
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -502,7 +506,7 @@ function GameFrame({
             )}
             style={tint(game)}
         >
-            {children}
+            {t(children)}
             {cover ? (
                 <button
                     type="button"
@@ -512,8 +516,8 @@ function GameFrame({
                     }}
                     className="absolute top-3.5 left-1/2 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-white"
                 >
-                    <HugeiconsIcon icon={Minimize01Icon} className="size-[17px]" /> Leave full
-                    screen
+                    <HugeiconsIcon icon={Minimize01Icon} className="size-[17px]" />{' '}
+                    {t('Leave full screen')}
                 </button>
             ) : null}
         </div>
@@ -536,13 +540,13 @@ function GamePlay({
             <iframe
                 id="game-play"
                 src={src}
-                title={title}
+                title={t(title)}
                 allow="fullscreen; gamepad; autoplay"
                 allowFullScreen
                 onLoad={onLoad}
                 className="absolute inset-0 size-full border-0"
             />
-            {children ? <div className="absolute inset-0 flex bg-(--c)">{children}</div> : null}
+            {children ? <div className="absolute inset-0 flex bg-(--c)">{t(children)}</div> : null}
         </>
     );
 }
@@ -550,10 +554,10 @@ function GamePlay({
 function GameFullScreen({ children }: Children) {
     return (
         <div className="relative flex flex-1 bg-black">
-            {children}
+            {t(children)}
             <span className="absolute top-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white">
-                <HugeiconsIcon icon={Minimize01Icon} className="size-[17px]" /> Esc to leave full
-                screen
+                <HugeiconsIcon icon={Minimize01Icon} className="size-[17px]" />{' '}
+                {t('Esc to leave full screen')}
             </span>
         </div>
     );
@@ -562,13 +566,13 @@ function GameFullScreen({ children }: Children) {
 function GameMessage({ children }: Children) {
     return (
         <div className="grid flex-1 place-items-center content-center gap-3 p-4 text-center text-white">
-            {children}
+            {t(children)}
         </div>
     );
 }
 
 function GameMessageTitle({ children }: Children) {
-    return <b className="font-semibold">{children}</b>;
+    return <b className="font-semibold">{t(children)}</b>;
 }
 
 function GameMessageText({
@@ -583,7 +587,7 @@ function GameMessageText({
                 { some: 'opacity-80', more: 'max-w-[300px] opacity-75', most: 'opacity-70' }[fade],
             )}
         >
-            {children}
+            {t(children)}
         </span>
     );
 }
@@ -597,7 +601,7 @@ function GameProgress({ value, accent }: { value: number; accent: string }) {
 }
 
 function GameMessageActions({ children }: Children) {
-    return <div className="flex flex-wrap justify-center gap-2">{children}</div>;
+    return <div className="flex flex-wrap justify-center gap-2">{t(children)}</div>;
 }
 
 function GameIntro({ game, children }: { game: GameLook } & Children) {
@@ -605,21 +609,21 @@ function GameIntro({ game, children }: { game: GameLook } & Children) {
         <div className="relative grid flex-1 place-items-center after:absolute after:inset-0 after:bg-[rgb(5_6_20/.55)] after:content-['']">
             <GameArt game={game} />
             <div className="relative z-1 grid justify-items-center gap-3 p-4 text-center text-white">
-                {children}
+                {t(children)}
             </div>
         </div>
     );
 }
 
 function GameIntroTitle({ children }: Children) {
-    return <b className="text-[28px] font-semibold">{children}</b>;
+    return <b className="text-[28px] font-semibold">{t(children)}</b>;
 }
 
 function GameBigPlay({ onClick, children }: { onClick?: () => void } & Children) {
     return (
         <Button variant="primary" className="h-10 px-[22px]" autoFocus onClick={onClick}>
             <HugeiconsIcon icon={PlayIcon} />
-            {children}
+            {t(children)}
         </Button>
     );
 }
@@ -634,7 +638,7 @@ function GameKeyList({ items }: { items: { label: string; keys: string[] }[] }) 
                             {key}
                         </GameKey>
                     ))}{' '}
-                    {item.label}
+                    {t(item.label)}
                 </span>
             ))}
         </span>
@@ -651,21 +655,21 @@ function GameKey({ glass, children }: { glass?: boolean } & Children) {
                     : 'border-border-strong text-muted-foreground',
             )}
         >
-            {children}
+            {t(children)}
         </kbd>
     );
 }
 
 function GameHint({ children }: Children) {
-    return <span className="mt-2 text-xs text-muted-foreground">{children}</span>;
+    return <span className="mt-2 text-xs text-muted-foreground">{t(children)}</span>;
 }
 
 function GameTitleBlock({ game, detail }: { game: GameLook; detail?: string }) {
     return (
         <>
             <GameIcon game={game} size="sm" />
-            <b className="text-md font-semibold">{game.name}</b>
-            {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
+            <b className="text-md font-semibold">{t(game.name)}</b>
+            {detail ? <span className="text-sm text-muted-foreground">{t(detail)}</span> : null}
         </>
     );
 }
@@ -677,10 +681,10 @@ function GameSide({ full, children }: { full?: boolean } & Children) {
                 'flex flex-none [scrollbar-width:thin] flex-col gap-5 overflow-y-auto bg-card p-5 text-base motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 [&>:last-child]:mt-auto',
                 full
                     ? 'min-h-0 w-full flex-1'
-                    : 'w-[300px] border-l border-border motion-safe:slide-in-from-right-2',
+                    : 'w-[300px] border-s border-border motion-safe:slide-in-from-right-2',
             )}
         >
-            {children}
+            {t(children)}
         </aside>
     );
 }
@@ -697,7 +701,7 @@ function GameSideHeader({ game, tags, host }: { game: GameLook; tags: string[]; 
             <GameIcon game={game} />
             <div className="grid min-w-0 flex-1 gap-1">
                 <b className="truncate text-lg leading-tight font-semibold tracking-[-0.01em]">
-                    {game.name}
+                    {t(game.name)}
                 </b>
                 <span className="truncate text-xs text-white/70">{host}</span>
                 <span className="mt-0.5 flex min-w-0 flex-wrap gap-1">
@@ -706,7 +710,7 @@ function GameSideHeader({ game, tags, host }: { game: GameLook; tags: string[]; 
                             key={tag}
                             className="rounded-full border border-white/18 bg-white/12 px-2 py-px text-2xs whitespace-nowrap backdrop-blur-sm"
                         >
-                            {tag}
+                            {t(tag)}
                         </span>
                     ))}
                 </span>
@@ -719,10 +723,10 @@ function GameSideSection({ title, aside, children }: { title: string; aside?: st
     return (
         <section className="grid flex-none gap-2.5">
             <span className="flex items-baseline gap-2">
-                <b className="text-md font-semibold">{title}</b>
-                {aside ? <span className="text-xs text-muted-foreground">{aside}</span> : null}
+                <b className="text-md font-semibold">{t(title)}</b>
+                {aside ? <span className="text-xs text-muted-foreground">{t(aside)}</span> : null}
             </span>
-            {children}
+            {t(children)}
         </section>
     );
 }
@@ -733,12 +737,12 @@ function GameStats({ items }: { items: { value: string; label: string }[] }) {
             {items.map((item) => (
                 <span
                     key={item.label}
-                    className="grid min-w-0 flex-auto gap-0.5 border-l border-border px-3 first:border-0"
+                    className="grid min-w-0 flex-auto gap-0.5 border-s border-border px-3 first:border-0"
                 >
                     <b className="text-lg font-semibold whitespace-nowrap tabular-nums">
                         {item.value}
                     </b>
-                    <span className="truncate text-xs text-muted-foreground">{item.label}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t(item.label)}</span>
                 </span>
             ))}
         </div>
@@ -750,7 +754,7 @@ function GameControls({ items }: { items: { label: string; keys: string[] }[] })
         <div className="grid gap-2">
             {items.map((item) => (
                 <span key={item.label} className="flex items-center justify-between">
-                    {item.label}
+                    {t(item.label)}
                     <span>
                         {item.keys.map((key) => (
                             <GameKey key={key}>{key}</GameKey>
@@ -763,13 +767,13 @@ function GameControls({ items }: { items: { label: string; keys: string[] }[] })
 }
 
 function GameAbout({ children }: Children) {
-    return <span className="leading-normal text-muted-foreground">{children}</span>;
+    return <span className="leading-normal text-muted-foreground">{t(children)}</span>;
 }
 
 function GameSideActions({ game, children }: { game: GameLook } & Children) {
     return (
         <div className="grid grid-cols-3 gap-2" style={tint(game)}>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -792,7 +796,7 @@ function GameSideAction({
         >
             <HugeiconsIcon icon={icon} />
             <span className="max-w-full truncate" aria-live="polite">
-                {children}
+                {t(children)}
             </span>
         </button>
     );
@@ -811,9 +815,9 @@ function GameNextList({
                 <button
                     type="button"
                     key={game.id}
-                    aria-label={`Play ${game.name}`}
+                    aria-label={t('Play {{a}}', { a: game.name })}
                     onClick={() => onOpen?.(game.id)}
-                    className="group flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-2 text-left outline-none hover:border-[color-mix(in_oklab,var(--a)_45%,var(--border))] hover:shadow-[0_14px_28px_-18px_var(--a)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:animate-in motion-safe:transition-[border-color,box-shadow,translate] motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:slide-in-from-bottom-1 motion-safe:hover:-translate-y-0.5"
+                    className="group flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-2 text-start outline-none hover:border-[color-mix(in_oklab,var(--a)_45%,var(--border))] hover:shadow-[0_14px_28px_-18px_var(--a)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:animate-in motion-safe:transition-[border-color,box-shadow,translate] motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:slide-in-from-bottom-1 motion-safe:hover:-translate-y-0.5"
                     style={{ ...tint(game), animationDelay: `${120 + order * 60}ms` }}
                 >
                     <span className="relative grid h-14 w-[84px] flex-none place-items-center overflow-hidden rounded-lg bg-(--c)">
@@ -825,7 +829,7 @@ function GameNextList({
                         </span>
                     </span>
                     <span className="grid min-w-0 flex-1 gap-1">
-                        <b className="truncate font-semibold">{game.name}</b>
+                        <b className="truncate font-semibold">{t(game.name)}</b>
                         <span className="truncate text-xs text-muted-foreground">
                             {game.tags.join(' · ')}
                         </span>

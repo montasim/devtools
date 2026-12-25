@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { firstSizes } from '@/lib/first-paint';
+import { currentLanguage, t } from '@/lib/language';
 import { touchText } from '@/lib/touch-text';
 
 const PHONE = '(width < 640px), ((pointer: coarse) and (height < 500px))';
@@ -18,6 +19,4 @@ export const usePhone = () =>
         () => firstSizes().startsWith('phone'),
     );
 
-const same = <T>(text: T) => text;
-
-export const useTouchText = () => (usePhone() ? touchText : same);
+export const useTouchText = () => (usePhone() && currentLanguage() === 'en' ? touchText : t);

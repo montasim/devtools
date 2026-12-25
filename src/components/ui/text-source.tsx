@@ -40,6 +40,7 @@ import { ART_HUES } from '@/lib/tool-art';
 import type { TextMark } from '@/lib/text-marks';
 import { useTouchText } from '@/hooks/use-phone';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const FILE_LABELS: Record<string, string> = { Markdown: 'MD', HTML: 'HTML' };
 
@@ -52,7 +53,7 @@ function ImportError({ children }: { children: ReactNode }) {
             className="flex items-start gap-1.5 text-xs text-destructive [&>svg]:mt-px [&>svg]:size-[15px] [&>svg]:flex-none"
         >
             <HugeiconsIcon icon={AlertCircleIcon} />
-            {children}
+            {t(children)}
         </p>
     );
 }
@@ -92,9 +93,9 @@ function UrlDialog({
         >
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Open text from a web address</DialogTitle>
+                    <DialogTitle>{t('Open text from a web address')}</DialogTitle>
                     <DialogDescription>
-                        Your browser reads the page directly. Up to 5 MB of text.
+                        {t('Your browser reads the page directly. Up to 5 MB of text.')}
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -108,7 +109,7 @@ function UrlDialog({
                         type="url"
                         icon={Link01Icon}
                         autoFocus
-                        aria-label="Web address"
+                        aria-label={t('Web address')}
                         placeholder="https://example.com/notes.txt"
                         value={address}
                         disabled={busy}
@@ -127,7 +128,7 @@ function UrlDialog({
                     {error ? <ImportError>{error}</ImportError> : null}
                     <DialogFooter>
                         <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             type="submit"
@@ -136,7 +137,7 @@ function UrlDialog({
                             aria-busy={busy}
                             disabled={busy || !address.trim()}
                         >
-                            Open
+                            {t('Open')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -256,15 +257,15 @@ function TextSource({
                             {file.name}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                            {byteLabel(file.size)} · read on this device
+                            {byteLabel(file.size)} {t('· read on this device')}
                         </span>
                         <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
                             <Button size="sm" onClick={chooseFile}>
                                 <HugeiconsIcon icon={FolderOpenIcon} />
-                                Open another
+                                {t('Open another')}
                             </Button>
                             <Button size="sm" onClick={file.onClose}>
-                                Close file
+                                {t('Close file')}
                             </Button>
                         </span>
                     </div>
@@ -298,20 +299,20 @@ function TextSource({
                         <span className="text-sm font-medium text-foreground">
                             {worded(sourcePrompt(what))}
                         </span>
-                        <span className="text-xs text-muted-foreground">{limit}</span>
+                        <span className="text-xs text-muted-foreground">{t(limit)}</span>
                         {compact ? null : (
                             <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
                                 <Button size="sm" onClick={paste}>
                                     <HugeiconsIcon icon={ClipboardIcon} />
-                                    Paste
+                                    {t('Paste')}
                                 </Button>
                                 <Button size="sm" onClick={chooseFile}>
                                     <HugeiconsIcon icon={FolderOpenIcon} />
-                                    Open file
+                                    {t('Open file')}
                                 </Button>
                                 <Button size="sm" onClick={() => setLinking(true)}>
                                     <HugeiconsIcon icon={Link01Icon} />
-                                    From URL
+                                    {t('From URL')}
                                 </Button>
                             </span>
                         )}
@@ -332,7 +333,7 @@ function TextSource({
             >
                 <span className="grid justify-items-center gap-1.5 text-sm font-medium [&>svg]:size-6">
                     <HugeiconsIcon icon={Upload04Icon} />
-                    Drop to open the file here
+                    {t('Drop to open the file here')}
                 </span>
             </div>
             <input
@@ -357,24 +358,24 @@ function TextSource({
                     {extra}
                     <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
                         <HugeiconsIcon icon={ClipboardIcon} />
-                        Paste
+                        {t('Paste')}
                     </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm">
                                 <HugeiconsIcon icon={FileImportIcon} />
-                                Import
+                                {t('Import')}
                                 <HugeiconsIcon icon={ArrowDown01Icon} />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" fit>
                             <DropdownMenuItem onSelect={chooseFile}>
                                 <HugeiconsIcon icon={FolderOpenIcon} />
-                                From file…
+                                {t('From file…')}
                             </DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => setLinking(true)}>
                                 <HugeiconsIcon icon={Link01Icon} />
-                                From URL…
+                                {t('From URL…')}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

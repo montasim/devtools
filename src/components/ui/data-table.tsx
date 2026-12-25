@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { reportCell } from '@/lib/bangla-reports';
+import { t, tMeaning } from '@/lib/language';
 
 const MISSING = new Set(['', '—']);
 
@@ -20,6 +22,7 @@ function DataTable({
     footer,
     report,
     fit,
+    worded,
 }: {
     columns: string[];
     rows: string[][];
@@ -35,6 +38,7 @@ function DataTable({
     footer?: ReactNode;
     report?: boolean;
     fit?: boolean;
+    worded?: boolean;
 }) {
     return (
         <div
@@ -50,15 +54,15 @@ function DataTable({
                         {checked ? (
                             <th
                                 scope="col"
-                                aria-label="Select"
-                                className="sticky top-0 w-px border-r border-b border-border bg-secondary px-2.5 py-[7px] text-left first:pl-5"
+                                aria-label={t('Select')}
+                                className="sticky top-0 w-px border-e border-b border-border bg-secondary px-2.5 py-[7px] text-start first:ps-5"
                             >
                                 <Checkbox
                                     className="align-[-2.55px]"
                                     aria-label={
                                         checked.some(Boolean)
-                                            ? 'Clear selection'
-                                            : 'Select all files'
+                                            ? t('Clear selection')
+                                            : t('Select all files')
                                     }
                                     checked={checked.some(Boolean)}
                                     onCheckedChange={(next) =>
@@ -72,11 +76,11 @@ function DataTable({
                                 key={column}
                                 scope="col"
                                 className={cn(
-                                    'sticky top-0 border-r border-b border-border px-2.5 py-[7px] text-left font-semibold whitespace-nowrap first:pl-5',
+                                    'sticky top-0 border-e border-b border-border px-2.5 py-[7px] text-start font-semibold whitespace-nowrap first:ps-5',
                                     column === selectedColumn ? 'bg-primary-soft' : 'bg-secondary',
                                 )}
                             >
-                                {column}
+                                {worded || report ? tMeaning(column, 'column') : column}
                             </th>
                         ))}
                     </tr>
@@ -104,7 +108,7 @@ function DataTable({
                             )}
                         >
                             {checked ? (
-                                <td className="border-r border-b border-border px-2.5 py-1.5 first:pl-5">
+                                <td className="border-e border-b border-border px-2.5 py-1.5 first:ps-5">
                                     <Checkbox
                                         className="align-[-2.55px]"
                                         checked={checked[rowIndex]}
@@ -115,7 +119,7 @@ function DataTable({
                                                 ),
                                             )
                                         }
-                                        aria-label={`Select ${row[0] ?? ''}`}
+                                        aria-label={t('Select {{a}}', { a: row[0] ?? '' })}
                                     />
                                 </td>
                             ) : null}
@@ -125,7 +129,7 @@ function DataTable({
                                     <td
                                         key={columnIndex}
                                         className={cn(
-                                            'border-r border-b border-border px-2.5 py-1.5 first:pl-5',
+                                            'border-e border-b border-border px-2.5 py-1.5 first:ps-5',
                                             wrap
                                                 ? 'wrap-anywhere whitespace-normal first:whitespace-nowrap'
                                                 : 'whitespace-nowrap',
@@ -140,7 +144,13 @@ function DataTable({
                                                 'bg-primary-soft',
                                         )}
                                     >
-                                        {missing && value === '' ? 'missing' : value}
+                                        {missing && value === ''
+                                            ? t('missing')
+                                            : worded
+                                              ? t(value)
+                                              : report
+                                                ? reportCell(columns[columnIndex] ?? '', value)
+                                                : value}
                                     </td>
                                 );
                             })}
@@ -151,16 +161,16 @@ function DataTable({
                             {columns.map((column, index) => (
                                 <td
                                     key={column}
-                                    className="border-r border-b border-border px-2.5 py-1.5 text-muted-foreground first:pl-5"
+                                    className="border-e border-b border-border px-2.5 py-1.5 text-muted-foreground first:ps-5"
                                 >
-                                    {index === 0 ? addRow : null}
+                                    {index === 0 ? t(addRow) : null}
                                 </td>
                             ))}
                         </tr>
                     ) : null}
                 </tbody>
             </table>
-            {footer}
+            {t(footer)}
         </div>
     );
 }
@@ -168,7 +178,7 @@ function DataTable({
 function MoreRows({ children }: { children: ReactNode }) {
     return (
         <div className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm text-muted-foreground">
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -178,7 +188,7 @@ function ChartPicture({ svg }: { svg: string }) {
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-card p-5">
             <img
                 src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
-                alt={/<title>([^<]*)/.exec(svg)?.[1] ?? 'Chart'}
+                alt={/<title>([^<]*)/.exec(svg)?.[1] ?? t('Chart')}
                 className="h-auto max-h-full w-full max-w-[900px] rounded-lg border border-border object-contain"
             />
         </div>

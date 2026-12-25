@@ -4,12 +4,15 @@ import { AboutBlock, AboutCard, AboutCardBadge, AboutCards } from '@/components/
 import { FaqScene } from '@/components/ui/art-faq';
 import { ArtRow, GroupGlyph, HomeSection, HomeSectionTitle } from '@/components/ui/launcher';
 import { HOME_FAQ } from '@/lib/home-faq';
+import { t } from '@/lib/language';
 
 export function HomeFaqSection() {
     const id = useId().replace(/[^a-zA-Z0-9]/g, '');
     return (
         <AboutBlock>
-            <HomeSection title={<HomeSectionTitle size="large">Questions</HomeSectionTitle>} />
+            <HomeSection
+                title={<HomeSectionTitle size="large">{t('Questions')}</HomeSectionTitle>}
+            />
             <AboutCards>
                 {HOME_FAQ.map((item, at) => (
                     <AboutCard
@@ -36,7 +39,7 @@ export function HomeFaqSection() {
                         title={item.question}
                         span={at === 0 ? 'feature' : at === HOME_FAQ.length - 1 ? 'fill' : 'one'}
                     >
-                        {item.answer}
+                        {t(item.answer)}
                     </AboutCard>
                 ))}
             </AboutCards>

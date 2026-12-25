@@ -4,6 +4,7 @@ import { ChatPictures } from '@/components/ui/chat-pictures';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection } from '@/components/ui/workspace';
 import type { SharePreview } from '@/tools/dev-net/pages';
+import { t } from '@/lib/language';
 
 function pictureBlob(dataUrl: string) {
     const [head = '', body = ''] = dataUrl.split(',');
@@ -28,10 +29,10 @@ export function NetShareCard({ preview }: { preview: SharePreview }) {
     return (
         <InspectorSection title="Share card">
             {pictures.length ? <ChatPictures pictures={pictures} /> : null}
-            <Text size="inherit">{preview.title || 'No title'}</Text>
+            <Text size="inherit">{t(preview.title) || t('No title')}</Text>
             {preview.description ? (
                 <Text size="sm" tone="muted">
-                    {preview.description}
+                    {t(preview.description)}
                 </Text>
             ) : null}
             <Text size="sm" tone="muted">

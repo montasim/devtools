@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Text } from '@/components/ui/typography';
 import type { PdfMarks } from '@/hooks/use-pdf-marks';
 import type { PdfMark } from '@/tools/pdf/options';
+import { t } from '@/lib/language';
 
 export const blankId = (index: number) => `own-blank-${index}`;
 
@@ -21,19 +22,20 @@ export function BizBlankFields({ marks, inline }: { marks: PdfMarks; inline: boo
     if (!list.length)
         return (
             <Text size="xs" tone="muted">
-                No blanks were found on this PDF. Draw a box on the page where something goes, then
-                type it here.
+                {t(
+                    'No blanks were found on this PDF. Draw a box on the page where something goes, then type it here.',
+                )}
             </Text>
         );
     return (
         <>
             <FormHeading
                 title="Blanks"
-                detail={`${done} of ${list.length} filled`}
+                detail={t('{{a}} of {{b}} filled', { a: done, b: list.length })}
                 progress={(done / list.length) * 100}
             />
             <Text size="xs" tone="muted">
-                Click a blank on the page to go to it. Draw a box to add one.
+                {t('Click a blank on the page to go to it. Draw a box to add one.')}
             </Text>
             {list.map((mark, index) => {
                 const label = mark.label ?? '';
@@ -60,7 +62,7 @@ export function BizBlankFields({ marks, inline }: { marks: PdfMarks; inline: boo
                                     onClick={() => marks.remove(index)}
                                 >
                                     <HugeiconsIcon icon={Cancel01Icon} />
-                                    Remove {label}
+                                    {t('Remove')} {label}
                                 </Button>
                             </ChipRow>
                         ) : null}

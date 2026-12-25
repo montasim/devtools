@@ -9,7 +9,6 @@ import { HomeRecentSection } from '@/components/app-pages/home-recent-section';
 import { HomeShowcaseSection } from '@/components/app-pages/home-showcase-section';
 import { HomeTasksSection } from '@/components/app-pages/home-tasks-section';
 import { HomeToolkitSection } from '@/components/app-pages/home-toolkit-section';
-import { HomeNews } from '@/components/app-pages/home-news';
 import { largeScreenFor } from '@/components/app-pages/home-data';
 import { DropOverlay } from '@/components/ui/drop-overlay';
 import { HomeColumn, LauncherBody } from '@/components/ui/launcher';
@@ -57,7 +56,6 @@ export function HomeContent({ state, size }: { state: string; size: WorkspaceSiz
                 <HomeLoading phone={phone} large={large} />
             ) : (
                 <HomeColumn large={large}>
-                    <HomeNews />
                     <HomeHeroSection
                         phone={phone}
                         query={query}

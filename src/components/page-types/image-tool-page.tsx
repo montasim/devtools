@@ -28,6 +28,7 @@ import { useSavedReports } from '@/stores/saved-reports';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 import type { ImageResult } from '@/tools/images/report';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const SETTLE_MS = 160;
@@ -107,7 +108,10 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
         error: needsMore
             ? {
                   title: compares ? 'Add the second image' : 'Add another image',
-                  detail: `${files[0]?.name ?? 'One image'} is open. ${compares ? 'Comparing' : name} needs at least two images.`,
+                  detail: t('{{a}} is open. {{b}} needs at least two images.', {
+                      a: files[0]?.name ?? 'One image',
+                      b: compares ? 'Comparing' : name,
+                  }),
                   tone: 'info',
                   action: 'Choose images',
                   onAction: () => void choose(),
@@ -154,14 +158,14 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                 type="single"
                 value={view}
                 onValueChange={(next) => next && setView(next)}
-                aria-label="Show"
+                aria-label={t('Show')}
             >
-                <ToggleGroupItem value="result">Result</ToggleGroupItem>
+                <ToggleGroupItem value="result">{t('Result')}</ToggleGroupItem>
                 <ToggleGroupItem value="original">{markLabel}</ToggleGroupItem>
             </ToggleGroup>
         ) : chosen !== undefined && (result?.files.length ?? 0) > 1 ? (
             <Button size="sm" onClick={() => setOpened(undefined)}>
-                All images
+                {t('All images')}
             </Button>
         ) : undefined;
     const shownName =
@@ -224,7 +228,10 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                 ) : (
                     <Pane
                         title={
-                            shownName ?? (compares ? 'Comparison' : `${result.files.length} images`)
+                            shownName ??
+                            (compares
+                                ? 'Comparison'
+                                : t('{{a}} images', { a: result.files.length }))
                         }
                         titleSize="xs"
                         actions={actions}

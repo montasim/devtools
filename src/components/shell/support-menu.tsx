@@ -16,6 +16,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { t } from '@/lib/language';
 
 const LINKS = [
     { label: 'Support DevTools', icon: Coffee02Icon, href: 'https://www.supportkori.com/montasim' },
@@ -35,11 +36,11 @@ export function SupportMenu({ rail }: { rail: boolean }) {
                 <Button
                     variant="ghost"
                     size={rail ? 'icon' : 'default'}
-                    aria-label="Support"
+                    aria-label={t('Support')}
                     data-beat=""
                 >
                     <HugeiconsIcon icon={FavouriteIcon} />
-                    {rail ? null : 'Support'}
+                    {rail ? null : t('Support')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent fit side={rail ? 'right' : 'top'} align="start">
@@ -49,7 +50,7 @@ export function SupportMenu({ rail }: { rail: boolean }) {
                         onSelect={() => window.open(link.href, '_blank', 'noopener,noreferrer')}
                     >
                         <HugeiconsIcon icon={link.icon} />
-                        {link.label}
+                        {t(link.label)}
                     </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
@@ -59,7 +60,7 @@ export function SupportMenu({ rail }: { rail: boolean }) {
                     }
                 >
                     <HugeiconsIcon icon={LegalDocument01Icon} />
-                    Privacy and terms
+                    {t('Privacy and terms')}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

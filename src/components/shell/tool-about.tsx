@@ -14,7 +14,6 @@ import {
     LeftToRightListBulletIcon,
     LockIcon,
     PencilEdit02Icon,
-    ArrowRight01Icon,
     BlurIcon,
     Bookmark01Icon,
     CircleIcon,
@@ -67,10 +66,12 @@ import { ToolArt } from '@/components/ui/tool-art';
 import { useInView } from '@/hooks/use-in-view';
 import { useOpenSearch } from '@/hooks/use-open-search';
 import { motionAllowed } from '@/lib/appearance';
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { findTool, isAiTool, toolDescription, type ToolHit } from '@/lib/catalog';
 import { presetNamed } from '@/lib/social-design';
 import { aboutSettingsFor, type ToolAboutText } from '@/lib/tool-about';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 const SHOWN = 8;
 const STEP_SECONDS = 4;
@@ -162,12 +163,12 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
         />
     );
     return (
-        <AboutColumn label={`About ${hit.tool.name}`}>
+        <AboutColumn label={t('About {{a}}', { a: hit.tool.name })}>
             <AboutBlock>
                 <HomeSection
-                    title={<HomeSectionTitle size="large">{about.title}</HomeSectionTitle>}
+                    title={<HomeSectionTitle size="large">{t(about.title)}</HomeSectionTitle>}
                 />
-                <AboutLead>{about.lead}</AboutLead>
+                <AboutLead>{t(about.lead)}</AboutLead>
                 <AboutCards columns="four" ref={stepsRef}>
                     {about.stages.map(([title, text, scene], index) => (
                         <AboutCard
@@ -175,7 +176,10 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
                             art={<StepArt kind={scene} uid={id} />}
                             hue={hue}
                             badge={
-                                <AboutCardBadge number={index + 1} label={`Step ${index + 1}`} />
+                                <AboutCardBadge
+                                    number={index + 1}
+                                    label={t('Step {{a}}', { a: index + 1 })}
+                                />
                             }
                             title={title}
                             next={index < about.stages.length - 1}
@@ -208,7 +212,7 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
                                         ) : one.kind === 'color' ? (
                                             <AboutSwatch color={one.detail} />
                                         ) : (
-                                            one.detail
+                                            t(one.detail)
                                         )}
                                     </AboutSetting>
                                 ))}
@@ -219,7 +223,7 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
             </AboutBlock>
             <AboutBlock>
                 <HomeSection
-                    title={<HomeSectionTitle size="large">Questions</HomeSectionTitle>}
+                    title={<HomeSectionTitle size="large">{t('Questions')}</HomeSectionTitle>}
                     aside="Ask something else"
                     icon={Search01Icon}
                     onAside={() => openSearch(hit.tool.name)}
@@ -255,7 +259,9 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
             {related.length ? (
                 <AboutBlock>
                     <HomeSection
-                        title={<HomeSectionTitle size="large">Related tools</HomeSectionTitle>}
+                        title={
+                            <HomeSectionTitle size="large">{t('Related tools')}</HomeSectionTitle>
+                        }
                         aside={`All ${hit.group.label} tools`}
                         icon={ArrowRight01Icon}
                         onAside={() =>
@@ -270,7 +276,7 @@ export function ToolAbout({ hit, about }: { hit: ToolHit; about: ToolAboutText }
             ) : null}
             <AboutBlock>
                 <HomeSection
-                    title={<HomeSectionTitle size="large">Popular tools</HomeSectionTitle>}
+                    title={<HomeSectionTitle size="large">{t('Popular tools')}</HomeSectionTitle>}
                 />
                 <ToolSection fewOnPhone>{popular.map(card)}</ToolSection>
             </AboutBlock>

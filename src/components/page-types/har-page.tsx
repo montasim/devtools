@@ -29,6 +29,7 @@ import { byteLabel } from '@/lib/text-counts';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const ID = 'har-viewer';
 const MOST_ROWS = 1000;
@@ -169,11 +170,12 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
                 !har ? null : !shown.length ? (
                     <NoMatch
                         icon={Search01Icon}
-                        title={`No requests match “${query.trim()}”`}
+                        title={t('No requests match “{{a}}”', { a: query.trim() })}
                         detail="Try a method, a status such as 404 or part of an address."
                     />
                 ) : (
                     <DataTable
+                        worded
                         columns={
                             size === 'phone'
                                 ? PHONE_COLUMNS.map((index) => HAR_COLUMNS[index] ?? '')
@@ -198,18 +200,27 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
                     <>
                         <StatusNote>
                             {query.trim()
-                                ? `${found.length.toLocaleString('en')} of ${har.entries.length.toLocaleString('en')} requests`
+                                ? t('{{a}} of {{b}} requests', {
+                                      a: found.length.toLocaleString('en'),
+                                      b: har.entries.length.toLocaleString('en'),
+                                  })
                                 : `${har.entries.length.toLocaleString('en')} ${har.entries.length === 1 ? 'request' : 'requests'}`}
                         </StatusNote>
                         <StatusNote>
                             {byteLabel(har.bytes)} · {harMs(har.duration)}
                         </StatusNote>
-                        {failed ? <StatusNote tone="danger">{failed} failed</StatusNote> : null}
+                        {failed ? (
+                            <StatusNote tone="danger">
+                                {failed} {t('failed')}
+                            </StatusNote>
+                        ) : null}
                         <BarSpacer />
                         <StatusNote>
                             {found.length > MOST_ROWS
-                                ? `The first ${MOST_ROWS.toLocaleString('en')} are listed · filter for the rest`
-                                : 'Cookies, tokens and bodies are hidden'}
+                                ? t('The first {{a}} are listed · filter for the rest', {
+                                      a: MOST_ROWS.toLocaleString('en'),
+                                  })
+                                : t('Cookies, tokens and bodies are hidden')}
                         </StatusNote>
                     </>
                 ) : undefined

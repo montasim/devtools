@@ -7,6 +7,7 @@ import { ResultEmpty } from '@/components/ui/result-empty';
 import { LinesSkeleton } from '@/components/ui/skeleton';
 import { BarSpacer } from '@/components/ui/workspace';
 import { reportText, type NetReport } from '@/tools/dev-net/report';
+import { t } from '@/lib/language';
 
 export function DevNetResult({
     report,
@@ -27,17 +28,17 @@ export function DevNetResult({
                 {report ? (
                     <>
                         <Badge tone={report.tone}>{report.verdict}</Badge>
-                        <StatusNote>{changed ?? report.note}</StatusNote>
+                        <StatusNote>{changed ?? t(report.note)}</StatusNote>
                     </>
                 ) : (
-                    <StatusNote>{working ? 'Working' : 'Nothing checked yet'}</StatusNote>
+                    <StatusNote>{working ? t('Working') : t('Nothing checked yet')}</StatusNote>
                 )}
                 <BarSpacer />
                 {report ? <CopyButton get={() => reportText(report)} /> : null}
                 {actions}
             </PaneToolbar>
             {report?.rows.length ? (
-                <DataTable columns={report.columns} rows={report.rows} wrap />
+                <DataTable worded columns={report.columns} rows={report.rows} wrap />
             ) : working ? (
                 <LinesSkeleton />
             ) : report ? (

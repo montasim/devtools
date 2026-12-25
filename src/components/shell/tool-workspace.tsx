@@ -1,5 +1,7 @@
 import { useStillPreview } from '@/hooks/use-still-preview';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
+import { useOpening } from '@/hooks/use-opening';
 import { useSearch } from '@tanstack/react-router';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
@@ -17,6 +19,7 @@ import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { ApiView } from '@/components/ui/api-view';
 import { apiFor } from '@/lib/api-docs';
+import { isNeeded } from '@/lib/field-rules';
 import { ToolValuesContext, type ToolValue } from '@/hooks/use-tool-values';
 import { FIT_PERCENT, ZoomContext, type Zoom } from '@/hooks/use-zoom';
 import {
@@ -27,6 +30,8 @@ import {
     overflowsToolbar,
     settingsFor,
     fieldNames,
+    fieldShown,
+    valueText,
     type SettingField,
 } from '@/lib/tool-settings';
 import {
@@ -38,6 +43,7 @@ import {
     SettingsNote,
     ToolForm,
 } from '@/components/ui/tool-settings';
+import { Linger } from '@/components/ui/linger';
 import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
 import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
 import type { ModelNeed } from '@/lib/model-consent';
@@ -94,7 +100,9 @@ import { useToolValuesStore } from '@/stores/tool-values';
 import { formatDuration } from '@/lib/work-format';
 import { setResultActions } from '@/lib/result-actions';
 import { chimeWhenHidden } from '@/lib/chime';
+import { noticeTime } from '@/lib/notice-time';
 import { useLeaveGuard } from '@/hooks/use-leave-guard';
+import { t } from '@/lib/language';
 
 export type ToolState = 'ready' | 'empty' | 'work' | 'error' | 'warning' | 'readonly';
 
@@ -143,6 +151,8 @@ type ToolWorkspaceProps = Omit<
     optionsRight?: boolean;
     guide?: { steps: string[]; tip?: string };
     run?: ToolRun;
+    fullRun?: ToolRun;
+    hiddenSecrets?: string;
     idle?: boolean;
     secrets?: Record<string, ToolValue>;
     onSecret?: (key: string, value: ToolValue) => void;
@@ -252,21 +262,25 @@ export function ToolWorkspace({
     optionsRight = false,
     guide,
     run,
+    fullRun,
+    hiddenSecrets,
     idle,
     secrets: givenSecrets,
     onSecret,
     ...taskBar
 }: ToolWorkspaceProps) {
+    const identity = useToolIdentity();
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const taskBarHost = useToolPageScrollHost();
     const hydrated = useHydrated();
+    const opening = useOpening(hydrated);
     const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
     const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
     const state: ToolState =
         closed && !takesCode && (states?.drop || states?.empty) ? 'empty' : givenState;
     const [zoom, setZoom] = useState<Zoom>('fit');
-    const [ownSecrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [ownSecrets, setSecrets] = useTypedSecrets(identity?.id ?? '');
     const secrets = givenSecrets ?? ownSecrets;
     const [panel, setPanel] = useState<'guide' | 'share' | 'line' | 'tour' | null>(null);
     const [declined, setDeclined] = useState<string>();
@@ -292,14 +306,19 @@ export function ToolWorkspace({
     const consentKey = consent?.needs.map((need) => need.id).join(' ');
     const asked: Record<string, unknown> = useSearch({ strict: false });
     const [apiOpen, setApiOpen] = useState(() => 'api' in asked);
-    const [note, setNote] = useState<{ title: string; detail?: string; at: number } | null>(null);
+    const [note, setNote] = useState<{
+        title: string;
+        detail?: string;
+        failed?: boolean;
+        at: number;
+    } | null>(null);
     useEffect(() => {
         if (!note) return;
-        const timer = setTimeout(() => setNote(null), 2600);
+        const timer = setTimeout(() => setNote(null), noticeTime(note.failed));
         return () => clearTimeout(timer);
     }, [note]);
-    const tell = (title: string, detail?: string) =>
-        setNote((current) => ({ title, detail, at: (current?.at ?? 0) + 1 }));
+    const tell = (title: string, detail?: string, failed?: boolean) =>
+        setNote((current) => ({ title, detail, failed, at: (current?.at ?? 0) + 1 }));
     const still = useStillPreview();
     const live: LiveRun | undefined =
         run?.tool && run.status === 'work' && states
@@ -331,7 +350,6 @@ export function ToolWorkspace({
     }, [run?.status]);
     const phone = size === 'phone';
     const chat = useChatLink();
-    const identity = useToolIdentity();
     const resolvedInspector = typeof inspector === 'function' ? inspector(size) : inspector;
     const [subTool, setSubTool] = useState(0);
     const toolKey = identity?.id ?? taskBar.title;
@@ -340,7 +358,7 @@ export function ToolWorkspace({
     const hidePanel = useShellStore((store) => store.togglePanel);
     const saved = useToolValuesStore((state) => state.tools[toolKey] ?? NO_VALUES);
     const remember = useToolValuesStore((state) => state.set);
-    const values = useMemo(
+    const values: Record<string, ToolValue> = useMemo(
         () => ({ ...saved, ...secrets, __filesAdded: Boolean(picked || chosenFiles.length) }),
         [saved, secrets, picked, chosenFiles],
     );
@@ -385,7 +403,7 @@ export function ToolWorkspace({
                 {laid.views.length ? (
                     <>
                         {phone || laid.strip.length === 0 ? null : <BarSpacer />}
-                        <SettingsNote>View</SettingsNote>
+                        <SettingsNote>{t('View')}</SettingsNote>
                         {laid.views.map((field) => (
                             <SettingControl
                                 key={field.key}
@@ -419,7 +437,7 @@ export function ToolWorkspace({
                 <InspectorSection title="Other tools" defaultOpen={false}>
                     {otherTools.slice(1, 8).map((tool) => (
                         <KeyValue key={tool.name} label={tool.name}>
-                            {tool.f.length} settings
+                            {tool.f.length} {t('settings')}
                         </KeyValue>
                     ))}
                 </InspectorSection>
@@ -431,7 +449,7 @@ export function ToolWorkspace({
             <InspectorSection title="Tools in this editor">
                 {otherTools.map((tool) => (
                     <KeyValue key={tool.name} label={tool.name}>
-                        {tool.f.length} settings
+                        {tool.f.length} {t('settings')}
                     </KeyValue>
                 ))}
             </InspectorSection>
@@ -478,7 +496,20 @@ export function ToolWorkspace({
               : main;
     const empty = state === 'empty';
     const readOnly = state === 'readonly';
-    const busy = empty || idle || run?.status === 'empty' || (state === 'work' && !work.dismissed);
+    const waiting = Boolean(
+        own?.f.some(
+            (field) =>
+                isNeeded(field, identity?.pageType ?? '', own.f, values) &&
+                fieldShown(field, own.f, values) &&
+                valueText(values[field.key] ?? field.i).trim() === '',
+        ),
+    );
+    const busy =
+        empty ||
+        idle ||
+        (waiting && !readOnly && run?.status !== 'ready') ||
+        run?.status === 'empty' ||
+        (state === 'work' && !work.dismissed);
     const open = (chosen: File[]) => {
         const name = chosenLabel(chosen);
         const bytes = chosen.reduce((sum, one) => sum + one.size, 0);
@@ -526,6 +557,25 @@ export function ToolWorkspace({
                   },
               }
             : states;
+    const answered: ToolStates | undefined =
+        state === 'error' && statesWithImport
+            ? {
+                  ...statesWithImport,
+                  error: {
+                      ...(dropZone &&
+                      (picked || chosenFiles.length) &&
+                      !waiting &&
+                      !statesWithImport.error.action
+                          ? {
+                                action: 'Choose another',
+                                onAction: () => void (dropZone.onChoose ?? pick)(),
+                            }
+                          : {}),
+                      ...statesWithImport.error,
+                      ...(waiting && run?.status === 'error' ? { tone: 'info' as const } : {}),
+                  },
+              }
+            : statesWithImport;
     useDroppedFiles(
         (empty || state === 'error') && !readOnly && Boolean(dropZone) && !states?.empty,
         (files) => {
@@ -572,7 +622,7 @@ export function ToolWorkspace({
     const shownOptions = empty ? undefined : readOnly &&
       (chosenOptions || (laid && !form && !noSettings)) ? (
         <SettingsNote icon={SlidersHorizontalIcon}>
-            Settings used: as saved · open a copy to change them
+            {t('Settings used: as saved · open a copy to change them')}
         </SettingsNote>
     ) : (
         chosenOptions
@@ -602,7 +652,7 @@ export function ToolWorkspace({
         empty || !status ? undefined : live ? (
             <>
                 {status}
-                <WorkNote>{live.stage ?? live.title}</WorkNote>
+                <WorkNote>{live.stage ?? t(live.title)}</WorkNote>
             </>
         ) : state === 'work' && states ? (
             <>
@@ -610,8 +660,11 @@ export function ToolWorkspace({
                 <WorkNote>
                     {work.dismissed
                         ? work.status === 'done'
-                            ? `${states.work.title} · done in ${formatDuration(work.total)}`
-                            : `${states.work.title} · cancelled`
+                            ? t('{{a}} · done in {{b}}', {
+                                  a: states.work.title,
+                                  b: formatDuration(work.total),
+                              })
+                            : t('{{a}} · cancelled', { a: states.work.title })
                         : `${states.work.title} · ${work.status === 'running' ? `${work.percent}%` : work.status}`}
                 </WorkNote>
             </>
@@ -733,6 +786,7 @@ export function ToolWorkspace({
         tasks: taskBar.tasks,
         toolId: identity?.id,
         enabled: !panel,
+        ready: !busy,
         onDownload: busy ? undefined : shownAction.onClick,
         onSave: readOnly ? undefined : save,
         onGuide: () => setPanel('guide'),
@@ -781,6 +835,7 @@ export function ToolWorkspace({
                         done
                             ? `Upload the file in the ${cloud.name} tab that opened`
                             : 'Add something to work on first',
+                        !done,
                     ),
                 );
             }}
@@ -809,7 +864,7 @@ export function ToolWorkspace({
             }}
         >
             <ZoomContext.Provider value={{ zoom, setZoom, fit: fitPercent }}>
-                <WorkspaceFrame ref={ref} measured={measured} restoring={!hydrated}>
+                <WorkspaceFrame ref={ref} measured={measured} restoring={!hydrated || opening}>
                     {taskBarHost ? null : taskBarNode}
                     {api && apiOpen ? (
                         <ApiView
@@ -845,7 +900,7 @@ export function ToolWorkspace({
                                         <WorkspaceMain>
                                             {stateMain(
                                                 state,
-                                                statesWithImport,
+                                                answered,
                                                 typeof chosenMain === 'function'
                                                     ? chosenMain(size)
                                                     : chosenMain,
@@ -1011,16 +1066,21 @@ export function ToolWorkspace({
                         phone={phone}
                         title={taskBar.title}
                         run={run}
+                        fullRun={fullRun}
+                        hiddenSecrets={hiddenSecrets}
                     />
-                    {note ? (
-                        <ToolNotice
-                            key={note.at}
-                            title={note.title}
-                            detail={note.detail}
-                            phone={phone}
-                            onDismiss={() => setNote(null)}
-                        />
-                    ) : null}
+                    <Linger>
+                        {note ? (
+                            <ToolNotice
+                                key={note.at}
+                                title={note.title}
+                                detail={note.detail}
+                                failed={note.failed}
+                                phone={phone}
+                                onDismiss={() => setNote(null)}
+                            />
+                        ) : null}
+                    </Linger>
                 </WorkspaceFrame>
                 {taskBarHost ? createPortal(taskBarNode, taskBarHost) : null}
             </ZoomContext.Provider>
@@ -1039,7 +1099,7 @@ const CLOUDS = {
 function withNotice(
     action: ToolWorkspaceProps['mainAction'],
     name: string,
-    tell: (title: string, detail?: string) => void,
+    tell: (title: string, detail?: string, failed?: boolean) => void,
 ): ToolWorkspaceProps['mainAction'] {
     const fallback = (label: string, detail: string) => () =>
         void downloadShownResult(name, label).then((done) =>
@@ -1047,13 +1107,14 @@ function withNotice(
                 ? kindFor(label) === 'print'
                     ? undefined
                     : tell(`${action.label === 'Export' ? 'Exported' : 'Downloaded'}`, detail)
-                : tell('Nothing to download yet', 'Add something to work on first'),
+                : tell('Nothing to download yet', 'Add something to work on first', true),
         );
     const items = action.items.map((item) => {
         if (item.waiting)
             return {
                 ...item,
-                onSelect: () => tell('Nothing to download yet', 'Add something to work on first'),
+                onSelect: () =>
+                    tell('Nothing to download yet', 'Add something to work on first', true),
             };
         const select = item.onSelect;
         return {
@@ -1066,6 +1127,7 @@ function withNotice(
                               tell(
                                   'Couldn’t download',
                                   error instanceof Error ? error.message : item.label,
+                                  true,
                               ),
                           );
                   }

@@ -17,7 +17,7 @@ inside the app to jump directly to a tool.
 
 ## Tool collection
 
-612 tools in 12 groups: Images, PDF, Data, Developer, Text, Design, Files, Utilities, Business, Social, Security and Media. Some of them run AI models on your own device.
+613 tools in 12 groups: Images, PDF, Data, Developer, Text, Design, Files, Utilities, Business, Social, Security and Media. Some of them run AI models on your own device.
 
 The list lives in [`src/data/catalog.json`](src/data/catalog.json), and each tool's work in [`src/tools`](src/tools).
 

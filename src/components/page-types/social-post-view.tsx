@@ -9,6 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { codePoints, platformCounts, threadPlatform } from '@/tools/social/post';
+import { t } from '@/lib/language';
 
 export function SocialPostView({
     setup,
@@ -45,7 +46,7 @@ export function SocialPostView({
                       limit={count.limit}
                       over={!count.fits}
                   >
-                      {count.note}
+                      {t(count.note)}
                   </PostCard>
               ))
             : setup.kind === 'thread'
@@ -109,7 +110,7 @@ export function SocialPostView({
                         width="full"
                         value={side}
                         onValueChange={(next) => (next ? setSide(next) : undefined)}
-                        aria-label="Show"
+                        aria-label={t('Show')}
                     >
                         <ToggleGroupItem value="input">{setup.input}</ToggleGroupItem>
                         <ToggleGroupItem value="result">{setup.resultTitle}</ToggleGroupItem>

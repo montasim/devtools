@@ -1,3 +1,4 @@
+import { t } from '@/lib/language';
 import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
 export type ToolAboutText = {
@@ -64,6 +65,12 @@ function describe(field: SettingField): AboutSetting {
             kind: 'text',
             detail: 'Searches names, types or folders. The placeholder says “name, type or folder”.',
         };
+    if (field.k === 'choice' && (field.c?.length ?? 0) > 100)
+        return {
+            ...base,
+            kind: 'text',
+            detail: `${first} at first. Search a list of ${field.c?.length} choices.`,
+        };
     if (field.k === 'choice')
         return { ...base, kind: 'choice', detail: '', choices: field.c ?? [] };
     if (field.k === 'color') return { ...base, kind: 'color', detail: first };
@@ -74,7 +81,11 @@ function describe(field: SettingField): AboutSetting {
         return {
             ...base,
             kind: 'range',
-            detail: `${field.min ?? 0}–${field.max ?? ''}${unit}, starts at ${first}${unit}`,
+            detail:
+                (field.max === undefined
+                    ? `${field.min ?? 0}${unit} or more`
+                    : `${field.min ?? 0}–${field.max}${unit}`) +
+                (first ? `, starts at ${first}${unit}` : ''),
         };
     }
     if (field.k === 'file') {
@@ -85,7 +96,12 @@ function describe(field: SettingField): AboutSetting {
                 : limit.charAt(0).toUpperCase() + limit.slice(1);
         return { ...base, kind: 'text', detail };
     }
-    if (field.k === 'password') return { ...base, kind: 'text', detail: 'Never saved or shared' };
+    if (field.k === 'password')
+        return {
+            ...base,
+            kind: 'text',
+            detail: 'Never saved; hidden when shared unless you include it',
+        };
     if (field.k === 'list')
         return {
             ...base,
@@ -96,7 +112,7 @@ function describe(field: SettingField): AboutSetting {
     const detail = field.max
         ? `Up to ${field.max} characters`
         : first
-          ? `Starts as ${first}`
+          ? t('Starts as {{a}}', { a: first })
           : 'Your own text';
     return { ...base, kind: 'text', detail };
 }

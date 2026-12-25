@@ -226,7 +226,10 @@ const stunOptions = z.object({
         .default('')
         .describe('A STUN or TURN address, such as stun:stun.example.com:3478'),
     username: z.string().default('').describe('The TURN user name; STUN needs none'),
-    turnPassword: z.string().default('').describe('The TURN password. Never saved or shared'),
+    turnPassword: z
+        .string()
+        .default('')
+        .describe('The TURN password. Never saved; hidden when shared unless you include it'),
 });
 
 type Candidate = { type: string; address: string; protocol: string; time: number };

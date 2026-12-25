@@ -177,7 +177,7 @@ export const pageSizes: PdfEngine = async (files) => {
                 ['Landscape', String(wide)],
                 ['Sizes', String(groups.size)],
             ],
-            columns: ['Page', 'Paper', 'Millimetres', 'Points', 'Turned'],
+            columns: ['Page', 'Paper', 'Millimeters', 'Points', 'Turned'],
             rows: pages.map(({ width, height, turn }, index) => [
                 String(index + 1),
                 paperName(width, height).replace(/^(\d.*mm)$/, 'Custom'),

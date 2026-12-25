@@ -1,4 +1,4 @@
-import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
@@ -17,9 +17,11 @@ import { CodeEditor } from '@/components/ui/code-editor';
 import { useTouchText } from '@/hooks/use-phone';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import type { TextMark } from '@/lib/text-marks';
 import { cn } from '@/lib/utils';
-import { motionAllowed } from '@/lib/appearance';
+import { motionAllowed, uiZoom } from '@/lib/appearance';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -54,7 +56,7 @@ function CodeLine({ line, index, look }: { line: ReactNode; index: number; look:
             data-change={look.changeOf.get(index)}
             className={cn(
                 lineVariants({ tone: look.tones?.[index] }),
-                look.wrap && look.numbered && 'pl-[2.2em] -indent-[2.2em]',
+                look.wrap && look.numbered && 'ps-(--code-gutter) -indent-(--code-gutter)',
                 look.current !== undefined &&
                     look.changeOf.get(index) === look.current &&
                     CURRENT_CHANGE,
@@ -63,7 +65,8 @@ function CodeLine({ line, index, look }: { line: ReactNode; index: number; look:
             {look.numbered ? (
                 <span
                     data-copy="skip"
-                    className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-80 select-none"
+                    data-line-number
+                    className="inline-block w-(--code-gutter) indent-0 text-muted-foreground opacity-80 select-none"
                 >
                     {index + 1}
                 </span>
@@ -118,8 +121,10 @@ function CodeBlock({
     boxed,
     starts,
     current,
+    worded,
 }: {
     lines: ReactNode[];
+    worded?: boolean;
     wrap?: boolean;
     boxed?: boolean;
     numbered?: boolean;
@@ -138,8 +143,9 @@ function CodeBlock({
     return (
         <div
             data-copy-source
+            dir={worded ? undefined : 'ltr'}
             className={cn(
-                'm-0 font-mono text-xs leading-[1.75] text-foreground',
+                'm-0 code-text text-foreground',
                 wrap
                     ? '[overflow-wrap:anywhere] whitespace-pre-wrap'
                     : 'overflow-auto whitespace-pre',
@@ -193,8 +199,8 @@ function Match({ selection, children }: { selection?: 'padded' | 'flat' } & Chil
     );
 }
 
-const codeTextVariants = cva('font-mono leading-[1.75] whitespace-pre text-foreground', {
-    variants: { size: { sm: 'text-xs', lg: 'text-[22px]' } },
+const codeTextVariants = cva('code-text whitespace-pre text-foreground', {
+    variants: { size: { sm: '', lg: 'text-[22px]' } },
     defaultVariants: { size: 'sm' },
 });
 
@@ -207,7 +213,9 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
         <div
             className={cn(
                 'flex flex-none flex-wrap items-center border-b border-border',
-                size === 'default' ? 'gap-2 px-5 py-2' : 'gap-2 px-5 py-1.5',
+                size === 'default'
+                    ? 'min-h-[34px] gap-2 px-5 py-0.5 phone:py-2'
+                    : 'gap-2 px-5 py-1.5',
             )}
         >
             {children}
@@ -298,8 +306,7 @@ function CodeInput({
         const scroller = scrollerOf(field);
         if (!scroller) return;
         const top =
-            field.getBoundingClientRect().top -
-            scroller.getBoundingClientRect().top +
+            (field.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / uiZoom() +
             (scroller === field ? 0 : scroller.scrollTop) +
             offsetTop(field, offset) -
             24;
@@ -358,7 +365,7 @@ function DocumentFrame({
     return (
         <iframe
             ref={ref}
-            title={title}
+            title={t(title)}
             srcDoc={html}
             sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"
@@ -381,7 +388,7 @@ function PdfFrame({ title, pdf }: { title: string; pdf: Blob }) {
     return (
         <iframe
             ref={attach}
-            title={title}
+            title={t(title)}
             className="block size-full min-h-40 flex-1 border-0 bg-card"
         />
     );
@@ -411,8 +418,8 @@ function PaneRow({ divider = 'default', children }: { divider?: 'default' | 'edg
             className={cn(
                 'flex min-h-0 flex-1 @max-[600px]/main:flex-col @max-[600px]/main:[&>*]:w-full @max-[600px]/main:[&>*]:flex-1',
                 divider === 'edge'
-                    ? '[&>*:first-child]:border-r [&>*:first-child]:border-border @max-[600px]/main:[&>*:first-child]:border-r-0 @max-[600px]/main:[&>*:first-child]:border-b'
-                    : '[&>*+*]:border-l [&>*+*]:border-border @max-[600px]/main:[&>*+*]:border-t @max-[600px]/main:[&>*+*]:border-l-0',
+                    ? '[&>*:first-child]:border-e [&>*:first-child]:border-border @max-[600px]/main:[&>*:first-child]:border-e-0 @max-[600px]/main:[&>*:first-child]:border-b'
+                    : '[&>*+*]:border-s [&>*+*]:border-border @max-[600px]/main:[&>*+*]:border-s-0 @max-[600px]/main:[&>*+*]:border-t',
             )}
         >
             {children}
@@ -461,14 +468,21 @@ function Pane({
     return (
         <section className={paneVariants({ width })}>
             {title || actions ? (
-                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1 phone:h-11">
+                <header
+                    className={cn(
+                        'flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground max-sm:gap-1',
+                        title
+                            ? 'phone:h-11'
+                            : 'phone:h-auto phone:min-h-11 phone:flex-wrap phone:py-1',
+                    )}
+                >
                     <b
                         className={cn(
                             'min-w-0 truncate font-semibold text-foreground',
                             titleSize === 'base' && 'text-base',
                         )}
                     >
-                        {title}
+                        {t(title)}
                     </b>
                     <span className="flex-1" />
                     {actions}
@@ -482,7 +496,8 @@ function Pane({
 const placeholderVariants = cva('flex min-h-0 flex-1 text-muted-foreground', {
     variants: {
         tone: {
-            card: 'items-start bg-card p-4',
+            card: 'items-start bg-card p-5',
+            inline: 'items-start py-1.5',
             muted: 'items-center justify-center bg-secondary p-5 text-center',
             centered: 'items-center justify-center bg-card p-5 text-center',
             canvas: 'min-w-0 items-center justify-center overflow-hidden bg-canvas',
@@ -516,7 +531,7 @@ function PatternField({ label, children }: { label: string } & Children) {
     return (
         <span
             role="textbox"
-            aria-label={label}
+            aria-label={t(label)}
             className="inline-flex h-8 min-w-[200px] flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto rounded-lg border border-border-strong bg-card px-[9px] font-mono text-sm whitespace-nowrap text-foreground"
         >
             {children}
@@ -548,14 +563,14 @@ function ReferenceRow({
             aria-current={selected ? 'true' : undefined}
             onClick={onClick}
             className={cn(
-                'flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-2.5 text-left hover:bg-secondary',
+                'flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-2.5 text-start hover:bg-secondary',
                 selected && 'bg-primary-soft hover:bg-primary-soft',
             )}
         >
             <b className="min-w-[34px] font-mono text-base font-semibold">{code}</b>
             <span className="grid flex-1">
-                <b className="font-semibold">{title}</b>
-                <span className="text-xs text-muted-foreground">{detail}</span>
+                <b className="font-semibold">{t(title)}</b>
+                <span className="text-xs text-muted-foreground">{t(detail)}</span>
             </span>
             <HugeiconsIcon icon={ArrowRight01Icon} className="size-[17px]" />
         </button>
@@ -629,7 +644,7 @@ function ReferenceTile({
             onClick={onClick}
             style={index < TILE_CASCADE ? { animationDelay: `${index * 15}ms` } : undefined}
             className={cn(
-                'flex min-h-16 w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'flex min-h-16 w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-start hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 index < TILE_CASCADE &&
                     'motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
                 selected && 'border-primary bg-primary-soft hover:bg-primary-soft',
@@ -645,9 +660,9 @@ function ReferenceTile({
             </b>
             <span className="grid min-w-0 flex-1 gap-0.5">
                 <b className="truncate font-semibold wrap-anywhere phone:whitespace-normal">
-                    {title}
+                    {t(title)}
                 </b>
-                <span className="line-clamp-2 text-xs text-muted-foreground">{detail}</span>
+                <span className="line-clamp-2 text-xs text-muted-foreground">{t(detail)}</span>
             </span>
         </button>
     );
@@ -696,7 +711,7 @@ function StyleTile({
         <button
             type="button"
             data-copy="keep"
-            aria-label={`Copy ${name}`}
+            aria-label={t('Copy {{a}}', { a: t(name) })}
             onClick={() =>
                 navigator.clipboard.writeText(copy ? copy() : text).then(
                     () => setCopied(true),
@@ -705,18 +720,18 @@ function StyleTile({
             }
             style={{ animationDelay: `${Math.min(index, 30) * 15}ms` }}
             className={cn(
-                'flex w-full min-w-0 cursor-pointer flex-col gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
+                'flex w-full min-w-0 cursor-pointer flex-col gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-start hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
                 copied && 'border-primary',
             )}
         >
             <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                <b className="truncate font-semibold text-foreground">{name}</b>
-                <span className="truncate">{family}</span>
+                <b className="truncate font-semibold text-foreground">{t(name)}</b>
+                <span className="truncate">{t(family)}</span>
                 <span
                     aria-live="polite"
                     data-copy="skip"
                     className={cn(
-                        'ml-auto flex flex-none items-center gap-1',
+                        'ms-auto flex flex-none items-center gap-1',
                         copied && 'text-primary-text',
                     )}
                 >
@@ -724,7 +739,7 @@ function StyleTile({
                         icon={copied ? Tick02Icon : Copy01Icon}
                         className="size-[15px]"
                     />
-                    {copied ? 'Copied' : 'Copy'}
+                    {copied ? t('Copied') : t('Copy')}
                 </span>
             </span>
             <span
@@ -743,11 +758,13 @@ function StyleTile({
 function FoundStyles({ found }: { found: { name: string; words: string[]; sure?: number }[] }) {
     return (
         <div
-            aria-label="Styles found in the input"
+            aria-label={t('Styles found in the input')}
             role="group"
             className="flex flex-none flex-wrap items-center gap-1.5 bg-card px-5 py-2 text-xs text-muted-foreground"
         >
-            <span>{found.length ? 'Found' : 'The styles found in the text will appear here'}</span>
+            <span>
+                {found.length ? t('Found') : t('The styles found in the text will appear here')}
+            </span>
             {found.map((item) => (
                 <Tooltip key={item.name}>
                     <TooltipTrigger asChild>
@@ -767,8 +784,12 @@ function FoundStyles({ found }: { found: { name: string; words: string[]; sure?:
                     </TooltipTrigger>
                     <TooltipContent>
                         {item.words.slice(0, 8).join(' ')}
-                        {item.words.length > 8 ? ` +${item.words.length - 8} more` : ''}
-                        {item.sure !== undefined ? ` · ${Math.round(item.sure * 100)}% sure` : ''}
+                        {item.words.length > 8
+                            ? t(' +{{a}} more', { a: item.words.length - 8 })
+                            : ''}
+                        {item.sure !== undefined
+                            ? t(' · {{a}}% sure', { a: Math.round(item.sure * 100) })
+                            : ''}
                     </TooltipContent>
                 </Tooltip>
             ))}
@@ -791,17 +812,17 @@ function MatchItem({
 }) {
     const body = (
         <>
-            <span className="font-mono text-xs leading-[1.75] break-words whitespace-pre-wrap text-foreground">
+            <span className="code-text break-words whitespace-pre-wrap text-foreground">
                 {value}
             </span>
-            <span className="break-words">{detail}</span>
+            <span className="break-words">{t(detail)}</span>
         </>
     );
     return onClick ? (
         <button
             type="button"
             onClick={onClick}
-            className="-mx-2 grid min-w-0 cursor-pointer gap-0.5 rounded-md px-2 py-1 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+            className="-mx-2 grid min-w-0 cursor-pointer gap-0.5 rounded-md px-2 py-1 text-start hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
         >
             {body}
         </button>
@@ -887,12 +908,14 @@ function CopyButton({
     html,
     get,
     iconOnly = false,
+    disabled = text !== undefined && !text.trim(),
 }: {
     label?: string;
     text?: string;
     html?: string;
     get?: () => string;
     iconOnly?: boolean;
+    disabled?: boolean;
 }) {
     const [note, setNote] = useState('');
     useEffect(() => {
@@ -904,8 +927,9 @@ function CopyButton({
         <Button
             variant="ghost"
             size={iconOnly ? 'icon' : 'sm'}
+            disabled={disabled}
             aria-live="polite"
-            aria-label={iconOnly ? note || label : undefined}
+            aria-label={iconOnly ? t(note) || t(label) : undefined}
             onClick={(event) => {
                 const value = (get?.() ?? text ?? nearbyText(event.currentTarget)).trim();
                 if (!value) return setNote('Nothing to copy');
@@ -924,7 +948,7 @@ function CopyButton({
             }}
         >
             <HugeiconsIcon icon={note === 'Copied' ? Tick02Icon : Copy01Icon} />
-            {iconOnly ? null : note || label}
+            {iconOnly ? null : t(note) || t(label)}
         </Button>
     );
 }

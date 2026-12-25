@@ -83,9 +83,14 @@ const SWITCH_WORDS: Record<string, { on?: string[]; off?: string[] }> = {
     ignoreSpace: {
         on: ['ignor\\p{L}*\\s+(?:the\\s+)?(?:white\\s*)?spac\\p{L}*'],
     },
-    personalData: {
-        on: ['pii', 'personal\\s+(?:info\\p{L}*|details)', 'emails?\\s+and\\s+phone\\p{L}*'],
+    fullNames: {
+        on: ['names?', 'pii', 'personal\\s+(?:data|info\\p{L}*|details)'],
     },
+    phones: { on: ['phones?'] },
+    cards: { on: ['(?:credit|debit|bank)?\\s*cards?'] },
+    ips: { on: ['ips?'] },
+    urls: { on: ['links?', 'web\\s+address\\p{L}*'] },
+    ssns: { on: ['ssns?', 'social\\s+security(?:\\s+numbers?)?'] },
     start: { off: ['without\\s+(?:the\\s+)?["“]?lorem\\s+ipsum'] },
     literal: { on: ['plain\\s+text\\s+match\\p{L}*', 'not\\s+(?:a\\s+)?regex'] },
     includeNumber: {
@@ -948,6 +953,25 @@ console.assert(
         JSON.stringify(requestValues(passphraseShape, 'a 5 word passphrase')) ===
             '{"words":5,"count":1}',
     'item words count, size words measure, and the closer word wins a shared number',
+);
+
+const redactShape = {
+    id: 'text-redactor',
+    options: z.object({
+        phones: z.boolean().default(true),
+        urls: z.boolean().default(false),
+        ssns: z.boolean().default(false),
+        fullNames: z.boolean().default(false),
+    }),
+};
+
+console.assert(
+    JSON.stringify(requestValues(redactShape, 'redact this text, hide names and links')) ===
+        '{"urls":true,"fullNames":true}' &&
+        JSON.stringify(requestValues(redactShape, 'hide social security numbers, keep phones')) ===
+            '{"phones":false,"ssns":true}' &&
+        JSON.stringify(requestValues(redactShape, 'redact this text')) === '{}',
+    'private details are hidden by their everyday names',
 );
 
 const phrasesShape = {

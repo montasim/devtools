@@ -35,7 +35,7 @@ test('every tool has exactly one home group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(612);
+    expect(found.tools).toBe(613);
     expect(found.twice).toEqual([]);
     expect(found.ai).toBe(12);
     expect(found.homeless).toEqual([]);
@@ -74,7 +74,7 @@ const GROUP_TOTALS: Record<string, number> = {
     text: 77,
     design: 45,
     files: 17,
-    utilities: 91,
+    utilities: 92,
     business: 34,
     social: 33,
     security: 37,

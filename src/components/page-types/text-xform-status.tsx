@@ -3,6 +3,7 @@ import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useTextXform } from '@/hooks/use-text-xform';
 import { countsLabel } from '@/lib/text-counts';
+import { t } from '@/lib/language';
 
 export function TextXformStatus({
     tool,
@@ -20,10 +21,12 @@ export function TextXformStatus({
     return (
         <>
             {counts ? <StatusNote>{counts}</StatusNote> : null}
-            <StatusNote>{shown.summary}</StatusNote>
+            <StatusNote>{t(shown.summary)}</StatusNote>
             <BarSpacer />
             <StatusNote>
-                {pasted ? 'Pasted from the clipboard' : (shown.note ?? 'Updates as you type')}
+                {pasted
+                    ? t('Pasted from the clipboard')
+                    : (t(shown.note) ?? t('Updates as you type'))}
             </StatusNote>
         </>
     );

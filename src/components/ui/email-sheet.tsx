@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { useCallback, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 const drawingVariants = cva('min-w-0 overflow-hidden', {
     variants: { fit: { width: 'w-full', tile: 'h-[132px] w-full' } },
@@ -36,8 +37,8 @@ function SignatureDrawing({ html, fit }: { html: string } & VariantProps<typeof 
 
 function EmailSheet({ children }: { children: ReactNode }) {
     return (
-        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)] motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
-            {children}
+        <div className="grid h-max w-full max-w-[680px] content-start gap-3 bg-white p-5 font-output text-sm leading-7 text-[#1e293b] shadow-[0_2px_10px_rgb(0_0_0/0.15)] motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
+            {t(children)}
         </div>
     );
 }
@@ -53,19 +54,19 @@ function EmailLine({
     kind,
     children,
 }: VariantProps<typeof emailLineVariants> & { children: ReactNode }) {
-    return <p className={emailLineVariants({ kind })}>{children}</p>;
+    return <p className={emailLineVariants({ kind })}>{t(children)}</p>;
 }
 
 function EmailFilled({ children }: { children: ReactNode }) {
     return (
         <span className="motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in-0">
-            {children}
+            {t(children)}
         </span>
     );
 }
 
 function EmailLines({ children }: { children: ReactNode }) {
-    return <div>{children}</div>;
+    return <div>{t(children)}</div>;
 }
 
 function SignatureTile({
@@ -104,7 +105,7 @@ function SignatureTile({
                 )}
             >
                 <b className="truncate font-semibold text-foreground">{name}</b>
-                <span className="ml-auto text-muted-foreground">{detail}</span>
+                <span className="ml-auto text-muted-foreground">{t(detail)}</span>
             </span>
         </button>
     );

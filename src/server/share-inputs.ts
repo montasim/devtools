@@ -21,6 +21,15 @@ export const createShareInput = z.object({
     options: z.record(z.string(), z.unknown()).default({}),
     expiry: z.enum(EXPIRIES as [Expiry, ...Expiry[]]),
     password: z.string().min(4).max(200).optional(),
+    secrets: z
+        .object({
+            shown: z.boolean(),
+            items: z
+                .array(z.object({ label: z.string().max(80), value: z.string().max(100_000) }))
+                .max(20),
+            result: z.string().max(1_000_000).optional(),
+        })
+        .optional(),
 });
 
 export const unlockInput = z.object({ code: codeSchema, password: z.string().min(1).max(200) });

@@ -376,7 +376,7 @@ const ROWS: Record<string, Row> = {
             'Read the header, the claims and when it was issued and expires',
             'To check the signature, put the shared secret, public key (PEM) or JWK in Secret or public key',
         ],
-        'decoding needs no key, so never put anything private in a token. The key you type is never saved, shared or emailed.',
+        'decoding needs no key, so never put anything private in a token. The key you type is never saved, and shared or emailed only if you turn on Include secrets.',
     ],
     'token-inspector': [
         'Report',
@@ -443,7 +443,7 @@ const ROWS: Record<string, Row> = {
             'Paste a hash in Hash to compare with to see which one it matches',
             'Type an HMAC secret to sign the text instead of only hashing it',
         ],
-        'the text is hashed as UTF-8, and the secret is never saved or shared. MD5 and SHA-1 are only for old checksums, and none of these is right for storing passwords.',
+        'the text is hashed as UTF-8, and the secret is never saved, and shared only if you turn on Include secrets. MD5 and SHA-1 are only for old checksums, and none of these is right for storing passwords.',
     ],
     'sql-formatter': [
         'SQL',
@@ -732,7 +732,10 @@ export const DEV_LIVE_PAGES: Record<string, LiveTextSetup> = Object.fromEntries(
 );
 
 function lower(title: string) {
-    return /^[A-Z][a-z]+( |$)/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
+    const name = /^[A-Z][a-z]+( |$)/.test(title)
+        ? title.charAt(0).toLowerCase() + title.slice(1)
+        : title;
+    return /ed$/.test(name) ? `${name} text` : name;
 }
 
 const REQUEST: Guide = {
@@ -829,7 +832,7 @@ export const DEV_BUILD_GUIDES: Record<string, Guide> = {
             'Type the secret, or paste a private key as PKCS #8 PEM or JWK',
             'Set how many seconds it lasts in Expires in; 0 leaves out the expiry',
         ],
-        tip: 'signed on this device. The key and the token are never saved, shared or emailed.',
+        tip: 'signed on this device. The key and the token are never saved, and shared or emailed only if you turn on Include secrets.',
     },
     'html-head-generator': {
         steps: [

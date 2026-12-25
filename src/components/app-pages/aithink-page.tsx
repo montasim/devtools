@@ -1,7 +1,6 @@
 import {
     ArrowDataTransferHorizontalIcon,
     ArrowDown01Icon,
-    ArrowRight02Icon,
     ArrowUp01Icon,
     CancelCircleIcon,
     ChatBotIcon,
@@ -23,6 +22,7 @@ import { useState } from 'react';
 
 import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
 import { AppShell } from '@/components/shell/app-shell';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import type { StoredMessage } from '@/stores/chats';
 import { Button } from '@/components/ui/button';
 import {
@@ -50,6 +50,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { openAssistant } from '@/lib/share-actions';
+import { t } from '@/lib/language';
 
 const TRACES = {
     match: {
@@ -130,7 +131,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        aria-label="Chats"
+                                        aria-label={t('Chats')}
                                         onClick={() => void navigate({ to: '/ai' })}
                                     >
                                         <HugeiconsIcon icon={HistoryIcon} />
@@ -140,7 +141,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                 <ChatText kind="spacer" />
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="sm" aria-label="More">
+                                        <Button variant="ghost" size="sm" aria-label={t('More')}>
                                             <HugeiconsIcon icon={MoreHorizontalIcon} />
                                         </Button>
                                     </DropdownMenuTrigger>
@@ -150,12 +151,12 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 void navigator.clipboard.writeText(trace.request)
                                             }
                                         >
-                                            Copy the request
+                                            {t('Copy the request')}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
                                             onSelect={() => void navigate({ to: '/ai' })}
                                         >
-                                            Open the AI workspace
+                                            {t('Open the AI workspace')}
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -176,7 +177,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                             <>
                                                 <ChatThinkSpinner />
                                                 <ChatShimmer>
-                                                    Matching your request by meaning…
+                                                    {t('Matching your request by meaning…')}
                                                 </ChatShimmer>
                                             </>
                                         }
@@ -202,11 +203,15 @@ export default function AithinkPage({ state }: { state: string }) {
                                         header={
                                             <>
                                                 <HugeiconsIcon icon={SparklesIcon} />
-                                                <ChatText>Decided in {trace.time}</ChatText>
+                                                <ChatText>
+                                                    {t('Decided in')} {trace.time}
+                                                </ChatText>
                                                 <ChatText kind="muted">
                                                     {open
-                                                        ? '· on this device'
-                                                        : `· ${steps} steps · on this device`}
+                                                        ? t('· on this device')
+                                                        : t('· {{a}} steps · on this device', {
+                                                              a: steps,
+                                                          })}
                                                 </ChatText>
                                                 <ChatText kind="spacer" />
                                                 <HugeiconsIcon
@@ -219,8 +224,9 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 <>
                                                     <HugeiconsIcon icon={CpuIcon} />
                                                     <ChatText kind="spacer">
-                                                        Search by meaning · all-MiniLM-L6-v2 ·
-                                                        nothing you typed left this device
+                                                        {t(
+                                                            'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device',
+                                                        )}
                                                     </ChatText>
                                                 </>
                                             ) : undefined
@@ -250,8 +256,10 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 title="Checked your past choices"
                                             >
                                                 {kind === 'match'
-                                                    ? 'You picked Compress image for “make it smaller” on 2 Dec, so it stays first.'
-                                                    : 'No past choices for a request like this.'}
+                                                    ? t(
+                                                          'You picked Compress image for “make it smaller” on 2 Dec, so it stays first.',
+                                                      )
+                                                    : t('No past choices for a request like this.')}
                                             </ChatStep>
                                         )}
                                         {kind === 'match' ? (
@@ -260,9 +268,9 @@ export default function AithinkPage({ state }: { state: string }) {
                                                     icon={CheckmarkCircle02Icon}
                                                     title="Decided: Compress image"
                                                 >
-                                                    It scores 0.82, above the 0.60 a proposal needs,
-                                                    and leads the next by 0.14 (0.02 is enough), so
-                                                    it’s proposed instead of asking.
+                                                    {t(
+                                                        'It scores 0.82, above the 0.60 a proposal needs, and leads the next by 0.14 (0.02 is enough), so it’s proposed instead of asking.',
+                                                    )}
                                                 </ChatStep>
                                                 <ChatStep
                                                     icon={SlidersHorizontalIcon}
@@ -273,7 +281,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                                         arrow={ArrowRight02Icon}
                                                     >
                                                         <ChatText kind="strong">
-                                                            Target size · 1 MB
+                                                            {t('Target size · 1 MB')}
                                                         </ChatText>
                                                     </ChatSetting>
                                                     <ChatSetting
@@ -281,7 +289,9 @@ export default function AithinkPage({ state }: { state: string }) {
                                                         arrow={ArrowRight02Icon}
                                                     >
                                                         <ChatText kind="muted">
-                                                            no setting; left at the tool’s defaults
+                                                            {t(
+                                                                'no setting; left at the tool’s defaults',
+                                                            )}
                                                         </ChatText>
                                                     </ChatSetting>
                                                 </ChatStep>
@@ -291,18 +301,18 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 icon={SplitIcon}
                                                 title="Too close to pick for you"
                                             >
-                                                Both score above 0.60, but they’re only 0.01 apart
-                                                (a proposal needs a 0.02 lead), so you choose. Your
-                                                pick is remembered for next time.
+                                                {t(
+                                                    'Both score above 0.60, but they’re only 0.01 apart (a proposal needs a 0.02 lead), so you choose. Your pick is remembered for next time.',
+                                                )}
                                             </ChatStep>
                                         ) : (
                                             <ChatStep
                                                 icon={CancelCircleIcon}
                                                 title="Not something DevTools does"
                                             >
-                                                Writing text scores 0.74, above the 0.55 this needs
-                                                and ahead of the best tool (0.41), so it says so
-                                                instead of proposing a wrong one.
+                                                {t(
+                                                    'Writing text scores 0.74, above the 0.55 this needs and ahead of the best tool (0.41), so it says so instead of proposing a wrong one.',
+                                                )}
                                             </ChatStep>
                                         )}
                                     </ChatThink>
@@ -312,9 +322,13 @@ export default function AithinkPage({ state }: { state: string }) {
                                         <ChatLayout kind="row-wide">
                                             <ChatToolIcon icon={Image01Icon} hue="#21804f" />
                                             <ChatLayout kind="detail">
-                                                <ChatText kind="strong">Compress image</ChatText>
+                                                <ChatText kind="strong">
+                                                    {t('Compress image')}
+                                                </ChatText>
                                                 <ChatText kind="muted-sm">
-                                                    Target size 1 MB · keeps the size in pixels
+                                                    {t(
+                                                        'Target size 1 MB · keeps the size in pixels',
+                                                    )}
                                                 </ChatText>
                                             </ChatLayout>
                                             <Button
@@ -323,7 +337,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 onClick={() => openTool('image-compressor')}
                                             >
                                                 <HugeiconsIcon icon={PlayIcon} />
-                                                Run
+                                                {t('Run')}
                                             </Button>
                                         </ChatLayout>
                                         <ChatLayout kind="actions">
@@ -332,7 +346,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 onClick={() => openTool('image-compressor')}
                                             >
                                                 <HugeiconsIcon icon={SlidersHorizontalIcon} />
-                                                Settings
+                                                {t('Settings')}
                                             </Button>
                                             <Button
                                                 size="sm"
@@ -347,15 +361,15 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 <HugeiconsIcon
                                                     icon={ArrowDataTransferHorizontalIcon}
                                                 />
-                                                Another tool
+                                                {t('Another tool')}
                                             </Button>
                                         </ChatLayout>
                                     </ChatCard>
                                 ) : kind === 'choose' ? (
                                     <ChatCard>
-                                        <ChatText kind="strong">Which one?</ChatText>
+                                        <ChatText kind="strong">{t('Which one?')}</ChatText>
                                         <ChatText kind="muted-sm">
-                                            They’re close; pick the one you mean.
+                                            {t('They’re close; pick the one you mean.')}
                                         </ChatText>
                                         {CHOICES.map(([title, detail], index) => (
                                             <ChatChoice
@@ -372,12 +386,12 @@ export default function AithinkPage({ state }: { state: string }) {
                                 ) : (
                                     <ChatCard>
                                         <ChatText kind="strong">
-                                            DevTools doesn’t write emails
+                                            {t('DevTools doesn’t write emails')}
                                         </ChatText>
                                         <ChatText kind="muted-sm">
-                                            It works on your files and text with tools. For the
-                                            email, Work with ChatGPT, Claude or Gemini takes the
-                                            contract’s text with it.
+                                            {t(
+                                                'It works on your files and text with tools. For the email, Work with ChatGPT, Claude or Gemini takes the contract’s text with it.',
+                                            )}
                                         </ChatText>
                                         <ChatLayout kind="actions">
                                             <Button
@@ -387,14 +401,14 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 }
                                             >
                                                 <HugeiconsIcon icon={ChatBotIcon} />
-                                                Work with Claude
+                                                {t('Work with Claude')}
                                             </Button>
                                             <Button
                                                 size="sm"
                                                 onClick={() => openTool('email-reader')}
                                             >
                                                 <HugeiconsIcon icon={File01Icon} />
-                                                Open in Email reader
+                                                {t('Open in Email reader')}
                                             </Button>
                                         </ChatLayout>
                                     </ChatCard>
@@ -403,7 +417,7 @@ export default function AithinkPage({ state }: { state: string }) {
                             </ChatLayout>
                             <ChatComposer
                                 width={phone ? 'phone' : 'centered'}
-                                placeholder="Say what to do next…"
+                                placeholder={t('Say what to do next…')}
                                 onSend={(text, files) =>
                                     setSent((all) => [...all, chatMessage(text, files)])
                                 }

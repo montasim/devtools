@@ -1,5 +1,6 @@
 import { ReferenceGrid, ReferenceTile } from '@/components/ui/code';
 import { Skeleton, SkeletonRegion, TextSkeleton } from '@/components/ui/skeleton';
+import { t } from '@/lib/language';
 
 export type FirstTile = [code: string, title: string, detail: string];
 
@@ -80,7 +81,7 @@ function ReferenceGridSkeleton({
 function Early({ children }: { children: React.ReactNode }) {
     return (
         <div inert data-early className="contents">
-            {children}
+            {t(children)}
         </div>
     );
 }

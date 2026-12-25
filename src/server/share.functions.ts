@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 
 import { destinationOf, SHORT_TASK } from '@/lib/short-links';
+import { guardShare, safeOldLink, SHARED_SECRETS, type SharedSecrets } from '@/lib/share-secrets';
+import { currentToolId } from '@/lib/tool-renames';
 import { env } from '@/server/env.server';
 import {
     codeSchema,
@@ -17,6 +19,7 @@ import {
     countClick,
     countView,
     findLink,
+    forgetSecrets,
     hashPassword,
     insertLink,
     linkState,
@@ -45,6 +48,7 @@ export type SharedView =
           title: string | null;
           content: string;
           options: Record<string, Json>;
+          secrets?: SharedSecrets;
           views: number;
           createdAt: string;
           expiresAt: string | null;
@@ -66,16 +70,19 @@ export const createShare = createServerFn({ method: 'POST' })
     .handler(async ({ data }) => {
         const tool = TOOLS[data.tool];
         if (!tool) throw new Error('This tool can’t be shared yet.');
-        if (tool.effects === 'secret') throw new Error('Results with secrets are never shared.');
         if (!(await sharedLimit(`${caller()}:share`, 30, 10 * 60_000)).success)
             throw new Error('Too many links for now. Try again in a few minutes.');
         const ttl = EXPIRY[data.expiry];
         const ownerToken = newOwnerToken();
+        const safe = guardShare(tool, data);
         const row = await insertLink({
             task: data.tool,
             title: data.title || null,
-            content: data.content,
-            options: tool.options.parse(data.options),
+            content: safe.content,
+            options: {
+                ...tool.options.parse(safe.options),
+                ...(safe.secrets ? { [SHARED_SECRETS]: safe.secrets } : {}),
+            },
             passwordHash: data.password ? await hashPassword(data.password) : null,
             ownerTokenHash: sha256(ownerToken),
             expiresAt: ttl ? new Date(Date.now() + ttl) : null,
@@ -88,18 +95,29 @@ export const createShare = createServerFn({ method: 'POST' })
         };
     });
 
-const openView = (link: SharedLink): SharedView => ({
-    status: 'open',
-    code: link.code,
-    tool: link.task,
-    title: link.title,
-    content: link.content,
-    options: link.options as Record<string, Json>,
-    views: link.views + 1,
-    createdAt: link.createdAt.toISOString(),
-    expiresAt: link.expiresAt?.toISOString() ?? null,
-    locked: Boolean(link.passwordHash),
-});
+function openView(link: SharedLink): SharedView {
+    const { [SHARED_SECRETS]: kept, ...stored } = link.options;
+    const given = {
+        content: link.content,
+        options: stored,
+        secrets: kept as SharedSecrets | undefined,
+    };
+    const tool = TOOLS[currentToolId(link.task)];
+    const { content, options, secrets } = tool ? safeOldLink(tool, given) : given;
+    return {
+        status: 'open',
+        code: link.code,
+        tool: link.task,
+        title: link.title,
+        content,
+        options: options as Record<string, Json>,
+        ...(secrets ? { secrets } : {}),
+        views: link.views + 1,
+        createdAt: link.createdAt.toISOString(),
+        expiresAt: link.expiresAt?.toISOString() ?? null,
+        locked: Boolean(link.passwordHash),
+    };
+}
 
 async function leave(link: SharedLink): Promise<{ status: 'away'; url: string } | Missing> {
     const to = destinationOf(link.content);
@@ -124,7 +142,10 @@ export const getShare = createServerFn({ method: 'GET' })
         const link = await findLink(code);
         if (!link) return { status: 'not-found' };
         const state = linkState(link);
-        if (state !== 'live') return { status: state };
+        if (state !== 'live') {
+            await forgetSecrets(link);
+            return { status: state };
+        }
         if (link.task === SHORT_TASK) return leave(link);
         if (link.passwordHash) return { status: 'locked', code, tool: link.task };
         await countView(code);
@@ -178,5 +199,6 @@ export const revokeShare = createServerFn({ method: 'POST' })
         if (link?.ownerTokenHash !== sha256(data.ownerToken))
             throw new Error('You can only stop links you created on this device.');
         await revokeLink(data.code);
+        await forgetSecrets(link);
         return { revoked: true };
     });

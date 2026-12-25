@@ -2,6 +2,7 @@ import { ImageRows } from '@/components/ui/image-stage';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { byteLabel } from '@/lib/text-counts';
 import type { MediaMade } from '@/tools/media/report';
+import { t } from '@/lib/language';
 
 export function MediaToolDetails({
     files,
@@ -25,7 +26,7 @@ export function MediaToolDetails({
     return (
         <>
             {onAdd ? (
-                <InspectorSection title={`Recordings · ${files.length}`}>
+                <InspectorSection title={t('Recordings · {{a}}', { a: files.length })}>
                     <ImageRows
                         rows={files.map((file, index) => ({
                             key: `${index}:${file.name}`,

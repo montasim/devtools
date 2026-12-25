@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 
 import { and, eq, gte, inArray, sql } from 'drizzle-orm';
 
+import { SHARED_SECRETS, type SharedSecrets } from '@/lib/share-secrets';
 import { SHORT_DAYS } from '@/lib/short-links';
 import { db } from '@/server/db/client.server';
 import { linkClicks, type SharedLink, sharedLinks } from '@/server/db/schema';
@@ -99,6 +100,15 @@ export async function statsFor(owned: { code: string; ownerToken: string }[]) {
 
 export const revokeLink = (code: string) =>
     db().update(sharedLinks).set({ revoked: true }).where(eq(sharedLinks.code, code));
+
+export const forgetSecrets = async (link: SharedLink) => {
+    const kept = link.options[SHARED_SECRETS] as SharedSecrets | undefined;
+    if (kept?.shown)
+        await db()
+            .update(sharedLinks)
+            .set({ content: '', options: {} })
+            .where(eq(sharedLinks.code, link.code));
+};
 
 export type LinkState = 'live' | 'expired' | 'revoked';
 

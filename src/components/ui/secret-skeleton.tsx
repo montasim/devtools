@@ -27,7 +27,7 @@ function SecretSkeleton({
                         <span className="min-w-0 flex-1 font-mono text-xs">
                             <Skeleton width="7ch" />
                         </span>
-                        <CopyButton label="Copy" text="" iconOnly />
+                        <CopyButton label="Copy" text="" iconOnly disabled={false} />
                     </div>
                 ))}
             </div>

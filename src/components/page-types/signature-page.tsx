@@ -17,8 +17,10 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { downloadText } from '@/lib/download';
 import { buildPlainText, buildSignature } from '@/lib/signature/build';
 import {
+    forThumbnail,
     GMAIL_SIGNATURE_LIMIT,
     isStarted,
+    isStyled,
     readSignature,
     SIGNATURE_ORIGIN,
     SIGNATURE_TOOL,
@@ -28,6 +30,7 @@ import {
 } from '@/lib/signature/config';
 import { ownFields } from '@/lib/tool-settings';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { t } from '@/lib/language';
 
 const NO_VALUES: SignatureValues = {};
 const IN_BAR = ['template', 'color', 'font', 'fontSize'];
@@ -39,6 +42,7 @@ const HINTS: Record<string, string> = {
     mobile: '+1 555 0100',
     email: 'you@example.com',
     web: 'example.com',
+    address: '12 Main Street, Springfield',
     photo: 'https://example.com/photo.jpg',
     ctaText: 'Book a call',
     ctaUrl: 'example.com/call',
@@ -94,18 +98,21 @@ export function SignaturePage({
             }}
         />
     );
-    const preview = started ? (
-        <Canvas align="sheet">
-            <EmailSheet key={signature.template}>
-                <SignatureDrawing html={buildSignature(signature, '')} />
-            </EmailSheet>
-        </Canvas>
-    ) : (
-        <ResultEmpty
-            title="Your signature will appear here"
-            hint="Type your name or any contact detail"
-        />
-    );
+    const shown = started ? signature : forThumbnail(signature, signature.template);
+    const styled = !started && isStyled(values);
+    const preview =
+        started || styled ? (
+            <Canvas align="sheet">
+                <EmailSheet key={signature.template}>
+                    <SignatureDrawing html={buildSignature(shown, '')} />
+                </EmailSheet>
+            </Canvas>
+        ) : (
+            <ResultEmpty
+                title="Your signature will appear here"
+                hint="Type your name or any contact detail"
+            />
+        );
     const copies = (
         <ControlRow>
             <CopyButton label="Copy signature" html={html} text={text} />
@@ -117,6 +124,7 @@ export function SignaturePage({
         <ToolWorkspace
             history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
             state={state}
+            idle={!started}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
@@ -158,11 +166,13 @@ export function SignaturePage({
                                 width="full"
                                 value={phoneView}
                                 onValueChange={(next) => next && setPhoneView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="edit">Edit</ToggleGroupItem>
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                                <ToggleGroupItem value="templates">Templates</ToggleGroupItem>
+                                <ToggleGroupItem value="edit">{t('Edit')}</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
+                                <ToggleGroupItem value="templates">
+                                    {t('Templates')}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                         {phoneView === 'preview' && started ? (
@@ -185,10 +195,12 @@ export function SignaturePage({
                                 type="single"
                                 value={view}
                                 onValueChange={(next) => next && setView(next)}
-                                aria-label="Show"
+                                aria-label={t('Show')}
                             >
-                                <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
-                                <ToggleGroupItem value="templates">Templates</ToggleGroupItem>
+                                <ToggleGroupItem value="preview">{t('Preview')}</ToggleGroupItem>
+                                <ToggleGroupItem value="templates">
+                                    {t('Templates')}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                             <BarSpacer />
                             {copies}
@@ -215,11 +227,16 @@ export function SignaturePage({
                     <StatusNote tone={issue ? 'warning' : undefined}>
                         {issue ??
                             (started
-                                ? `${html.length.toLocaleString('en')} of ${GMAIL_SIGNATURE_LIMIT.toLocaleString('en')} characters Gmail accepts`
-                                : 'Updates as you type')}
+                                ? t('{{a}} of {{b}} characters Gmail accepts', {
+                                      a: html.length.toLocaleString('en'),
+                                      b: GMAIL_SIGNATURE_LIMIT.toLocaleString('en'),
+                                  })
+                                : styled
+                                  ? t('Example text · type your details to replace it')
+                                  : t('Updates as you type'))}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>Draft kept in this browser</StatusNote>
+                    <StatusNote>{t('Draft kept in this browser')}</StatusNote>
                 </>
             }
         />

@@ -32,6 +32,7 @@ export function DesignCheckView({
         if (id === 'svg-inspector')
             return (
                 <DataTable
+                    worded
                     columns={['What', 'Value']}
                     rows={[
                         ['Size', facts.size],

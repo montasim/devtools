@@ -229,7 +229,7 @@ export const FILES_TOOL_SETUPS: Record<string, FilesToolSetup> = {
         guide: {
             steps: [
                 'Drop the file to encrypt',
-                'Type a Password: it never leaves this device and is never saved or shared',
+                'Type a Password: it is never saved, and shared only if you turn on Include secrets',
                 'Pick the Format: AES-256-GCM, or OpenSSL (AES-256-CBC) to open it with openssl',
                 'Download the .enc file',
             ],

@@ -65,7 +65,8 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
   browser with real scrollbars to see any of this.
 - Every empty input shows a placeholder: a short real example (INV-001, 25.00) or what to type, never “Type here”, “…” or
   “0”. `ValidInput` finds it by format or label in `src/data/placeholders.json`; a tool whose label means something else
-  sets `ph` on the field. Date pickers show the browser’s own format.
+  sets `ph` on the field. Date pickers show the browser’s own format. A setting that takes a date
+  has `pick` (`date`, or `time` for a date with a time): it stays typeable and gets a calendar button.
 - Every settings panel says what it needs: `SettingFields` (`src/components/ui/tool-settings.tsx`) draws
   "Needed · N of M done" with progress, then "Optional". Mark a field the tool can't work without with
   `req` in `src/data/tool-settings.json` (`1`, or a condition such as `"Security is not None"`). A
@@ -73,7 +74,8 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 - Every input is validated with zod. Name the kind of value with `fmt` in `tool-settings.json`; the rules
   live once in `src/lib/field-rules.ts`. Use `ValidInput` for fields and `formatProblem` in dialogs and
   account pages; never write another email, address or date check in a component. An empty field is
-  "needed", not an error.
+  "needed", not an error: a banner about it is neutral, never red. While a needed field is empty and there is no
+  result, Save, Share, Download and Copy are off (`ToolWorkspace` does this).
 - A tool page may have a section below the tool (how to, questions, related and popular tools), only
   when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
   every answer there is checked against the tool's code, like the guide. Build it from the
@@ -93,6 +95,9 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
       read from `tool-settings.json`, grouped, with choices as chips, the starting one highlighted;
     - art scenes get a fixed height (`h-[144px] w-auto max-w-full`) and a viewBox with a margin,
       so labels at the edge never clip; look at every scene at 375, 1200 and 1440px.
+- Not found, crash, failed start and update pages open with an animated scene (`PageStateArt` in `art-page-states.tsx`) and are built
+  from `page-state.tsx`: scene, message, one main action, then the likely ways on. Not found names the page it was probably meant to be
+  (`src/lib/address-guess.ts`). A new page of this kind gets its own scene. `ArtStage` lives in `art-stage.tsx` so these pages don't load every tool scene.
 - **Only Home has a footer** (`home-footer-section.tsx`). Every other page is a workspace and ends with its
   content; do not add a footer there.
 
@@ -119,6 +124,24 @@ generic one, and never show the readable page as the skeleton: it looks like a d
 - Running work is named by `WorkNote`, beside the left status note, so notes on the right stay put.
 - Check with scripts blocked: compare the labels and positions with the finished page.
 
+## Motion
+
+One vocabulary, in `src/styles/motion.css`. Use it; do not write a new animation in a component.
+
+- **Changing tools** shows the new tool’s own skeleton at once (`useOpening`), never the logo. `OpeningPage` only stands in while a page’s code is still arriving; pages of the same group are fetched ahead.
+- **Opening.** `StartScreen` shows the logo on every page load (not when moving between pages), about 1.2 s, with the tagline, what is opening, three facts and one tip (`start-tips.json`; every tip must be true), or until the app is ready (3.5 s at most). It never
+  blocks clicks, and never shows without scripts or with Motion set to Reduced.
+- **Pages** fade in; Home, group and other launcher sections rise in order. Home sections further down and the
+  sections under a tool appear as they are scrolled to. A tool's own page only fades, so it never moves away from its skeleton.
+- **Anything that expands or collapses** uses `Expand` (`open`, and `memory` when the same click also changes the page).
+  Never `{open ? … : null}`: it jumps, and closing can't animate. Arrows turn, they don't swap.
+- **Anything that opens over the page** carries `data-pop` (`center`, `card`, `sheet`, `left`, `right`, `top`, `scrim`,
+  `toast`). Dialogs settle in with their parts in reading order; panels come from their own edge; menus open from their button.
+- **Notices** sit in `Linger`, so they also leave with an animation.
+- **Presses** answer at once: buttons and cards (`data-press`) shrink slightly while held.
+- In 180–420 ms, out 110–190 ms. Leaving is always quicker than arriving. Nothing loops except work in progress and the art scenes.
+- Everything is inside `:root[data-motion='on']`, so Reduced switches at once. `tests/motion.spec.ts` checks this.
+
 ## Same thing, same look
 
 Found by auditing all 611 tools on a large screen. Each of these had drifted between pages:
@@ -127,11 +150,39 @@ Found by auditing all 611 tools on a large screen. Each of these had drifted bet
   "Details" when they only show values. No page invents its own ("Address and options", "Files and settings").
 - **Copy in the panel** is a small button on the heading row of the part it copies (`InspectorSection action`),
   never a row of its own under the text.
+- **Search boxes work where they are.** Anything that looks like an input is one: people type in it and the results show
+  under it (`SearchField` for tools and pages, `Input`, `KeepField` or `ConnField` with the search icon for filters).
+  Never a box-shaped button that opens the search dialog; the dialog is for ⌘⇧P, menu items and ⌘K when no box shows.
+  Every search box has a microphone, which the shared components add. `tests/search-boxes.spec.ts` checks both.
 - **Nothing found** is always `NoMatch` with the words searched for and what to try. `ResultEmpty` and
   `Placeholder` are for "nothing yet".
 - **Counts** read "Files · 3": a middle dot, no brackets.
 - **Spelling is American** in everything a person reads (color, favorites, licenses, organize). Search words keep
-  both. Renaming a saved setting needs its old name in `RENAMED` (`src/stores/settings.ts`).
+  both. Renaming a saved setting needs its old name in `RENAMED` (`src/stores/settings.ts`); units saved or sent in
+  their old spelling go through `src/lib/american-units.ts`.
+- **Six languages** (English, Bangla, Spanish, Hindi, Arabic, French; `src/lib/language-forms.ts`). Everything a person reads goes through `t()` from `@/lib/language` (`said()` for props passed on);
+  the English sentence is the key. New text gets its line in every `src/i18n/<code>.json` in the same change (guide text:
+  `<code>-guides.json`). Write values as `t('{{a}} files', { a: count })`, never glued pieces. What the user typed or opened,
+  code and secrets never go through it. `pnpm check:language` fails on a missing line in any language. A translation is written as a person
+  would say it, not word for word; only Bangla has its own digits (codes, addresses, standards and samples to type keep
+  theirs). A word with two meanings gets its own line: `tMeaning('Play', 'sound')` reads "Play (sound)". A tool whose
+  result is a report in lines is listed in `src/lib/bangla-reports.ts`.
+- **Right to left.** Arabic turns the page around: use `start` / `end` classes (`ms-`, `pe-`, `text-start`, `border-s`), never
+  `left` / `right`; take arrows from `@/lib/arrow-icons`. Code, JSON and pictures stay left to right (`dir="ltr"`). Check a
+  new page in Arabic and in Spanish (the longest words). A new language joins `LANGUAGES` only when its files are complete.
+- **Tool names** are in sentence case, inside brackets too: "Change tempo (keep pitch)".
+- **Every file error offers "Choose another"** (`ToolWorkspace` adds it when the tool takes a file).
+- A setting on the Settings page must change the app, not only be saved. Code in inputs and results
+  uses `code-text`, so the Editors settings reach it. Failed notices pass `failed`, so they stay longer.
+  Each setting has a test that changes it and checks its effect somewhere else in the app.
+- A setting shows its effect where it is changed. Editors has a live preview made from the real input and result.
+- Interface font sets `font-sans` for the whole app. A preview of something the user downloads or copies (a page, an
+  email, a design) uses `font-output`, so it still matches the file.
+- A changed setting offers Restore default, and every change (from the page, a shortcut or the theme button) goes through
+  `noteSettingChange` so Settings → History lists it with its old value and time.
+- No "New" badges on settings. A mark that most rows carry says nothing.
+- Interface size zooms the page. Screen heights use `--screen-height`, never `dvh`, and a position measured with
+  `getBoundingClientRect` or the pointer is divided by `uiZoom()` before it is used as a style or a scroll distance.
 - **Browse pages are one page.** Every group, Social and On-device AI use `browse-page.tsx`; what differs is data in
   `src/data/browse.json`. Sections with the same name are joined in `browseSections`.
 - **Made-up activity is never shown as the user's.** Links, plays and counts start at none.
@@ -163,6 +214,7 @@ Two gutters, used everywhere without exceptions. Measure them in the browser at 
 - Both sides match. A header or bar never uses a smaller padding on the right to make room for a
   button (the side panel header is 20px on both sides). A divider between buttons looks the same
   on both sides: `BarDivider` adds the inset a ghost button has to the side that isn't ghost.
+- A bar at the top of a page (`PaneToolbar`) is 34px, the same as the side panel header beside it.
 
 Inside a tool page every region lines up on the 20px gutter set by the settings bar. These were each
 found by the user, one page at a time; check all of them on every page:
@@ -180,6 +232,9 @@ found by the user, one page at a time; check all of them on every page:
 - **Where actions go.** Download (with every format) is the task bar's last button, right of Share,
   on every tool page. A page's own actions (Extract selected, Extract all…) sit together at the
   right of its settings bar, never in place of Download.
+- **Side-panel fields sit on one line**: the label on the left, a 176px control on the right, the same width for
+  every text field and list. Only long text (`multiline`, lists, files) and labels over 24 letters go below the label;
+  a long example never does.
 - **Side-panel values stay on one line.** Use `KeyValue` / `CopyValue`: a long value ends in
   "…", shows in full on hover and has a copy button; labels never wrap. Don't hand-roll rows that
   wrap (`overflow-wrap:anywhere`) or data that is already shortened ("9f2c…41ab").
@@ -251,7 +306,9 @@ the processor and make tests time out for no real reason.
 4. **Summaries agree with results**: counts, plurals ("1 item"), thousands separators, "nothing
    changed" only when nothing changed.
 5. **Privacy**: redaction leaves nothing recognisable (whole names, every format of a value), and no
-   secret reaches Save, Share, email, history or the URL.
+   secret reaches Save, history or the URL. A share or email carries one only when the person turns on
+   Include secrets, which is off every time; otherwise it is masked before it leaves the device
+   (`share-secrets.ts`) and again on the server. AI assistants never get one.
 6. **Real tasks in the browser** at 1440, 1200 and 375px, from a cold load with 4× CPU throttling,
    with a screenshot of each state (empty, typing, result, error, odd input, reload with saved input)
    looked at by eye and compared with neighbouring tools for alignment, icons, spacing and tooltips.
@@ -265,6 +322,38 @@ the processor and make tests time out for no real reason.
 10. **A reviewer not anchored on the first results**, given the code and the tools, not the
     conclusions, plus a report that lists what was tested, what was found and fixed, and what was not
     tested.
+
+## Before and after every change
+
+The owner can't remember every earlier decision, so the project does. On 2026-12-24 a new logo
+screen replaced the skeletons asked for earlier, and the owner had to find it.
+
+1. **Before.** Read `docs/decisions.md`. Name the decisions this change can touch, above all when it
+   changes a shared part (shell, workspace, dialogs, styles, routing).
+2. **If the request conflicts with a decision,** say so and ask. Never drop the older one silently.
+3. **Do only what was asked.** Anything else found on the way is reported, not changed.
+4. **After.** Look at each touched decision in the running app and run its test. For a change to a
+   shared part, use the app as a person does: load, change tools, open a dialog, on a phone too.
+5. **New decision?** Add its line to `docs/decisions.md` in the same change, with a test where one
+   can catch it.
+6. **Report** each thing asked: done or not, where to see it, what else changed and what was not
+   checked.
+
+## Before saying "ready"
+
+"Ready", "done", "working" and "production ready" are claims about what the app does, not how it looks. The app was
+called ready after checking that pages open, tools answer and choices are saved. The font setting changed nothing in
+results, Interface size threw menus off the screen, and shared links carried secret keys.
+
+- **Follow every control to its effect.** Use it, then look where the effect belongs: other pages, results, downloads,
+  the server, and again after a reload. "It is highlighted" and "it is saved" prove nothing.
+- **Check every promise.** Each label, description, notice, suggested prompt and privacy statement must be true. If a
+  button says "They stop working", open the link afterwards.
+- **Use it as a person does**: edit and share again, clear a field, act twice, save two things with one name, use a
+  phone, fill the storage, attach a file late.
+- **Check what leaves the browser.** Type a marked secret, then look for it in links, saved items, emails and requests.
+- **Answer "is it ready?" with evidence**: what was used and seen working, what is broken, what was not checked. With
+  anything unchecked or broken, the answer is "not yet", with the list. Passing tests alone are never a yes.
 
 ## Going live
 

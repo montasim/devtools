@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
     createContext,
@@ -10,7 +9,9 @@ import {
     type Ref,
 } from 'react';
 
+import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/language';
 
 type WithChildren = { children: ReactNode };
 
@@ -30,7 +31,7 @@ function ToolPageScroll({ children }: WithChildren) {
                     className={cn('sticky top-0 z-30 flex-none', taskBarHost ? 'h-12' : 'h-0')}
                 />
                 <ToolPageScrollContext.Provider value={taskBarHost}>
-                    {children}
+                    {t(children)}
                 </ToolPageScrollContext.Provider>
             </div>
         </div>
@@ -50,7 +51,7 @@ function ToolPageFill({ children }: WithChildren) {
                 taskBarHost ? 'h-[calc(100%-3rem)]' : 'h-full',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -58,22 +59,23 @@ function ToolPageFill({ children }: WithChildren) {
 function AboutColumn({ label, children }: { label: string } & WithChildren) {
     return (
         <section
-            aria-label={label}
+            aria-label={t(label)}
+            data-slot="about-column"
             className="grid flex-none gap-5 border-t border-border bg-card px-5 pb-12 text-foreground"
         >
-            {children}
+            {t(children)}
         </section>
     );
 }
 
 function AboutBlock({ children }: WithChildren) {
-    return <div className="grid min-w-0 gap-3.5">{children}</div>;
+    return <div className="grid min-w-0 gap-3.5">{t(children)}</div>;
 }
 
 function AboutLead({ children }: WithChildren) {
     return (
         <p className="m-0 max-w-[72ch] text-[14px] leading-[1.6] text-muted-foreground">
-            {children}
+            {t(children)}
         </p>
     );
 }
@@ -95,7 +97,7 @@ function AboutCards({
 }: VariantProps<typeof cardsVariants> & { ref?: Ref<HTMLDivElement> } & WithChildren) {
     return (
         <div ref={ref} className={cardsVariants({ columns })}>
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -122,8 +124,8 @@ const cardArtVariants = cva(
             span: {
                 one: '',
                 feature:
-                    'sm:h-full sm:min-h-[230px] sm:[&>svg]:h-[200px] sm:rounded-r-none sm:rounded-bl-2xl sm:border-r sm:border-b-0',
-                fill: 'xl:h-full xl:min-h-[210px] xl:rounded-r-none xl:rounded-bl-2xl xl:border-r xl:border-b-0',
+                    'sm:h-full sm:min-h-[230px] sm:[&>svg]:h-[200px] sm:rounded-e-none sm:rounded-es-2xl sm:border-e sm:border-b-0',
+                fill: 'xl:h-full xl:min-h-[210px] xl:rounded-e-none xl:rounded-es-2xl xl:border-e xl:border-b-0',
             },
         },
         defaultVariants: { span: 'one' },
@@ -152,7 +154,7 @@ function AboutCard({
     WithChildren) {
     return (
         <article
-            aria-label={title}
+            aria-label={t(title)}
             aria-current={playing ? 'step' : undefined}
             className={cardVariants({ span })}
         >
@@ -165,24 +167,26 @@ function AboutCard({
                 {art}
             </div>
             <div className="flex flex-col gap-2 px-5 pt-4 pb-5">
-                {badge}
+                {t(badge)}
                 <h3 className="m-0 text-[16px] leading-[1.35] font-semibold tracking-[-.01em]">
-                    {title}
+                    {t(title)}
                 </h3>
-                <p className="m-0 text-[13.5px] leading-[1.65] text-muted-foreground">{children}</p>
+                <p className="m-0 text-[13.5px] leading-[1.65] text-muted-foreground">
+                    {t(children)}
+                </p>
             </div>
             {playing ? (
                 <span
                     aria-hidden="true"
                     data-about-progress
                     style={{ '--about-seconds': `${seconds ?? 4}s` } as CSSProperties}
-                    className="absolute inset-x-5 bottom-0 h-0.5 origin-left rounded-full bg-primary"
+                    className="absolute inset-x-5 bottom-0 h-0.5 origin-left rounded-full bg-primary rtl:origin-right"
                 />
             ) : null}
             {next ? (
                 <span
                     aria-hidden="true"
-                    className="absolute top-[88px] -right-[22px] z-1 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-primary-text shadow-[0_6px_14px_-8px_rgb(0_0_0/.4)] lg:grid"
+                    className="absolute -end-[22px] top-[88px] z-1 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-primary-text shadow-[0_6px_14px_-8px_rgb(0_0_0/.4)] lg:grid"
                 >
                     <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
                 </span>
@@ -205,7 +209,7 @@ function AboutCardBadge({
             <span className="grid size-6 place-items-center rounded-md bg-primary-soft text-[11.5px] font-semibold text-primary-text">
                 {icon ? <HugeiconsIcon icon={icon} className="size-3.5" /> : number}
             </span>
-            {label}
+            {t(label)}
         </span>
     );
 }
@@ -220,7 +224,7 @@ function AboutFacts({
             {facts.map((fact) => (
                 <div
                     key={fact.term}
-                    className="relative flex items-start gap-3 p-4 before:absolute before:-inset-x-1.5 before:bottom-0 before:h-px before:bg-border after:absolute after:inset-y-0 after:-right-[6.5px] after:w-px after:bg-border max-sm:after:hidden max-sm:last:before:hidden sm:max-lg:even:after:hidden sm:max-lg:nth-[n+3]:before:hidden lg:before:hidden lg:after:-right-[8.5px] lg:last:after:hidden"
+                    className="relative flex items-start gap-3 p-4 before:absolute before:-inset-x-1.5 before:bottom-0 before:h-px before:bg-border after:absolute after:inset-y-0 after:-end-[6.5px] after:w-px after:bg-border max-sm:after:hidden max-sm:last:before:hidden sm:max-lg:even:after:hidden sm:max-lg:nth-[n+3]:before:hidden lg:before:hidden lg:after:-end-[8.5px] lg:last:after:hidden"
                 >
                     <span className="grid size-8 flex-none place-items-center rounded-lg bg-card text-primary-text">
                         <HugeiconsIcon icon={fact.icon} className="size-4" />
@@ -228,7 +232,7 @@ function AboutFacts({
                     <span className="grid content-start gap-0.5">
                         <dt className="text-[13.5px] font-semibold">{fact.term}</dt>
                         <dd className="m-0 text-xs leading-[1.55] text-muted-foreground">
-                            {fact.detail}
+                            {t(fact.detail)}
                         </dd>
                     </span>
                 </div>
@@ -240,13 +244,13 @@ function AboutFacts({
 function AboutMore({ title, children }: { title: string } & WithChildren) {
     return (
         <section className="mt-8 grid gap-3">
-            <header className="flex min-w-0 items-center gap-3 text-left">
+            <header className="flex min-w-0 items-center gap-3 text-start">
                 <h2 className="m-0 shrink-0 text-[22px] leading-[1.25] font-semibold tracking-[-.02em]">
-                    {title}
+                    {t(title)}
                 </h2>
             </header>
             <div data-about-answer className="gap-3 lg:columns-2 xl:columns-3">
-                {children}
+                {t(children)}
             </div>
         </section>
     );
@@ -259,14 +263,14 @@ function AboutSettingGroup({
 }: { title: string; count: number } & WithChildren) {
     return (
         <section
-            aria-label={title}
+            aria-label={t(title)}
             className="mb-3 break-inside-avoid overflow-hidden rounded-xl border border-border bg-card"
         >
             <header className="flex items-center border-b border-border px-4 py-3">
-                <h4 className="m-0 flex-1 text-[13.5px] font-semibold">{title}</h4>
+                <h4 className="m-0 flex-1 text-[13.5px] font-semibold">{t(title)}</h4>
                 <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
             </header>
-            <dl className="m-0 grid divide-y divide-border">{children}</dl>
+            <dl className="m-0 grid divide-y divide-border">{t(children)}</dl>
         </section>
     );
 }
@@ -274,10 +278,14 @@ function AboutSettingGroup({
 function AboutSetting({ label, when, children }: { label: string; when: string } & WithChildren) {
     return (
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 px-4 py-2.5">
-            <dt className="text-[13px] font-medium">{label}</dt>
+            <dt className="text-[13px] font-medium">{t(label)}</dt>
             <dd className="m-0 grid gap-1 text-[12.5px] leading-[1.5] text-muted-foreground">
-                <span className="flex flex-wrap items-center gap-1">{children}</span>
-                {when ? <span className="text-[11.5px]">Shows when {when}</span> : null}
+                <span className="flex flex-wrap items-center gap-1">{t(children)}</span>
+                {when ? (
+                    <span className="text-[11.5px]">
+                        {t('Shows when')} {t(when)}
+                    </span>
+                ) : null}
             </dd>
         </div>
     );
@@ -286,14 +294,14 @@ function AboutSetting({ label, when, children }: { label: string; when: string }
 function AboutChip({ first, children }: { first?: boolean } & WithChildren) {
     return (
         <span
-            title={first ? 'Where it starts' : undefined}
+            title={first ? t('Where it starts') : undefined}
             className={
                 first
                     ? 'rounded-md border border-[color-mix(in_oklab,var(--primary)_35%,var(--border))] bg-primary-soft px-1.5 py-px text-[11.5px] font-medium text-primary-text'
                     : 'rounded-md border border-border bg-secondary px-1.5 py-px text-[11.5px] text-foreground'
             }
         >
-            {children}
+            {t(children)}
         </span>
     );
 }

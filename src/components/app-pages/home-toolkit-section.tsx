@@ -1,4 +1,4 @@
-import { ArrowRight02Icon, PlusSignIcon, SparklesIcon, StarIcon } from '@hugeicons/core-free-icons';
+import { PlusSignIcon, SparklesIcon, StarIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useOpenSearch } from '@/hooks/use-open-search';
 
@@ -22,7 +22,9 @@ import {
 import { useFavourites } from '@/hooks/use-favourites';
 import { useHydrated } from '@/hooks/use-hydrated';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { ArrowRight02Icon } from '@/lib/arrow-icons';
 import { findTool } from '@/lib/catalog';
+import { t } from '@/lib/language';
 
 const SLOTS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -47,7 +49,7 @@ export function HomeToolkitSection({
         <HomeSplit columns={desktop ? 'two' : 'one'}>
             <HomeStack>
                 <HomeSection
-                    title={<HomeSectionTitle>Your toolkit</HomeSectionTitle>}
+                    title={<HomeSectionTitle>{t('Your toolkit')}</HomeSectionTitle>}
                     aside={starred.length ? 'All favorites' : ''}
                     onAside={starred.length ? () => void navigate({ to: '/favorites' }) : undefined}
                 />
@@ -57,7 +59,7 @@ export function HomeToolkitSection({
                             {SLOTS.slice(0, phone ? 4 : 6).map((slot) => (
                                 <DockSlot key={slot} icon={StarIcon} />
                             ))}
-                            <DockHint>Star a tool to pin it here</DockHint>
+                            <DockHint>{t('Star a tool to pin it here')}</DockHint>
                         </>
                     ) : (
                         <>
@@ -87,14 +89,14 @@ export function HomeToolkitSection({
             </HomeStack>
             {desktop ? (
                 <HomeStack>
-                    <HomeSection title={<HomeSectionTitle>Ask instead</HomeSectionTitle>} />
+                    <HomeSection title={<HomeSectionTitle>{t('Ask instead')}</HomeSectionTitle>} />
                     <AskCard
                         glyph={<GroupGlyph icon={SparklesIcon} hue={GROUP_HUES.ai} size={36} />}
                         title="Not sure which tool?"
                         detail="Say it in your words. The AI picks the tools and shows each step."
                         action={
                             <Button onClick={() => void navigate({ to: '/ai' })}>
-                                Ask AI
+                                {t('Ask AI')}
                                 <HugeiconsIcon icon={ArrowRight02Icon} />
                             </Button>
                         }

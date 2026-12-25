@@ -11,6 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { said, t } from '@/lib/language';
 
 type Confirmation = { title: string; action: string; description?: string };
 
@@ -19,26 +20,26 @@ export function ConfirmButton({
     onClick,
     ...props
 }: ComponentProps<typeof Button> & { confirmation?: Confirmation }) {
-    if (!confirmation) return <Button {...props} onClick={onClick} />;
+    if (!confirmation) return <Button {...said(props)} onClick={onClick} />;
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button {...props} type="button" />
+                <Button {...said(props)} type="button" />
             </DialogTrigger>
             <DialogContent role="alertdialog" showCloseButton={false}>
                 <DialogHeader>
-                    <DialogTitle>{confirmation.title}</DialogTitle>
+                    <DialogTitle>{t(confirmation.title)}</DialogTitle>
                     {confirmation.description && (
-                        <DialogDescription>{confirmation.description}</DialogDescription>
+                        <DialogDescription>{t(confirmation.description)}</DialogDescription>
                     )}
                 </DialogHeader>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button>Cancel</Button>
+                        <Button>{t('Cancel')}</Button>
                     </DialogClose>
                     <DialogClose asChild>
                         <Button variant="destructive" onClick={onClick}>
-                            {confirmation.action}
+                            {t(confirmation.action)}
                         </Button>
                     </DialogClose>
                 </DialogFooter>

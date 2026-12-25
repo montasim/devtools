@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
+import { said, t } from '@/lib/language';
 
 type Children = { children?: ReactNode };
 
@@ -33,7 +34,7 @@ const keepLayoutVariants = cva('', {
             row: 'flex min-h-0 flex-1 bg-card',
             column: 'flex min-h-0 min-w-0 flex-1 flex-col bg-card',
             clip: 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card',
-            nav: 'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-r border-border bg-background py-2.5',
+            nav: 'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-e border-border bg-background py-2.5',
             toolbar: 'flex flex-none items-center gap-2 border-b border-border px-5 py-2.5',
             'library-skeletons': 'grid max-w-[1080px] gap-3.5 p-5',
             'library-head': 'grid flex-none gap-3 border-b border-border p-5',
@@ -44,16 +45,16 @@ const keepLayoutVariants = cva('', {
             'library-actions': 'grid gap-2',
             'library-group': 'grid gap-0.5',
             'library-nav':
-                'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-r border-border bg-background py-2.5 max-[1320px]:w-[216px]',
+                'flex w-[230px] flex-none flex-col gap-px overflow-hidden border-e border-border bg-background py-2.5 max-[1320px]:w-[216px]',
             'library-inspector':
-                'flex w-[320px] flex-none flex-col overflow-y-auto border-l border-border bg-card max-[1320px]:w-[288px]',
+                'flex w-[320px] flex-none flex-col overflow-y-auto border-s border-border bg-card max-[1320px]:w-[288px]',
             inspector:
-                'flex w-[320px] flex-none flex-col overflow-hidden border-l border-border bg-card',
+                'flex w-[320px] flex-none flex-col overflow-hidden border-s border-border bg-card',
             'inspector-body': 'grid gap-2.5 p-5',
             'button-row': 'flex gap-2',
             'grow-button': 'flex flex-1 [&>*]:flex-1',
             'side-panel':
-                'flex w-[340px] flex-none flex-col overflow-hidden border-l border-border bg-background',
+                'flex w-[340px] flex-none flex-col overflow-hidden border-s border-border bg-background',
             panel: 'flex flex-1 flex-col gap-3.5 overflow-hidden p-5',
             'field-group': 'grid gap-1.5',
             'option-row': 'flex items-center gap-2.5',
@@ -68,9 +69,9 @@ const keepLayoutVariants = cva('', {
             'editor-hint': 'grid gap-2.5 pt-1.5 text-muted-foreground',
             'warning-slot': 'mx-3 mb-2',
             'phone-bar':
-                'absolute right-0 bottom-0 left-0 z-41 flex flex-none flex-row items-center gap-2 rounded-t-[18px] border-t border-border bg-card px-5 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
+                'absolute end-0 bottom-0 start-0 z-41 flex flex-none flex-row items-center gap-2 rounded-t-[18px] border-t border-border bg-card px-5 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
             'phone-sheet':
-                'absolute right-0 bottom-0 left-0 z-41 flex flex-none flex-col gap-2 rounded-t-[18px] border-t border-border bg-card px-3 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
+                'absolute end-0 bottom-0 start-0 z-41 flex flex-none flex-col gap-2 rounded-t-[18px] border-t border-border bg-card px-3 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
             'center-stage': 'flex flex-1 flex-col items-center justify-center gap-3.5 bg-card p-5',
             'hero-stage':
                 'flex flex-none flex-col items-center gap-3.5 border-b border-border bg-card px-5 pt-[clamp(28px,9vh,88px)] pb-8',
@@ -79,7 +80,7 @@ const keepLayoutVariants = cva('', {
             'links-center': 'mx-auto w-full max-w-[980px]',
             'links-card': 'grid overflow-hidden rounded-2xl border border-border bg-card',
             'links-head':
-                'flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-3 [&>b]:mr-1',
+                'flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-3 [&>b]:me-1',
             'links-head-phone':
                 'flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5',
             'links-table': 'overflow-hidden px-2 pb-1',
@@ -108,7 +109,7 @@ const keepLayoutVariants = cva('', {
                 'flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-3.5 phone:px-5',
             stage: 'relative flex-1 overflow-hidden bg-card',
             'stage-note':
-                'absolute right-0 bottom-[18px] left-0 text-center text-xs text-muted-foreground',
+                'absolute end-0 bottom-[18px] start-0 text-center text-xs text-muted-foreground',
             'overlay-center': 'absolute inset-0 flex items-center justify-center p-5',
             'overlay-bottom': 'absolute inset-0 flex items-end justify-center',
             'card-head': 'flex items-center gap-3',
@@ -133,7 +134,7 @@ const keepLayoutVariants = cva('', {
 });
 
 function KeepLayout({ kind, children }: VariantProps<typeof keepLayoutVariants> & Children) {
-    return <div className={keepLayoutVariants({ kind })}>{children}</div>;
+    return <div className={keepLayoutVariants({ kind })}>{t(children)}</div>;
 }
 
 const keepTextVariants = cva('', {
@@ -145,7 +146,7 @@ const keepTextVariants = cva('', {
             'muted-sm': 'text-sm text-muted-foreground',
             'muted-center': 'text-center text-xs text-muted-foreground',
             'muted-pad': 'py-1.5 text-xs text-muted-foreground',
-            count: 'ml-auto text-label font-normal text-muted-foreground',
+            count: 'ms-auto text-label font-normal text-muted-foreground',
             label: 'text-label font-semibold tracking-[.04em] text-muted-foreground uppercase',
             link: 'flex items-center text-xs text-primary-text [&_svg]:size-[17px]',
             spacer: 'flex-1',
@@ -164,7 +165,7 @@ const keepTextVariants = cva('', {
 });
 
 function KeepText({ kind, children }: VariantProps<typeof keepTextVariants> & Children) {
-    return <span className={keepTextVariants({ kind })}>{children}</span>;
+    return <span className={keepTextVariants({ kind })}>{t(children)}</span>;
 }
 
 const keepActionClass =
@@ -181,7 +182,7 @@ function KeepTextButton({
             onClick={onClick}
             className={cn(keepTextVariants({ kind }), keepActionClass)}
         >
-            {children}
+            {t(children)}
         </button>
     );
 }
@@ -190,7 +191,7 @@ function KeepAnchor({
     kind,
     ...props
 }: ComponentProps<'a'> & VariantProps<typeof keepTextVariants>) {
-    return <a {...props} className={cn(keepTextVariants({ kind }), keepActionClass)} />;
+    return <a {...said(props)} className={cn(keepTextVariants({ kind }), keepActionClass)} />;
 }
 
 const KeepRouteLink = createLink(KeepAnchor);
@@ -221,7 +222,7 @@ function KeepHeading({
     tone,
     children,
 }: VariantProps<typeof keepHeadingVariants> & Children) {
-    return <b className={keepHeadingVariants({ size, tone })}>{children}</b>;
+    return <b className={keepHeadingVariants({ size, tone })}>{t(children)}</b>;
 }
 
 function KeepLineBreak() {
@@ -248,7 +249,7 @@ function KeepNavItem({
             onClick={onSelect}
             aria-current={current ? 'page' : undefined}
             className={cn(
-                'mx-3 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-2.5 text-left text-ellipsis whitespace-nowrap',
+                'mx-3 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-2.5 text-start text-ellipsis whitespace-nowrap phone:min-h-10',
                 onSelect &&
                     'cursor-pointer outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
                 current && 'bg-primary-soft font-semibold text-primary-text',
@@ -264,8 +265,8 @@ function KeepNavItem({
                     )}
                 />
             ) : null}
-            <span className="min-w-0 truncate">{label}</span>
-            <span className="ml-auto text-label font-normal text-muted-foreground">{count}</span>
+            <span className="min-w-0 truncate">{t(label)}</span>
+            <span className="ms-auto text-label font-normal text-muted-foreground">{count}</span>
         </Tag>
     );
 }
@@ -288,7 +289,7 @@ function KeepSectionLabel({
     inset,
     children,
 }: VariantProps<typeof keepSectionLabelVariants> & Children) {
-    return <div className={keepSectionLabelVariants({ inset })}>{children}</div>;
+    return <div className={keepSectionLabelVariants({ inset })}>{t(children)}</div>;
 }
 
 const keepFieldVariants = cva(
@@ -344,7 +345,7 @@ function KeepField({
             {onValueChange ? (
                 <input
                     type={secret ? (shown ? 'text' : 'password') : 'search'}
-                    aria-label={label}
+                    aria-label={t(label)}
                     value={value}
                     placeholder={typeof children === 'string' ? children : undefined}
                     onChange={(event) => onValueChange(event.target.value)}
@@ -360,7 +361,7 @@ function KeepField({
             {secret ? (
                 <button
                     type="button"
-                    aria-label={shown ? 'Hide the password' : 'Show the password'}
+                    aria-label={shown ? t('Hide the password') : t('Show the password')}
                     aria-pressed={shown}
                     onClick={() => setShown(!shown)}
                     className="tap-area flex cursor-pointer items-center text-muted-foreground hover:text-foreground"
@@ -383,7 +384,7 @@ function KeepField({
         return (
             <button
                 type="button"
-                aria-label={label}
+                aria-label={t(label)}
                 onClick={onClick}
                 className={cn(
                     keepFieldVariants({ width, tone }),
@@ -426,7 +427,7 @@ function KeepMenuField({
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
-                aria-label={label}
+                aria-label={t(label)}
                 className={cn(
                     keepFieldVariants({ width }),
                     keepActionClass,
@@ -434,14 +435,14 @@ function KeepMenuField({
                 )}
             >
                 {icon ? <HugeiconsIcon icon={icon} /> : null}
-                {children ?? value}
+                {children ?? t(value)}
                 <HugeiconsIcon icon={ArrowDown01Icon} />
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-auto">
                 <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
                     {options.map((option) => (
                         <DropdownMenuRadioItem key={option} value={option}>
-                            {option}
+                            {t(option)}
                         </DropdownMenuRadioItem>
                     ))}
                 </DropdownMenuRadioGroup>
@@ -472,16 +473,16 @@ function KeepCodeEditor({
     return (
         <div className="grid h-full min-h-0 overflow-auto phone:[&_*]:text-[16px]! [&>*]:[grid-area:1/1]">
             <div aria-hidden="true" className="pointer-events-none">
-                {value ? <CodeBlock lines={lines} /> : hint}
+                {value ? <CodeBlock lines={lines} /> : t(hint)}
             </div>
             <textarea
-                aria-label={label}
+                aria-label={t(label)}
                 value={value}
                 spellCheck={false}
                 wrap="off"
                 onChange={(event) => onValueChange(event.target.value)}
                 onDrop={drop}
-                className="field-sizing-content min-h-full w-full resize-none overflow-hidden bg-transparent pl-[2.2em] font-mono text-xs leading-[1.75] whitespace-pre text-transparent caret-foreground outline-none selection:bg-primary-soft"
+                className="field-sizing-content min-h-full w-full resize-none overflow-hidden bg-transparent ps-(--code-gutter) code-text whitespace-pre text-transparent caret-foreground outline-none selection:bg-primary-soft"
             />
         </div>
     );
@@ -498,9 +499,9 @@ function KeepEmpty({
             <span className="text-[28px] leading-[1.4] text-primary">
                 <HugeiconsIcon icon={icon} size={17} className="inline-block align-[-.15em]" />
             </span>
-            <b className="text-lg text-foreground">{title}</b>
-            <span className="max-w-[360px]">{children}</span>
-            {action}
+            <b className="text-lg text-foreground">{t(title)}</b>
+            <span className="max-w-[360px]">{t(children)}</span>
+            {t(action)}
         </div>
     );
 }
@@ -521,10 +522,10 @@ function KeepSelectionBar({
 }: { onClear: () => void; label: string } & Children) {
     return (
         <div className="flex flex-none items-center gap-2 bg-primary-soft px-4 py-1.5 text-primary-text">
-            <Checkbox checked aria-label="Clear selection" onCheckedChange={onClear} />
-            <b>{label}</b>
+            <Checkbox checked aria-label={t('Clear selection')} onCheckedChange={onClear} />
+            <b>{t(label)}</b>
             <span className="flex-1" />
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -629,7 +630,7 @@ function KeepListRow({
                 onClick={onSelect ?? onOpen}
                 onDoubleClick={onSelect ? onOpen : undefined}
                 className={cn(
-                    'min-w-0 flex-1 text-left outline-none before:absolute before:inset-0 before:rounded-xl focus-visible:before:ring-3 focus-visible:before:ring-primary-soft',
+                    'min-w-0 flex-1 text-start outline-none before:absolute before:inset-0 before:rounded-xl focus-visible:before:ring-3 focus-visible:before:ring-primary-soft',
                     'cursor-pointer',
                 )}
             >
@@ -640,27 +641,27 @@ function KeepListRow({
                             faded && 'text-muted-foreground',
                         )}
                     >
-                        {title}
+                        {t(title)}
                     </b>
-                    {badge}
+                    {t(badge)}
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                    {detail}
+                    {t(detail)}
                 </span>
             </button>
             {trailing !== undefined ? (
                 <span
                     className={cn(
-                        'grid flex-none justify-items-end text-right text-xs text-muted-foreground tabular-nums',
+                        'grid flex-none justify-items-end text-end text-xs text-muted-foreground tabular-nums',
                         actions && 'lg:group-focus-within:invisible lg:group-hover:invisible',
                     )}
                 >
                     <span className="font-medium text-foreground">{trailing}</span>
-                    {note}
+                    {t(note)}
                 </span>
             ) : null}
             {actions ? (
-                <span className="invisible absolute top-1/2 right-3 z-1 flex -translate-y-1/2 items-center gap-1 rounded-lg bg-secondary pl-2 group-aria-selected:bg-primary-soft max-lg:hidden lg:group-focus-within:visible lg:group-hover:visible">
+                <span className="invisible absolute end-3 top-1/2 z-1 flex -translate-y-1/2 items-center gap-1 rounded-lg bg-secondary ps-2 group-aria-selected:bg-primary-soft max-lg:hidden lg:group-focus-within:visible lg:group-hover:visible">
                     {actions}
                 </span>
             ) : null}
@@ -701,7 +702,7 @@ function KeepCallout({
     return (
         <div className={keepCalloutVariants({ tone })}>
             <HugeiconsIcon icon={icon} />
-            <span>{children}</span>
+            <span>{t(children)}</span>
         </div>
     );
 }
@@ -719,7 +720,7 @@ function KeepStats({
         <div className={cn('grid gap-2', columns === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
             {items.map((item) => (
                 <div key={item.label} className="grid gap-0.5 rounded-lg bg-secondary px-2.5 py-2">
-                    <span className="text-label text-muted-foreground">{item.label}</span>
+                    <span className="text-label text-muted-foreground">{t(item.label)}</span>
                     <b className={value === 'lg' ? 'text-lg' : 'text-base'}>{item.value}</b>
                 </div>
             ))}
@@ -738,7 +739,7 @@ function KeepLinkCard({
             <div className="flex items-center gap-3">
                 <span
                     role="img"
-                    aria-label="QR code"
+                    aria-label={t('QR code')}
                     className={cn(
                         'flex-none rounded-lg border-4 border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline-1 outline-border',
                         phone ? 'size-16' : 'size-[76px]',
@@ -747,7 +748,7 @@ function KeepLinkCard({
                 <div className="grid min-w-0 flex-1 gap-1">
                     <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-text">
                         <span className="size-2 rounded-sm bg-primary shadow-[0_0_0_3px_var(--primary-soft)]" />
-                        Live · copied
+                        {t('Live · copied')}
                     </span>
                     <b
                         className={cn(
@@ -757,10 +758,10 @@ function KeepLinkCard({
                     >
                         {url}
                     </b>
-                    <span className="truncate text-xs text-muted-foreground">{detail}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t(detail)}</span>
                 </div>
             </div>
-            <div className="flex gap-2 [&>*:first-child]:flex-1">{children}</div>
+            <div className="flex gap-2 [&>*:first-child]:flex-1">{t(children)}</div>
         </div>
     );
 }
@@ -780,7 +781,7 @@ function KeepIconAction({
     return (
         <button
             type="button"
-            aria-label={label}
+            aria-label={t(label)}
             onClick={onClick}
             className={cn('inline-flex align-[-.15em] hover:text-foreground', keepActionClass)}
         >
@@ -805,10 +806,10 @@ function KeepRecentRow({
     return (
         <div className={cn('flex items-center gap-2.5 py-1.5', faded && 'opacity-60')}>
             <span className="min-w-0 flex-1">
-                <b className="block text-sm font-medium">{title}</b>
-                <span className="block truncate text-xs text-muted-foreground">{detail}</span>
+                <b className="block text-sm font-medium">{t(title)}</b>
+                <span className="block truncate text-xs text-muted-foreground">{t(detail)}</span>
             </span>
-            <KeepIconAction icon={icon} label={`Copy ${title}`} onClick={onCopy} />
+            <KeepIconAction icon={icon} label={t('Copy {{a}}', { a: title })} onClick={onCopy} />
         </div>
     );
 }
@@ -832,7 +833,7 @@ function KeepShortenBox({
     return (
         <div
             className={cn(
-                'box-border flex w-full max-w-[860px] items-center gap-2 rounded-xl border border-border-strong bg-card pr-1.5 pl-3.5 text-foreground [&>button]:h-10 [&>svg]:size-[17px] [&>svg]:flex-none',
+                'box-border flex w-full max-w-[860px] items-center gap-2 rounded-xl border border-border-strong bg-card ps-3.5 pe-1.5 text-foreground [&>button]:h-10 [&>svg]:size-[17px] [&>svg]:flex-none',
                 big
                     ? 'h-14 max-w-[620px] text-lg shadow-[0_10px_30px_-16px_rgb(0_0_0/0.35)]'
                     : 'h-12',
@@ -843,7 +844,7 @@ function KeepShortenBox({
                 <input
                     type="text"
                     inputMode="url"
-                    aria-label="Long link"
+                    aria-label={t('Long link')}
                     value={value}
                     placeholder={placeholder}
                     onChange={(event) => onValueChange(event.target.value)}
@@ -857,7 +858,7 @@ function KeepShortenBox({
                     {value || placeholder}
                 </span>
             )}
-            {children}
+            {t(children)}
         </div>
     );
 }
@@ -875,7 +876,7 @@ function KeepErrorLine({
             )}
         >
             <HugeiconsIcon icon={icon} size={17} />
-            <span>{children}</span>
+            <span>{t(children)}</span>
         </span>
     );
 }
@@ -895,8 +896,8 @@ function KeepDestination({
                 {initial}
             </span>
             <span className="min-w-0 flex-1">
-                <b className="block truncate text-sm font-medium">{title}</b>
-                <span className="text-xs text-muted-foreground">{detail}</span>
+                <b className="block truncate text-sm font-medium">{t(title)}</b>
+                <span className="text-xs text-muted-foreground">{t(detail)}</span>
             </span>
         </div>
     );
@@ -904,7 +905,7 @@ function KeepDestination({
 
 function KeepSparkline({ points, label }: { points: string; label: string }) {
     return (
-        <svg viewBox="0 0 160 36" role="img" aria-label={label} className="h-9 w-full">
+        <svg viewBox="0 0 160 36" role="img" aria-label={t(label)} className="h-9 w-full">
             <polyline fill="none" stroke="var(--primary)" strokeWidth="2" points={points} />
         </svg>
     );
@@ -934,16 +935,16 @@ function KeepLinkTable({
     actions?: (row: KeepLinkRow) => { label: string; danger?: boolean; onSelect: () => void }[];
 }) {
     const head =
-        'border-b border-border px-2.5 py-2 text-left text-label font-semibold text-muted-foreground';
+        'border-b border-border px-2.5 py-2 text-start text-label font-semibold text-muted-foreground';
     const cell = 'border-b border-border px-2.5 py-2 align-middle';
     return (
         <table className="w-full border-collapse text-sm">
             <tbody>
                 <tr>
-                    <th className={head}>Short link</th>
-                    <th className={head}>Goes to</th>
-                    <th className={cn(head, 'text-right')}>Clicks</th>
-                    <th className={head}>Time left</th>
+                    <th className={head}>{t('Short link')}</th>
+                    <th className={head}>{t('Goes to')}</th>
+                    <th className={cn(head, 'text-end')}>{t('Clicks')}</th>
+                    <th className={head}>{t('Time left')}</th>
                     <th className={head} />
                 </tr>
                 {rows.map((row) => (
@@ -963,33 +964,33 @@ function KeepLinkTable({
                                     {row.site[0]}
                                 </span>
                                 <span className="min-w-0">
-                                    <span className="block">{row.title}</span>
+                                    <span className="block">{t(row.title)}</span>
                                     <span className="text-[11.5px] text-muted-foreground">
                                         {row.site}
                                     </span>
                                 </span>
                             </span>
                         </td>
-                        <td className={cn(cell, 'text-right')}>{row.clicks}</td>
+                        <td className={cn(cell, 'text-end')}>{row.clicks}</td>
                         <td className={cell}>
                             {row.ended ? (
                                 <span className="inline-flex h-[22px] items-center rounded-full bg-secondary px-2 text-label font-semibold text-muted-foreground">
-                                    Ended
+                                    {t('Ended')}
                                 </span>
                             ) : (
                                 row.left
                             )}
                         </td>
-                        <td className={cn(cell, 'text-right text-muted-foreground')}>
+                        <td className={cn(cell, 'text-end text-muted-foreground')}>
                             <KeepIconAction
                                 icon={copyIcon}
-                                label={`Copy ${row.short}`}
+                                label={t('Copy {{a}}', { a: row.short })}
                                 onClick={onCopy ? () => onCopy(row) : undefined}
                             />
                             <span className="inline-block w-2" />
                             <DropdownMenu>
                                 <DropdownMenuTrigger
-                                    aria-label={`More for ${row.short}`}
+                                    aria-label={t('More for {{a}}', { a: row.short })}
                                     className="inline-grid size-7 cursor-pointer place-items-center rounded-md align-middle hover:bg-secondary hover:text-foreground"
                                 >
                                     <HugeiconsIcon icon={moreIcon} size={17} />
@@ -1004,7 +1005,7 @@ function KeepLinkTable({
                                                 variant={action.danger ? 'destructive' : 'default'}
                                                 onSelect={action.onSelect}
                                             >
-                                                {action.label}
+                                                {t(action.label)}
                                             </DropdownMenuItem>
                                         </Fragment>
                                     ))}
@@ -1032,11 +1033,11 @@ function KeepLinkTile({
     return (
         <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-card p-3">
             <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-                <b>{title}</b>
+                <b>{t(title)}</b>
                 <br />
-                <span>{detail}</span>
+                <span>{t(detail)}</span>
             </span>
-            <KeepIconAction icon={icon} label={`Copy ${title}`} onClick={onCopy} />
+            <KeepIconAction icon={icon} label={t('Copy {{a}}', { a: title })} onClick={onCopy} />
         </div>
     );
 }
@@ -1081,7 +1082,7 @@ const keepCardVariants = cva(
 );
 
 function KeepCard({ kind, children }: VariantProps<typeof keepCardVariants> & Children) {
-    return <div className={keepCardVariants({ kind })}>{children}</div>;
+    return <div className={keepCardVariants({ kind })}>{t(children)}</div>;
 }
 
 function KeepGhostPage({ blur, phone }: { blur?: boolean; phone?: boolean }) {
@@ -1136,19 +1137,19 @@ function KeepGhostPage({ blur, phone }: { blur?: boolean; phone?: boolean }) {
 }
 
 function KeepArticle({ children }: Children) {
-    return <div className="grid gap-2.5 text-[14.5px] leading-[1.6]">{children}</div>;
+    return <div className="grid gap-2.5 text-[14.5px] leading-[1.6]">{t(children)}</div>;
 }
 
 function KeepParagraph({ children }: Children) {
-    return <p className="m-0">{children}</p>;
+    return <p className="m-0">{t(children)}</p>;
 }
 
 function KeepOrderedList({ children }: Children) {
-    return <ol className="m-0 list-decimal pl-5">{children}</ol>;
+    return <ol className="m-0 list-decimal ps-5">{t(children)}</ol>;
 }
 
 function KeepListItem({ children }: Children) {
-    return <li>{children}</li>;
+    return <li>{t(children)}</li>;
 }
 
 function KeepInlineCode({ children }: Children) {

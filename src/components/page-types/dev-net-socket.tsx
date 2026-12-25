@@ -14,6 +14,7 @@ import type { ToolRun } from '@/hooks/use-tool-run';
 import { reportDownloads } from '@/lib/net-downloads';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { t } from '@/lib/language';
 
 const ID = 'websocket-tester';
 
@@ -104,7 +105,7 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
                         <>
                             {open ? (
                                 <Button size="sm" onClick={close}>
-                                    Disconnect
+                                    {t('Disconnect')}
                                 </Button>
                             ) : (
                                 <Button
@@ -114,7 +115,7 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
                                     onClick={start}
                                 >
                                     <HugeiconsIcon icon={PlugSocketIcon} />
-                                    Connect
+                                    {t('Connect')}
                                 </Button>
                             )}
                             {open ? (
@@ -125,7 +126,7 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
                                     onClick={start}
                                 >
                                     <HugeiconsIcon icon={SentIcon} />
-                                    Send
+                                    {t('Send')}
                                 </Button>
                             ) : null}
                         </>
@@ -137,7 +138,7 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
                     <StatusNote>{STATUS[status]}</StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>
-                        Connects straight from this browser
+                        {t('Connects straight from this browser')}
                     </StatusNote>
                 </>
             }

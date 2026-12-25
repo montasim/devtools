@@ -123,7 +123,7 @@ const without = (total: number, o: Options) => {
 
 export const extractPages = ordered(
     'pages',
-    (made, total) => `${made} of ${total} pages kept`,
+    (made, total) => `${made} of ${count(total, 'page')} kept`,
     (total, o) => pageIndices(needRange(o), total),
 );
 
@@ -150,7 +150,7 @@ export const reversePages = ordered(
 
 export const oddOrEven = ordered(
     'odd-even',
-    (made, total) => `${made} of ${total} pages kept`,
+    (made, total) => `${made} of ${count(total, 'page')} kept`,
     (total, o) => {
         const even = o.s('parity') === 'Even';
         if (even && total < 2)

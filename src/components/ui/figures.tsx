@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { t } from '@/lib/language';
 
 type Children = { children: ReactNode };
 
@@ -18,7 +19,7 @@ const formPanelVariants = cva('grid min-h-0 content-start overflow-auto bg-card'
 });
 
 function FormPanel({ pad, children }: VariantProps<typeof formPanelVariants> & Children) {
-    return <div className={formPanelVariants({ pad })}>{children}</div>;
+    return <div className={formPanelVariants({ pad })}>{t(children)}</div>;
 }
 
 function ResultPanel({ narrow, children }: { narrow?: boolean } & Children) {
@@ -29,33 +30,35 @@ function ResultPanel({ narrow, children }: { narrow?: boolean } & Children) {
                 narrow && '*:max-w-md',
             )}
         >
-            {children}
+            {t(children)}
         </div>
     );
 }
 
 function StackedPanels({ children }: Children) {
-    return <div className="flex min-h-0 flex-1 flex-col overflow-auto *:min-h-fit">{children}</div>;
+    return (
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto *:min-h-fit">{t(children)}</div>
+    );
 }
 
 function Figure({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <span className="text-muted-foreground">{label}</span>
-            <div className="text-[34px] font-bold tracking-[-0.02em]">{value}</div>
+            <span className="text-muted-foreground">{t(label)}</span>
+            <div className="text-[34px] font-bold tracking-[-0.02em]">{t(value)}</div>
         </div>
     );
 }
 
 function StatGrid({ children }: Children) {
-    return <div className="grid grid-cols-2 gap-2.5">{children}</div>;
+    return <div className="grid grid-cols-2 gap-2.5">{t(children)}</div>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
         <div className="rounded-[10px] bg-secondary px-3 py-2.5">
-            <span className="text-xs text-muted-foreground">{label}</span>
-            <div className="text-xl font-semibold">{value}</div>
+            <span className="text-xs text-muted-foreground">{t(label)}</span>
+            <div className="text-xl font-semibold">{t(value)}</div>
         </div>
     );
 }
@@ -80,7 +83,7 @@ function ShareBar({ parts }: { parts: Part[] }) {
             <div className="flex gap-3.5 text-xs text-muted-foreground">
                 {parts.map((part) => (
                     <span key={part.label}>
-                        ■ {part.label} {part.share}%
+                        ■ {t(part.label)} {part.share}%
                     </span>
                 ))}
             </div>
@@ -102,7 +105,7 @@ function TimerRing({
     return (
         <div
             role="timer"
-            aria-label={`${time}, ${label}`}
+            aria-label={`${time}, ${t(label)}`}
             className={ringVariants({ size })}
             style={{
                 background: `conic-gradient(var(--primary) 0 ${progress}%, var(--border) 0)`,
@@ -120,7 +123,7 @@ function TimerRing({
                 >
                     {time}
                 </span>
-                <span className="text-muted-foreground">{label}</span>
+                <span className="text-muted-foreground">{t(label)}</span>
             </div>
         </div>
     );
@@ -130,7 +133,7 @@ function PreviewTile({ color, label }: { color: string; label: string }) {
     return (
         <div
             role="img"
-            aria-label={label}
+            aria-label={t(label)}
             className="h-[110px] rounded-md"
             style={{ background: color }}
         />
@@ -148,7 +151,7 @@ const resultCardVariants = cva(
 );
 
 function ResultCard({ size, children }: VariantProps<typeof resultCardVariants> & Children) {
-    return <div className={resultCardVariants({ size })}>{children}</div>;
+    return <div className={resultCardVariants({ size })}>{t(children)}</div>;
 }
 
 const secretValueVariants = cva(
@@ -161,22 +164,30 @@ const secretValueVariants = cva(
 
 function SecretValue({ size, children }: VariantProps<typeof secretValueVariants> & Children) {
     return (
-        <output aria-label="Generated value" className={secretValueVariants({ size })}>
+        <output aria-label={t('Generated value')} className={secretValueVariants({ size })}>
             {children}
         </output>
     );
 }
 
-function Meter({ label, value, percent }: { label: string; value: string; percent: number }) {
+function Meter({
+    label,
+    value,
+    percent,
+}: {
+    label: string;
+    value: React.ReactNode;
+    percent: number;
+}) {
     return (
         <div className="grid gap-1">
             <div className="flex justify-between">
-                <span className="text-muted-foreground">{label}</span>
-                <span className="font-semibold text-primary">{value}</span>
+                <span className="text-muted-foreground">{t(label)}</span>
+                <span className="font-semibold text-primary">{t(value)}</span>
             </div>
             <div
                 role="meter"
-                aria-label={label}
+                aria-label={t(label)}
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -189,7 +200,11 @@ function Meter({ label, value, percent }: { label: string; value: string; percen
 }
 
 function ControlRow({ children }: Children) {
-    return <div className="flex flex-wrap gap-2">{children}</div>;
+    return (
+        <div className="flex flex-wrap gap-2 has-[>[data-variant=ghost][data-size=icon-sm]:first-child]:-ms-[7px]">
+            {t(children)}
+        </div>
+    );
 }
 
 export {

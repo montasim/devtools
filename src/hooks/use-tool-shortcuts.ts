@@ -24,7 +24,8 @@ export type ToolShortcutActions = {
     onFile: (files: File[]) => void;
     undo?: { run: () => void; can: boolean };
     redo?: { run: () => void; can: boolean };
-    tell: (title: string, detail?: string) => void;
+    ready: boolean;
+    tell: (title: string, detail?: string, failed?: boolean) => void;
 };
 
 export function nextTool(id: string | undefined, step: number) {
@@ -46,7 +47,7 @@ function copy(text: string, tell: ToolShortcutActions['tell'], title: string, de
     void navigator.clipboard
         ?.writeText(text)
         .then(() => tell(title, detail))
-        .catch(() => tell('Couldn’t copy', 'The browser blocked the clipboard'));
+        .catch(() => tell('Couldn’t copy', 'The browser blocked the clipboard', true));
 }
 
 export function pickFile(onFiles: (files: File[]) => void, multiple = false, accept?: string) {
@@ -75,9 +76,9 @@ export function useToolShortcuts(actions: ToolShortcutActions) {
             const main = actions.frame.current?.querySelector<HTMLElement>(
                 '[data-slot=workspace-main]',
             );
-            const text = resultTextOr(() => (main ? shownText(main) : ''));
+            const text = actions.ready ? resultTextOr(() => (main ? shownText(main) : '')) : '';
             if (text) copy(text, tell, 'Result copied', title);
-            else tell('Nothing to copy yet', 'Run the tool first');
+            else tell('Nothing to copy yet', 'Run the tool first', true);
         },
         { enabled },
     );
@@ -97,7 +98,7 @@ export function useToolShortcuts(actions: ToolShortcutActions) {
             const tool = task ? undefined : nextTool(actions.toolId, step);
             if (task?.onSelect) task.onSelect();
             else if (tool) void navigate({ to: '/tools/$toolId', params: { toolId: tool.id } });
-            else tell('There’s no other task here');
+            else tell('There’s no other task here', undefined, true);
         },
         { enabled },
     );
@@ -115,7 +116,7 @@ export function useToolShortcuts(actions: ToolShortcutActions) {
         (index) => {
             const move = index === 0 ? actions.undo : actions.redo;
             if (move?.can) move.run();
-            else tell(index === 0 ? 'Nothing to undo' : 'Nothing to redo');
+            else tell(index === 0 ? 'Nothing to undo' : 'Nothing to redo', undefined, true);
         },
         { enabled: enabled && Boolean(actions.undo), nativeInFields: true },
     );

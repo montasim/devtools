@@ -1,5 +1,5 @@
 import type { LibraryItem } from '@/components/app-pages/library-data';
-import type { SettingAction, SettingValue } from '@/components/app-pages/settings-data';
+import type { SettingAction } from '@/components/app-pages/settings-data';
 import { openApiDocument } from '@/lib/api-docs';
 import { downloadText } from '@/lib/download';
 import { useChatsStore } from '@/stores/chats';
@@ -47,11 +47,9 @@ console.assert(
     'an import says what it added',
 );
 
-export function runSettingAction(
-    action: SettingAction | undefined,
-    onChange: (value: SettingValue) => void,
-) {
+export function runSettingAction(action: SettingAction | undefined, say: (note: string) => void) {
     const library = useLibraryStore.getState();
+    say('');
     if (action === 'export-library')
         downloadText(
             'devtools-library.json',
@@ -64,21 +62,15 @@ export function runSettingAction(
             JSON.stringify(openApiDocument(), null, 2),
             'application/json',
         );
-    if (action === 'clear-chats') {
-        useChatsStore.getState().clear();
-        onChange(true);
-    }
+    if (action === 'clear-chats') useChatsStore.getState().clear();
     if (action === 'clear-learnt') useLearntChoices.getState().clear();
-    if (action === 'clear-library') {
-        library.clear();
-        onChange(true);
-    }
+    if (action === 'clear-library') library.clear();
     if (action === 'import-library')
         void pickJson().then((file) =>
             file?.text().then((text) => {
                 const items = libraryItemsIn(text);
                 const added = items ? useLibraryStore.getState().addAll(items) : 0;
-                onChange(importedNote(file.name, items?.length ?? null, added));
+                say(importedNote(file.name, items?.length ?? null, added));
             }),
         );
 }

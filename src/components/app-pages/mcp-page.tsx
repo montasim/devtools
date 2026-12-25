@@ -1,7 +1,5 @@
 import {
     Alert02Icon,
-    ArrowLeft02Icon,
-    ArrowRight02Icon,
     CheckmarkCircle02Icon,
     CommandLineIcon,
     Copy01Icon,
@@ -72,7 +70,9 @@ import {
 } from '@/components/ui/mcp';
 import { useSiteOrigin } from '@/hooks/use-site-origin';
 import { toolIdFor } from '@/lib/app-routes';
+import { ArrowLeft02Icon, ArrowRight02Icon } from '@/lib/arrow-icons';
 import { ART_HUES } from '@/lib/tool-art';
+import { t } from '@/lib/language';
 
 const HUE = ART_HUES.indigo;
 const SAMPLE_KEY = 'dtk_live_7f3a9c21b4e8';
@@ -106,7 +106,7 @@ function checkResult(check: McpCheck) {
     if (check === 'checking')
         return (
             <McpResult tone="busy" icon={Loading03Icon} title="Checking the server…">
-                Calling it with your key and asking for its tool list.
+                {t('Calling it with your key and asking for its tool list.')}
             </McpResult>
         );
     if (check === 'ok')
@@ -114,38 +114,38 @@ function checkResult(check: McpCheck) {
             <McpResult
                 tone="ok"
                 icon={CheckmarkCircle02Icon}
-                title={`Connected · ${MCP_TOTAL} tools ready`}
+                title={t('Connected · {{a}} tools ready', { a: MCP_TOTAL })}
             >
-                Try asking your assistant: “Check the contrast of #21804f on white”.
+                {t('Try asking your assistant: “Check the contrast of #21804f on white”.')}
             </McpResult>
         );
     if (check === 'no-key')
         return (
             <McpResult tone="error" icon={Alert02Icon} title="Add your API key first">
-                The server only answers with a key. Paste it in step 1, or get a free one.
+                {t('The server only answers with a key. Paste it in step 1, or get a free one.')}
             </McpResult>
         );
     if (check === 'bad-key')
         return (
             <McpResult tone="error" icon={Alert02Icon} title="That isn’t a DevTools key">
-                Keys start with dtk_ and come from Settings → API keys.
+                {t('Keys start with dtk_ and come from Settings → API keys.')}
             </McpResult>
         );
     if (check === 'refused')
         return (
             <McpResult tone="error" icon={Alert02Icon} title="The server doesn’t know this key">
-                It may be revoked or mistyped. Get a new one in Settings → API keys.
+                {t('It may be revoked or mistyped. Get a new one in Settings → API keys.')}
             </McpResult>
         );
     if (check === 'down')
         return (
             <McpResult tone="error" icon={Alert02Icon} title="The server didn’t answer">
-                Try again in a moment.
+                {t('Try again in a moment.')}
             </McpResult>
         );
     return (
         <McpResult tone="idle" icon={InformationCircleIcon} title="Not checked yet">
-            Paste the setup, restart your assistant, then test it here.
+            {t('Paste the setup, restart your assistant, then test it here.')}
         </McpResult>
     );
 }
@@ -222,8 +222,9 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                             <McpText tone="plain">{description}</McpText>
                                             {tool === 'design_contrast' ? (
                                                 <McpHint>
-                                                    Try asking: “Check the contrast of #21804f on
-                                                    white”
+                                                    {t(
+                                                        'Try asking: “Check the contrast of #21804f on white”',
+                                                    )}
                                                 </McpHint>
                                             ) : null}
                                             <McpRow>
@@ -232,7 +233,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                     onClick={() => copyOnce(tool, tool)}
                                                 >
                                                     <HugeiconsIcon icon={Copy01Icon} />
-                                                    {copied === tool ? 'Copied' : 'Copy name'}
+                                                    {copied === tool ? t('Copied') : t('Copy name')}
                                                 </Button>
                                                 {pageId && (
                                                     <Button
@@ -245,7 +246,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                         }
                                                     >
                                                         <HugeiconsIcon icon={LinkSquare02Icon} />
-                                                        Open the page
+                                                        {t('Open the page')}
                                                     </Button>
                                                 )}
                                                 <Button
@@ -254,7 +255,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                     onClick={() => setShowApi(!showApi)}
                                                 >
                                                     <HugeiconsIcon icon={SourceCodeIcon} />
-                                                    Its REST API
+                                                    {t('Its REST API')}
                                                 </Button>
                                             </McpRow>
                                             {showApi ? (
@@ -274,7 +275,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            aria-label="Back to MCP setup"
+                                            aria-label={t('Back to MCP setup')}
                                             onClick={() => void navigate({ to: '/mcp' })}
                                         >
                                             <HugeiconsIcon icon={ArrowLeft02Icon} />
@@ -285,8 +286,14 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                 title="MCP tools"
                                 detail={
                                     phone
-                                        ? `${MCP_TOTAL} tools in ${MCP_GROUP_COUNT} groups`
-                                        : `${MCP_TOTAL} tools in ${MCP_GROUP_COUNT} groups · each one is also a REST endpoint`
+                                        ? t('{{a}} tools in {{b}} groups', {
+                                              a: MCP_TOTAL,
+                                              b: MCP_GROUP_COUNT,
+                                          })
+                                        : t(
+                                              '{{a}} tools in {{b}} groups · each one is also a REST endpoint',
+                                              { a: MCP_TOTAL, b: MCP_GROUP_COUNT },
+                                          )
                                 }
                             >
                                 {phone ? null : (
@@ -294,8 +301,8 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                         <Input
                                             icon={Search01Icon}
                                             type="search"
-                                            placeholder={`Search ${MCP_TOTAL} tools`}
-                                            aria-label="Search MCP tools"
+                                            placeholder={t('Search {{a}} tools', { a: MCP_TOTAL })}
+                                            aria-label={t('Search MCP tools')}
                                             value={query}
                                             onChange={(event) => {
                                                 setGroup(null);
@@ -307,7 +314,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                 {phone ? null : (
                                     <Button onClick={downloadTools}>
                                         <HugeiconsIcon icon={Download04Icon} />
-                                        tools.json
+                                        {t('tools.json')}
                                     </Button>
                                 )}
                             </GroupHeader>
@@ -323,7 +330,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                             setQuery(value);
                                         }}
                                     >
-                                        {`Search ${MCP_TOTAL} tools`}
+                                        {t('Search {{a}} tools', { a: MCP_TOTAL })}
                                     </KeepField>
                                 </KeepLayout>
                             ) : null}
@@ -373,11 +380,13 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                 {found.length === 0 ? (
                                     <NoMatch
                                         icon={Search01Icon}
-                                        title={`No MCP tool matches “${query.trim()}”`}
+                                        title={t('No MCP tool matches “{{a}}”', {
+                                            a: query.trim(),
+                                        })}
                                         detail="Try a tool name or an action, such as JSON, format or checksum."
                                     >
                                         <Button onClick={() => setQuery('')}>
-                                            Clear the search
+                                            {t('Clear the search')}
                                         </Button>
                                     </NoMatch>
                                 ) : (
@@ -395,15 +404,18 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                             title="MCP server"
                             detail={
                                 phone
-                                    ? `${MCP_TOTAL} tools for your assistant`
-                                    : `Let Claude, Cursor or VS Code call ${MCP_TOTAL} DevTools tools with your API key`
+                                    ? t('{{a}} tools for your assistant', { a: MCP_TOTAL })
+                                    : t(
+                                          'Let Claude, Cursor or VS Code call {{a}} DevTools tools with your API key',
+                                          { a: MCP_TOTAL },
+                                      )
                             }
                         >
-                            <McpStatus tone={status.tone}>{status.label}</McpStatus>
+                            <McpStatus tone={status.tone}>{t(status.label)}</McpStatus>
                             {phone ? null : (
                                 <Button onClick={() => seeAll()}>
                                     <HugeiconsIcon icon={ListViewIcon} />
-                                    Browse the tools
+                                    {t('Browse the tools')}
                                 </Button>
                             )}
                         </GroupHeader>
@@ -429,7 +441,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                             setCopied(null);
                                                             setCheck('idle');
                                                         },
-                                                        placeholder: `${KEY_HINT} paste your key`,
+                                                        placeholder: `${KEY_HINT} ${t('paste your key')}`,
                                                         label: 'Your API key',
                                                         type: 'password',
                                                     }}
@@ -439,7 +451,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                         void navigate({ to: '/settings/keys' })
                                                     }
                                                 >
-                                                    Get a free key
+                                                    {t('Get a free key')}
                                                 </Button>
                                             </McpRow>
                                         </McpStep>
@@ -468,7 +480,7 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                         </McpStep>
                                         <McpStep
                                             number={3}
-                                            title={`Add DevTools to ${client.name}`}
+                                            title={t('Add DevTools to {{a}}', { a: client.name })}
                                             detail={client.where}
                                             done={copied === 'setup'}
                                         >
@@ -496,14 +508,16 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                                     : Copy01Icon
                                                             }
                                                         />
-                                                        {copied === 'setup' ? 'Copied' : 'Copy'}
+                                                        {copied === 'setup'
+                                                            ? t('Copied')
+                                                            : t('Copy')}
                                                     </Button>
                                                 }
                                             />
                                             {apiKey.trim() ? null : (
                                                 <McpText>
-                                                    Without a key the setup shows {KEY_HINT};
-                                                    replace it with yours after pasting.
+                                                    {t('Without a key the setup shows')} {KEY_HINT}
+                                                    {t('; replace it with yours after pasting.')}
                                                 </McpText>
                                             )}
                                         </McpStep>
@@ -520,8 +534,8 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                                 >
                                                     <HugeiconsIcon icon={PlugSocketIcon} />
                                                     {check === 'ok'
-                                                        ? 'Test again'
-                                                        : 'Test the connection'}
+                                                        ? t('Test again')
+                                                        : t('Test the connection')}
                                                 </Button>
                                             </McpRow>
                                             {checkResult(check)}
@@ -529,10 +543,13 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                     </McpSteps>
                                     <McpCard
                                         title="Tools it exposes"
-                                        detail={`${MCP_TOTAL} in ${MCP_GROUP_COUNT} groups`}
+                                        detail={t('{{a}} in {{b}} groups', {
+                                            a: MCP_TOTAL,
+                                            b: MCP_GROUP_COUNT,
+                                        })}
                                         action={
                                             <Button size="sm" onClick={() => seeAll()}>
-                                                See all
+                                                {t('See all')}
                                                 <HugeiconsIcon icon={ArrowRight02Icon} />
                                             </Button>
                                         }
@@ -551,11 +568,13 @@ export default function McpPage({ state, group: startGroup }: { state: string; g
                                         {listed.length === 0 ? (
                                             <NoMatch
                                                 icon={Search01Icon}
-                                                title={`No MCP tool matches “${sideQuery.trim()}”`}
+                                                title={t('No MCP tool matches “{{a}}”', {
+                                                    a: sideQuery.trim(),
+                                                })}
                                                 detail="Try a tool name or an action, such as JSON or hash."
                                             >
                                                 <Button onClick={() => setSideQuery('')}>
-                                                    Clear the search
+                                                    {t('Clear the search')}
                                                 </Button>
                                             </NoMatch>
                                         ) : (

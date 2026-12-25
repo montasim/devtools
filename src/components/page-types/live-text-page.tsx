@@ -6,6 +6,8 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextXformMain } from '@/components/page-types/text-xform-main';
 import { UnicodeDetails } from '@/components/page-types/unicode-details';
 import { UnicodeMain } from '@/components/page-types/unicode-main';
+import { useTypedSecrets } from '@/hooks/use-typed-secrets';
+import { handedSecrets } from '@/lib/share-secrets';
 import { useDataView } from '@/hooks/use-data-view';
 import { useDelayed } from '@/hooks/use-delayed';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
@@ -29,6 +31,7 @@ import {
     type ChecksumResult,
 } from '@/tools/security/decoders';
 import { unicodeLines, type UnicodeReport } from '@/tools/text/unicode';
+import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -134,7 +137,7 @@ export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
                 'Pick a Cipher: GCM is the safest; OpenSSL makes text that openssl enc -aes-256-cbc -pbkdf2 -a can read',
                 'Copy the encrypted text and send the password another way',
             ],
-            tip: 'the password is never saved, shared or emailed. Each run gives different text: a new salt and IV.',
+            tip: 'the password is never saved, and shared or emailed only if you turn on Include secrets. Each run gives different text: a new salt and IV.',
         },
     },
     'decrypt-text': {
@@ -150,7 +153,7 @@ export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
                 'Type the password in Password',
                 'Read or copy the decrypted text; the status bar shows which cipher was used',
             ],
-            tip: 'the password is never saved, shared or emailed. A wrong password shows an error, never garbled text.',
+            tip: 'the password is never saved, and shared or emailed only if you turn on Include secrets. A wrong password shows an error, never garbled text.',
         },
     },
     'unicode-inspector': {
@@ -183,8 +186,8 @@ export function LiveTextPage({
     const definition = toolDefinition(setup.toolId);
     const saved = useToolValuesStore((store) => store.tools[setup.toolId] ?? NO_VALUES);
     const store = useToolValuesStore((state) => state.set);
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
-    const [held, setHeld] = useState<string>();
+    const [secrets, setSecrets] = useTypedSecrets(setup.toolId);
+    const [held, setHeld] = useState<string | undefined>(() => handedSecrets(setup.toolId).text);
     const [file, setFile] = useState<File>();
     const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
     const typed = held ?? (typeof saved.text === 'string' ? saved.text : '');
@@ -315,6 +318,7 @@ export function LiveTextPage({
                             }
                         }
                         skeleton={firstLoad ? 1 : undefined}
+                        problem={run.status === 'error' ? run.error : undefined}
                         fallback={{
                             input: [],
                             result: [],
@@ -350,7 +354,7 @@ export function LiveTextPage({
                 <>
                     <StatusNote>{summary}</StatusNote>
                     <BarSpacer />
-                    <StatusNote>Updates as you type</StatusNote>
+                    <StatusNote>{t('Updates as you type')}</StatusNote>
                 </>
             }
         />

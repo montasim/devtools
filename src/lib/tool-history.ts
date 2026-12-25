@@ -37,8 +37,8 @@ export function historyStamp(at: Date) {
     });
 }
 
-export function historyGroups(entries: HistoryEntry[], now = new Date()) {
-    const groups: { day: string; entries: HistoryEntry[] }[] = [];
+export function historyGroups<T extends { at: Date }>(entries: T[], now = new Date()) {
+    const groups: { day: string; entries: T[] }[] = [];
     for (const entry of entries) {
         const day = historyDay(entry.at, now);
         const last = groups.at(-1);
