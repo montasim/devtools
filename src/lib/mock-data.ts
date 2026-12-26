@@ -147,6 +147,8 @@ export function mockRows(types: string[], count: number, seed: number, nulls: nu
 const value = (item: string | number | boolean | undefined) =>
     typeof item === 'string' ? `'${item.replace(/'/g, "''")}'` : String(item);
 
+const CSV_FIELDS = 'id, fullName, email, city';
+
 export function mockData(id: string, get: Get) {
     const total = Math.min(1000, Math.max(1, Math.round(Number(get('count') ?? 25)) || 25));
     const seed = Math.round(Number(get('seed') ?? 1)) || 0;
@@ -157,7 +159,7 @@ export function mockData(id: string, get: Get) {
     const rows = Array.from({ length: total }, (_, index) => record(dataset, index, next));
     const available = Object.keys(rows[0] ?? {});
     const wanted = csvOnly
-        ? ['id', 'fullName', 'email', 'city']
+        ? listOf(get('fields') ?? CSV_FIELDS)
         : users
           ? ['id', 'fullName', 'email', 'active', 'age']
           : listOf(get('fields'));
@@ -216,6 +218,11 @@ console.assert(
     mockData('mock-csv-generator', get({ count: 2, delimiter: ';' })).lines[0] ===
         'id;fullName;email;city',
     'csv header',
+);
+console.assert(
+    mockData('mock-csv-generator', get({ count: 1, fields: '["id","country"]' })).lines[0] ===
+        'id,country',
+    'csv has the chosen columns',
 );
 console.assert(
     mockData('mock-data-generator', get({ format: 'sql', count: 1 })).lines.length === 2,

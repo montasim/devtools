@@ -48,6 +48,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
 import { isDiffTool } from '@/lib/diff-look';
+import { startFresh } from '@/lib/combined-tables';
 import { handSecrets } from '@/lib/share-secrets';
 import { goneText, sharedContent } from '@/lib/shared-view';
 import { SharedSecretsNote } from '@/components/app-pages/shared-secrets-note';
@@ -159,6 +160,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
         if (real) {
             const { set } = useToolValuesStore.getState();
             handSecrets(real.toolId, real.typed);
+            startFresh(real.toolId);
             for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
             void navigate({ to: '/tools/$toolId', params: { toolId: real.toolId } });
             return;

@@ -685,7 +685,7 @@ export default function AiPage({ state }: { state: string }) {
                                         onClose={() => setSearch('')}
                                     />
                                     {query &&
-                                    state !== 'empty' &&
+                                    allChats.length > 0 &&
                                     !allChats.some((chat) => kept(chat)) ? (
                                         <ChatHistoryNote>
                                             {t('No chats match “')}
@@ -701,7 +701,7 @@ export default function AiPage({ state }: { state: string }) {
                                             {pinned.map(row)}
                                         </>
                                     ) : null}
-                                    {state === 'empty' && started.length === 0 ? (
+                                    {allChats.length === 0 ? (
                                         <ChatHistoryNote>
                                             {t(
                                                 'Your chats appear here. They stay in this browser.',

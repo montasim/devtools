@@ -12,7 +12,6 @@ import { DropZone } from '@/components/ui/state';
 import { SettingFields } from '@/components/ui/tool-settings';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
-import type { HistorySeed } from '@/lib/tool-history';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
 import { downloadBlob } from '@/lib/download';
 import { uniqueNames, wav, zip } from '@/lib/file-formats';
@@ -60,7 +59,6 @@ type Capture = {
     preview: string;
     button: string;
     status: string;
-    history: HistorySeed[];
     states: ToolStates;
     takesTitle: string;
     items: { label: string }[];
@@ -71,12 +69,6 @@ const SCREEN_CAPTURE: Capture = {
     preview: 'Preview of the chosen screen',
     button: 'Start recording',
     status: 'Screen · {mic} · {systemAudio} · {format}',
-    history: [
-        { label: 'Pick the screen', kind: 'setting', minutesAgo: 12 },
-        { label: 'Record take 1 · 1:12', kind: 'run', minutesAgo: 11 },
-        { label: 'Record take 2 · 0:48', kind: 'run', minutesAgo: 6 },
-        { label: 'Keep take 2', kind: 'edit', minutesAgo: 4 },
-    ],
     states: {
         empty: (
             <DropZone
@@ -122,11 +114,6 @@ const CAPTURES: Record<string, Capture> = {
         preview: 'Your camera',
         button: 'Start recording',
         status: 'Camera 1280 × 720 · {mic} · {format}',
-        history: [
-            { label: 'Allow the camera', kind: 'setting', minutesAgo: 15 },
-            { label: 'Record take 1 · 0:35', kind: 'run', minutesAgo: 14 },
-            { label: 'Record take 2 · 0:22', kind: 'run', minutesAgo: 8 },
-        ],
         states: {
             empty: (
                 <DropZone
@@ -169,11 +156,6 @@ const CAPTURES: Record<string, Capture> = {
         preview: 'Microphone level',
         button: 'Start recording',
         status: 'Microphone · {format}',
-        history: [
-            { label: 'Allow the microphone', kind: 'setting', minutesAgo: 20 },
-            { label: 'Record take 1 · 1:05', kind: 'run', minutesAgo: 19 },
-            { label: 'Record take 2 · 0:48', kind: 'run', minutesAgo: 7 },
-        ],
         states: {
             empty: (
                 <DropZone
@@ -216,11 +198,6 @@ const CAPTURES: Record<string, Capture> = {
         preview: 'Your camera',
         button: 'Take photo',
         status: '{delay} s countdown · {flipX} · 1280 × 720 JPG',
-        history: [
-            { label: 'Allow the camera', kind: 'setting', minutesAgo: 9 },
-            { label: 'Take photo 1', kind: 'run', minutesAgo: 8 },
-            { label: 'Take photo 2', kind: 'run', minutesAgo: 5 },
-        ],
         states: {
             empty: (
                 <DropZone
@@ -293,17 +270,11 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
         : capture.items;
     return (
         <ToolWorkspace
-            history={
-                signal
-                    ? [{ label: 'Change the sound', kind: 'setting', minutesAgo: 3 }]
-                    : capture.history
-            }
             state={state}
             idle={!signal && !latest}
             states={capture.states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             mainAction={{
                 label: 'Download',

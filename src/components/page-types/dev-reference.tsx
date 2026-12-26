@@ -64,7 +64,6 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
     return (
         <ToolWorkspace
             run={run.tool ? run : undefined}
-            history={[]}
             guide={DEV_REF_GUIDES[id]}
             state={(!state || state === 'ready') && failed ? 'error' : state}
             states={states}

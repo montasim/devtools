@@ -21,8 +21,10 @@ const inLanguage = <Part>(part: Part, language: Language, guides: Guides['defaul
     if (typeof part === 'string') {
         if (NAME.test(part)) return part;
         const { key, values } = numbersApart(part);
+        const exact = guides[part] as string | undefined;
         const guide = guides[key] as string | undefined;
-        const words = guide?.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));
+        const words =
+            exact ?? guide?.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));
         return (words ? digitsIn(language, words) : t(part)) as Part;
     }
     if (Array.isArray(part))

@@ -172,7 +172,6 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
         result?.files.length === 1 ? result.files[0]?.name : result?.files[chosen ?? -1]?.name;
     return (
         <ToolWorkspace
-            history={[{ label: setup.work, kind: 'run', minutesAgo: 1 }]}
             run={run}
             state={shownState}
             states={states}
@@ -188,7 +187,6 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                       }
                     : undefined
             }
-            canUndo
             exactFormats
             settingsFirst
             takesCode={takesCode}

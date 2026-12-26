@@ -1,13 +1,10 @@
 import {
-    Download04Icon,
     File01Icon,
     HistoryIcon,
     PencilEdit02Icon,
-    PlayIcon,
     SlidersHorizontalIcon,
-    SparklesIcon,
 } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { Fragment } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -19,71 +16,98 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { ToolHistory } from '@/hooks/use-tool-history';
+import { choiceName, fieldName } from '@/components/ui/tool-settings';
+import type { ToolHistory } from '@/hooks/use-value-steps';
 import {
+    historyEntry,
     historyGroups,
     historyStamp,
     historyTime,
     type HistoryEntry,
-    type HistoryKind,
 } from '@/lib/tool-history';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
 
-const KIND_ICONS: Record<HistoryKind, IconSvgElement> = {
-    open: File01Icon,
-    edit: PencilEdit02Icon,
-    setting: SlidersHorizontalIcon,
-    run: PlayIcon,
-    export: Download04Icon,
-    ai: SparklesIcon,
-};
+function detailText({ detail, field, isOwnWords }: HistoryEntry) {
+    if (isOwnWords) return detail;
+    return field?.k === 'choice' ? choiceName(field, detail) : t(detail);
+}
 
-function entryState(history: ToolHistory, entry: HistoryEntry) {
-    const index = history.entries.indexOf(entry);
-    return { index, current: index === history.current, undone: index > history.current };
+function HistoryMenuItem({
+    history,
+    index,
+    entry,
+}: {
+    history: ToolHistory;
+    index: number;
+    entry?: HistoryEntry;
+}) {
+    const isCurrent = index === history.current;
+    const isUndone = index > history.current;
+    const isPicked = ['choice', 'switch'].includes(entry?.field?.k ?? '');
+    const icon = isPicked ? SlidersHorizontalIcon : PencilEdit02Icon;
+    return (
+        <DropdownMenuItem
+            title={entry ? historyStamp(entry.at) : undefined}
+            aria-current={isCurrent ? 'step' : undefined}
+            onSelect={() => history.goTo(index)}
+            className={cn(
+                isCurrent && 'bg-secondary font-semibold',
+                isUndone && 'text-muted-foreground',
+            )}
+        >
+            <HugeiconsIcon icon={entry ? icon : File01Icon} />
+            <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className={cn('truncate', isUndone && 'line-through')}>
+                    {entry?.field
+                        ? fieldName(entry.field)
+                        : t(entry?.label ?? 'Before these changes')}
+                </span>
+                {entry?.detail ? (
+                    <span className="truncate text-xs font-normal text-muted-foreground">
+                        {detailText(entry)}
+                    </span>
+                ) : null}
+            </span>
+            <span className="ps-4 text-xs font-normal text-muted-foreground tabular-nums">
+                {isCurrent ? t('Now · ') : ''}
+                {entry ? historyTime(entry.at) : ''}
+            </span>
+        </DropdownMenuItem>
+    );
 }
 
 function HistoryMenuItems({ history }: { history: ToolHistory }) {
-    if (!history.entries.length)
+    if (!history.steps.length)
         return (
             <p className="m-0 px-2.5 py-2 text-sm whitespace-normal text-muted-foreground">
                 {t('Nothing yet. Changes you make here are listed with their time.')}
             </p>
         );
-    return historyGroups(history.entries).map((group, groupIndex) => (
-        <Fragment key={group.day}>
-            {groupIndex > 0 ? <DropdownMenuSeparator /> : null}
-            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-                {group.day}
-            </DropdownMenuLabel>
-            {group.entries.map((entry) => {
-                const state = entryState(history, entry);
-                return (
-                    <DropdownMenuItem
-                        key={entry.id}
-                        title={historyStamp(entry.at)}
-                        aria-current={state.current ? 'step' : undefined}
-                        onSelect={() => history.jump(state.index)}
-                        className={cn(
-                            'gap-2 whitespace-nowrap',
-                            state.current && 'bg-secondary font-semibold',
-                            state.undone && 'text-muted-foreground',
-                        )}
-                    >
-                        <HugeiconsIcon icon={KIND_ICONS[entry.kind]} />
-                        <span className={cn('flex-1', state.undone && 'line-through')}>
-                            {t(entry.label)}
-                        </span>
-                        <span className="ps-4 text-xs font-normal text-muted-foreground tabular-nums">
-                            {state.current ? t('Now · ') : ''}
-                            {historyTime(entry.at)}
-                        </span>
-                    </DropdownMenuItem>
-                );
-            })}
-        </Fragment>
-    ));
+    const entries = history.steps.map((step, at) =>
+        historyEntry(step, at + 1, history.tool, history.fields),
+    );
+    return (
+        <>
+            <HistoryMenuItem history={history} index={0} />
+            {historyGroups(entries).map((group) => (
+                <Fragment key={group.day}>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+                        {group.day}
+                    </DropdownMenuLabel>
+                    {group.entries.map((entry) => (
+                        <HistoryMenuItem
+                            key={entry.index}
+                            history={history}
+                            index={entry.index}
+                            entry={entry}
+                        />
+                    ))}
+                </Fragment>
+            ))}
+        </>
+    );
 }
 
 function HistoryMenu({ history, compact }: { history: ToolHistory; compact?: boolean }) {
@@ -101,7 +125,7 @@ function HistoryMenu({ history, compact }: { history: ToolHistory; compact?: boo
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"
-                className="max-h-[min(420px,calc(var(--screen-height)*0.7))] w-auto min-w-64 overflow-y-auto"
+                className="max-h-[min(420px,calc(var(--screen-height)*0.7))] w-[min(300px,calc(var(--screen-width)-24px))] overflow-y-auto"
             >
                 <HistoryMenuItems history={history} />
             </DropdownMenuContent>

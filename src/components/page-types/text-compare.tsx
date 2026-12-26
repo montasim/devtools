@@ -146,7 +146,6 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             title={title}
             guide={guideFor(json, markdown ? 'Markdown' : 'text')}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

@@ -438,6 +438,12 @@ const RULES: [string, string][] = [
     ['code playground', 'code play </> - #teal'],
     ['^developer/transform/javascript', 'code format JS - #amber'],
     ['messagepack', 'convert - {} 0x - #slate'],
+    ['docker checker', 'code validate yml - #sky'],
+    ['kubernetes', 'code validate k8s - #indigo'],
+    ['database studio', 'code play SQL - #teal'],
+    ['query plan', 'code validate SQL - #orange'],
+    ['schema compare', 'code format SQL - #teal'],
+    ['linked test data', 'code generate SQL - #indigo'],
     ['docker', 'convert - run yml #sky'],
     ['graphql', 'code format gql - #pink'],
     ['email header', 'net mail From: - !mail'],
@@ -866,6 +872,14 @@ function fallback(tool: CatalogTool, groupId: string) {
         .join('');
     return { ...recipe, a: recipe.a || initials };
 }
+
+export const EMPTY_ART: Record<'saved' | 'recent' | 'shared' | 'short' | 'favorites', ArtRecipe> = {
+    saved: groupArt('files', ART_HUES.green),
+    recent: { scene: 'clock', fx: 'clock', a: '', b: '', icon: '', hue: ART_HUES.violet },
+    shared: toolArt({ id: 'share-text', name: 'Share text' }, 'social', 'Composer'),
+    short: toolArt({ id: 'url-shortener', name: 'URL shortener' }, 'social', 'Links'),
+    favorites: { scene: 'text', fx: 'lines', a: '', b: '', icon: 'star', hue: ART_HUES.amber },
+};
 
 console.assert(
     toolArt({ id: 'image-cropper', name: 'Image cropper' }, 'images', 'Photo editor').fx === 'crop',

@@ -95,12 +95,10 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
           ];
     return (
         <ToolWorkspace
-            history={[{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             secrets={secrets}
             onSecret={(key, value) => setSecrets((current) => ({ ...current, [key]: value }))}

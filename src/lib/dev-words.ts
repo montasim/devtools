@@ -318,6 +318,8 @@ const PASTED: Record<string, RegExp> = {
     'user-agent-inspector': /\bMozilla\/\d[\s\S]+/,
     'sql-formatter': SQL,
     'sql-minifier': SQL,
+    'sql-checker': SQL,
+    'linked-test-data': SQL,
     'xml-formatter': MARKUP,
     'xml-validator': MARKUP,
     'html-formatter': MARKUP,

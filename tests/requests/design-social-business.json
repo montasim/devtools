@@ -122,5 +122,17 @@
     ["hashtag-formatter", "turn these words into hashtags"],
     ["hashtag-formatter", "generate hashtags from keywords"],
     ["thread-splitter", "split this into a twitter thread"],
-    ["thread-splitter", "break a long post into numbered posts"]
+    ["thread-splitter", "break a long post into numbered posts"],
+    ["vesting-schedule", "vesting schedule for my stock options"],
+    ["vesting-schedule", "how many shares have vested after the cliff"],
+    ["funding-round-calculator", "how much will i be diluted after a seed round"],
+    ["funding-round-calculator", "pre money and post money valuation"],
+    ["runway-calculator", "how many months until my startup runs out of cash"],
+    ["runway-calculator", "burn rate and how much money to raise"],
+    ["unit-economics-calculator", "ltv to cac ratio"],
+    ["unit-economics-calculator", "how long to pay back customer acquisition cost"],
+    ["revenue-calculator", "mrr forecast with churn"],
+    ["cap-table-calculator", "how do my safes convert in a series a"],
+    ["cap-table-calculator", "cap table after a funding round"],
+    ["cap-table-calculator", "what do founders get when the company is sold"]
 ]

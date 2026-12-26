@@ -12,6 +12,7 @@ import {
 import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
+import { whenWords } from '@/lib/tool-about';
 
 type WithChildren = { children: ReactNode };
 
@@ -283,7 +284,7 @@ function AboutSetting({ label, when, children }: { label: string; when: string }
                 <span className="flex flex-wrap items-center gap-1">{t(children)}</span>
                 {when ? (
                     <span className="text-[11.5px]">
-                        {t('Shows when')} {t(when)}
+                        {t('Shows when')} {whenWords(when)}
                     </span>
                 ) : null}
             </dd>

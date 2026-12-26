@@ -19,7 +19,6 @@ import {
     cleanLines,
     type CleanStep,
 } from '@/lib/text-lines';
-import type { HistorySeed } from '@/lib/tool-history';
 import { downloadText } from '@/lib/download';
 import { sourcePrompt } from '@/lib/text-import';
 import { extensionFor, fileNameFor } from '@/lib/shown-result';
@@ -65,13 +64,6 @@ const STEPS: CleanStep[] = ['sort', 'duplicates', 'trim-lines'];
 
 const isStep = (value: unknown): value is CleanStep =>
     typeof value === 'string' && (CLEAN_STEP_IDS as string[]).includes(value);
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Paste 2.1 million lines', kind: 'open', minutesAgo: 21 },
-    { label: 'Sort A to Z', kind: 'setting', minutesAgo: 20 },
-    { label: 'Remove duplicates', kind: 'run', minutesAgo: 19 },
-    { label: 'Trim each line', kind: 'setting', minutesAgo: 4 },
-];
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -181,15 +173,6 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
     };
     return (
         <ToolWorkspace
-            history={
-                tool?.history ??
-                (tool
-                    ? [
-                          { label: 'Paste the text', kind: 'open', minutesAgo: 6 },
-                          { label: title, kind: 'run', minutesAgo: 5 },
-                      ]
-                    : HISTORY)
-            }
             run={run}
             guide={tool?.guide}
             state={
@@ -204,7 +187,6 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
             states={definition && run.error ? { ...states, error: runMessage(run) } : states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

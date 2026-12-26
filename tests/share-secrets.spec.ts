@@ -35,8 +35,8 @@ async function makeLink(page: Page, include: boolean) {
 
 async function openLink(browser: Browser, code: string) {
     const page = await (await browser.newContext()).newPage();
-    const response = await page.goto(`/s/${code}`);
-    const source = (await response?.text()) ?? '';
+    const source = await (await page.request.get(`/s/${code}`)).text();
+    await page.goto(`/s/${code}`);
     await expect(page.getByText('Read-only')).toBeVisible({ timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     return { page, source, text: await page.locator('body').innerText() };

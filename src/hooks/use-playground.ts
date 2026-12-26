@@ -48,16 +48,18 @@ export function usePlayground(id: string) {
         removeLibrary: (url: string) => keepLibraries(libraries.filter((one) => one !== url)),
         formatAll: async () => {
             setFormatError(undefined);
+            const formatted: [FileKey, string][] = [];
             for (const { key, name } of files) {
                 try {
-                    const next = await formatCode(key, code[key]);
-                    const now = useToolValuesStore.getState().tools[id]?.[key];
-                    if (next !== code[key] && textOf(now) === code[key]) set(id, key, next);
+                    formatted.push([key, await formatCode(key, code[key])]);
                 } catch (error) {
                     const reason = error instanceof Error ? error.message.split('\n')[0] : '';
                     setFormatError(`${name} wasn’t formatted: ${reason}`);
                 }
             }
+            const now = useToolValuesStore.getState().tools[id] ?? NO_VALUES;
+            for (const [key, next] of formatted)
+                if (next !== code[key] && textOf(now[key]) === code[key]) set(id, key, next);
         },
     };
 }

@@ -149,12 +149,10 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
         return <BizOwnPdf id={id} title={title} tasks={tasks} file={own} onFile={setOwn} />;
     return (
         <ToolWorkspace
-            history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             mainAction={{
                 label: 'Download',

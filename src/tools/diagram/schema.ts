@@ -10,7 +10,12 @@ export type DbColumn = {
     default?: string;
     note?: string;
 };
-export type DbTable = { name: string; note?: string; columns: DbColumn[] };
+export type DbTable = {
+    name: string;
+    note?: string;
+    columns: DbColumn[];
+    uniques?: string[][];
+};
 export type DbEnd = { table: string; columns: string[]; many: boolean; optional: boolean };
 export type DbRef = { from: DbEnd; to: DbEnd; onDelete?: string; onUpdate?: string };
 export type DbEnum = { name: string; values: string[] };
@@ -115,6 +120,14 @@ class Reader {
     }
 }
 
+const addUnique = (table: DbTable, names: string[]) => {
+    const known = names.flatMap((name) => {
+        const found = table.columns.find((one) => one.name.toLowerCase() === name.toLowerCase());
+        return found ? [found.name] : [];
+    });
+    if (names.length > 1 && known.length === names.length)
+        table.uniques = [...(table.uniques ?? []), known];
+};
 const PUBLIC = new Set(['public', 'dbo']);
 const tableName = (parts: string[]) =>
     (parts.length > 1 && PUBLIC.has(parts[0] ?? '') ? parts.slice(1) : parts).join('.');
@@ -143,7 +156,7 @@ function readDbml(source: string): DbSchema {
     const r = new Reader(tokens(source, false));
     const schema: DbSchema = { tables: [], refs: [], enums: [] };
     const aliases = new Map<string, string>();
-    const partials = new Map<string, DbColumn[]>();
+    const partials = new Map<string, DbTable>();
     const end = () => {
         const line = r.peek()?.line ?? 1;
         const parts = [r.name('a table')];
@@ -208,7 +221,9 @@ function readDbml(source: string): DbSchema {
             if (r.take('}')) return;
             if (r.take('~')) {
                 const name = r.name('a partial');
-                table.columns.push(...(partials.get(name) ?? []).map((one) => ({ ...one })));
+                const partial = partials.get(name);
+                table.columns.push(...(partial?.columns ?? []).map((one) => ({ ...one })));
+                for (const names of partial?.uniques ?? []) addUnique(table, names);
                 continue;
             }
             if (r.is('note') && (r.is(':', 1) || r.is('{', 1))) {
@@ -243,6 +258,7 @@ function readDbml(source: string): DbSchema {
                                 if (key === 'pk') one.pk = true;
                                 if (key === 'unique' && names.length === 1) one.unique = true;
                             }
+                            if (key === 'unique') addUnique(table, names);
                         });
                     }
                 }
@@ -298,7 +314,7 @@ function readDbml(source: string): DbSchema {
             settings(() => undefined);
             r.lines();
             body(partial);
-            partials.set(partial.name, partial.columns);
+            partials.set(partial.name, partial);
         } else if (word === 'ref') {
             if (!r.is(':') && !r.is('{')) r.name('a name');
             const block = !r.take(':');
@@ -373,12 +389,14 @@ function readSql(source: string): DbSchema {
         }
         return text;
     };
+    const later: (() => void)[] = [];
     const mark = (table: DbTable, columns: string[], key: 'pk' | 'unique') => {
         for (const one of table.columns)
             if (columns.some((name) => name.toLowerCase() === one.name.toLowerCase())) {
                 if (key === 'pk') one.pk = true;
                 else if (columns.length === 1) one.unique = true;
             }
+        if (key === 'unique') addUnique(table, columns);
     };
     const references = (table: string, columns: string[]) => {
         const to = tableName(r.path('a table'));
@@ -401,7 +419,8 @@ function readSql(source: string): DbSchema {
         if (r.take('constraint')) r.name('a name');
         if (r.take('primary', 'key')) {
             while (!r.is('(')) r.next();
-            mark(table, names(), 'pk');
+            const columns = names();
+            later.push(() => mark(table, columns, 'pk'));
         } else if (r.take('foreign', 'key')) {
             if (!r.is('(')) r.name('a name');
             const columns = names();
@@ -409,7 +428,8 @@ function readSql(source: string): DbSchema {
             references(table.name, columns);
         } else if (r.take('unique')) {
             while (!r.is('(')) r.next();
-            mark(table, names(), 'unique');
+            const columns = names();
+            later.push(() => mark(table, columns, 'unique'));
         } else return false;
         return true;
     };
@@ -512,6 +532,7 @@ function readSql(source: string): DbSchema {
                 do definition(table);
                 while (r.take(','));
                 if (!r.take(')')) refuse(line, `Table ${table.name} has no closing bracket.`);
+                for (const apply of later.splice(0)) apply();
                 schema.tables.push(table);
                 while (!r.done() && !r.is(';') && !r.is('create') && !r.is('alter')) {
                     if (r.take('comment')) {
@@ -540,6 +561,7 @@ function readSql(source: string): DbSchema {
             while (!r.done() && !r.is(';') && !r.is('go')) {
                 if (table && r.take('add')) {
                     if (!constraint(table)) r.next();
+                    for (const apply of later.splice(0)) apply();
                 } else r.next();
             }
         } else if (r.take('comment', 'on')) {
@@ -762,6 +784,16 @@ export function toDbml(schema: DbSchema) {
                         : `"${one.type}"`;
                     return `  ${dbmlName(one.name)} ${type}${settings.length ? ` [${settings.join(', ')}]` : ''}`;
                 }),
+                ...(table.uniques?.length
+                    ? [
+                          '',
+                          '  indexes {',
+                          ...table.uniques.map(
+                              (names) => `    (${names.map(dbmlName).join(', ')}) [unique]`,
+                          ),
+                          '  }',
+                      ]
+                    : []),
                 ...(table.note ? ['', `  Note: ${quoteText(table.note)}`] : []),
                 '}',
             ].join('\n'),
@@ -960,6 +992,7 @@ export function toSql(schema: DbSchema, dialect: Dialect) {
             ].join('');
         });
         if (keys.length > 1) lines.push(`PRIMARY KEY (${list(keys)})`);
+        for (const names of table.uniques ?? []) lines.push(`UNIQUE (${list(names)})`);
         if (dialect === 'sqlite')
             lines.push(...refs.filter((ref) => ref.child === table.name).map((ref) => ref.line));
         return lines.length
@@ -987,6 +1020,13 @@ export function writeSchema(schema: DbSchema, output: string, dialect: Dialect) 
     return toMermaid(schema);
 }
 
+const PAIR = 'CREATE TABLE seats (hall int, seat int, UNIQUE (hall, seat));';
+console.assert(
+    toSql(readSchema(toDbml(readSchema(PAIR, 'sql')), 'dbml'), 'postgres').includes(
+        'UNIQUE ("hall", "seat")',
+    ),
+    'a UNIQUE over two columns survives SQL to DBML to SQL',
+);
 const SHOP = `Table users {
   id integer [pk, increment]
   email varchar(120) [unique, not null, note: 'Sign-in']

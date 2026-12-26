@@ -36,7 +36,6 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { useOwnValues } from '@/hooks/use-own-values';
 import { drawSvg } from '@/tools/images/page-engines';
 import { settingsFor } from '@/lib/tool-settings';
-import type { HistorySeed } from '@/lib/tool-history';
 import { t } from '@/lib/language';
 
 const STATES: ToolStates = {
@@ -77,13 +76,6 @@ const BANGLA_GUIDE = {
     ],
     tip: 'Kalpurush, SolaimanLipi and Siyam Rupali preview only when they are installed on this device.',
 };
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Text #1F2937', kind: 'edit', minutesAgo: 14 },
-    { label: 'Background #F8FAFC', kind: 'edit', minutesAgo: 13 },
-    { label: 'Check AA', kind: 'run', minutesAgo: 12 },
-    { label: 'Large text', kind: 'setting', minutesAgo: 2 },
-];
 
 export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
@@ -160,16 +152,10 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
     };
     return (
         <ToolWorkspace
-            history={
-                example
-                    ? HISTORY
-                    : [{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]
-            }
             state={state}
             states={example ? STATES : OWN_STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             guide={bangla ? BANGLA_GUIDE : undefined}
             mainAction={{

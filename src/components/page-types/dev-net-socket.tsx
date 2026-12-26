@@ -64,7 +64,6 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
     };
     return (
         <ToolWorkspace
-            history={[]}
             run={run}
             state={
                 state && state !== 'ready'
@@ -87,7 +86,6 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
             }}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             guide={GUIDE}
             hints={{ url: 'wss://…' }}
             exactFormats

@@ -18,19 +18,18 @@ function DropCard({
     icon,
     title,
     detail,
-    kinds,
     error,
     children,
 }: {
     icon: IconSvgElement;
     title: string;
     detail: string;
-    kinds: string[];
     error?: string;
 } & Children) {
     return (
         <section
             aria-label={t(title)}
+            data-slot="drop-card"
             className="grid w-[min(680px,100%)] gap-3 rounded-2xl border border-dashed border-border-strong bg-card p-4 text-start"
         >
             <div className="flex flex-wrap items-center gap-3">
@@ -43,16 +42,6 @@ function DropCard({
                 </div>
                 <div className="flex flex-none gap-2">{t(children)}</div>
             </div>
-            <ul aria-label={t('Works with')} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                {kinds.map((kind) => (
-                    <li
-                        key={kind}
-                        className="rounded-md bg-secondary px-2 py-0.5 text-xs text-muted-foreground"
-                    >
-                        {t(kind)}
-                    </li>
-                ))}
-            </ul>
             {error ? (
                 <p role="alert" className="m-0 text-sm text-destructive">
                     {error}

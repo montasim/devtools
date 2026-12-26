@@ -101,7 +101,6 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
     );
     return (
         <ToolWorkspace
-            history={[]}
             run={{ ...run, options: shared, ...(safeResult ? { result: safeResult } : {}) }}
             fullRun={hidden ? run : undefined}
             hiddenSecrets="Tokens and passwords"
@@ -127,7 +126,6 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
             }}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             guide={GUIDE}
             exactFormats
             mainAction={{

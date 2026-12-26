@@ -59,7 +59,6 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
-            history={[]}
             run={run}
             state={
                 state && state !== 'ready' ? state : problem ? 'error' : working ? 'work' : 'ready'
@@ -79,7 +78,6 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
             }}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             guide={GUIDE}
             exactFormats
             mainAction={{

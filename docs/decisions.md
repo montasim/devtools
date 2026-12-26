@@ -5,33 +5,52 @@ The last column is the test that fails when the decision is broken; "none" means
 
 ## Opening and moving
 
-| Decision                                                                                                         | Guarded by          |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Every page load opens with the logo, its tagline, facts and a tip                                                | `motion`            |
-| Changing tools shows the new tool's own skeleton, never the logo                                                 | `motion`            |
-| The skeleton is each tool's own page as gray shapes, not general bars and not a readable page                    | `loading-skeletons` |
-| Pages, sections, dialogs, menus, buttons and anything that expands move, short and calm; Reduced motion stops it | `motion`            |
+| Decision                                                                                                                                                                                  | Guarded by                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Every page load opens with the logo, its tagline, facts and a tip                                                                                                                         | `motion`                            |
+| Changing tools shows the new tool's own skeleton, never the logo                                                                                                                          | `motion`                            |
+| The skeleton is each tool's own page as gray shapes, not general bars and not a readable page                                                                                             | `loading-skeletons`                 |
+| Pages, sections, dialogs, menus, buttons and anything that expands move, short and calm; Reduced motion stops it                                                                          | `motion`                            |
+| Home’s hero has a looping stream: file names and code words flow into the drop card, and a label names what was recognized. It fades while results show, and is still with Reduced motion | `motion` (not the label)            |
+| The stream shows only formats Home really recognizes when pasted or dropped                                                                                                               | `home-page` (not the stream’s list) |
+| Home’s drop card has no row of format labels                                                                                                                                              | `home-page`                         |
 
 ## Tool pages
 
-| Decision                                                                        | Guarded by                                |
-| ------------------------------------------------------------------------------- | ----------------------------------------- |
-| Toolbar content sits in the right panel, lined up with the divider left of Save | `side-panel`                              |
-| The panel says what is needed, what is optional and how much is left            | `field-rules`                             |
-| Every input is validated and explains a wrong value                             | `field-rules`                             |
-| Every input has a fitting placeholder                                           | `field-rules` (settings and invoice only) |
-| A date setting can be typed or picked from a calendar                           | `date-pick`                               |
-| The panel and the page show their scrollbars; no fade at the panel's end        | `side-panel` (scrollbars only)            |
-| Tools start empty; only the person's own last input comes back                  | none                                      |
-| History is a button in the task bar, not a panel section                        | none                                      |
-| Added and removed lines keep their colors in every comparison                   | `diff-colors`                             |
+| Decision                                                                                                                                                                                                                                                           | Guarded by                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Toolbar content sits in the right panel, lined up with the divider left of Save                                                                                                                                                                                    | `side-panel`                              |
+| The panel says what is needed, what is optional and how much is left                                                                                                                                                                                               | `field-rules`                             |
+| Every input is validated and explains a wrong value                                                                                                                                                                                                                | `field-rules`                             |
+| Every input has a fitting placeholder                                                                                                                                                                                                                              | `field-rules` (settings and invoice only) |
+| A date setting can be typed or picked from a calendar                                                                                                                                                                                                              | `date-pick`                               |
+| The panel and the page show their scrollbars; no fade at the panel's end                                                                                                                                                                                           | `side-panel` (scrollbars only)            |
+| Tools start empty; only the person's own last input comes back                                                                                                                                                                                                     | none                                      |
+| “Nothing yet” looks the same everywhere: `ResultEmpty` with an illustration, as on tool pages; “nothing found” keeps the small icon                                                                                                                                | none                                      |
+| On every tool, Undo and Redo step through what you typed, set, marked or moved; quick typing in one box is one step, and Undo is off when there is nothing to take back. Passwords, private keys and tokens are never stored by it, and opened files are not steps | `undo`                                    |
+| History is a button in the task bar, not a panel section. It lists the same steps as Undo with their time and new value (long texts by their size), and choosing one goes to it, back or forward, while the tool is open; secrets are named, never shown           | `undo`                                    |
+| Words in a PDF the app makes from a book or document can be selected and searched in every script; a word drawn as a picture has its text behind it                                                                                                                | `epub-pdf`                                |
+| Added and removed lines keep their colors in every comparison                                                                                                                                                                                                      | `diff-colors`                             |
+| Docker checker, Query plan viewer, Schema compare and Linked test data only read what is pasted: nothing is built, run or connected to                                                                                                                             | `docker-and-database-tools`               |
+| Every table tool opens Excel, OpenDocument and Numbers files, one sheet at a time; the ones that make a table save it as Excel, except the CSV and TSV converters; the file is read on the device and is not kept                                                  | `table-tools`                             |
+| Compare tables matches rows by their key, never by their order, and says which key it used; it doesn’t guess when no column names each row                                                                                                                         | `table-tools`                             |
+| A table saved as Excel keeps text that looks like a formula, codes such as 007 and long numbers as text                                                                                                                                                            | `table-tools`                             |
+| A list of problems shows the worst first, and choosing a line opens its place in the file                                                                                                                                                                          | `docker-and-database-tools`               |
+| Database studio keeps each database in its tab, also while other tools are open; only the SQL text is kept after a reload; Save holds the SQL and never the rows, and sharing is by download, not by link                                                          | `database-and-cluster-tools`              |
+| A saved .sql file makes the same database again; what it can’t hold (partitioned tables, policies and what uses them) is named in the file and on the page                                                                                                         | `database-and-cluster-tools`              |
+| A database that isn’t saved is replaced only after a question, and Stop makes its tables again                                                                                                                                                                     | `database-and-cluster-tools`              |
+| Kubernetes checker reads only the files: no cluster is asked. Its settings come from the official list for one version, made by `scripts/make-kubernetes-fields.mjs`                                                                                               | `database-and-cluster-tools`              |
+| Cap table calculator counts caps as post-money and, in a sale, gives each investor money back or a share, whichever is more, unless their terms give both                                                                                                          | `database-and-cluster-tools`              |
+| Diagrams are drawn whole with Reduced motion: transitions last 0s, since Mermaid measures at once                                                                                                                                                                  | `database-and-cluster-tools`              |
 
 ## Secrets
 
-| Decision                                                                                                                  | Guarded by      |
-| ------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Sharing has an Include secrets switch, off every time. Off: people see dots and the right result. On: they see the secret | `share-secrets` |
-| This holds for every tool with a secret, for links, email and Share text; AI assistants never get secrets                 | `share-secrets` |
+| Decision                                                                                                                                                                                         | Guarded by                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Sharing has an Include secrets switch, off every time. Off: people see dots and the right result. On: they see the secret                                                                        | `share-secrets`              |
+| This holds for every tool with a secret, for links, email and Share text; AI assistants never get secrets                                                                                        | `share-secrets`              |
+| Docker checker treats its files as private: the .env text is never kept or named in a result, Save keeps only the list of problems, and a link leaves the files out unless Include secrets is on | `docker-and-database-tools`  |
+| Kubernetes checker does the same with its files, and never writes a secret value in a problem or a change                                                                                        | `database-and-cluster-tools` |
 
 ## Whole app
 

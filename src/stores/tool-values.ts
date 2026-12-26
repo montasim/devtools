@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { withoutOtherHeaders, withTypedHeaders } from '@/lib/webhook-headers';
 import { deviceStorage, followOtherTabs } from '@/stores/device-storage';
 
 const NAME = 'devtools.tool-values';
@@ -21,6 +22,7 @@ type ToolValuesState = {
     tools: Record<string, Record<string, ToolValue>>;
     results: Record<string, RememberedResult>;
     set: (tool: string, key: string, value: ToolValue) => void;
+    put: (tool: string, values: Record<string, ToolValue | undefined>) => void;
     remember: (tool: string, fingerprint: string, result: unknown) => void;
     clear: () => void;
 };
@@ -62,6 +64,17 @@ export const useToolValuesStore = create<ToolValuesState>()(
                 set((state) => ({
                     tools: { ...state.tools, [tool]: { ...state.tools[tool], [key]: value } },
                 })),
+            put: (tool, values) =>
+                set((state) => ({
+                    tools: {
+                        ...state.tools,
+                        [tool]: Object.fromEntries(
+                            Object.entries({ ...state.tools[tool], ...values }).filter(
+                                (entry): entry is [string, ToolValue] => entry[1] !== undefined,
+                            ),
+                        ),
+                    },
+                })),
             remember: (tool, fingerprint, result) =>
                 set((state) => {
                     const last = state.results[tool];
@@ -78,12 +91,26 @@ export const useToolValuesStore = create<ToolValuesState>()(
         {
             name: NAME,
             storage: deviceStorage<Pick<ToolValuesState, 'tools' | 'results'>>(),
-            partialize: (state) => ({ tools: state.tools, results: persistable(state.results) }),
+            partialize: (state) => ({
+                tools: Object.fromEntries(
+                    Object.entries(state.tools).map(([id, values]) => [
+                        id,
+                        withoutOtherHeaders(id, values),
+                    ]),
+                ),
+                results: persistable(state.results),
+            }),
             merge: (saved, current) => {
                 const stored = (saved ?? {}) as Partial<ToolValuesState>;
                 return {
                     ...current,
                     ...stored,
+                    tools: Object.fromEntries(
+                        Object.entries(stored.tools ?? {}).map(([id, values]) => [
+                            id,
+                            withTypedHeaders(id, values, current.tools[id]),
+                        ]),
+                    ),
                     results: { ...current.results, ...stored.results },
                 };
             },
@@ -92,6 +119,19 @@ export const useToolValuesStore = create<ToolValuesState>()(
 );
 
 followOtherTabs(NAME, useToolValuesStore.persist.rehydrate);
+
+let quiet = false;
+
+export function quietly(write: () => void) {
+    quiet = true;
+    try {
+        write();
+    } finally {
+        quiet = false;
+    }
+}
+
+export const isQuiet = () => quiet || !useToolValuesStore.persist.hasHydrated();
 
 console.assert(sizeOf('abc') === 5, 'strings are measured as JSON');
 console.assert(sizeOf({ a: [1, 'b'] }) === 13, 'plain data is measured');

@@ -13,7 +13,7 @@ import {
     uniqueLines,
     whitespaceCounts,
 } from '@/lib/text-lines';
-import { countOf, shuffleLines, sortLines } from '@/lib/text-tools';
+import { countOf, orderText, shuffleLines, sortLines } from '@/lib/text-tools';
 import { lineTool } from '@/tools/text/line-tool';
 
 const changed = (input: string[], result: string[]) =>
@@ -66,25 +66,19 @@ export const removeDuplicateLines = lineTool({
 export const sortLinesTool = lineTool({
     id: 'sort-lines',
     description:
-        'Sort lines alphabetically, naturally (2 before 10) or by length, A to Z or the other way.',
+        'Sort lines alphabetically, naturally (2 before 10), by their numbers or by length, up or down.',
     options: z.object({
         order: z
-            .enum(['alphabetical', 'natural', 'length'])
+            .enum(['alphabetical', 'natural', 'numeric', 'length'])
             .default('natural')
-            .describe('How lines compare: alphabetical, natural (numbers in order) or length'),
-        descending: z.boolean().default(false).describe('Sort Z to A, or longest first'),
+            .describe(
+                'How lines compare: alphabetical, natural (item 2 before item 10), numeric (the first number in each line, with decimals and minus signs) or length',
+            ),
+        descending: z.boolean().default(false).describe('Sort Z to A, highest or longest first'),
     }),
     lines: (lines, options) => sortLines(lines, options.order, options.descending),
     summary: (result, options) =>
-        `${countOf(result.length, 'line')} · ${options.order} order, ${
-            options.order === 'length'
-                ? options.descending
-                    ? 'longest first'
-                    : 'shortest first'
-                : options.descending
-                  ? 'Z to A'
-                  : 'A to Z'
-        }`,
+        `${countOf(result.length, 'line')} · ${orderText(options.order, options.descending)}`,
     examples: [
         {
             input: 'pear\nitem 10\nApple\nfig\nitem 2\nbanana',
@@ -94,6 +88,11 @@ export const sortLinesTool = lineTool({
             input: 'ccc\na\nbb',
             options: { order: 'length', descending: true },
             result: 'ccc\nbb\na',
+        },
+        {
+            input: '-3\n1.5\n-10\n1.25\n2',
+            options: { order: 'numeric' },
+            result: '-10\n-3\n1.25\n1.5\n2',
         },
     ],
 });

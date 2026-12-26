@@ -46,7 +46,6 @@ import { AppShell } from '@/components/shell/app-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    KeepEmpty,
     KeepField,
     KeepHeading,
     KeepLayout,
@@ -63,8 +62,11 @@ import {
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ArtStage } from '@/components/ui/art-stage';
+import { NoMatch } from '@/components/ui/launcher';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { ToolArt } from '@/components/ui/tool-art';
 import { foundIn, t } from '@/lib/language';
+import { EMPTY_ART } from '@/lib/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
 
@@ -75,7 +77,6 @@ const VIEWS = [
         label: 'Saved',
         short: 'Saved',
         noun: 'item',
-        where: 'your saved items',
     },
     {
         id: 'recent',
@@ -83,7 +84,6 @@ const VIEWS = [
         label: 'Recent',
         short: 'Recent',
         noun: 'item',
-        where: 'your recent work',
     },
     {
         id: 'shared',
@@ -91,7 +91,6 @@ const VIEWS = [
         label: 'Tools links',
         short: 'Tools',
         noun: 'link',
-        where: 'your shared links',
     },
     {
         id: 'short',
@@ -99,7 +98,6 @@ const VIEWS = [
         label: 'Short links',
         short: 'Short',
         noun: 'link',
-        where: 'your short links',
     },
 ] as const;
 
@@ -698,36 +696,35 @@ export default function LibraryPage({
                                     ))}
                                 </KeepLayout>
                             ) : entries.length === 0 ? (
-                                <KeepEmpty
-                                    icon={meta.icon}
+                                <ResultEmpty
+                                    art={EMPTY_ART[view]}
                                     title={empty.title}
+                                    hint={empty.text}
                                     action={
                                         <Button onClick={() => void navigate({ to: empty.to })}>
                                             {t(empty.action)}
                                         </Button>
                                     }
-                                >
-                                    {empty.text}
-                                </KeepEmpty>
+                                />
                             ) : shown.length === 0 ? (
-                                <KeepEmpty
+                                <NoMatch
                                     icon={Search01Icon}
                                     title="No matches"
-                                    action={
-                                        <Button
-                                            onClick={() => {
-                                                setQuery('');
-                                                setTool(ALL_TOOLS);
-                                            }}
-                                        >
-                                            {t('Show everything')}
-                                        </Button>
+                                    detail={
+                                        view === 'short'
+                                            ? 'Try fewer words.'
+                                            : 'Try fewer words, or another tool.'
                                     }
                                 >
-                                    {t('Nothing in')} {meta.where}{' '}
-                                    {t('matches that. Try fewer words')}
-                                    {view === 'short' ? '.' : t(', or another tool.')}
-                                </KeepEmpty>
+                                    <Button
+                                        onClick={() => {
+                                            setQuery('');
+                                            setTool(ALL_TOOLS);
+                                        }}
+                                    >
+                                        {t('Show everything')}
+                                    </Button>
+                                </NoMatch>
                             ) : (
                                 <>
                                     {picked.length > 0 && !phone ? (

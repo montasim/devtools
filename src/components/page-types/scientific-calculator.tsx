@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/calculator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useToolValues } from '@/hooks/use-tool-values';
+import { endTyping } from '@/stores/tool-steps';
 import {
     displayNumber,
     evaluate,
@@ -133,7 +134,7 @@ const CONTINUES = /^(?:[+\-*/^!%),]|E$)/;
 
 export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: boolean }) {
     const ctx = useToolValues();
-    const [fresh, setFresh] = useState(false);
+    const [answered, setAnswered] = useState<string>();
     const [second, setSecond] = useState(false);
     const [history, setHistory] = useState<{ expression: string; value: number }[]>([]);
     const expression = String(settingOf(ctx, 'expression') ?? '');
@@ -147,11 +148,12 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
         : KEYS;
     const ans = Number(settingOf(ctx, 'answer')) || 0;
     const mem = Number(settingOf(ctx, 'memory')) || 0;
+    const isFresh = answered === expression && plainNumber(ans) === answered;
     const outcome = evaluate(expression, { degrees, gradians: angle === 'Gradians', ans, mem });
 
     const setExpression = (next: string) => ctx?.set('expression', next);
     const insert = (text: string, typed = false) => {
-        const base = fresh && !CONTINUES.test(text) ? '' : expression;
+        const base = isFresh && !CONTINUES.test(text) ? '' : expression;
         const glue =
             typed || text === 'E'
                 ? ''
@@ -160,7 +162,7 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
                   : /[\d.]$/.test(base) && /^\d./.test(text)
                     ? '*'
                     : '';
-        setFresh(false);
+        setAnswered(undefined);
         setExpression(base + glue + text);
     };
     const act = (action: Action) => {
@@ -172,7 +174,7 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
             insert(randomPart());
             return;
         }
-        setFresh(false);
+        setAnswered(undefined);
         if (action === 'clear') setExpression('');
         if (action === 'back') setExpression(expression.slice(0, -1).trimEnd());
         if (action === 'mr') insert('mem');
@@ -182,10 +184,11 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
         if (action === 'mminus') ctx?.set('memory', Number(plainNumber(mem - outcome.value)));
         if (action === 'equals') {
             const value = outcome.value;
+            endTyping();
             setHistory((list) => [{ expression, value }, ...list].slice(0, 8));
             ctx?.set('answer', value);
             setExpression(plainNumber(value));
-            setFresh(true);
+            setAnswered(plainNumber(value));
         }
     };
     const press = (key: Key) => (key.act ? act(key.act) : insert(key.insert ?? ''));
@@ -267,7 +270,7 @@ export function ScientificCalculator({ phone, pro }: { phone: boolean; pro: bool
                             expression={prettyExpression(item.expression)}
                             value={shown(item.value)}
                             onPick={() => {
-                                setFresh(false);
+                                setAnswered(undefined);
                                 setExpression(item.expression);
                             }}
                         />

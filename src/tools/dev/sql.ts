@@ -17,12 +17,72 @@ export const SQL_DIALECTS = [
 ] as const;
 export type SqlDialect = (typeof SQL_DIALECTS)[number];
 
-type Kind = 'comment' | 'line-comment' | 'text' | 'word' | 'number' | 'operator' | 'mark';
-type Token = { kind: Kind; text: string; gap: boolean; lineBefore: boolean };
+type Kind = 'batch' | 'comment' | 'line-comment' | 'text' | 'word' | 'number' | 'operator' | 'mark';
+type Token = { kind: Kind; text: string; gap: boolean; lineBefore: boolean; at: number };
+
+export class SqlOpenError extends ToolError {
+    readonly at: number;
+
+    constructor(title: string, detail: string, at: number) {
+        super(title, detail);
+        this.at = at;
+    }
+}
 
 const BACKTICKS = new Set<SqlDialect>(['mysql', 'mariadb', 'bigquery', 'spark', 'sqlite']);
 const ESCAPES = new Set<SqlDialect>(['mysql', 'mariadb', 'bigquery', 'snowflake', 'spark']);
 const HASHES = new Set<SqlDialect>(['mysql', 'mariadb', 'bigquery']);
+const NESTED_COMMENTS = new Set<SqlDialect>(['postgresql', 'tsql', 'duckdb']);
+const DOLLAR_QUOTES = new Set<SqlDialect>(['postgresql', 'redshift', 'snowflake', 'duckdb']);
+const HASH_NAMES = new Set<SqlDialect>(['sql', 'tsql', 'plsql']);
+const SYSTEM_NAMES = new Set<SqlDialect>(['sql', 'tsql', 'mysql', 'mariadb']);
+const SQUARE_NAMES = new Set<SqlDialect>(['tsql', 'sqlite']);
+
+const lineComment = (dialect: SqlDialect) =>
+    [
+        dialect === 'mysql' || dialect === 'mariadb' ? '--(?![\\d.(])' : '--',
+        ...(HASHES.has(dialect) ? ['#'] : []),
+        ...(dialect === 'snowflake' ? ['//'] : []),
+    ].join('|');
+
+const BATCH_END = '(?<=(?:^|\\n)[ \\t]*)[gG][oO](?:[ \\t]+\\d+)?(?=[ \\t]*(?:\\r?\\n|$))';
+const OPERATORS = [
+    '<->>|<<->|<->|<#>|<=>|<\\+>|<~>|<<=|>>=|-\\|-',
+    '->>|#>>|#>|->|#-(?!-)',
+    '\\?\\|(?!\\|)|\\?&(?!&)|@@@?|@\\?|@>|<@|&&|&<|&>',
+    '!~~\\*?|~~\\*?|!~\\*?|~\\*|\\^@',
+    '\\|\\|/(?![*])|\\|/(?![*])|\\|\\||\\|>',
+    '::|:=|=>|==|<=|>=|<>|!=|!<|!>|<<|>>|\\*\\*',
+    '[-+*/%&|^~]=',
+].join('|');
+
+const ownQuotes = (dialect: SqlDialect): string[] =>
+    dialect === 'bigquery'
+        ? [
+              `[rRbB]{0,2}(?:'''(?:\\\\[\\s\\S]|[^\\\\])*?'''|"""(?:\\\\[\\s\\S]|[^\\\\])*?""")`,
+              `[rRbB]{1,2}(?:'(?:\\\\[\\s\\S]|[^'\\\\])*'|"(?:\\\\[\\s\\S]|[^"\\\\])*")`,
+          ]
+        : dialect === 'plsql'
+          ? [
+                "[nN]?[qQ]'(?:\\[[\\s\\S]*?\\]'|\\{[\\s\\S]*?\\}'|\\([\\s\\S]*?\\)'|<[\\s\\S]*?>'|(?<mark>[^\\s[{(<])[\\s\\S]*?\\k<mark>')",
+            ]
+          : dialect === 'spark'
+            ? [`[rR](?:'[^']*'|"[^"]*")`]
+            : dialect === 'snowflake'
+              ? ['file://[^\\s;]+', '@[\\w.%~$]*/[^\\s;,()]*']
+              : [];
+
+function commentEnd(source: string, from: number, isNested: boolean) {
+    const marks = /\/\*|\*\//g;
+    marks.lastIndex = from + 2;
+    let depth = 1;
+    for (let mark = marks.exec(source); mark; mark = marks.exec(source)) {
+        if (mark[0] === '*/') depth -= 1;
+        else if (isNested) depth += 1;
+        if (!depth) return marks.lastIndex;
+    }
+    return -1;
+}
 
 const MULTI = [
     'GROUP BY',
@@ -71,6 +131,8 @@ const MULTI = [
     'IS NOT DISTINCT FROM',
     'IS DISTINCT FROM',
 ];
+
+const PHRASES = MULTI.map((words) => words.split(' ')).sort((a, b) => b.length - a.length);
 
 const CLAUSES = new Set([
     'SELECT',
@@ -141,24 +203,34 @@ const CASED = new Set(
     ),
 );
 
+const wordRule = (dialect: SqlDialect) => {
+    const hash = HASH_NAMES.has(dialect);
+    const system = SYSTEM_NAMES.has(dialect) ? '@@?' : '@';
+    return `[$?]\\d+|(?:${system}|:(?!:)|\\$${hash ? '|#{1,2}' : ''})?[\\p{L}_\\d][\\p{L}\\p{N}_$${hash ? '#' : ''}]*`;
+};
+
 export function sqlTokens(source: string, dialect: SqlDialect): Token[] {
     const quote = (mark: string, escapes: boolean) =>
         `${mark}(?:${escapes ? '\\\\[\\s\\S]|' : ''}${mark}${mark}|[^${mark}${escapes ? '\\\\' : ''}])*${mark}`;
     const slashes = ESCAPES.has(dialect);
     const rules: [Kind, string][] = [
-        ['comment', '/\\*[\\s\\S]*?\\*/'],
-        ['line-comment', HASHES.has(dialect) ? '(?:--|#)[^\\n]*' : '--[^\\n]*'],
+        ...(dialect === 'tsql' ? ([['batch', BATCH_END]] as [Kind, string][]) : []),
+        ['line-comment', `(?:${lineComment(dialect)})[^\\n]*`],
         ['text', '\\$([A-Za-z_]\\w*)?\\$[\\s\\S]*?\\$\\1\\$'],
+        ...ownQuotes(dialect).map((rule): [Kind, string] => ['text', rule]),
         ['text', `[eE]${quote("'", true)}`],
-        ['text', `(?:[nNbBxXrR]|[uU]&)?${quote("'", slashes)}`],
-        ['text', quote('"', slashes)],
+        ['text', `(?:[nNbBxXrR]|[uU]&)?${quote("'", slashes || dialect === 'redshift')}`],
+        ['text', quote('"', slashes && dialect !== 'snowflake')],
         ...(BACKTICKS.has(dialect) ? ([['text', quote('`', false)]] as [Kind, string][]) : []),
-        ...(dialect === 'tsql' || dialect === 'sqlite'
-            ? ([['text', '\\[[^\\]\\n]+\\]']] as [Kind, string][])
+        ...(SQUARE_NAMES.has(dialect)
+            ? ([['text', '\\[(?:\\]\\]|[^\\]\\n])+\\]']] as [Kind, string][])
             : []),
-        ['number', '0x[0-9a-fA-F]+|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?(?![\\p{L}_])'],
-        ['word', '\\$\\d+|(?:@@?|:(?!:)|\\$|#{1,2})?[\\p{L}_\\d][\\p{L}\\p{N}_$#]*'],
-        ['operator', '->>|#>>|#>|->|<=>|\\|\\||::|:=|=>|<=|>=|<>|!=|!~\\*?|~\\*|<<|>>|@>|<@|&&'],
+        [
+            'number',
+            '0x[0-9a-fA-F]+|(?:\\d+(?:\\.(?!\\.)\\d*)?|(?<!\\.)\\.\\d+)(?:[eE][+-]?\\d+)?(?![\\p{L}_])',
+        ],
+        ['word', wordRule(dialect)],
+        ['operator', dialect === 'duckdb' ? `//(?![*])|${OPERATORS}` : OPERATORS],
         ['mark', '[(),;.\\[\\]{}]'],
         ['operator', '[^\\s]'],
     ];
@@ -171,6 +243,12 @@ export function sqlTokens(source: string, dialect: SqlDialect): Token[] {
             .join('|'),
         'yu',
     );
+    const openAt = (title: string, from: number) =>
+        new SqlOpenError(
+            title,
+            `Line ${source.slice(0, from).split('\n').length}: ${source.slice(from, from + 24).split('\n')[0]} never closes.`,
+            from,
+        );
     const tokens: Token[] = [];
     let at = 0;
     while (at < source.length) {
@@ -178,35 +256,48 @@ export function sqlTokens(source: string, dialect: SqlDialect): Token[] {
         at += space.length;
         if (space && at < source.length && /\s/.test(source[at] ?? '')) continue;
         if (at >= source.length) break;
+        if (source.startsWith('/*', at)) {
+            const end = commentEnd(source, at, NESTED_COMMENTS.has(dialect));
+            if (end < 0) throw openAt('Unclosed comment', at);
+            tokens.push({
+                kind: 'comment',
+                text: source.slice(at, end),
+                gap: Boolean(space),
+                lineBefore: space.includes('\n'),
+                at,
+            });
+            at = end;
+            continue;
+        }
         pattern.lastIndex = at;
         const found = pattern.exec(source);
         if (!found) break;
         const text = found[0];
         const index = rules.findIndex((_, rule) => found.groups?.[`k${rule}`] !== undefined);
         const kind = rules[index]?.[0] ?? 'operator';
-        const open =
-            text === "'" || text === '"' || (text === '`' && BACKTICKS.has(dialect))
-                ? 'Unclosed quote'
-                : text === '/' && source.startsWith('/*', at)
-                  ? 'Unclosed comment'
-                  : '';
-        if (open)
-            throw new ToolError(
-                open,
-                `Line ${source.slice(0, at).split('\n').length}: ${source.slice(at, at + 24).split('\n')[0]} never closes.`,
-            );
+        const isOpen =
+            text === "'" ||
+            text === '"' ||
+            (text === '`' && BACKTICKS.has(dialect)) ||
+            (text === '[' && SQUARE_NAMES.has(dialect)) ||
+            (kind !== 'text' &&
+                text.startsWith('$') &&
+                DOLLAR_QUOTES.has(dialect) &&
+                /^\$(?:[A-Za-z_]\w*)?\$/.test(source.slice(at, at + 80)));
+        if (isOpen) throw openAt('Unclosed quote', at);
         tokens.push({
             kind,
             text: kind === 'line-comment' ? text.trimEnd() : text,
             gap: Boolean(space),
             lineBefore: space.includes('\n'),
+            at,
         });
         at += text.length;
     }
     return tokens;
 }
 
-function joined(tokens: Token[]) {
+export function joinedSql(tokens: Token[]) {
     const out: (Token & { key: string })[] = [];
     let at = 0;
     while (at < tokens.length) {
@@ -218,16 +309,17 @@ function joined(tokens: Token[]) {
             at += 1;
             continue;
         }
-        const phrase = MULTI.map((words) => words.split(' '))
-            .filter((words) =>
+        const first = token.text.toUpperCase();
+        const phrase = PHRASES.find(
+            (words) =>
+                words[0] === first &&
                 words.every(
                     (word, index) =>
                         tokens[at + index]?.kind === 'word' &&
                         tokens[at + index]?.text.toUpperCase() === word,
                 ),
-            )
-            .sort((a, b) => b.length - a.length)[0];
-        const words = phrase ?? [token.text.toUpperCase()];
+        );
+        const words = phrase ?? [first];
         const key = words.join(' ');
         out.push({
             ...token,
@@ -253,7 +345,7 @@ export type SqlLayout = {
 const INLINE_WIDTH = 50;
 
 export function formatSql(source: string, layout: SqlLayout) {
-    const tokens = joined(sqlTokens(source, layout.dialect));
+    const tokens = joinedSql(sqlTokens(source, layout.dialect));
     const unit = layout.tabs ? '\t' : ' '.repeat(layout.indent);
     const cased = (token: (typeof tokens)[number]) =>
         !token.key || layout.keywordCase === 'preserve'
@@ -306,6 +398,17 @@ export function formatSql(source: string, layout: SqlLayout) {
             if (token.lineBefore && !frame.inline) line(level);
             put(text);
             if (token.kind === 'line-comment' || (after?.lineBefore && !frame.inline)) line(level);
+            return;
+        }
+        if (token.kind === 'batch') {
+            line(0);
+            if (written.at(-1) === '') written.pop();
+            written.push(text);
+            row = '';
+            frames.length = 0;
+            cases.length = 0;
+            frame = { level: 0, inline: false, clause: '', content: 0 };
+            between = 0;
             return;
         }
         if (token.text === ';' && token.kind === 'mark') {
@@ -482,6 +585,10 @@ export function minifySql(source: string, dialect: SqlDialect) {
     let out = '';
     tokens.forEach((token, index) => {
         const before = tokens[index - 1];
+        if (before && (before.kind === 'batch' || token.kind === 'batch')) {
+            out += `\n${token.text}`;
+            return;
+        }
         const wordy = (part?: Token) =>
             part !== undefined && !['mark', 'operator'].includes(part.kind);
         const spaced =
@@ -491,8 +598,12 @@ export function minifySql(source: string, dialect: SqlDialect) {
                 (/^[[\]]$/.test(token.text) && wordy(before) && token.gap) ||
                 (before.text === ']' && wordy(token)) ||
                 (before.text === ')' && wordy(token)) ||
-                (before.text === '.' && token.kind === 'number') ||
-                (token.text === '.' && before.kind === 'number') ||
+                (before.text === '.' &&
+                    token.kind === 'number' &&
+                    tokens[index - 2]?.text !== '.') ||
+                (token.text === '.' &&
+                    before.kind === 'number' &&
+                    tokens[index + 1]?.text !== '.') ||
                 (/^[:@$#]/.test(token.text) &&
                     token.kind === 'word' &&
                     before.kind === 'operator') ||

@@ -1,10 +1,11 @@
 import { cva, type VariantProps } from 'class-variance-authority';
+import type { ReactNode } from 'react';
 
 import { ToolArt } from '@/components/ui/tool-art';
 import { useTouchText } from '@/hooks/use-phone';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { findTool } from '@/lib/catalog';
-import { ART_HUES, groupArt, toolArt } from '@/lib/tool-art';
+import { ART_HUES, groupArt, toolArt, type ArtRecipe } from '@/lib/tool-art';
 
 const resultEmptyVariants = cva(
     'flex h-full min-h-fit flex-1 flex-col items-center justify-center gap-4 p-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300',
@@ -29,12 +30,19 @@ function ResultEmpty({
     title = 'Your result will appear here',
     hint,
     tone,
-}: VariantProps<typeof resultEmptyVariants> & { title?: string; hint?: string }) {
+    art,
+    action,
+}: VariantProps<typeof resultEmptyVariants> & {
+    title?: string;
+    hint?: string;
+    art?: ArtRecipe;
+    action?: ReactNode;
+}) {
     const recipe = useToolRecipe();
     const worded = useTouchText();
     return (
         <div role="status" data-slot="result-empty" className={resultEmptyVariants({ tone })}>
-            <ToolArt recipe={recipe} size="compact" play />
+            <ToolArt recipe={art ?? recipe} size="compact" play />
             <span className="grid max-w-[300px] gap-1">
                 <span className="text-sm font-medium text-foreground">{worded(title)}</span>
                 {hint ? (
@@ -43,6 +51,7 @@ function ResultEmpty({
                     </span>
                 ) : null}
             </span>
+            {action}
         </div>
     );
 }

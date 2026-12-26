@@ -7,7 +7,6 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cva } from 'class-variance-authority';
 import {
-    useEffect,
     useRef,
     useState,
     type CSSProperties,
@@ -17,6 +16,7 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useFit } from '@/hooks/use-fit';
 import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
@@ -52,24 +52,7 @@ function ImageStage({
     children?: ReactNode;
 }) {
     const zoom = useZoom()?.zoom ?? 'fit';
-    const holder = useRef<HTMLDivElement>(null);
-    const [room, setRoom] = useState<{ width: number; height: number }>();
-    useEffect(() => {
-        const node = holder.current;
-        if (!node) return;
-        const measure = () => setRoom({ width: node.clientWidth, height: node.clientHeight });
-        measure();
-        const watcher = new ResizeObserver(measure);
-        watcher.observe(node);
-        return () => watcher.disconnect();
-    }, []);
-    const fit = room
-        ? Math.min(1, (room.width - 40) / width, (room.height - 40) / height)
-        : undefined;
-    const percent = fit && Math.max(1, Math.round(fit * 100));
-    useEffect(() => {
-        if (percent) onFit?.(percent);
-    }, [percent, onFit]);
+    const { holder, room, fit } = useFit(width, height, onFit);
     const scale = zoom === 'fit' ? (fit ?? 0) : zoom / 100;
     return (
         <div

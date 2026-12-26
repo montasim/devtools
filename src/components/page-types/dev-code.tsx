@@ -154,7 +154,6 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
     ) : null;
     return (
         <ToolWorkspace
-            history={[]}
             guide={DEV_REF_GUIDES[id]}
             state={state}
             states={STATES}

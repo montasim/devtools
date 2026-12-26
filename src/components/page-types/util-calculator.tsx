@@ -14,7 +14,20 @@ const SCHEDULES = new Set([
     'emi-calculator',
     'mortgage-calculator',
     'compound-interest',
+    'revenue-calculator',
     'sip-calculator',
+    'vesting-schedule',
+    'funding-round-calculator',
+    'cap-table-calculator',
+    'runway-calculator',
+    'unit-economics-calculator',
+]);
+
+const CHARTS = new Set([
+    'cap-table-calculator',
+    'revenue-calculator',
+    'runway-calculator',
+    'unit-economics-calculator',
 ]);
 
 const STATES: ToolStates = {
@@ -33,12 +46,10 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
     const schedule = SCHEDULES.has(id);
     return (
         <ToolWorkspace
-            history={[]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             settingsRight
             formless={scientific || chmod}
             guide={
@@ -73,7 +84,9 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
                           }
                         : {
                               steps: [
-                                  `Enter ${fields.map((field) => field.l.toLowerCase()).join(', ')}`,
+                                  t('Enter {{a}}', {
+                                      a: fields.map((field) => t(field.l).toLowerCase()).join(', '),
+                                  }),
                                   'The result updates as you type',
                                   schedule
                                       ? 'Copy the result, or download the table as CSV'
@@ -99,6 +112,7 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
                 menuLabel: 'Download options',
                 items: [
                     ...(schedule ? [{ label: 'Table as CSV' }] : []),
+                    ...(CHARTS.has(id) ? [{ label: 'Chart as PNG' }] : []),
                     { label: 'Result as text' },
                 ],
             }}

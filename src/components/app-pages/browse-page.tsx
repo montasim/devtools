@@ -21,6 +21,7 @@ import {
     ToolList,
     ToolSection,
 } from '@/components/ui/launcher';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { ToolArt } from '@/components/ui/tool-art';
 import { useFavourites } from '@/hooks/use-favourites';
 import { ArrowRight02Icon } from '@/lib/arrow-icons';
@@ -44,7 +45,7 @@ import {
     isAiTool,
     toolDescription,
 } from '@/lib/catalog';
-import { toolArt } from '@/lib/tool-art';
+import { EMPTY_ART, toolArt } from '@/lib/tool-art';
 import { useShellStore } from '@/stores/shell';
 import { foundIn, t } from '@/lib/language';
 
@@ -168,21 +169,23 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             </ControlBar>
                         ) : null}
                         {starred && !hits.length ? (
-                            <NoMatch
-                                icon={StarIcon}
+                            <ResultEmpty
+                                art={EMPTY_ART.favorites}
                                 title="No favorites yet"
-                                detail="Use Add to Favorites in a tool’s task bar and it appears here."
-                            >
-                                <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
-                            </NoMatch>
+                                hint="Use Add to Favorites in a tool’s task bar and it appears here."
+                                action={
+                                    <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
+                                }
+                            />
                         ) : recent && !hits.length ? (
-                            <NoMatch
-                                icon={Clock01Icon}
+                            <ResultEmpty
+                                art={EMPTY_ART.recent}
                                 title="No recent tools yet"
-                                detail="Open a tool and it will appear here for quick access."
-                            >
-                                <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
-                            </NoMatch>
+                                hint="Open a tool and it will appear here for quick access."
+                                action={
+                                    <Button onClick={() => openSearch()}>{t('Find a tool')}</Button>
+                                }
+                            />
                         ) : !shown.length ? (
                             <NoMatch
                                 icon={Search01Icon}

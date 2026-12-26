@@ -1,6 +1,7 @@
 import { dateLocale } from '@/lib/language';
 import type { LibraryItem } from '@/components/app-pages/library-data';
 import { isSecretField } from '@/lib/tool-settings';
+import { withoutOtherHeaders } from '@/lib/webhook-headers';
 
 type Values = Record<string, string | number | boolean>;
 
@@ -42,11 +43,12 @@ const kept = (values: Values) =>
 export function libraryItemFor(
     tool: string,
     file: string | undefined,
-    values: Values,
+    typed: Values,
     now: Date,
-    result?: { toolId: string; lines?: string[]; keep?: boolean },
+    result?: { toolId?: string; lines?: string[]; keep?: boolean },
     names: Names = {},
 ) {
+    const values = result?.toolId ? withoutOtherHeaders(result.toolId, typed) : typed;
     const lines = result?.lines ?? shown(values, names);
     const time = now.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
     const bytes = new TextEncoder().encode(lines.join('\n')).length;
@@ -62,7 +64,7 @@ export function libraryItemFor(
         kind: 'code',
         at: now.getTime(),
         preview: lines.length ? lines.slice(0, 8) : [`${tool} with its default settings`],
-        ...(result
+        ...(result?.toolId
             ? {
                   reopen: {
                       toolId: result.toolId,

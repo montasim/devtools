@@ -12913,7 +12913,7 @@
     },
     "pdf-color-space-inspector": {
         "title": "How to use PDF color space inspector",
-        "lead": "List the color spaces used across a PDF’s pages. Use the real controls, review the result and finish with the available task-bar action. The viewed, edited or extracted PDF pages are available from the result.",
+        "lead": "List the color spaces of the images in a PDF. Use the real controls, review the result and finish with the available task-bar action. The viewed, edited or extracted PDF pages are available from the result.",
         "stages": [
             [
                 "Add your files",
@@ -12949,7 +12949,7 @@
             ],
             [
                 "Result",
-                "List the color spaces used across a PDF’s pages. The workspace shows the result and status details.",
+                "List the color spaces of the images in a PDF. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -12961,7 +12961,7 @@
         "faq": [
             [
                 "What does PDF color space inspector do?",
-                "List the color spaces used across a PDF’s pages. The result area shows the output for this task.",
+                "List the color spaces of the images in a PDF. The result area shows the output for this task.",
                 "help",
                 "privacy-files"
             ],
@@ -16202,7 +16202,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 19 more in the settings panel.",
+                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 23 more in the settings panel.",
                 "data-tool:csv-studio:1"
             ],
             [
@@ -16224,7 +16224,7 @@
             ],
             [
                 "Settings",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 19 more.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 23 more.",
                 "settings"
             ],
             [
@@ -16253,7 +16253,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 19 more. Their starting values are shown on the page.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), View (table, profile, chart), Trim spaces (starts off), Drop empty (starts off) and 23 more. Their starting values are shown on the page.",
                 "settings",
                 "copy"
             ],
@@ -16362,7 +16362,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 7 more in the settings panel.",
+                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 8 more in the settings panel.",
                 "data-tool:csv-cleaner:1"
             ],
             [
@@ -16384,7 +16384,7 @@
             ],
             [
                 "Settings",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 7 more.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 8 more.",
                 "settings"
             ],
             [
@@ -16413,7 +16413,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 7 more. Their starting values are shown on the page.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Trim spaces (starts on), Drop empty (starts off), Rename columns and 8 more. Their starting values are shown on the page.",
                 "settings",
                 "copy"
             ],
@@ -16513,7 +16513,7 @@
     },
     "duplicate-row-finder": {
         "title": "How to use Duplicate row finder",
-        "lead": "Find exact duplicate rows in a CSV and remove them. Use the real controls, review the result and finish with the available task-bar action. The cleaned table, analysis or chart is available for export.",
+        "lead": "Find repeated rows in a CSV, by all columns or the ones you name, and remove them. Use the real controls, review the result and finish with the available task-bar action. The cleaned table, analysis or chart is available for export.",
         "stages": [
             [
                 "Add your files",
@@ -16522,7 +16522,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on) in the settings panel.",
+                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on), Compare columns, Keep (first, last, none) and 1 more in the settings panel.",
                 "data-tool:duplicate-row-finder:1"
             ],
             [
@@ -16544,12 +16544,12 @@
             ],
             [
                 "Settings",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on).",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on), Compare columns, Keep (first, last, none) and 1 more.",
                 "settings"
             ],
             [
                 "Result",
-                "Find exact duplicate rows in a CSV and remove them. The workspace shows the result and status details.",
+                "Find repeated rows in a CSV, by all columns or the ones you name, and remove them. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -16561,7 +16561,7 @@
         "faq": [
             [
                 "What does Duplicate row finder do?",
-                "Find exact duplicate rows in a CSV and remove them. The result area shows the output for this task.",
+                "Find repeated rows in a CSV, by all columns or the ones you name, and remove them. The result area shows the output for this task.",
                 "help",
                 "formats"
             ],
@@ -16573,7 +16573,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on). Their starting values are shown on the page.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Deduplicate (starts on), Compare columns, Keep (first, last, none) and 1 more. Their starting values are shown on the page.",
                 "settings",
                 "copy"
             ],
@@ -16842,7 +16842,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Filter by and 3 more in the settings panel.",
+                "Adjust Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Then by and 6 more in the settings panel.",
                 "data-tool:sort-and-filter-data:1"
             ],
             [
@@ -16864,7 +16864,7 @@
             ],
             [
                 "Settings",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Filter by and 3 more.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Then by and 6 more.",
                 "settings"
             ],
             [
@@ -16893,7 +16893,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Filter by and 3 more. Their starting values are shown on the page.",
+                "The settings are Read delimiter (auto, ,, ;, tab), Output delimiter (,, ;, tab, |), Sort by, Descending (starts off), Then by and 6 more. Their starting values are shown on the page.",
                 "settings",
                 "copy"
             ],
@@ -18513,7 +18513,7 @@
     },
     "json-studio": {
         "title": "How to use JSON studio",
-        "lead": "Indent JSON with your own spacing, sort its keys and copy the tidy result. Use the real controls, review the result and finish with the available task-bar action. The formatted, validated or analyzed JSON is shown in the result.",
+        "lead": "Indent JSON with your own spacing, repair small mistakes, sort its keys and copy the tidy result. Use the real controls, review the result and finish with the available task-bar action. The formatted, validated or analyzed JSON is shown in the result.",
         "stages": [
             [
                 "Enter the input",
@@ -18522,7 +18522,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Indent (0–8, starts at 2), Sort keys (starts off) in the settings panel.",
+                "Adjust Indent (0–8, starts at 2), Sort keys (starts off), Repair (starts off) in the settings panel.",
                 "data-tool:json-studio:1"
             ],
             [
@@ -18544,12 +18544,12 @@
             ],
             [
                 "Settings",
-                "The settings are Indent (0–8, starts at 2), Sort keys (starts off).",
+                "The settings are Indent (0–8, starts at 2), Sort keys (starts off), Repair (starts off).",
                 "settings"
             ],
             [
                 "Result",
-                "Indent JSON with your own spacing, sort its keys and copy the tidy result. The workspace shows the result and status details.",
+                "Indent JSON with your own spacing, repair small mistakes, sort its keys and copy the tidy result. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -18561,7 +18561,7 @@
         "faq": [
             [
                 "What does JSON studio do?",
-                "Indent JSON with your own spacing, sort its keys and copy the tidy result. The result area shows the output for this task.",
+                "Indent JSON with your own spacing, repair small mistakes, sort its keys and copy the tidy result. The result area shows the output for this task.",
                 "help",
                 "copy"
             ],
@@ -18573,7 +18573,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Indent (0–8, starts at 2), Sort keys (starts off). Their starting values are shown on the page.",
+                "The settings are Indent (0–8, starts at 2), Sort keys (starts off), Repair (starts off). Their starting values are shown on the page.",
                 "settings",
                 "limits"
             ],
@@ -19242,7 +19242,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |) in the settings panel.",
+                "Adjust Fields (id, uuid, firstName, lastName), Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |) in the settings panel.",
                 "data-tool:mock-csv-generator:1"
             ],
             [
@@ -19264,7 +19264,7 @@
             ],
             [
                 "Settings",
-                "The settings are Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |).",
+                "The settings are Fields (id, uuid, firstName, lastName), Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |).",
                 "settings"
             ],
             [
@@ -19293,7 +19293,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |). Their starting values are shown on the page.",
+                "The settings are Fields (id, uuid, firstName, lastName), Count (1–1000, starts at 25), Seed (-9007199254740991–9007199254740991, starts at 1), Delimiter (,, ;, tab, |). Their starting values are shown on the page.",
                 "settings",
                 "limits"
             ],
@@ -22672,7 +22672,7 @@
         ]
     },
     "docker-run-to-compose": {
-        "title": "How to use Docker run ↔ compose",
+        "title": "How to use Docker run → compose",
         "lead": "Turn docker run commands into a compose.yaml service. Use the real controls, review the result and finish with the available task-bar action. The transformed code or data is shown in the result panel.",
         "stages": [
             [
@@ -22720,7 +22720,7 @@
         ],
         "faq": [
             [
-                "What does Docker run ↔ compose do?",
+                "What does Docker run → compose do?",
                 "Turn docker run commands into a compose.yaml service. The result area shows the output for this task.",
                 "help",
                 "copy"
@@ -23242,7 +23242,7 @@
             ],
             [
                 "Set the options",
-                "Adjust URL, Method (GET, POST, PUT, PATCH), Headers, Request body in the settings panel.",
+                "Adjust URL, Method (GET, POST, PUT, PATCH), Headers, Request body, Shell (bash, PowerShell, cmd) and 2 more in the settings panel.",
                 "tool-stage:curl-generator:1"
             ],
             [
@@ -23264,7 +23264,7 @@
             ],
             [
                 "Settings",
-                "The settings are URL, Method (GET, POST, PUT, PATCH), Headers, Request body.",
+                "The settings are URL, Method (GET, POST, PUT, PATCH), Headers, Request body, Shell (bash, PowerShell, cmd) and 2 more.",
                 "settings"
             ],
             [
@@ -23293,7 +23293,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are URL, Method (GET, POST, PUT, PATCH), Headers, Request body. Their starting values are shown on the page.",
+                "The settings are URL, Method (GET, POST, PUT, PATCH), Headers, Request body, Shell (bash, PowerShell, cmd) and 2 more. Their starting values are shown on the page.",
                 "settings",
                 "limits"
             ],
@@ -26934,7 +26934,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Count (1–1000, starts at 5) in the settings panel.",
+                "Adjust Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Your characters, Count (1–1000, starts at 5) in the settings panel.",
                 "tool-stage:nano-id-generator:1"
             ],
             [
@@ -26956,7 +26956,7 @@
             ],
             [
                 "Settings",
-                "The settings are Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Count (1–1000, starts at 5).",
+                "The settings are Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Your characters, Count (1–1000, starts at 5).",
                 "settings"
             ],
             [
@@ -26985,7 +26985,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Count (1–1000, starts at 5). Their starting values are shown on the page.",
+                "The settings are Length (2–256, starts at 21), Alphabet (default, lowercase, uppercase, numbers), Your characters, Count (1–1000, starts at 5). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -28445,7 +28445,7 @@
     },
     "sort-lines": {
         "title": "How to use Sort lines",
-        "lead": "Order lines alphabetically, naturally or by length, up or down. Use the real controls, review the result and finish with the available task-bar action. The transformed text, counts or findings are shown in the result.",
+        "lead": "Order lines alphabetically, naturally, by number or by length, up or down. Use the real controls, review the result and finish with the available task-bar action. The transformed text, counts or findings are shown in the result.",
         "stages": [
             [
                 "Enter the input",
@@ -28454,7 +28454,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Sort order (alphabetical, natural, length), Descending (starts off) in the settings panel.",
+                "Adjust Sort order (alphabetical, natural, numeric, length), Descending (starts off) in the settings panel.",
                 "text-tool:sort-lines:1"
             ],
             [
@@ -28476,12 +28476,12 @@
             ],
             [
                 "Settings",
-                "The settings are Sort order (alphabetical, natural, length), Descending (starts off).",
+                "The settings are Sort order (alphabetical, natural, numeric, length), Descending (starts off).",
                 "settings"
             ],
             [
                 "Result",
-                "Order lines alphabetically, naturally or by length, up or down. The workspace shows the result and status details.",
+                "Order lines alphabetically, naturally, by number or by length, up or down. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -28493,7 +28493,7 @@
         "faq": [
             [
                 "What does Sort lines do?",
-                "Order lines alphabetically, naturally or by length, up or down. The result area shows the output for this task.",
+                "Order lines alphabetically, naturally, by number or by length, up or down. The result area shows the output for this task.",
                 "help",
                 "copy"
             ],
@@ -28505,7 +28505,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Sort order (alphabetical, natural, length), Descending (starts off). Their starting values are shown on the page.",
+                "The settings are Sort order (alphabetical, natural, numeric, length), Descending (starts off). Their starting values are shown on the page.",
                 "settings",
                 "line-break"
             ],
@@ -36534,7 +36534,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Calculation (Percent of, What percent, Percent change, Percent difference), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000) in the settings panel.",
+                "Adjust Calculation (Percent of, What percent, Find the whole, Percent change), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000) in the settings panel.",
                 "tool-stage:percentage-calculator:1"
             ],
             [
@@ -36556,7 +36556,7 @@
             ],
             [
                 "Settings",
-                "The settings are Calculation (Percent of, What percent, Percent change, Percent difference), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000).",
+                "The settings are Calculation (Percent of, What percent, Find the whole, Percent change), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000).",
                 "settings"
             ],
             [
@@ -36585,7 +36585,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Calculation (Percent of, What percent, Percent change, Percent difference), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000). Their starting values are shown on the page.",
+                "The settings are Calculation (Percent of, What percent, Find the whole, Percent change), First value (-1000000000000–1000000000000), Second value (-1000000000000–1000000000000). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -37574,7 +37574,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Contribution timing (End of month, Start of month) in the settings panel.",
+                "Adjust Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Raise each year (0–100, starts at 0), Contribution timing (End of month, Start of month) in the settings panel.",
                 "tool-stage:sip-calculator:1"
             ],
             [
@@ -37596,7 +37596,7 @@
             ],
             [
                 "Settings",
-                "The settings are Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Contribution timing (End of month, Start of month).",
+                "The settings are Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Raise each year (0–100, starts at 0), Contribution timing (End of month, Start of month).",
                 "settings"
             ],
             [
@@ -37625,7 +37625,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Contribution timing (End of month, Start of month). Their starting values are shown on the page.",
+                "The settings are Monthly contribution (0–1000000000000), Annual rate (-99–100), Years (0–100), Raise each year (0–100, starts at 0), Contribution timing (End of month, Start of month). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -39414,7 +39414,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Number in the settings panel.",
+                "Adjust Number, Ordinal (starts off), Large numbers (Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case) in the settings panel.",
                 "tool-stage:number-to-words:1"
             ],
             [
@@ -39436,7 +39436,7 @@
             ],
             [
                 "Settings",
-                "The settings are Number.",
+                "The settings are Number, Ordinal (starts off), Large numbers (Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case).",
                 "settings"
             ],
             [
@@ -39465,7 +39465,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Number. Their starting values are shown on the page.",
+                "The settings are Number, Ordinal (starts off), Large numbers (Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -42365,79 +42365,79 @@
     },
     "revenue-calculator": {
         "title": "How to use Revenue calculator",
-        "lead": "Project monthly revenue from units, price and a growth rate. Use the real controls, review the result and finish with the available task-bar action. The calculated values and supporting breakdown are shown in the result panel.",
+        "lead": "Project revenue month by month, from units sold or from subscriptions that grow and lose customers.",
         "stages": [
             [
-                "Enter the input",
-                "Enter the values or text shown by this tool.",
+                "Choose where revenue comes from",
+                "Pick Sales, or subscriptions by growth rate, fixed amount or signups.",
                 "tool-stage:revenue-calculator:0"
             ],
             [
-                "Set the options",
-                "Adjust Monthly units sold (0–10000000000), Selling price (0–1000000000000), Monthly growth (-100–1000, starts at 0), Projection months (1–36) in the settings panel.",
+                "Enter your numbers",
+                "Use this month’s numbers and how they change.",
                 "tool-stage:revenue-calculator:1"
             ],
             [
-                "Review the result",
-                "Check the result, status details and warnings before you finish.",
+                "Read the forecast",
+                "See each month in the chart and the table, and when you reach your goal.",
                 "tool-stage:revenue-calculator:2"
             ],
             [
                 "Copy or download",
-                "The calculated values and supporting breakdown are shown in the result panel. Copy the calculated result from the task bar.",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
                 "tool-stage:revenue-calculator:3"
             ]
         ],
         "facts": [
             [
                 "Input",
-                "This tool accepts the input shown on the page.",
+                "Units and price, or the recurring revenue you have now.",
                 "file"
             ],
             [
                 "Settings",
-                "The settings are Monthly units sold (0–10000000000), Selling price (0–1000000000000), Monthly growth (-100–1000, starts at 0), Projection months (1–36).",
+                "Revenue from, growth, churn, Projection months and Revenue goal.",
                 "settings"
             ],
             [
                 "Result",
-                "Project monthly revenue from units, price and a growth rate. The workspace shows the result and status details.",
+                "The total or the last month’s recurring revenue, a chart, and a table with each month.",
                 "report"
             ],
             [
                 "Output",
-                "The calculated values and supporting breakdown are shown in the result panel. Copy the calculated result from the task bar.",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
                 "download"
             ]
         ],
         "faq": [
             [
-                "What does Revenue calculator do?",
-                "Project monthly revenue from units, price and a growth rate. The result area shows the output for this task.",
+                "How are sales projected?",
+                "Month 1 is units times price. Each later month grows by the monthly growth.",
                 "help",
                 "numbers"
             ],
             [
-                "What input does it use?",
-                "This tool accepts the input shown on the page.",
+                "How are subscriptions projected?",
+                "Month 1 starts from the recurring revenue you have now, adds the new revenue and takes away the churn.",
                 "file",
                 "copy"
             ],
             [
-                "Which settings can I change?",
-                "The settings are Monthly units sold (0–10000000000), Selling price (0–1000000000000), Monthly growth (-100–1000, starts at 0), Projection months (1–36). Their starting values are shown on the page.",
+                "What does “Levels off at” mean?",
+                "When you add the same amount each month, churn grows until the two are equal. Recurring revenue then stops there.",
                 "settings",
                 "formats"
             ],
             [
-                "What output does it produce?",
-                "The calculated values and supporting breakdown are shown in the result panel. Copy the calculated result from the task bar.",
+                "What is not counted?",
+                "Taxes, refunds, seasons and price changes. The tool also doesn’t know your market, so treat it as a plan and not a promise.",
                 "download",
                 "limits"
             ],
             [
-                "What happens to my input?",
-                "The page keeps the working input in this browser while you use it.",
+                "What happens to my numbers?",
+                "The page works them out in this browser. They leave only if you save, share or send the result.",
                 "lock",
                 "save-files"
             ]
@@ -42534,7 +42534,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Pay (0–1000000000000), Pay period (Hourly, Weekly, Monthly, Annual), Hours per week (0.01–168, starts at 40), Paid weeks per year (0.01–53, starts at 52) in the settings panel.",
+                "Adjust Pay (0–1000000000000), Pay period (Hourly, Daily, Weekly, Every two weeks), Hours per week (0.01–168, starts at 40), Days per week (0.5–7, starts at 5), Paid weeks per year (0.01–53, starts at 52) in the settings panel.",
                 "tool-stage:salary-converter:1"
             ],
             [
@@ -42556,7 +42556,7 @@
             ],
             [
                 "Settings",
-                "The settings are Pay (0–1000000000000), Pay period (Hourly, Weekly, Monthly, Annual), Hours per week (0.01–168, starts at 40), Paid weeks per year (0.01–53, starts at 52).",
+                "The settings are Pay (0–1000000000000), Pay period (Hourly, Daily, Weekly, Every two weeks), Hours per week (0.01–168, starts at 40), Days per week (0.5–7, starts at 5), Paid weeks per year (0.01–53, starts at 52).",
                 "settings"
             ],
             [
@@ -42585,7 +42585,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Pay (0–1000000000000), Pay period (Hourly, Weekly, Monthly, Annual), Hours per week (0.01–168, starts at 40), Paid weeks per year (0.01–53, starts at 52). Their starting values are shown on the page.",
+                "The settings are Pay (0–1000000000000), Pay period (Hourly, Daily, Weekly, Every two weeks), Hours per week (0.01–168, starts at 40), Days per week (0.5–7, starts at 5), Paid weeks per year (0.01–53, starts at 52). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -42694,7 +42694,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Ad spend (0–1000000000000), Revenue from ads (0–1000000000000) in the settings panel.",
+                "Adjust Ad spend (0–1000000000000), Revenue from ads (0–1000000000000), Profit margin (0–100) in the settings panel.",
                 "tool-stage:roas-calculator:1"
             ],
             [
@@ -42716,7 +42716,7 @@
             ],
             [
                 "Settings",
-                "The settings are Ad spend (0–1000000000000), Revenue from ads (0–1000000000000).",
+                "The settings are Ad spend (0–1000000000000), Revenue from ads (0–1000000000000), Profit margin (0–100).",
                 "settings"
             ],
             [
@@ -42745,7 +42745,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Ad spend (0–1000000000000), Revenue from ads (0–1000000000000). Their starting values are shown on the page.",
+                "The settings are Ad spend (0–1000000000000), Revenue from ads (0–1000000000000), Profit margin (0–100). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -43414,7 +43414,7 @@
             ],
             [
                 "Set the options",
-                "Adjust Amount, Currency (USD, EUR, GBP, BDT) in the settings panel.",
+                "Adjust Amount, Currency (USD, EUR, GBP, BDT), End with only (starts off), Large numbers (Auto, Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case) in the settings panel.",
                 "tool-stage:amount-in-words:1"
             ],
             [
@@ -43436,7 +43436,7 @@
             ],
             [
                 "Settings",
-                "The settings are Amount, Currency (USD, EUR, GBP, BDT).",
+                "The settings are Amount, Currency (USD, EUR, GBP, BDT), End with only (starts off), Large numbers (Auto, Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case).",
                 "settings"
             ],
             [
@@ -43465,7 +43465,7 @@
             ],
             [
                 "Which settings can I change?",
-                "The settings are Amount, Currency (USD, EUR, GBP, BDT). Their starting values are shown on the page.",
+                "The settings are Amount, Currency (USD, EUR, GBP, BDT), End with only (starts off), Large numbers (Auto, Million and billion, Lakh and crore), Letter case (Lower case, Sentence case, Title case, Upper case). Their starting values are shown on the page.",
                 "settings",
                 "formats"
             ],
@@ -44605,7 +44605,7 @@
     },
     "certificate-decoder": {
         "title": "How to use Certificate decoder",
-        "lead": "Decode PEM or DER certificates and CSRs and check a chain’s links. Use the real controls, review the result and finish with the available task-bar action. The transformed code or data is shown in the result panel.",
+        "lead": "Decode PEM or Base64 DER certificates and CSRs, one or a whole chain. Use the real controls, review the result and finish with the available task-bar action. The transformed code or data is shown in the result panel.",
         "stages": [
             [
                 "Enter the input",
@@ -44641,7 +44641,7 @@
             ],
             [
                 "Result",
-                "Decode PEM or DER certificates and CSRs and check a chain’s links. The workspace shows the result and status details.",
+                "Decode PEM or Base64 DER certificates and CSRs, one or a whole chain. The workspace shows the result and status details.",
                 "report"
             ],
             [
@@ -44653,7 +44653,7 @@
         "faq": [
             [
                 "What does Certificate decoder do?",
-                "Decode PEM or DER certificates and CSRs and check a chain’s links. The result area shows the output for this task.",
+                "Decode PEM or Base64 DER certificates and CSRs, one or a whole chain. The result area shows the output for this task.",
                 "help",
                 "copy"
             ],
@@ -49480,6 +49480,1446 @@
                 "The page works it out in this browser. Nothing you type is uploaded.",
                 "lock",
                 "save-files"
+            ]
+        ]
+    },
+    "sql-checker": {
+        "title": "How to use SQL checker",
+        "lead": "Paste SQL and see what is wrong before you run it: open quotes and brackets, misspelled keywords, clauses in the wrong order and an UPDATE or DELETE without WHERE.",
+        "stages": [
+            [
+                "Paste the SQL",
+                "Paste one or more statements, separated by semicolons.",
+                "tool-stage:sql-checker:0"
+            ],
+            [
+                "Pick the database",
+                "Dialect decides how quotes and comments are read.",
+                "tool-stage:sql-checker:1"
+            ],
+            [
+                "Read the list",
+                "Each line gives the line, the column and what to change.",
+                "tool-stage:sql-checker:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the list, or download it as text.",
+                "tool-stage:sql-checker:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "One or more SQL statements, pasted or opened from a file.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Dialect, and Show tips for advice such as naming columns instead of SELECT *.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Mistakes, warnings and tips, each with its line and column.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the list, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it run my SQL?",
+                "No. It only reads the text. No database is asked and nothing is changed.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Does it know my tables?",
+                "No. A misspelled table or column name isn’t found, because only your database knows them.",
+                "file",
+                "copy"
+            ],
+            [
+                "What does it warn about?",
+                "UPDATE or DELETE without WHERE, = NULL, NOT IN with a query, JOIN without ON, tables joined with a comma and more.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Does an empty list mean the SQL works?",
+                "It means none of these checks found a problem. Your database has the last word.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my SQL?",
+                "The check runs in this browser. The SQL leaves only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "webhook-signature-checker": {
+        "title": "How to use Webhook signature checker",
+        "lead": "Check the signature of a webhook from Stripe, GitHub, Slack, Shopify or any sender that follows Standard Webhooks. When it doesn’t match, see the likely cause.",
+        "stages": [
+            [
+                "Paste the body",
+                "Paste the raw body, exactly as it was received.",
+                "tool-stage:webhook-signature-checker:0"
+            ],
+            [
+                "Add the headers and secret",
+                "Paste the request’s headers and type the endpoint’s signing secret.",
+                "tool-stage:webhook-signature-checker:1"
+            ],
+            [
+                "Read the answer",
+                "See whether it matches, what was signed and the likely cause when it doesn’t.",
+                "tool-stage:webhook-signature-checker:2"
+            ],
+            [
+                "Sign a test",
+                "Set Action to Sign for the headers and a cURL command to send yourself.",
+                "tool-stage:webhook-signature-checker:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "The raw body of one request.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Action, Provider, Signing secret, Request headers, Webhook URL and Shell.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Match or no match, the signed text, the expected and received signature and the likely cause.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Why doesn’t my signature match?",
+                "Most often the body was parsed and printed again, or the secret is from another endpoint. The tool tries the usual changes and says which one matches.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Which senders does it know?",
+                "Stripe, GitHub, Slack, Shopify, and Standard Webhooks, which Svix and many others use.",
+                "file",
+                "copy"
+            ],
+            [
+                "Why does it say the signature is old?",
+                "Senders sign the time too, and most endpoints refuse a request signed more than 5 minutes ago.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Can I test my own endpoint?",
+                "Yes. Set Action to Sign, copy the cURL command and run it. This page doesn’t send anything itself.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my secret?",
+                "It stays in this tab. It is never saved, and shared or emailed only if you turn on Include secrets. The same goes for any header that isn’t part of the signature.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "password-hash-generator": {
+        "title": "How to use Password hash generator",
+        "lead": "Make the kind of hash a login system should store: bcrypt, Argon2id or scrypt with a random salt. You can also write an htpasswd line or check a password against a stored hash.",
+        "stages": [
+            [
+                "Pick the task",
+                "Choose the kind of hash, an htpasswd line or Check a hash.",
+                "tool-stage:password-hash-generator:0"
+            ],
+            [
+                "Type the password",
+                "It is worked on in this browser and never saved.",
+                "tool-stage:password-hash-generator:1"
+            ],
+            [
+                "Set the cost",
+                "More work slows down someone guessing, and your server too.",
+                "tool-stage:password-hash-generator:2"
+            ],
+            [
+                "Copy the hash",
+                "Copy it, or press New for another salt.",
+                "tool-stage:password-hash-generator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "A password, and a stored hash when you check one.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Task, Password, Hash to check, User name, Cost, Memory, Passes and Cost as a power of 2.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The hash in the form login libraries read, or whether the password matches.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the hash, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Which one should I pick?",
+                "Argon2id for a new system, or bcrypt when your framework expects it. All three are made to be slow, which is what passwords need.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Why is the hash different every time?",
+                "Each one has its own random salt. Check a hash reads the salt from the hash, so it still matches.",
+                "file",
+                "copy"
+            ],
+            [
+                "Why does bcrypt refuse a long password?",
+                "bcrypt reads only the first 72 bytes and ignores the rest. Argon2id and scrypt read all of it.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Which hashes can it check?",
+                "bcrypt hashes that start with $2a, $2b or $2y, Argon2 hashes of version 1.3 (v=19) and scrypt hashes that start with $scrypt.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my password?",
+                "It stays in this tab. It is never saved, and shared or emailed only if you turn on Include secrets.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "vesting-schedule": {
+        "title": "How to use Vesting schedule",
+        "lead": "Turn a share grant into dates: what has vested so far, what vests next, and what you keep if you leave.",
+        "stages": [
+            [
+                "Enter the grant",
+                "Type the number of shares and the start date.",
+                "tool-stage:vesting-schedule:0"
+            ],
+            [
+                "Set the schedule",
+                "Set the years, the cliff and how often it vests.",
+                "tool-stage:vesting-schedule:1"
+            ],
+            [
+                "Read the dates",
+                "See what has vested and every date until the end.",
+                "tool-stage:vesting-schedule:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the result, or download every date as CSV.",
+                "tool-stage:vesting-schedule:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "The shares in the grant and the date it starts.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Vests over, Cliff, Vests every, As of, Leaving date and Vests early on leaving.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Shares vested so far, the next date, and a table of every date.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download the table as CSV.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What is a cliff?",
+                "A first stretch in which nothing vests. At its end, everything earned since the start vests at once.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What happens at the end of a short month?",
+                "A grant that starts on the 31st vests on the last day of shorter months.",
+                "file",
+                "copy"
+            ],
+            [
+                "How are part shares handled?",
+                "They are rounded down on each date and made up later, so the last date reaches the whole grant.",
+                "settings",
+                "formats"
+            ],
+            [
+                "What is Vests early on leaving?",
+                "The part of the shares still waiting that vests at once when you leave, if your contract says so.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my numbers?",
+                "The page works them out in this browser. They leave only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "funding-round-calculator": {
+        "title": "How to use Funding round calculator",
+        "lead": "See how each funding round shrinks your stake while it may still grow in value, with investors and new option pools counted.",
+        "stages": [
+            [
+                "Type your stake",
+                "The percentage you own before the first round.",
+                "tool-stage:funding-round-calculator:0"
+            ],
+            [
+                "List the rounds",
+                "One on each line: money raised, valuation and any new option pool.",
+                "tool-stage:funding-round-calculator:1"
+            ],
+            [
+                "Read what is left",
+                "See your stake and its worth after each round.",
+                "tool-stage:funding-round-calculator:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the result, or download the table as CSV.",
+                "tool-stage:funding-round-calculator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Your stake and one funding round on each line.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Your stake, Valuations are and Rounds.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The stake left, its worth, and a table with each round.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download the table as CSV.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What is pre-money and post-money?",
+                "Pre-money is what the company is worth before the new money. Post-money is that plus the money raised.",
+                "help",
+                "numbers"
+            ],
+            [
+                "How is a new option pool counted?",
+                "As a percentage of the company after the round, taken from everyone who held shares before it.",
+                "file",
+                "copy"
+            ],
+            [
+                "Why can a smaller stake be worth more?",
+                "You own less of a company with a higher price. The table shows both.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Does it handle SAFEs and notes?",
+                "No. It covers priced rounds, with every share treated the same.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my numbers?",
+                "The page works them out in this browser. They leave only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "runway-calculator": {
+        "title": "How to use Runway calculator",
+        "lead": "See the month the cash runs out, whether revenue catches up first, and how much to raise for the time you want.",
+        "stages": [
+            [
+                "Enter your cash and expenses",
+                "Use what is in the bank today and what you spend in a month.",
+                "tool-stage:runway-calculator:0"
+            ],
+            [
+                "Add revenue and growth",
+                "Set how fast revenue and expenses change each month.",
+                "tool-stage:runway-calculator:1"
+            ],
+            [
+                "Say how long it should last",
+                "Months of runway wanted shows how much to raise.",
+                "tool-stage:runway-calculator:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
+                "tool-stage:runway-calculator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Cash in the bank, monthly expenses and monthly revenue.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Growth of revenue and expenses, Months of runway wanted, Safety buffer and Share to sell.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The months left, a chart of the cash, and a table with each month.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "How is runway worked out?",
+                "Each month adds revenue and takes away expenses, both changing by the growth you set. The first month uses your numbers as they are.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What does it mean when revenue covers expenses?",
+                "From that month on you no longer lose money. If the cash lasts until then, it doesn’t run out.",
+                "file",
+                "copy"
+            ],
+            [
+                "How is the amount to raise worked out?",
+                "It is the cash missing at the lowest point of the months you want, plus the safety buffer.",
+                "settings",
+                "formats"
+            ],
+            [
+                "How far ahead does it look?",
+                "120 months. Taxes, loans and one-time costs are not counted unless you include them in the expenses.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my numbers?",
+                "The page works them out in this browser. They leave only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "unit-economics-calculator": {
+        "title": "How to use Unit economics calculator",
+        "lead": "See whether a customer earns back what it cost to win them, how long that takes, and the most you can afford to spend.",
+        "stages": [
+            [
+                "Describe a customer",
+                "Enter the monthly revenue, the gross margin and the monthly churn.",
+                "tool-stage:unit-economics-calculator:0"
+            ],
+            [
+                "Enter the cost to win one",
+                "Type it, or let the tool divide your total spend by the new customers.",
+                "tool-stage:unit-economics-calculator:1"
+            ],
+            [
+                "Read what comes back",
+                "See the profit, the payback time and the chart for one customer.",
+                "tool-stage:unit-economics-calculator:2"
+            ],
+            [
+                "Copy or download",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
+                "tool-stage:unit-economics-calculator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Revenue per customer, gross margin, churn and the cost to win a customer.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Acquisition cost and Longest time counted.",
+                "settings"
+            ],
+            [
+                "Result",
+                "How many times the cost comes back, the payback time, a chart and a table.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What do LTV and CAC mean?",
+                "LTV is the profit a customer brings before they leave. CAC is what you spend to win them.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What is a good result?",
+                "Many software companies aim for at least 3× back. A lower number can still work when the payback is quick.",
+                "file",
+                "copy"
+            ],
+            [
+                "Why are there two payback times?",
+                "The simple one assumes nobody leaves. The other counts churn, so it is longer, and it can be never.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Why limit the time counted?",
+                "With very low churn a customer seems to stay for decades. Longest time counted stops adding profit after the years you choose.",
+                "download",
+                "limits"
+            ],
+            [
+                "What happens to my numbers?",
+                "The page works them out in this browser. They leave only if you save, share or send the result.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "docker-checker": {
+        "title": "How to use Docker checker",
+        "lead": "Paste a Compose file, a Dockerfile and a .env, and see what stops them from working or makes them risky: a port used twice, a variable without a value, a container running as root.",
+        "stages": [
+            [
+                "Paste the files",
+                "Compose, Dockerfile and .env each have a tab. One of them is enough.",
+                "tool-stage:docker-checker:0"
+            ],
+            [
+                "Read the list",
+                "Each line names the file, the line and what to change.",
+                "tool-stage:docker-checker:1"
+            ],
+            [
+                "Jump to the place",
+                "Choose a line in the list and its place opens in the file.",
+                "tool-stage:docker-checker:2"
+            ],
+            [
+                "See the map",
+                "Service map draws which service waits for which.",
+                "tool-stage:docker-checker:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "A Compose file, a Dockerfile, or both, with a .env if you have one.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Show tips for advice such as memory limits, and View for the map.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Mistakes, risks and tips with their lines, and a map of the services.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the list, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it build or start anything?",
+                "No. It only reads the text. Docker isn’t needed.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What does it do with my .env?",
+                "It checks that every variable is there. The .env text is never saved, and no value is ever shown in the list.",
+                "lock",
+                "save-files"
+            ],
+            [
+                "Can I check only a Dockerfile?",
+                "Yes. Paste it in the Dockerfile tab and leave Compose empty.",
+                "file",
+                "formats"
+            ],
+            [
+                "Does it read files named in include or extends?",
+                "No. It reads only what you paste and says which files it couldn’t see.",
+                "settings",
+                "limits"
+            ],
+            [
+                "Does an empty list mean it will run?",
+                "It means none of these checks found a problem. Docker has the last word.",
+                "download",
+                "copy"
+            ]
+        ]
+    },
+    "query-plan-viewer": {
+        "title": "How to use Query plan viewer",
+        "lead": "Paste the plan your database prints and see the query step by step: how long each step took, how many rows it read, and which one to fix first.",
+        "stages": [
+            [
+                "Run EXPLAIN",
+                "Put EXPLAIN in front of the query in your own database.",
+                "tool-stage:query-plan-viewer:0"
+            ],
+            [
+                "Paste the plan",
+                "Text and JSON plans both work, and the tool recognizes the database they came from.",
+                "tool-stage:query-plan-viewer:1"
+            ],
+            [
+                "Find the slow step",
+                "Each step shows its share, and the heaviest one is marked.",
+                "tool-stage:query-plan-viewer:2"
+            ],
+            [
+                "Try the hints",
+                "A missing index, a sort on disk or old statistics are named.",
+                "tool-stage:query-plan-viewer:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "EXPLAIN output from PostgreSQL, MySQL, MariaDB or SQLite.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Show hints, and View for steps or a plain report.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Every step with its time or cost, rows and share of the query.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the report, or download it as text or JSON.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it connect to my database?",
+                "No. You run EXPLAIN yourself and paste what it prints.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Why do I see cost and not time?",
+                "EXPLAIN alone only guesses. EXPLAIN ANALYZE runs the query and measures it.",
+                "settings",
+                "limits"
+            ],
+            [
+                "Is EXPLAIN ANALYZE safe?",
+                "It runs the query for real. Wrap an UPDATE or DELETE in BEGIN and ROLLBACK.",
+                "lock",
+                "save-files"
+            ],
+            [
+                "Which formats can I paste?",
+                "PostgreSQL text and JSON, MySQL tree and JSON, MariaDB JSON, and SQLite’s EXPLAIN QUERY PLAN.",
+                "file",
+                "formats"
+            ],
+            [
+                "Are the hints always right?",
+                "They are likely causes read from the numbers. Test an index before you keep it.",
+                "download",
+                "copy"
+            ]
+        ]
+    },
+    "schema-compare": {
+        "title": "How to use Schema compare",
+        "lead": "Paste the schema you have and the schema you want. See every table, column, key and index that differs, and get the script that makes the change.",
+        "stages": [
+            [
+                "Paste both schemas",
+                "The one you have in Original, the one you want in Changed.",
+                "tool-stage:schema-compare:0"
+            ],
+            [
+                "Read the changes",
+                "Added in green, removed in red, risky ones on top.",
+                "tool-stage:schema-compare:1"
+            ],
+            [
+                "Copy the migration",
+                "A script in the right order for your database.",
+                "tool-stage:schema-compare:2"
+            ],
+            [
+                "Keep the way back",
+                "A second script that undoes the change.",
+                "tool-stage:schema-compare:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Two sets of CREATE TABLE statements, such as two schema dumps.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Database, Find renames, and View for changes or scripts.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The changes, a migration script and the script that undoes it.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy any of them, or download the scripts as SQL.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it change my database?",
+                "No. It only writes a script. You run it yourself.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Will I lose data?",
+                "A step that drops a table or column is marked Deletes data. Make a backup before you run it.",
+                "lock",
+                "limits"
+            ],
+            [
+                "How does it know a column was renamed?",
+                "A missing column and a new one count as a rename when their type and rules match, and their names are alike or they stand in the same place. Turn off Find renames when it is wrong.",
+                "settings",
+                "copy"
+            ],
+            [
+                "Which databases does it write for?",
+                "PostgreSQL, MySQL and SQLite.",
+                "file",
+                "formats"
+            ],
+            [
+                "Does it compare functions and triggers?",
+                "No. It says so when your schema has them.",
+                "download",
+                "save-files"
+            ]
+        ]
+    },
+    "linked-test-data": {
+        "title": "How to use Linked test data",
+        "lead": "Paste your tables and get rows that fit together: every order belongs to a real customer, unique values stay unique, and the database accepts them.",
+        "stages": [
+            [
+                "Paste the tables",
+                "Your CREATE TABLE statements, with their foreign keys.",
+                "tool-stage:linked-test-data:0"
+            ],
+            [
+                "Choose how many",
+                "Rows per table, rows per parent, or a number for one table.",
+                "tool-stage:linked-test-data:1"
+            ],
+            [
+                "Look through the rows",
+                "Each table has a tab with its first 100 rows.",
+                "tool-stage:linked-test-data:2"
+            ],
+            [
+                "Load them",
+                "Copy or download INSERT statements, CSV or JSON.",
+                "tool-stage:linked-test-data:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "CREATE TABLE statements, DBML or a Mermaid ER diagram.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Row counts, empty values, format, database and seed.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Linked rows for every table, parents before children.",
+                "report"
+            ],
+            [
+                "Output",
+                "SQL, CSV or JSON, up to 50,000 rows in all.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Are these real people?",
+                "No. Names, emails and phones are made up, and the emails reach nobody.",
+                "lock",
+                "save-files"
+            ],
+            [
+                "Will my database accept the rows?",
+                "Foreign keys, unique values, lengths and simple checks are followed. A rule it can’t read is named so you can look at it.",
+                "help",
+                "limits"
+            ],
+            [
+                "Can I get the same rows again?",
+                "Yes. The same tables, settings and Seed always give the same rows.",
+                "settings",
+                "numbers"
+            ],
+            [
+                "How are the numbers of rows decided?",
+                "Tables with no parent take Rows per table. The others get Rows per parent for each parent row.",
+                "file",
+                "copy"
+            ],
+            [
+                "How is this different from the mock data generator?",
+                "That one makes a single list. This one fills all your tables at once and links them.",
+                "download",
+                "formats"
+            ]
+        ]
+    },
+    "excel-viewer": {
+        "title": "How to use Excel viewer",
+        "lead": "Read an Excel file without Excel. Move between its sheets, look at any row in full, and save the rows in the format you need.",
+        "stages": [
+            [
+                "Add your file",
+                "Drop an Excel, OpenDocument or Numbers file, or choose it from this device.",
+                "tool-stage:excel-viewer:0"
+            ],
+            [
+                "Choose a sheet",
+                "Each sheet has its own tab. Hidden sheets are shown too.",
+                "tool-stage:excel-viewer:1"
+            ],
+            [
+                "Read the rows",
+                "Rows are shown 500 at a time. Choose a row to see its full values.",
+                "tool-stage:excel-viewer:2"
+            ],
+            [
+                "Save the rows",
+                "Download the sheet as CSV, JSON, SQL or Excel, or every sheet in one ZIP.",
+                "tool-stage:excel-viewer:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "One .xlsx, .xlsm, .xlsb, .xls, .ods or .numbers file up to 50 MB.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Header row and Show.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The rows of one sheet as a table, with the file details beside it.",
+                "report"
+            ],
+            [
+                "Output",
+                "The sheet as CSV, JSON, SQL or Excel, or every sheet as CSV files in a ZIP.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Which files can it open?",
+                "Excel files (.xlsx, .xlsm, .xlsb and .xls), OpenDocument spreadsheets (.ods) and Numbers files (.numbers), up to 50 MB.",
+                "file",
+                "formats"
+            ],
+            [
+                "How are dates and numbers shown?",
+                "As full numbers and as dates like 2026-01-31, so other programs can read them. Set Show to As formatted to see them the way Excel does.",
+                "settings",
+                "numbers"
+            ],
+            [
+                "Are formulas calculated?",
+                "No. You see the result Excel saved in the file. If the file holds a formula with no saved result, the status line says so.",
+                "help",
+                "limits"
+            ],
+            [
+                "Can it open a file with a password?",
+                "No. Remove the password in Excel, save a copy and open that.",
+                "lock",
+                "copy"
+            ],
+            [
+                "What happens to my file?",
+                "It is read on this device and never uploaded. Save and Share keep the column names and row counts, not the rows.",
+                "download",
+                "save-files"
+            ]
+        ]
+    },
+    "combine-tables": {
+        "title": "How to use Combine tables",
+        "lead": "Put tables from different files together without formulas. Stack monthly exports, look up columns like VLOOKUP, or fill the gaps in one table from another.",
+        "stages": [
+            [
+                "Open your tables",
+                "Drop several CSV or Excel files, or paste each table in its own tab.",
+                "tool-stage:combine-tables:0"
+            ],
+            [
+                "Pick a mode",
+                "Stack, join, fill, update, match similar names or find rows.",
+                "tool-stage:combine-tables:1"
+            ],
+            [
+                "Check the match",
+                "The status line names the key it used and how many rows had no match.",
+                "tool-stage:combine-tables:2"
+            ],
+            [
+                "Download the result",
+                "Save the combined table as CSV, TSV, JSON or Excel.",
+                "tool-stage:combine-tables:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Two to twelve tables as CSV, TSV or Excel files, or pasted text.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Mode, and what that mode needs, such as Key columns and Rows to keep.",
+                "settings"
+            ],
+            [
+                "Result",
+                "One table, with the number of rows that matched or did not.",
+                "report"
+            ],
+            [
+                "Output",
+                "CSV, TSV, JSON or Excel.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "How do I do a VLOOKUP?",
+                "Set Mode to Join. Put your list in table 1 and the lookup table in table 2, then type the shared column in Key columns. Set When a key repeats to First match to work exactly like VLOOKUP.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What if the columns have different names?",
+                "Write both names with an equals sign, such as email=mail. The first is the name in table 1 and the second is the name in table 2.",
+                "settings",
+                "copy"
+            ],
+            [
+                "How do I find rows that are missing from another table?",
+                "Set Mode to Join and Rows to keep to No match. You get the rows of table 1 that have no match in the others.",
+                "report",
+                "limits"
+            ],
+            [
+                "How are similar names matched?",
+                "By their spelling: accents, punctuation, capitals and word order don’t count. How alike sets how close they must be. Check the similarity column, because two different people can have similar names.",
+                "file",
+                "formats"
+            ],
+            [
+                "Does Update empty any cells?",
+                "No. An empty value in the other table never replaces one you already have.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "compare-tables": {
+        "title": "How to use Compare tables",
+        "lead": "Find what changed between two exports of the same data, even when the rows are in a different order.",
+        "stages": [
+            [
+                "Open both tables",
+                "The old one in Original, the new one in Changed.",
+                "tool-stage:compare-tables:0"
+            ],
+            [
+                "Set the key",
+                "The column that names each row, such as id. It is found for you when you leave it empty.",
+                "tool-stage:compare-tables:1"
+            ],
+            [
+                "Read the changes",
+                "Old values in red, new values in green, with the column they are in.",
+                "tool-stage:compare-tables:2"
+            ],
+            [
+                "Save the list",
+                "Download the changed rows as CSV or Excel, or the list as text.",
+                "tool-stage:compare-tables:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Two tables as CSV, TSV or Excel files, or pasted text.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Key columns, Columns to compare, Number tolerance, Ignore case and spaces, and Show.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Each changed value, and the rows that were added or removed.",
+                "report"
+            ],
+            [
+                "Output",
+                "CSV, Excel or text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does the order of the rows or columns matter?",
+                "No. Rows are matched by their key and columns by their name.",
+                "help",
+                "numbers"
+            ],
+            [
+                "What if no column names each row?",
+                "Leave Key columns empty. Whole rows are then compared, so a changed row shows as one removed and one added, and Number tolerance isn’t used.",
+                "settings",
+                "limits"
+            ],
+            [
+                "Is 5 the same as 5.00?",
+                "Yes, numbers are compared by their value. A code such as 007 is not the same as 7. Number tolerance lets small differences pass.",
+                "report",
+                "formats"
+            ],
+            [
+                "What happens when a key is there twice?",
+                "Rows with the same key are paired in the order they appear, and the status line says how many keys repeat.",
+                "file",
+                "copy"
+            ],
+            [
+                "What is in the download?",
+                "CSV and Excel hold a before and an after row for each change, and one row for each added or removed row.",
+                "download",
+                "save-files"
+            ]
+        ]
+    },
+    "pivot-table": {
+        "title": "How to use Pivot table",
+        "lead": "Turn a long table into a short answer: totals by country, sales by month, or how often each value appears.",
+        "stages": [
+            [
+                "Add your table",
+                "Paste CSV, or open a CSV or Excel file.",
+                "tool-stage:pivot-table:0"
+            ],
+            [
+                "Pick a mode",
+                "Group, Pivot, Count values or Unpivot.",
+                "tool-stage:pivot-table:1"
+            ],
+            [
+                "Name the columns",
+                "Type the columns for Rows, Across and Values.",
+                "tool-stage:pivot-table:2"
+            ],
+            [
+                "Save the summary",
+                "Download it as CSV, TSV, JSON or Excel.",
+                "tool-stage:pivot-table:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "One table as CSV, TSV or an Excel file, or pasted text.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Mode, Rows, Across, Values, Calculate, Group dates by, Date order, Order and Totals.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The summary as a table.",
+                "report"
+            ],
+            [
+                "Output",
+                "CSV, TSV, JSON or Excel.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What is the difference between Group and Pivot?",
+                "Group gives one row for each value. Pivot also spreads the values of a second column across the top, such as one column for each month.",
+                "help",
+                "formats"
+            ],
+            [
+                "What does Unpivot do?",
+                "The opposite of Pivot. A table with one column for each month becomes one row for each month. Empty cells are left out.",
+                "settings",
+                "numbers"
+            ],
+            [
+                "Are amounts like $1,200.50 added up?",
+                "Yes. Currency signs and thousands separators are read. Values that aren’t numbers are skipped, and the status line says how many.",
+                "report",
+                "limits"
+            ],
+            [
+                "Can I group by month?",
+                "Yes. Set Group dates by to Month. Day, quarter and year work too. If the status line says dates are unclear, set Date order.",
+                "file",
+                "copy"
+            ],
+            [
+                "How is the total of an average worked out?",
+                "From all the rows, not from the averages above it.",
+                "download",
+                "save-files"
+            ]
+        ]
+    },
+    "kubernetes-checker": {
+        "title": "How to use Kubernetes checker",
+        "lead": "Paste your Kubernetes YAML and see what would fail or cause trouble before you apply it: a misspelled setting, a Service that finds no pod, a container running as root.",
+        "stages": [
+            [
+                "Paste the YAML",
+                "One file can hold many objects, with --- between them.",
+                "tool-stage:kubernetes-checker:0"
+            ],
+            [
+                "Read the list",
+                "Each line says what is wrong and what to write instead.",
+                "tool-stage:kubernetes-checker:1"
+            ],
+            [
+                "See the map",
+                "Map draws which object starts, reaches or uses which.",
+                "tool-stage:kubernetes-checker:2"
+            ],
+            [
+                "Compare versions",
+                "Paste the version that runs now to see what would change.",
+                "tool-stage:kubernetes-checker:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Kubernetes YAML or JSON, with one object or many.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Show tips for advice such as probes and memory limits, and View for the map, resources and changes.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Mistakes, risks and tips with their lines, a map, and the CPU and memory asked for.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the list, or download it as text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does it connect to my cluster?",
+                "No. It only reads the text. No cluster and no kubectl are needed.",
+                "help",
+                "numbers"
+            ],
+            [
+                "Which Kubernetes version does it know?",
+                "Version 1.38. It also names API versions that were removed up to that version, and what to use now.",
+                "settings",
+                "formats"
+            ],
+            [
+                "Does it read Helm charts?",
+                "No. Run helm template first and paste what it prints.",
+                "file",
+                "limits"
+            ],
+            [
+                "What about custom resources?",
+                "Their own settings aren’t known here, so only the parts every object shares are checked.",
+                "file",
+                "formats"
+            ],
+            [
+                "Are my Secrets kept?",
+                "Save to Library keeps the list and not your files. A link holds the files only if you turn on Include secrets.",
+                "lock",
+                "save-files"
+            ]
+        ]
+    },
+    "database-studio": {
+        "title": "How to use Database studio",
+        "lead": "Write SQL and see the rows at once, with a real SQLite or PostgreSQL that runs inside this page. Open a database file, or turn a CSV or Excel file into a table.",
+        "stages": [
+            [
+                "Pick a database",
+                "SQLite starts at once. PostgreSQL downloads about 16 MB the first time.",
+                "tool-stage:database-studio:0"
+            ],
+            [
+                "Open or import",
+                "Open a SQLite or SQL file, or import CSV, JSON or Excel as tables.",
+                "tool-stage:database-studio:1"
+            ],
+            [
+                "Run your SQL",
+                "Press Run or Ctrl+Enter. A mistake is explained.",
+                "tool-stage:database-studio:2"
+            ],
+            [
+                "Save the result",
+                "Download the rows, or the whole database.",
+                "tool-stage:database-studio:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "SQL you type, a SQLite or .sql file, or CSV, JSON and Excel files.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Database: SQLite or PostgreSQL.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The rows of each query, and every table with its columns and indexes.",
+                "report"
+            ],
+            [
+                "Output",
+                "Rows as CSV, JSON or Excel, and the database as a .db file or a .sql script.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Is my database uploaded?",
+                "No. It is read and changed in this browser tab. Your own file on disk isn’t touched.",
+                "lock",
+                "save-files"
+            ],
+            [
+                "Is the database kept when I leave?",
+                "It stays while this tab is open, also when you use another tool. A reload clears it, so download it first. Your SQL text is kept.",
+                "download",
+                "copy"
+            ],
+            [
+                "Can it connect to my server?",
+                "No. A browser can’t open such a connection. Export the tables as CSV, or with pg_dump --inserts, and open them here.",
+                "help",
+                "limits"
+            ],
+            [
+                "Does it run MySQL?",
+                "No. There is no MySQL that runs in a browser. Most simple queries work the same in SQLite.",
+                "settings",
+                "formats"
+            ],
+            [
+                "How big can files be?",
+                "SQLite files up to 300 MB, other files up to 50 MB. A query shows its first 10,000 rows; a table downloads whole.",
+                "file",
+                "limits"
+            ]
+        ]
+    },
+    "cap-table-calculator": {
+        "title": "How to use Cap table calculator",
+        "lead": "See what a funding round does to every owner: how SAFEs and notes turn into shares, what a bigger option pool costs, and who gets what if the company is sold.",
+        "stages": [
+            [
+                "List the owners",
+                "Write one owner on each line with the number of shares.",
+                "tool-stage:cap-table-calculator:0"
+            ],
+            [
+                "Add SAFEs and notes",
+                "Give the money paid with a cap, a discount or both.",
+                "tool-stage:cap-table-calculator:1"
+            ],
+            [
+                "Enter the round",
+                "The valuation, the new money and the option pool wanted.",
+                "tool-stage:cap-table-calculator:2"
+            ],
+            [
+                "Try a sale",
+                "Enter a price to see what each owner gets.",
+                "tool-stage:cap-table-calculator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "Owners with their shares, SAFEs and notes, and the terms of the round.",
+                "file"
+            ],
+            [
+                "Settings",
+                "New investors get, Money back, Limit and Who gets money back first decide how a sale is split.",
+                "settings"
+            ],
+            [
+                "Result",
+                "Each owner’s shares and part before and after, and the money from a sale with a chart.",
+                "report"
+            ],
+            [
+                "Output",
+                "Copy the result, or download the table as CSV or the chart as PNG.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "How does a SAFE become shares?",
+                "At the cap or at the discount, whichever gives more shares. The cap is post-money, as in the standard SAFE since 2018.",
+                "help",
+                "numbers"
+            ],
+            [
+                "How are notes counted?",
+                "Like SAFEs, with simple interest added first. Write the interest and the time, such as 6% interest, 18 months.",
+                "file",
+                "formats"
+            ],
+            [
+                "Who pays for a bigger option pool?",
+                "The owners before the round. The new shares count in the valuation, so the price of a share is lower.",
+                "settings",
+                "numbers"
+            ],
+            [
+                "How is a sale split?",
+                "Investors take their money back or their share, whichever is more, unless their terms give both. The rest is split by shares.",
+                "download",
+                "copy"
+            ],
+            [
+                "Is this legal advice?",
+                "No. Contracts differ, for example in unpaid dividends and debts. Check the numbers with a lawyer before you sign.",
+                "lock",
+                "limits"
             ]
         ]
     }

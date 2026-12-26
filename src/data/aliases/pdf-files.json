@@ -637,7 +637,10 @@
         "ebook as pdf",
         "print an ebook",
         "ebook into pdf",
-        "epub into pdf"
+        "epub into pdf",
+        "epub",
+        "ebook",
+        "e-book"
     ],
     "pdf-to-epub": [
         "pdf to epub",
@@ -651,7 +654,11 @@
         "pdf on kindle",
         "epub from pdf",
         "read pdf on my e reader",
-        "on my e reader"
+        "on my e reader",
+        "epub",
+        "ebook",
+        "e-book",
+        "kindle"
     ],
     "pdf-to-pdfa": [
         "pdf to pdf/a",

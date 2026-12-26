@@ -198,6 +198,17 @@ export const LANGUAGE_NAMES: Record<string, string> = {
     text: 'Plain text',
 };
 
+const SLASHES = String.raw`\/\/.*$|\/\*[\s\S]*?\*\/`;
+const COMMENTS: Record<string, string> = {
+    javascript: SLASHES,
+    json: SLASHES,
+    css: String.raw`\/\*[\s\S]*?\*\/`,
+    yaml: String.raw`(?<=^|\s)#.*$`,
+    sql: String.raw`--.*$|\/\*[\s\S]*?\*\/`,
+};
+const VALUES = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/
+    .source;
+
 export function highlightCode(source: string, language: string): CodeToken[] {
     if (language === 'text') return [{ text: source, kind: 'plain' }];
     const words = KEYWORDS[language] ?? [];
@@ -207,7 +218,7 @@ export function highlightCode(source: string, language: string): CodeToken[] {
             ? /(^#{1,6} .*$)|(`[^`]*`)|(\*\*[^*]+\*\*)/gm
             : markup
               ? /(<!--[\s\S]*?-->)|("[^"]*"|'[^']*')|(<\/?[\w:-]+|\/?>)/g
-              : /(\/\/.*$|\/\*[\s\S]*?\*\/|#.*$|--.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/gm;
+              : new RegExp(`(${COMMENTS[language] ?? SLASHES})|${VALUES}`, 'gm');
     const out: CodeToken[] = [];
     let at = 0;
     for (const m of source.matchAll(pattern)) {
@@ -244,6 +255,18 @@ console.assert(
     'javascript tokens',
 );
 console.assert(highlightCode('const a', 'text').length === 1, 'plain text is one token');
+const comments = (source: string, language: string) =>
+    highlightCode(source, language)
+        .filter((token) => token.kind === 'comment')
+        .map((token) => token.text)
+        .join();
+console.assert(
+    comments('a{color:#fff;margin:0} /* x */', 'css') === '/* x */' &&
+        comments('url: https://x.io/b#c # note', 'yaml') === '# note' &&
+        comments('select 1 -- one', 'sql') === '-- one' &&
+        comments('a-- // two', 'javascript') === '// two',
+    'each language has its own comments',
+);
 
 export type CodeTheme = {
     back: string;

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import type { ImageToolSetup } from '@/components/page-types/image-tool-setups';
+import { useKeptSteps } from '@/hooks/use-kept-steps';
 import { pixelAt } from '@/lib/pixel-at';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import type { Area, Stroke } from '@/tools/images/options';
@@ -29,6 +30,7 @@ export function useImageMarks(
 ): { marks?: ImageMarks; extra: Record<string, unknown> } {
     const [kept, setKept] = useState<Held>(NOTHING);
     const held = kept.file === file ? kept : NOTHING;
+    const note = useKeptSteps<Held>(id, '$marks', file, setKept);
     const { areas, strokes, picked } = held;
     const extra = useMemo(
         () => ({
@@ -38,7 +40,11 @@ export function useImageMarks(
         [areas, strokes],
     );
     if (!kind) return { extra };
-    const change = (next: Partial<Held>) => setKept({ ...held, file, ...next });
+    const change = (next: Partial<Held>) => {
+        const changed = { ...held, file, ...next };
+        note(held, changed);
+        setKept(changed);
+    };
     return {
         extra,
         marks: {

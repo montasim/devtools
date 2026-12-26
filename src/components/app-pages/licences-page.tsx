@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { AI_MODELS } from '@/components/app-pages/settings-data';
 import { SettingsFrame } from '@/components/app-pages/settings-frame';
 import { Button } from '@/components/ui/button';
-import { KeepEmpty, KeepField, KeepSectionLabel } from '@/components/ui/keep';
+import { KeepField, KeepSectionLabel } from '@/components/ui/keep';
+import { NoMatch } from '@/components/ui/launcher';
 import { PrefsCard, PrefsLayout, PrefsLinkRow } from '@/components/ui/prefs';
 import { ART_HUES } from '@/lib/tool-art';
 import { foundIn, t } from '@/lib/language';
@@ -83,15 +84,13 @@ export default function LicencesPage() {
         >
             {() =>
                 count === 0 ? (
-                    <KeepEmpty
+                    <NoMatch
                         icon={Certificate01Icon}
                         title={t('No licenses match “{{a}}”', { a: query.trim() })}
-                        action={
-                            <Button onClick={() => setQuery('')}>{t('Show every license')}</Button>
-                        }
+                        detail="Try a model name like “Translator”, or “huggingface”."
                     >
-                        {t('Try a model name like “Translator”, or “huggingface”.')}
-                    </KeepEmpty>
+                        <Button onClick={() => setQuery('')}>{t('Show every license')}</Button>
+                    </NoMatch>
                 ) : (
                     shown.map((group, index) => (
                         <PrefsLayout key={group.label} kind="block" order={index}>

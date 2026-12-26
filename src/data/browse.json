@@ -42,7 +42,12 @@
             "mortgage-calculator",
             "qr-code-generator",
             "barcode-generator",
-            "amount-in-words"
+            "amount-in-words",
+            "vesting-schedule",
+            "funding-round-calculator",
+            "cap-table-calculator",
+            "runway-calculator",
+            "unit-economics-calculator"
         ]
     },
     "data": {

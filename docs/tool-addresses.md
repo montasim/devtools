@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 613 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 631 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -298,6 +298,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Name on screen         | Address                  | Today             | Why it differs from the name                                         |
 | ---------------------- | ------------------------ | ----------------- | -------------------------------------------------------------------- |
 | CSV studio             | `csv-studio`             | `csv-studio`      |                                                                      |
+| Database studio        | `database-studio`        | New               |                                                                      |
 | CSV analyzer           | `csv-analyzer`           | `csv-analyze`     |                                                                      |
 | CSV cleaner            | `csv-cleaner`            | `csv-clean`       |                                                                      |
 | CSV charts             | `csv-charts`             | `csv-charts`      |                                                                      |
@@ -308,6 +309,10 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Sort & filter data     | `sort-and-filter-data`   | `csv-sort-filter` |                                                                      |
 | CSV validator          | `csv-validator`          | `csv-validate`    |                                                                      |
 | CSV                    | `csv-viewer`             | `csv-table`       | The name "CSV" alone is too vague; rename on screen to "CSV viewer"? |
+| Excel viewer           | `excel-viewer`           | New               |                                                                      |
+| Combine tables         | `combine-tables`         | New               |                                                                      |
+| Compare tables         | `compare-tables`         | New               |                                                                      |
+| Pivot table            | `pivot-table`            | New               |                                                                      |
 | Parquet viewer         | `parquet-viewer`         | New               |                                                                      |
 
 ### Transform
@@ -331,6 +336,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | JSON to TypeScript      | `json-to-typescript`      | `typescript`     |                                                                       |
 | CSV to SQL INSERT       | `csv-to-sql-insert`       | `csv-to-sql`     |                                                                       |
 | JSON to SQL INSERT      | `json-to-sql-insert`      | `json-to-sql`    |                                                                       |
+| Linked test data        | `linked-test-data`        | New              |                                                                       |
 
 ### JSON tree
 
@@ -379,66 +385,72 @@ The old-to-new map is `src/data/tool-renames.json`.
 
 ### Transform
 
-| Name on screen               | Address                    | Today                      | Why it differs from the name                                                          |
-| ---------------------------- | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| JWT decoder                  | `jwt-decoder`              | `jwt-decode`               |                                                                                       |
-| Token inspector              | `token-inspector`          | New                        | Listed in Security                                                                    |
-| Base64 encoder               | `base64-encoder`           | `b64-encode`               |                                                                                       |
-| Base64 decoder               | `base64-decoder`           | `b64-decode`               |                                                                                       |
-| URL encoder                  | `url-encoder`              | `url-encode`               |                                                                                       |
-| URL decoder                  | `url-decoder`              | `url-decode`               |                                                                                       |
-| HTML encoder                 | `html-encoder`             | `html-encode`              |                                                                                       |
-| HTML decoder                 | `html-decoder`             | `html-decode`              |                                                                                       |
-| Hash generator               | `hash-generator`           | `hash-generate`            |                                                                                       |
-| SQL formatter                | `sql-formatter`            | `sql-format`               |                                                                                       |
-| SQL minifier                 | `sql-minifier`             | `sql-minify`               |                                                                                       |
-| YAML formatter               | `yaml-formatter`           | `yaml-format`              |                                                                                       |
-| XML formatter                | `xml-formatter`            | `xml-format`               |                                                                                       |
-| XML validator                | `xml-validator`            | `xml-validate`             |                                                                                       |
-| User-Agent inspector         | `user-agent-inspector`     | `ua-analyze`               |                                                                                       |
-| Hex encoder                  | `hex-encoder`              | `developer-hex-encode`     |                                                                                       |
-| Hex decoder                  | `hex-decoder`              | `developer-hex-decode`     |                                                                                       |
-| Text ⇄ binary                | `text-to-binary`           | `developer-binary`         | The ⇄ sign                                                                            |
-| Text ⇄ ASCII codes           | `text-to-ascii`            | `developer-ascii`          | The ⇄ sign                                                                            |
-| Text ⇄ octal                 | `text-to-octal`            | `developer-octal`          | The ⇄ sign                                                                            |
-| Unicode escape converter     | `unicode-escape-converter` | `developer-unicode-escape` |                                                                                       |
-| Text ⇄ Unicode code points   | `text-to-code-points`      | `developer-code-points`    | The ⇄ sign                                                                            |
-| Base32 encode / decode       | `base32`                   | `developer-base32`         | The slash in "encode / decode"                                                        |
-| ROT13                        | `rot13`                    | `developer-rot13`          |                                                                                       |
-| Morse code translator        | `morse-code-translator`    | `developer-morse`          |                                                                                       |
-| Unicode character inspector  | `unicode-inspector`        | `uni-inspect`              | Shorter                                                                               |
-| URL parser                   | `url-parser`               | `developer-parse`          |                                                                                       |
-| URL cleaner                  | `url-cleaner`              | `social-url-cleaner`       |                                                                                       |
-| UTM cleaner                  | `utm-cleaner`              | `developer-clean-utm`      |                                                                                       |
-| Query string parser          | `query-string-parser`      | `developer-query-parse`    |                                                                                       |
-| cURL converter               | `curl-converter`           | `curl-convert`             |                                                                                       |
-| GitHub URL parser            | `github-url-parser`        | `developer-github-url`     |                                                                                       |
-| HTML formatter               | `html-formatter`           | `html-format`              |                                                                                       |
-| HTML minifier                | `html-minifier`            | `html-minify`              |                                                                                       |
-| CSS formatter                | `css-formatter`            | `css-format`               |                                                                                       |
-| CSS minifier                 | `css-minifier`             | `css-minify`               |                                                                                       |
-| Regex escape                 | `regex-escape`             | `regex-escape`             |                                                                                       |
-| .env files                   | `env-files`                | `env-check`                |                                                                                       |
-| HTTP headers                 | `http-headers`             | `headers-parse`            |                                                                                       |
-| JavaScript                   | `javascript-formatter`     | `js-format`                | The name "JavaScript" alone is too vague; rename on screen to "JavaScript formatter"? |
-| MessagePack, CBOR & Protobuf | `msgpack-cbor-protobuf`    | `msgpack-decode`           | Shorter than messagepack-cbor-and-protobuf                                            |
-| Docker run ↔ compose         | `docker-run-to-compose`    | `docker-to-compose`        | The ↔ sign                                                                            |
-| GraphQL                      | `graphql-formatter`        | `graphql-format`           | The name "GraphQL" alone is too vague; rename on screen to "GraphQL formatter"?       |
-| Email header analyzer        | `email-header-analyzer`    | `mail-analyze`             |                                                                                       |
-| camelCase                    | `camel-case`               | `text-camel-case`          | camelCase would run together as camelcase                                             |
-| PascalCase                   | `pascal-case`              | `text-pascal-case`         | PascalCase would run together as pascalcase                                           |
-| snake_case                   | `snake-case`               | `text-snake-case`          |                                                                                       |
-| kebab-case                   | `kebab-case`               | `text-kebab-case`          |                                                                                       |
-| Slug generator               | `slug-generator`           | `text-slug`                |                                                                                       |
-| Whitespace visualizer        | `whitespace-visualizer`    | `text-whitespace`          |                                                                                       |
-| CONSTANT_CASE                | `constant-case`            | `text-constant-case`       |                                                                                       |
-| dot.case                     | `dot-case`                 | `text-dot-case`            |                                                                                       |
-| path/case                    | `path-case`                | `text-path-case`           |                                                                                       |
-| lowercase                    | `lowercase`                | `text-lowercase`           |                                                                                       |
-| UPPERCASE                    | `uppercase`                | `text-uppercase`           |                                                                                       |
-| Title case                   | `title-case`               | `text-title-case`          |                                                                                       |
-| Sentence case                | `sentence-case`            | `text-sentence-case`       |                                                                                       |
-| Spam words                   | `spam-words`               | `spam-check`               |                                                                                       |
+| Name on screen               | Address                     | Today                      | Why it differs from the name                                                          |
+| ---------------------------- | --------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| JWT decoder                  | `jwt-decoder`               | `jwt-decode`               |                                                                                       |
+| Token inspector              | `token-inspector`           | New                        | Listed in Security                                                                    |
+| Base64 encoder               | `base64-encoder`            | `b64-encode`               |                                                                                       |
+| Base64 decoder               | `base64-decoder`            | `b64-decode`               |                                                                                       |
+| URL encoder                  | `url-encoder`               | `url-encode`               |                                                                                       |
+| URL decoder                  | `url-decoder`               | `url-decode`               |                                                                                       |
+| HTML encoder                 | `html-encoder`              | `html-encode`              |                                                                                       |
+| HTML decoder                 | `html-decoder`              | `html-decode`              |                                                                                       |
+| Hash generator               | `hash-generator`            | `hash-generate`            |                                                                                       |
+| Webhook signature checker    | `webhook-signature-checker` | New                        |                                                                                       |
+| SQL formatter                | `sql-formatter`             | `sql-format`               |                                                                                       |
+| SQL minifier                 | `sql-minifier`              | `sql-minify`               |                                                                                       |
+| SQL checker                  | `sql-checker`               | New                        |                                                                                       |
+| Query plan viewer            | `query-plan-viewer`         | New                        |                                                                                       |
+| Schema compare               | `schema-compare`            | New                        |                                                                                       |
+| YAML formatter               | `yaml-formatter`            | `yaml-format`              |                                                                                       |
+| XML formatter                | `xml-formatter`             | `xml-format`               |                                                                                       |
+| XML validator                | `xml-validator`             | `xml-validate`             |                                                                                       |
+| User-Agent inspector         | `user-agent-inspector`      | `ua-analyze`               |                                                                                       |
+| Hex encoder                  | `hex-encoder`               | `developer-hex-encode`     |                                                                                       |
+| Hex decoder                  | `hex-decoder`               | `developer-hex-decode`     |                                                                                       |
+| Text ⇄ binary                | `text-to-binary`            | `developer-binary`         | The ⇄ sign                                                                            |
+| Text ⇄ ASCII codes           | `text-to-ascii`             | `developer-ascii`          | The ⇄ sign                                                                            |
+| Text ⇄ octal                 | `text-to-octal`             | `developer-octal`          | The ⇄ sign                                                                            |
+| Unicode escape converter     | `unicode-escape-converter`  | `developer-unicode-escape` |                                                                                       |
+| Text ⇄ Unicode code points   | `text-to-code-points`       | `developer-code-points`    | The ⇄ sign                                                                            |
+| Base32 encode / decode       | `base32`                    | `developer-base32`         | The slash in "encode / decode"                                                        |
+| ROT13                        | `rot13`                     | `developer-rot13`          |                                                                                       |
+| Morse code translator        | `morse-code-translator`     | `developer-morse`          |                                                                                       |
+| Unicode character inspector  | `unicode-inspector`         | `uni-inspect`              | Shorter                                                                               |
+| URL parser                   | `url-parser`                | `developer-parse`          |                                                                                       |
+| URL cleaner                  | `url-cleaner`               | `social-url-cleaner`       |                                                                                       |
+| UTM cleaner                  | `utm-cleaner`               | `developer-clean-utm`      |                                                                                       |
+| Query string parser          | `query-string-parser`       | `developer-query-parse`    |                                                                                       |
+| cURL converter               | `curl-converter`            | `curl-convert`             |                                                                                       |
+| GitHub URL parser            | `github-url-parser`         | `developer-github-url`     |                                                                                       |
+| HTML formatter               | `html-formatter`            | `html-format`              |                                                                                       |
+| HTML minifier                | `html-minifier`             | `html-minify`              |                                                                                       |
+| CSS formatter                | `css-formatter`             | `css-format`               |                                                                                       |
+| CSS minifier                 | `css-minifier`              | `css-minify`               |                                                                                       |
+| Regex escape                 | `regex-escape`              | `regex-escape`             |                                                                                       |
+| .env files                   | `env-files`                 | `env-check`                |                                                                                       |
+| HTTP headers                 | `http-headers`              | `headers-parse`            |                                                                                       |
+| JavaScript                   | `javascript-formatter`      | `js-format`                | The name "JavaScript" alone is too vague; rename on screen to "JavaScript formatter"? |
+| MessagePack, CBOR & Protobuf | `msgpack-cbor-protobuf`     | `msgpack-decode`           | Shorter than messagepack-cbor-and-protobuf                                            |
+| Docker run → compose         | `docker-run-to-compose`     | `docker-to-compose`        | The ↔ sign                                                                            |
+| Docker checker               | `docker-checker`            | New                        |                                                                                       |
+| Kubernetes checker           | `kubernetes-checker`        | New                        |                                                                                       |
+| GraphQL                      | `graphql-formatter`         | `graphql-format`           | The name "GraphQL" alone is too vague; rename on screen to "GraphQL formatter"?       |
+| Email header analyzer        | `email-header-analyzer`     | `mail-analyze`             |                                                                                       |
+| camelCase                    | `camel-case`                | `text-camel-case`          | camelCase would run together as camelcase                                             |
+| PascalCase                   | `pascal-case`               | `text-pascal-case`         | PascalCase would run together as pascalcase                                           |
+| snake_case                   | `snake-case`                | `text-snake-case`          |                                                                                       |
+| kebab-case                   | `kebab-case`                | `text-kebab-case`          |                                                                                       |
+| Slug generator               | `slug-generator`            | `text-slug`                |                                                                                       |
+| Whitespace visualizer        | `whitespace-visualizer`     | `text-whitespace`          |                                                                                       |
+| CONSTANT_CASE                | `constant-case`             | `text-constant-case`       |                                                                                       |
+| dot.case                     | `dot-case`                  | `text-dot-case`            |                                                                                       |
+| path/case                    | `path-case`                 | `text-path-case`           |                                                                                       |
+| lowercase                    | `lowercase`                 | `text-lowercase`           |                                                                                       |
+| UPPERCASE                    | `uppercase`                 | `text-uppercase`           |                                                                                       |
+| Title case                   | `title-case`                | `text-title-case`          |                                                                                       |
+| Sentence case                | `sentence-case`             | `text-sentence-case`       |                                                                                       |
+| Spam words                   | `spam-words`                | `spam-check`               |                                                                                       |
 
 ### Builder
 
@@ -796,6 +808,11 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Hourly ↔ annual salary         | `salary-converter`          | `utility-salary`           | The ↔ sign                             |
 | ROI calculator                 | `roi-calculator`            | `utility-roi`              |                                        |
 | Freelance rate calculator      | `freelance-rate-calculator` | `utility-freelance`        |                                        |
+| Vesting schedule               | `vesting-schedule`          | New                        |                                        |
+| Funding round calculator       | `funding-round-calculator`  | New                        |                                        |
+| Cap table calculator           | `cap-table-calculator`      | New                        |                                        |
+| Runway calculator              | `runway-calculator`         | New                        |                                        |
+| Unit economics calculator      | `unit-economics-calculator` | New                        |                                        |
 
 ### Timer
 
@@ -914,6 +931,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Random hex generator    | `random-hex-generator`    | `random-hex`          |                              |
 | Random Base64 generator | `random-base64-generator` | New                   |                              |
 | PIN generator           | `pin-generator`           | `random-pin`          |                              |
+| Password hash generator | `password-hash-generator` | New                   |                              |
 
 ### Transform
 

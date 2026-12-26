@@ -20,7 +20,7 @@ export function ParquetDetails({ page, row }: { page: ParquetPage; row: number }
                 title={t('Columns · {{a}}', { a: info.columns.length.toLocaleString('en') })}
             >
                 {info.columns.map(({ name, type, bytes }, at) => (
-                    <KeyValue key={at} label={name}>
+                    <KeyValue key={at} label={name} asGiven>
                         {bytes ? `${type} · ${byteLabel(bytes)}` : type}
                     </KeyValue>
                 ))}
@@ -28,8 +28,8 @@ export function ParquetDetails({ page, row }: { page: ParquetPage; row: number }
             {values ? (
                 <InspectorSection title={`Row ${(page.start + row + 1).toLocaleString('en')}`}>
                     {info.columns.map(({ name }, at) => (
-                        <KeyValue key={at} label={name}>
-                            {values[at] || 'missing'}
+                        <KeyValue key={at} label={name} asGiven>
+                            {values[at] || t('missing')}
                         </KeyValue>
                     ))}
                 </InspectorSection>

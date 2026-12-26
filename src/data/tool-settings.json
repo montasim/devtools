@@ -7992,6 +7992,18 @@
                 ]
             },
             {
+                "key": "dateOrder",
+                "l": "Date order",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    "day-first",
+                    "month-first"
+                ],
+                "when": "Normalize = date"
+            },
+            {
                 "key": "cleanSplit",
                 "l": "Clean split",
                 "k": "switch",
@@ -8041,6 +8053,20 @@
                 "i": false
             },
             {
+                "key": "thenBy",
+                "l": "Then by",
+                "k": "text",
+                "when": "Sort by is set",
+                "opt": 1
+            },
+            {
+                "key": "thenDescending",
+                "l": "Then descending",
+                "k": "switch",
+                "i": false,
+                "when": "Then by is set"
+            },
+            {
                 "key": "filterBy",
                 "l": "Filter by",
                 "k": "text"
@@ -8052,12 +8078,20 @@
                 "i": "contains",
                 "c": [
                     "contains",
+                    "does-not-contain",
                     "equals",
+                    "not-equals",
                     "starts-with",
+                    "ends-with",
                     "greater-than",
+                    "at-least",
                     "less-than",
+                    "at-most",
+                    "between",
                     "empty",
-                    "not-empty"
+                    "not-empty",
+                    "outlier",
+                    "not-outlier"
                 ]
             },
             {
@@ -8072,6 +8106,14 @@
                 "k": "switch",
                 "i": false,
                 "when": "Filter by is set"
+            },
+            {
+                "key": "limit",
+                "l": "Row limit",
+                "k": "number",
+                "i": 0,
+                "min": 0,
+                "max": 1000000
             },
             {
                 "key": "missingMarkers",
@@ -8127,6 +8169,12 @@
             {
                 "key": "sortKeys",
                 "l": "Sort keys",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "repair",
+                "l": "Repair",
                 "k": "switch",
                 "i": false
             },
@@ -8219,6 +8267,18 @@
                     "boolean",
                     "date"
                 ]
+            },
+            {
+                "key": "dateOrder",
+                "l": "Date order",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    "day-first",
+                    "month-first"
+                ],
+                "when": "Normalize = date"
             },
             {
                 "key": "cleanSplit",
@@ -8339,6 +8399,29 @@
                 "l": "Deduplicate",
                 "k": "switch",
                 "i": true
+            },
+            {
+                "key": "compareColumns",
+                "l": "Compare columns",
+                "k": "text",
+                "opt": 1
+            },
+            {
+                "key": "keep",
+                "l": "Keep",
+                "k": "choice",
+                "i": "first",
+                "c": [
+                    "first",
+                    "last",
+                    "none"
+                ]
+            },
+            {
+                "key": "ignoreCaseSpaces",
+                "l": "Ignore case and spaces",
+                "k": "switch",
+                "i": false
             }
         ]
     },
@@ -8512,6 +8595,20 @@
                 "i": false
             },
             {
+                "key": "thenBy",
+                "l": "Then by",
+                "k": "text",
+                "when": "Sort by is set",
+                "opt": 1
+            },
+            {
+                "key": "thenDescending",
+                "l": "Then descending",
+                "k": "switch",
+                "i": false,
+                "when": "Then by is set"
+            },
+            {
                 "key": "filterBy",
                 "l": "Filter by",
                 "k": "text"
@@ -8523,12 +8620,20 @@
                 "i": "contains",
                 "c": [
                     "contains",
+                    "does-not-contain",
                     "equals",
+                    "not-equals",
                     "starts-with",
+                    "ends-with",
                     "greater-than",
+                    "at-least",
                     "less-than",
+                    "at-most",
+                    "between",
                     "empty",
-                    "not-empty"
+                    "not-empty",
+                    "outlier",
+                    "not-outlier"
                 ]
             },
             {
@@ -8541,6 +8646,14 @@
                 "l": "Case sensitive",
                 "k": "switch",
                 "i": false
+            },
+            {
+                "key": "limit",
+                "l": "Row limit",
+                "k": "number",
+                "i": 0,
+                "min": 0,
+                "max": 1000000
             }
         ]
     },
@@ -9164,6 +9277,34 @@
         "n": "Mock CSV Generator",
         "f": [
             {
+                "key": "fields",
+                "l": "Fields",
+                "k": "list",
+                "i": "[\"id\",\"fullName\",\"email\",\"city\"]",
+                "c": [
+                    "id",
+                    "uuid",
+                    "firstName",
+                    "lastName",
+                    "fullName",
+                    "username",
+                    "email",
+                    "phone",
+                    "birthDate",
+                    "age",
+                    "jobTitle",
+                    "company",
+                    "website",
+                    "street",
+                    "city",
+                    "postcode",
+                    "country",
+                    "ip",
+                    "createdAt",
+                    "active"
+                ]
+            },
+            {
                 "key": "count",
                 "l": "Count",
                 "k": "number",
@@ -9679,8 +9820,16 @@
                     "uppercase",
                     "numbers",
                     "nolookalikes",
-                    "hex"
+                    "hex",
+                    "custom"
                 ]
+            },
+            {
+                "key": "characters",
+                "l": "Your characters",
+                "k": "text",
+                "when": "Alphabet = custom",
+                "max": 256
             },
             {
                 "key": "count",
@@ -10478,6 +10627,32 @@
                 "key": "body",
                 "l": "Request body",
                 "k": "multiline"
+            },
+            {
+                "key": "shell",
+                "l": "Shell",
+                "k": "choice",
+                "i": "bash",
+                "c": [
+                    "bash",
+                    "PowerShell",
+                    "cmd"
+                ]
+            },
+            {
+                "key": "redirects",
+                "l": "Follow redirects",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "limit",
+                "l": "Time limit",
+                "k": "number",
+                "i": 0,
+                "u": "seconds",
+                "min": 0,
+                "max": 3600
             }
         ]
     },
@@ -12660,7 +12835,7 @@
         ]
     },
     "docker-run-to-compose": {
-        "n": "Docker run ↔ Compose",
+        "n": "Docker run → compose",
         "f": []
     },
     "graphql-formatter": {
@@ -13050,6 +13225,7 @@
                 "c": [
                     "alphabetical",
                     "natural",
+                    "numeric",
                     "length"
                 ]
             },
@@ -15633,6 +15809,7 @@
                 "c": [
                     "Percent of",
                     "What percent",
+                    "Find the whole",
                     "Percent change",
                     "Percent difference"
                 ]
@@ -15691,7 +15868,8 @@
                 "key": "c",
                 "l": "C",
                 "k": "text",
-                "max": 4000
+                "max": 4000,
+                "opt": true
             }
         ]
     },
@@ -16061,6 +16239,15 @@
                 "key": "years",
                 "l": "Years",
                 "k": "number",
+                "min": 0,
+                "max": 100
+            },
+            {
+                "key": "raise",
+                "l": "Raise each year",
+                "k": "number",
+                "i": 0,
+                "u": "%",
                 "min": 0,
                 "max": 100
             },
@@ -17306,6 +17493,34 @@
                 "l": "Number",
                 "k": "text",
                 "max": 24
+            },
+            {
+                "key": "ordinal",
+                "l": "Ordinal",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "scale",
+                "l": "Large numbers",
+                "k": "choice",
+                "i": "Million and billion",
+                "c": [
+                    "Million and billion",
+                    "Lakh and crore"
+                ]
+            },
+            {
+                "key": "letters",
+                "l": "Letter case",
+                "k": "choice",
+                "i": "Lower case",
+                "c": [
+                    "Lower case",
+                    "Sentence case",
+                    "Title case",
+                    "Upper case"
+                ]
             }
         ]
     },
@@ -17329,6 +17544,35 @@
                     "GBP",
                     "BDT",
                     "INR"
+                ]
+            },
+            {
+                "key": "only",
+                "l": "End with only",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "scale",
+                "l": "Large numbers",
+                "k": "choice",
+                "i": "Auto",
+                "c": [
+                    "Auto",
+                    "Million and billion",
+                    "Lakh and crore"
+                ]
+            },
+            {
+                "key": "letters",
+                "l": "Letter case",
+                "k": "choice",
+                "i": "Lower case",
+                "c": [
+                    "Lower case",
+                    "Sentence case",
+                    "Title case",
+                    "Upper case"
                 ]
             }
         ]
@@ -18141,7 +18385,9 @@
                 "i": "Hourly",
                 "c": [
                     "Hourly",
+                    "Daily",
                     "Weekly",
+                    "Every two weeks",
                     "Monthly",
                     "Annual"
                 ]
@@ -18153,6 +18399,14 @@
                 "i": 40,
                 "min": 0.01,
                 "max": 168
+            },
+            {
+                "key": "days",
+                "l": "Days per week",
+                "k": "number",
+                "i": 5,
+                "min": 0.5,
+                "max": 7
             },
             {
                 "key": "weeks",
@@ -19492,18 +19746,32 @@
         "n": "Revenue Calculator",
         "f": [
             {
+                "key": "model",
+                "l": "Revenue from",
+                "k": "choice",
+                "i": "Sales",
+                "c": [
+                    "Sales",
+                    "Subscriptions by growth rate",
+                    "Subscriptions by fixed amount",
+                    "Subscriptions by signups"
+                ]
+            },
+            {
                 "key": "units",
                 "l": "Monthly units sold",
                 "k": "number",
                 "min": 0,
-                "max": 10000000000
+                "max": 10000000000,
+                "when": "Revenue from is Sales"
             },
             {
                 "key": "price",
                 "l": "Selling price",
                 "k": "number",
                 "min": 0,
-                "max": 1000000000000
+                "max": 1000000000000,
+                "when": "Revenue from is Sales"
             },
             {
                 "key": "growth",
@@ -19511,14 +19779,92 @@
                 "k": "number",
                 "i": 0,
                 "min": -100,
-                "max": 1000
+                "max": 1000,
+                "when": "Revenue from is Sales"
+            },
+            {
+                "key": "mrr",
+                "l": "Recurring revenue now",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "10000",
+                "when": "Revenue from is Subscriptions"
+            },
+            {
+                "key": "gained",
+                "l": "Monthly growth from new customers",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 1000,
+                "ph": "10",
+                "when": "Revenue from is Subscriptions by growth rate"
+            },
+            {
+                "key": "added",
+                "l": "New recurring revenue a month",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "2000",
+                "when": "Revenue from is Subscriptions by fixed amount"
+            },
+            {
+                "key": "signups",
+                "l": "Signups a month",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "500",
+                "when": "Revenue from is Subscriptions by signups"
+            },
+            {
+                "key": "conversion",
+                "l": "Signups that pay",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "ph": "4",
+                "when": "Revenue from is Subscriptions by signups"
+            },
+            {
+                "key": "plan",
+                "l": "Monthly plan price",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "30",
+                "when": "Revenue from is Subscriptions by signups"
+            },
+            {
+                "key": "churn",
+                "l": "Monthly revenue churn",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "i": 0,
+                "when": "Revenue from is Subscriptions"
             },
             {
                 "key": "months",
                 "l": "Projection months",
                 "k": "number",
                 "min": 1,
-                "max": 36
+                "max": 120
+            },
+            {
+                "key": "goal",
+                "l": "Revenue goal",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "opt": 1,
+                "ph": "50000",
+                "when": "Revenue from is Subscriptions",
+                "d": "Shows the month recurring revenue reaches it."
             }
         ]
     },
@@ -19565,6 +19911,15 @@
                 "k": "number",
                 "min": 0,
                 "max": 1000000000000
+            },
+            {
+                "key": "margin",
+                "l": "Profit margin",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "opt": 1
             }
         ]
     },
@@ -25172,5 +25527,1157 @@
     "token-inspector": {
         "n": "Token Inspector",
         "f": []
+    },
+    "sql-checker": {
+        "n": "SQL Checker",
+        "f": [
+            {
+                "key": "dialect",
+                "l": "Dialect",
+                "k": "choice",
+                "i": "sql",
+                "c": [
+                    "sql",
+                    "postgresql",
+                    "mysql",
+                    "mariadb",
+                    "sqlite",
+                    "tsql",
+                    "plsql",
+                    "bigquery",
+                    "snowflake",
+                    "redshift",
+                    "duckdb",
+                    "spark",
+                    "trino"
+                ]
+            },
+            {
+                "key": "tips",
+                "l": "Show tips",
+                "k": "switch",
+                "i": true
+            }
+        ]
+    },
+    "webhook-signature-checker": {
+        "n": "Webhook Signature Checker",
+        "f": [
+            {
+                "key": "action",
+                "l": "Action",
+                "k": "choice",
+                "i": "Check",
+                "c": [
+                    "Check",
+                    "Sign"
+                ]
+            },
+            {
+                "key": "provider",
+                "l": "Provider",
+                "k": "choice",
+                "i": "From the headers",
+                "c": [
+                    "From the headers",
+                    "Stripe",
+                    "GitHub",
+                    "Slack",
+                    "Shopify",
+                    "Standard Webhooks"
+                ]
+            },
+            {
+                "key": "secret",
+                "l": "Signing secret",
+                "k": "password",
+                "req": 1,
+                "ph": "whsec_…"
+            },
+            {
+                "key": "headers",
+                "l": "Request headers",
+                "k": "multiline",
+                "req": 1,
+                "max": 20000,
+                "ph": "Stripe-Signature: t=1700000000,v1=…",
+                "when": "Action = Check"
+            },
+            {
+                "key": "url",
+                "l": "Webhook URL",
+                "k": "text",
+                "opt": 1,
+                "max": 4000,
+                "ph": "https://example.com/webhook",
+                "when": "Action = Sign"
+            },
+            {
+                "key": "shell",
+                "l": "Shell",
+                "k": "choice",
+                "i": "bash",
+                "c": [
+                    "bash",
+                    "PowerShell",
+                    "cmd"
+                ],
+                "when": "Action = Sign"
+            }
+        ]
+    },
+    "password-hash-generator": {
+        "n": "Password Hash Generator",
+        "f": [
+            {
+                "key": "task",
+                "l": "Task",
+                "k": "choice",
+                "i": "bcrypt",
+                "c": [
+                    "bcrypt",
+                    "Argon2id",
+                    "scrypt",
+                    "htpasswd line",
+                    "Check a hash"
+                ]
+            },
+            {
+                "key": "password",
+                "l": "Password",
+                "k": "password",
+                "req": 1
+            },
+            {
+                "key": "hash",
+                "l": "Hash to check",
+                "k": "password",
+                "req": 1,
+                "ph": "$2b$12$…",
+                "when": "Task = Check a hash"
+            },
+            {
+                "key": "user",
+                "l": "User name",
+                "k": "text",
+                "req": 1,
+                "max": 255,
+                "when": "Task = htpasswd line"
+            },
+            {
+                "key": "cost",
+                "l": "Cost",
+                "k": "number",
+                "i": 12,
+                "min": 4,
+                "max": 14,
+                "when": "Task = bcrypt, htpasswd line"
+            },
+            {
+                "key": "memory",
+                "l": "Memory",
+                "k": "number",
+                "i": 19,
+                "u": "MiB",
+                "min": 8,
+                "max": 128,
+                "when": "Task = Argon2id"
+            },
+            {
+                "key": "passes",
+                "l": "Passes",
+                "k": "number",
+                "i": 2,
+                "min": 1,
+                "max": 10,
+                "when": "Task = Argon2id"
+            },
+            {
+                "key": "power",
+                "l": "Cost as a power of 2",
+                "k": "number",
+                "i": 17,
+                "min": 14,
+                "max": 17,
+                "when": "Task = scrypt"
+            }
+        ]
+    },
+    "vesting-schedule": {
+        "n": "Vesting Schedule",
+        "f": [
+            {
+                "key": "shares",
+                "l": "Shares",
+                "k": "number",
+                "min": 1,
+                "max": 1000000000000,
+                "ph": "48000"
+            },
+            {
+                "key": "start",
+                "l": "Start date",
+                "k": "text",
+                "pick": "date",
+                "max": 10,
+                "req": 1,
+                "fmt": "day"
+            },
+            {
+                "key": "years",
+                "l": "Vests over",
+                "k": "number",
+                "i": 4,
+                "u": "years",
+                "min": 0.25,
+                "max": 20
+            },
+            {
+                "key": "cliff",
+                "l": "Cliff",
+                "k": "number",
+                "i": 12,
+                "u": "months",
+                "min": 0,
+                "max": 240
+            },
+            {
+                "key": "every",
+                "l": "Vests every",
+                "k": "choice",
+                "i": "Month",
+                "c": [
+                    "Month",
+                    "Quarter",
+                    "Year"
+                ]
+            },
+            {
+                "key": "asOf",
+                "l": "As of",
+                "k": "text",
+                "pick": "date",
+                "max": 10,
+                "opt": 1,
+                "fmt": "day"
+            },
+            {
+                "key": "leave",
+                "l": "Leaving date",
+                "k": "text",
+                "pick": "date",
+                "max": 10,
+                "opt": 1,
+                "fmt": "day"
+            },
+            {
+                "key": "acceleration",
+                "l": "Vests early on leaving",
+                "k": "number",
+                "i": 0,
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "when": "Leaving date is set"
+            }
+        ]
+    },
+    "funding-round-calculator": {
+        "n": "Funding Round Calculator",
+        "f": [
+            {
+                "key": "stake",
+                "l": "Your stake",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "ph": "50"
+            },
+            {
+                "key": "valuation",
+                "l": "Valuations are",
+                "k": "choice",
+                "i": "Pre-money",
+                "c": [
+                    "Pre-money",
+                    "Post-money"
+                ]
+            },
+            {
+                "key": "rounds",
+                "l": "Rounds",
+                "k": "multiline",
+                "max": 4000,
+                "req": 1,
+                "ph": "Seed: 1M, 4M, 10%\nSeries A: 5M, 20M",
+                "d": "One on each line: money raised, valuation, and the new option pool if there is one."
+            }
+        ]
+    },
+    "runway-calculator": {
+        "n": "Runway Calculator",
+        "f": [
+            {
+                "key": "cash",
+                "l": "Cash in the bank",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "500000"
+            },
+            {
+                "key": "expenses",
+                "l": "Monthly expenses",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "60000"
+            },
+            {
+                "key": "revenue",
+                "l": "Monthly revenue",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "opt": 1,
+                "ph": "20000"
+            },
+            {
+                "key": "growth",
+                "l": "Monthly revenue growth",
+                "k": "number",
+                "u": "%",
+                "min": -100,
+                "max": 100,
+                "i": 0
+            },
+            {
+                "key": "expenseGrowth",
+                "l": "Monthly expense growth",
+                "k": "number",
+                "u": "%",
+                "min": -100,
+                "max": 100,
+                "i": 0
+            },
+            {
+                "key": "target",
+                "l": "Months of runway wanted",
+                "k": "number",
+                "min": 1,
+                "max": 120,
+                "opt": 1,
+                "ph": "18",
+                "d": "Shows how much to raise so the cash lasts this long."
+            },
+            {
+                "key": "buffer",
+                "l": "Safety buffer",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "i": 0,
+                "when": "Months of runway wanted is set",
+                "d": "Extra money on top of what is needed."
+            },
+            {
+                "key": "dilution",
+                "l": "Share to sell",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "opt": 1,
+                "ph": "20",
+                "when": "Months of runway wanted is set",
+                "d": "Shows the valuation that raise would need."
+            }
+        ]
+    },
+    "unit-economics-calculator": {
+        "n": "Unit Economics Calculator",
+        "f": [
+            {
+                "key": "arpa",
+                "l": "Monthly revenue per customer",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "100"
+            },
+            {
+                "key": "margin",
+                "l": "Gross margin",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "ph": "80"
+            },
+            {
+                "key": "churn",
+                "l": "Monthly customer churn",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 100,
+                "ph": "3"
+            },
+            {
+                "key": "costFrom",
+                "l": "Acquisition cost",
+                "k": "choice",
+                "i": "Per customer",
+                "c": [
+                    "Per customer",
+                    "Total spend"
+                ]
+            },
+            {
+                "key": "cac",
+                "l": "Cost to win a customer",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "600",
+                "when": "Acquisition cost is Per customer"
+            },
+            {
+                "key": "spend",
+                "l": "Sales and marketing spend",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "60000",
+                "when": "Acquisition cost is Total spend"
+            },
+            {
+                "key": "customers",
+                "l": "New customers",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "ph": "100",
+                "when": "Acquisition cost is Total spend"
+            },
+            {
+                "key": "cap",
+                "l": "Longest time counted",
+                "k": "number",
+                "u": "years",
+                "min": 1,
+                "max": 50,
+                "opt": 1,
+                "ph": "5",
+                "d": "Stops low churn from promising profit decades away. With 0% churn, 5 years are counted."
+            }
+        ]
+    },
+    "docker-checker": {
+        "n": "Docker checker",
+        "f": [
+            {
+                "key": "dockerfile",
+                "l": "Dockerfile",
+                "k": "multiline",
+                "own": 1,
+                "max": 200000
+            },
+            {
+                "key": "env",
+                "l": ".env file",
+                "k": "password",
+                "own": 1,
+                "max": 200000
+            },
+            {
+                "key": "tips",
+                "l": "Show tips",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "view",
+                "l": "View",
+                "k": "choice",
+                "i": "Problems",
+                "c": [
+                    "Problems",
+                    "Service map"
+                ],
+                "view": 1
+            }
+        ]
+    },
+    "query-plan-viewer": {
+        "n": "Query plan viewer",
+        "f": [
+            {
+                "key": "hints",
+                "l": "Show hints",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "view",
+                "l": "View",
+                "k": "choice",
+                "i": "Steps",
+                "c": [
+                    "Steps",
+                    "Report"
+                ],
+                "view": 1
+            }
+        ]
+    },
+    "schema-compare": {
+        "n": "Schema compare",
+        "f": [
+            {
+                "key": "dialect",
+                "l": "Database",
+                "k": "choice",
+                "i": "postgres",
+                "c": [
+                    "postgres",
+                    "mysql",
+                    "sqlite"
+                ]
+            },
+            {
+                "key": "renames",
+                "l": "Find renames",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "view",
+                "l": "View",
+                "k": "choice",
+                "i": "Changes",
+                "c": [
+                    "Changes",
+                    "Migration",
+                    "Way back"
+                ],
+                "view": 1
+            }
+        ]
+    },
+    "linked-test-data": {
+        "n": "Linked test data",
+        "f": [
+            {
+                "key": "rows",
+                "l": "Rows per table",
+                "k": "number",
+                "i": 20,
+                "min": 1,
+                "max": 1000
+            },
+            {
+                "key": "children",
+                "l": "Rows per parent",
+                "k": "number",
+                "i": 3,
+                "min": 1,
+                "max": 20
+            },
+            {
+                "key": "counts",
+                "l": "Own row counts",
+                "k": "multiline",
+                "opt": 1,
+                "max": 4000,
+                "ph": "orders: 50\nproducts: 12"
+            },
+            {
+                "key": "empty",
+                "l": "Empty optional values",
+                "k": "number",
+                "i": 10,
+                "min": 0,
+                "max": 50,
+                "u": "%"
+            },
+            {
+                "key": "format",
+                "l": "Format",
+                "k": "choice",
+                "i": "SQL",
+                "c": [
+                    "SQL",
+                    "CSV",
+                    "JSON"
+                ]
+            },
+            {
+                "key": "dialect",
+                "l": "Database",
+                "k": "choice",
+                "i": "postgres",
+                "c": [
+                    "postgres",
+                    "mysql",
+                    "mssql",
+                    "oracle",
+                    "sqlite"
+                ],
+                "when": "Format = SQL"
+            },
+            {
+                "key": "seed",
+                "l": "Seed",
+                "k": "number",
+                "i": 1,
+                "min": -9007199254740991,
+                "max": 9007199254740991
+            },
+            {
+                "key": "view",
+                "l": "View",
+                "k": "choice",
+                "i": "Tables",
+                "c": [
+                    "Tables",
+                    "Output"
+                ],
+                "view": 1
+            }
+        ]
+    },
+    "excel-viewer": {
+        "n": "Excel viewer",
+        "f": [
+            {
+                "key": "file",
+                "l": "Drop an Excel file here or browse",
+                "k": "file",
+                "u": "up to 50 MB"
+            },
+            {
+                "key": "headerRow",
+                "l": "Header row",
+                "k": "number",
+                "i": 1,
+                "min": 1,
+                "d": "The row that holds the column names. Rows above it are left out. Every sheet (.zip) uses it for the sheet on screen only.",
+                "max": 1048576
+            },
+            {
+                "key": "show",
+                "l": "Show",
+                "k": "choice",
+                "i": "values",
+                "c": [
+                    "values",
+                    "as-formatted"
+                ],
+                "d": "As formatted shows numbers and dates the way Excel does, such as $1,200."
+            }
+        ],
+        "out": [
+            "this sheet as CSV, JSON, SQL or Excel",
+            "every sheet as CSV files in a ZIP"
+        ]
+    },
+    "combine-tables": {
+        "n": "Combine tables",
+        "f": [
+            {
+                "key": "tableNames",
+                "l": "Table names",
+                "k": "text",
+                "own": 1
+            },
+            {
+                "key": "mode",
+                "l": "Mode",
+                "k": "choice",
+                "i": "stack",
+                "c": [
+                    "stack",
+                    "join",
+                    "fill-empty",
+                    "update",
+                    "similar-names",
+                    "find-rows"
+                ]
+            },
+            {
+                "key": "findText",
+                "l": "Text to find",
+                "k": "text",
+                "ph": "A name, word or number",
+                "req": 1,
+                "when": "Mode = find-rows"
+            },
+            {
+                "key": "keyColumns",
+                "l": "Key columns",
+                "k": "text",
+                "opt": 1,
+                "ph": "id or email=mail",
+                "when": "Mode = join or Mode = fill-empty or Mode = update or Mode = similar-names",
+                "d": "The columns that say which rows belong together. Empty picks one the tables share."
+            },
+            {
+                "key": "keep",
+                "l": "Rows to keep",
+                "k": "choice",
+                "i": "all-of-table-1",
+                "c": [
+                    "all-of-table-1",
+                    "matches-only",
+                    "every-table",
+                    "no-match"
+                ],
+                "when": "Mode = join or Mode = similar-names"
+            },
+            {
+                "key": "repeats",
+                "l": "When a key repeats",
+                "k": "choice",
+                "i": "every-match",
+                "c": [
+                    "every-match",
+                    "first-match"
+                ],
+                "when": "Mode = join"
+            },
+            {
+                "key": "bring",
+                "l": "Columns to bring in",
+                "k": "text",
+                "opt": 1,
+                "ph": "name, phone",
+                "when": "Mode = join or Mode = similar-names",
+                "d": "Empty brings them all."
+            },
+            {
+                "key": "similarity",
+                "l": "How alike",
+                "k": "number",
+                "u": "%",
+                "i": 80,
+                "min": 50,
+                "max": 100,
+                "when": "Mode = similar-names"
+            },
+            {
+                "key": "addNew",
+                "l": "Add new rows",
+                "k": "switch",
+                "i": true,
+                "when": "Mode = update"
+            },
+            {
+                "key": "ignoreCaseSpaces",
+                "l": "Ignore case and spaces",
+                "k": "switch",
+                "i": true,
+                "when": "Mode = join or Mode = fill-empty or Mode = update or Mode = find-rows"
+            },
+            {
+                "key": "addSource",
+                "l": "Add source column",
+                "k": "switch",
+                "i": false,
+                "when": "Mode = stack"
+            },
+            {
+                "key": "delimiter",
+                "l": "Read delimiter",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            },
+            {
+                "key": "outputDelimiter",
+                "l": "Output delimiter",
+                "k": "choice",
+                "i": ",",
+                "c": [
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            }
+        ]
+    },
+    "compare-tables": {
+        "n": "Compare tables",
+        "f": [
+            {
+                "key": "keyColumns",
+                "l": "Key columns",
+                "k": "text",
+                "opt": 1,
+                "ph": "id or id=ref",
+                "d": "The columns that name a row. Empty picks one, or compares whole rows."
+            },
+            {
+                "key": "compareColumns",
+                "l": "Columns to compare",
+                "k": "text",
+                "opt": 1,
+                "ph": "price, stock",
+                "d": "Empty compares every column the tables share."
+            },
+            {
+                "key": "tolerance",
+                "l": "Number tolerance",
+                "k": "number",
+                "i": 0,
+                "min": 0,
+                "d": "Numbers this close count as the same."
+            },
+            {
+                "key": "ignoreCaseSpaces",
+                "l": "Ignore case and spaces",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "show",
+                "l": "Show",
+                "k": "choice",
+                "i": "all",
+                "c": [
+                    "all",
+                    "changed",
+                    "added",
+                    "removed"
+                ]
+            },
+            {
+                "key": "delimiter",
+                "l": "Read delimiter",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            }
+        ]
+    },
+    "pivot-table": {
+        "n": "Pivot table",
+        "f": [
+            {
+                "key": "mode",
+                "l": "Mode",
+                "k": "choice",
+                "i": "group",
+                "c": [
+                    "group",
+                    "pivot",
+                    "count-values",
+                    "unpivot"
+                ]
+            },
+            {
+                "key": "rows",
+                "l": "Rows",
+                "k": "text",
+                "req": 1,
+                "ph": "country, city",
+                "d": "The columns to group by. For Unpivot, the columns that stay."
+            },
+            {
+                "key": "across",
+                "l": "Across",
+                "k": "text",
+                "req": 1,
+                "ph": "month",
+                "when": "Mode = pivot"
+            },
+            {
+                "key": "values",
+                "l": "Values",
+                "k": "text",
+                "opt": 1,
+                "ph": "total",
+                "when": "Mode is not count-values",
+                "d": "The columns to calculate. Empty counts the rows. For Unpivot, the columns to turn into rows."
+            },
+            {
+                "key": "calculate",
+                "l": "Calculate",
+                "k": "choice",
+                "i": "sum",
+                "c": [
+                    "sum",
+                    "count",
+                    "average",
+                    "median",
+                    "min",
+                    "max",
+                    "different"
+                ],
+                "when": "Values is set and Mode is group (Group, Pivot)",
+                "d": "Different counts how many different values there are."
+            },
+            {
+                "key": "dates",
+                "l": "Group dates by",
+                "k": "choice",
+                "i": "as-is",
+                "c": [
+                    "as-is",
+                    "day",
+                    "month",
+                    "quarter",
+                    "year"
+                ],
+                "when": "Mode is not unpivot"
+            },
+            {
+                "key": "dateOrder",
+                "l": "Date order",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    "day-first",
+                    "month-first"
+                ],
+                "when": "Mode is not unpivot and Group dates by is not as-is"
+            },
+            {
+                "key": "order",
+                "l": "Order",
+                "k": "choice",
+                "i": "name",
+                "c": [
+                    "name",
+                    "largest",
+                    "first-seen"
+                ],
+                "when": "Mode is not unpivot"
+            },
+            {
+                "key": "totals",
+                "l": "Totals",
+                "k": "switch",
+                "i": false,
+                "when": "Mode is not unpivot"
+            },
+            {
+                "key": "ignoreCaseSpaces",
+                "l": "Ignore case and spaces",
+                "k": "switch",
+                "i": false,
+                "when": "Mode is not unpivot"
+            },
+            {
+                "key": "delimiter",
+                "l": "Read delimiter",
+                "k": "choice",
+                "i": "auto",
+                "c": [
+                    "auto",
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            },
+            {
+                "key": "outputDelimiter",
+                "l": "Output delimiter",
+                "k": "choice",
+                "i": ",",
+                "c": [
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                ]
+            }
+        ]
+    },
+    "kubernetes-checker": {
+        "n": "Kubernetes checker",
+        "f": [
+            {
+                "key": "earlier",
+                "l": "Earlier version",
+                "k": "multiline",
+                "own": 1,
+                "max": 1000000
+            },
+            {
+                "key": "tips",
+                "l": "Show tips",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "view",
+                "l": "View",
+                "k": "choice",
+                "i": "Problems",
+                "c": [
+                    "Problems",
+                    "Map",
+                    "Resources",
+                    "Changes"
+                ],
+                "view": 1
+            }
+        ]
+    },
+    "database-studio": {
+        "n": "Database studio",
+        "f": [
+            {
+                "key": "engine",
+                "l": "Database",
+                "k": "choice",
+                "i": "SQLite",
+                "c": [
+                    "SQLite",
+                    "PostgreSQL"
+                ],
+                "d": "Each one keeps its own tables. PostgreSQL downloads about 16 MB the first time."
+            }
+        ],
+        "out": [
+            "rows as CSV, JSON or Excel",
+            "the database as a .db file or a .sql script"
+        ]
+    },
+    "cap-table-calculator": {
+        "n": "Cap Table Calculator",
+        "f": [
+            {
+                "key": "owners",
+                "l": "Owners",
+                "k": "multiline",
+                "max": 4000,
+                "req": 1,
+                "ph": "Founders: 8M\nSeed fund: 2M, paid 1M",
+                "d": "One on each line, oldest first: name, shares, and what they paid if they get money back first. Add 2x, participating or up to 3x for other terms."
+            },
+            {
+                "key": "unused",
+                "l": "Unused option pool",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "opt": 1,
+                "ph": "1000000",
+                "d": "Shares set aside for the team and not given out yet."
+            },
+            {
+                "key": "convertibles",
+                "l": "SAFEs and notes",
+                "k": "multiline",
+                "max": 4000,
+                "opt": 1,
+                "ph": "Angel: 200K, cap 4M\nNote: 100K, 20% discount, 6% interest, 18 months",
+                "d": "One on each line: name, money paid, then a post-money cap, a discount, or both."
+            },
+            {
+                "key": "pre",
+                "l": "Pre-money valuation",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "opt": 1,
+                "ph": "15000000",
+                "d": "Leave it empty when there is no new round."
+            },
+            {
+                "key": "raise",
+                "l": "New money",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "req": 1,
+                "ph": "5000000",
+                "when": "Pre-money valuation is set"
+            },
+            {
+                "key": "pool",
+                "l": "Option pool after the round",
+                "k": "number",
+                "u": "%",
+                "min": 0,
+                "max": 90,
+                "opt": 1,
+                "ph": "10",
+                "when": "Pre-money valuation is set"
+            },
+            {
+                "key": "sale",
+                "l": "Company sold for",
+                "k": "number",
+                "min": 0,
+                "max": 1000000000000,
+                "opt": 1,
+                "ph": "40000000",
+                "d": "Shows what each owner gets."
+            },
+            {
+                "key": "terms",
+                "l": "New investors get",
+                "k": "choice",
+                "i": "Money back, or their share",
+                "c": [
+                    "Money back, or their share",
+                    "Money back and their share",
+                    "Both, up to a limit"
+                ],
+                "when": "Company sold for is set and Pre-money valuation is set"
+            },
+            {
+                "key": "times",
+                "l": "Money back",
+                "k": "number",
+                "u": "×",
+                "i": 1,
+                "min": 1,
+                "max": 10,
+                "when": "Company sold for is set and Pre-money valuation is set"
+            },
+            {
+                "key": "limit",
+                "l": "Limit",
+                "k": "number",
+                "u": "×",
+                "min": 1,
+                "max": 100,
+                "req": 1,
+                "ph": "3",
+                "when": "Company sold for is set and Pre-money valuation is set and New investors get = Both, up to a limit"
+            },
+            {
+                "key": "order",
+                "l": "Who gets money back first",
+                "k": "choice",
+                "i": "All together",
+                "c": [
+                    "All together",
+                    "Newest first"
+                ],
+                "when": "Company sold for is set"
+            }
+        ]
     }
 }

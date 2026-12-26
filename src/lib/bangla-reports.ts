@@ -4,6 +4,8 @@ const REPORTS = new Set([
     'certificate-decoder',
     'character-counter',
     'checksum',
+    'docker-checker',
+    'kubernetes-checker',
     'duplicate-word-finder',
     'email-header-analyzer',
     'env-files',
@@ -13,14 +15,17 @@ const REPORTS = new Set([
     'jwt-decoder',
     'line-counter',
     'paragraph-counter',
+    'query-plan-viewer',
     'reading-time',
     'repeated-phrase-finder',
     'sentence-counter',
     'spam-words',
+    'sql-checker',
     'text-analyzer',
     'token-inspector',
     'url-parser',
     'user-agent-inspector',
+    'webhook-signature-checker',
     'word-counter',
     'xml-validator',
 ]);
@@ -41,18 +46,19 @@ const OWN_VALUES = new Set(
 );
 const OWN_ROWS = new Set(['Most used words', 'Parameters']);
 
-const COLUMNS = /^(\s*(?:[⚠✓•]\s)?)(\S.*?)(\s{2,})(\S.*)$/;
+const COLUMNS = /^(\s*(?:[⚠✓✗•]\s)?)(\S.*?)(\s{2,})(\S.*)$/;
 
 export function reportLines(id: string | undefined, lines: string[]) {
     if (!id || !REPORTS.has(id) || currentLanguage() === 'en') return lines;
     let heading = '';
     return lines.map((line) => {
+        if (id === 'query-plan-viewer' && !/^[⚠•]/.test(line)) return t(line);
         const row = COLUMNS.exec(line);
         if (!row) {
             if (/^\s*[{}[\]"]/.test(line)) return line;
             if (line.trim()) heading = line;
-            const bullet = /^(\s*• )(.*)$/.exec(line);
-            return bullet ? bullet[1] + t(bullet[2]) : t(line);
+            const marked = /^(\s*[⚠✓✗•] )(.*)$/.exec(line);
+            return marked ? marked[1] + t(marked[2]) : t(line);
         }
         const [, start, label, gap, value] = row;
         if (heading === 'Parameters') return line;
@@ -63,10 +69,11 @@ export function reportLines(id: string | undefined, lines: string[]) {
     });
 }
 
-const OWN_COLUMNS = new Set(['column', 'min', 'max', 'written as']);
+const OWN_COLUMNS = new Set(['column', 'min', 'max', 'written as', 'Funding round']);
+const OWN_WORDS = /^(?:whole row|Round \d+)$/;
 
 export const reportCell = (column: string, value: string) =>
-    OWN_COLUMNS.has(column) && value !== 'whole row' ? value : t(value);
+    OWN_COLUMNS.has(column) && !OWN_WORDS.test(value) ? value : t(value);
 
 console.assert(
     reportLines('text-analyzer', ['Words   19'])[0] === 'Words   19',

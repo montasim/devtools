@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { PdfMarkStage, type PdfTouch } from '@/components/page-types/pdf-mark-stage';
 import { PdfOrderActions } from '@/components/page-types/pdf-order-actions';
@@ -23,7 +23,9 @@ import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfFiles } from '@/hooks/use-pdf-files';
 import { usePdfJob } from '@/hooks/use-pdf-job';
+import { useKeptSteps } from '@/hooks/use-kept-steps';
 import { usePdfMarks } from '@/hooks/use-pdf-marks';
+import { usePickedValue } from '@/hooks/use-picked-value';
 import { usePdfOrder } from '@/hooks/use-pdf-order';
 import { useSettled } from '@/hooks/use-settled';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
@@ -91,8 +93,9 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
     const { files } = opened;
     const [file] = files;
     const doc = opened.docs[0]?.doc;
-    const marks = usePdfMarks(setup.kinds || kindOfView === 'marks' ? file : undefined);
+    const marks = usePdfMarks(id, setup.kinds || kindOfView === 'marks' ? file : undefined);
     const order = usePdfOrder(
+        id,
         kindOfView === 'order' ? files : NO_FILES,
         opened.docs.map((one) => one?.doc),
     );
@@ -101,6 +104,7 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
     const [edits, setEdits] = useState<{ file?: File; values: Record<string, string> }>({
         values: {},
     });
+    const noteEdits = useKeptSteps(id, '$details', file, setEdits);
     const [turned, setTurned] = useState<{ file?: File; page: number }>({ page: 1 });
     const [left, setLeft] = useState(true);
     const [refused, setRefused] = useState<{ title: string; detail: string }>();
@@ -137,13 +141,10 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
     }, [kindOfView, order.order, screenshot, page, region, marks.extra, writing, details]);
     const values = useMemo(() => ({ ...saved, ...secrets, ...extra }), [saved, secrets, extra]);
     const settled = useSettled(values, SETTLE_MS);
-    const lastKind = useRef(saved.kind);
-    useEffect(() => {
-        if (lastKind.current === saved.kind) return;
-        lastKind.current = saved.kind;
+    usePickedValue(id, 'kind', () => {
         if (saved['crop-selected-page'] === true)
             useToolValuesStore.getState().set(id, 'crop-selected-page', false);
-    }, [id, saved]);
+    });
     const broken = id === 'repair-pdf' ? undefined : opened.broken;
     const ready =
         files.length >= setup.least &&
@@ -337,7 +338,6 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
     );
     return (
         <ToolWorkspace
-            history={[{ label: setup.work, kind: 'run', minutesAgo: 1 }]}
             run={run}
             state={shownState}
             states={states}
@@ -360,10 +360,6 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
                       }
                     : undefined
             }
-            canUndo={marks.canUndo}
-            onUndo={kindOfView === 'marks' ? marks.undo : undefined}
-            canRedo={marks.canRedo}
-            onRedo={kindOfView === 'marks' ? marks.redo : undefined}
             secrets={secrets}
             onSecret={(key, value) => setSecrets({ ...secrets, [key]: value })}
             exactFormats
@@ -449,8 +445,8 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
                                         writing
                                             ? {
                                                   values: details,
-                                                  onChange: (key, value) =>
-                                                      setEdits({
+                                                  onChange: (key, value) => {
+                                                      const next = {
                                                           file,
                                                           values: {
                                                               ...(edits.file === file
@@ -458,7 +454,10 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
                                                                   : {}),
                                                               [key]: value,
                                                           },
-                                                      }),
+                                                      };
+                                                      noteEdits(edits, next);
+                                                      setEdits(next);
+                                                  },
                                               }
                                             : undefined
                                     }

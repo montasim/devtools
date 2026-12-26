@@ -16,7 +16,8 @@ import { SettingsHistory } from '@/components/app-pages/settings-history';
 import { SettingsItem } from '@/components/app-pages/settings-item';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm-button';
-import { KeepEmpty, KeepField, KeepSectionLabel } from '@/components/ui/keep';
+import { KeepField, KeepSectionLabel } from '@/components/ui/keep';
+import { NoMatch } from '@/components/ui/launcher';
 import { PrefsCard, PrefsLayout } from '@/components/ui/prefs';
 import { VERSION } from '@/lib/whats-new';
 import { foundIn, t } from '@/lib/language';
@@ -109,17 +110,13 @@ export default function SettingsPage({ state }: { state: string }) {
             {() =>
                 wanted ? (
                     total === 0 ? (
-                        <KeepEmpty
+                        <NoMatch
                             icon={Search01Icon}
                             title={t('No settings match “{{a}}”', { a: query.trim() })}
-                            action={
-                                <Button onClick={() => setQuery('')}>
-                                    {t('Clear the search')}
-                                </Button>
-                            }
+                            detail="Try “theme”, “model” or “shortcut”."
                         >
-                            {t('Try “theme”, “model” or “shortcut”.')}
-                        </KeepEmpty>
+                            <Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>
+                        </NoMatch>
                     ) : (
                         found.map((entry, index) => (
                             <PrefsLayout key={entry.category.key} kind="block" order={index}>

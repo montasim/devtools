@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/code';
 import { ControlRow, Meter, ResultCard, SecretValue } from '@/components/ui/figures';
 import { KeyBlock } from '@/components/ui/key-block';
+import { SecretSkeleton } from '@/components/ui/secret-skeleton';
+import { TextSkeleton } from '@/components/ui/skeleton';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { Text } from '@/components/ui/typography';
 import { ValueList } from '@/components/ui/value-list';
@@ -25,30 +27,31 @@ export function SecToolResult({
     run,
     size,
     now,
-    secretMissing,
+    missing,
 }: {
     setup: SecToolSetup;
     run: ToolRun;
     size: WorkspaceSize;
     now: number;
-    secretMissing?: boolean;
+    missing?: { title: string; hint: string };
 }) {
     const card = size === 'phone' ? 'full' : 'md';
-    if (secretMissing)
-        return (
-            <ResultEmpty
-                title="The code will appear here"
-                hint="Paste the Base32 secret or the otpauth:// address in Secret"
-            />
-        );
-    const shown = run.status === 'ready' ? run.result : run.previous;
-    if (shown === undefined)
+    if (missing) return <ResultEmpty title={missing.title} hint={missing.hint} />;
+    const waitingFor = run.status === 'work' ? setup.lengthOf?.(run.options ?? {}) : undefined;
+    const old = setup.lengthOf ? undefined : run.previous;
+    const shown = run.status === 'ready' ? run.result : old;
+    if (shown === undefined && !waitingFor)
         return run.status === 'error' ? (
             <ResultEmpty title="Nothing made yet" hint={run.error?.detail} />
         ) : (
             <SecToolSkeleton setup={setup} size={card} options={run.options} />
         );
-    const summary = run.status === 'ready' ? run.summary : [];
+    const summary =
+        run.status === 'ready'
+            ? run.summary
+            : waitingFor && !setup.isCheck?.(run.options ?? {})
+              ? (run.tool?.summary('', run.options, null) ?? [])
+              : [];
     const fresh = (
         <Button size="sm" onClick={run.retry}>
             <HugeiconsIcon icon={RefreshIcon} />
@@ -108,7 +111,20 @@ export function SecToolResult({
             </Canvas>
         );
     }
-    const lines = String(shown).split('\n');
+    if (setup.isCheck?.(run.options ?? {}))
+        return (
+            <Canvas align="column" gap="lg" pad="lg">
+                <ResultCard size={card}>
+                    <Text tone="muted" size="xs">
+                        {summary[0] ?? setup.work}
+                    </Text>
+                    <Text size="lg">
+                        {waitingFor ? <TextSkeleton width="32ch" /> : t(String(shown))}
+                    </Text>
+                </ResultCard>
+            </Canvas>
+        );
+    const lines = String(shown ?? '').split('\n');
     const strength = strengthOf(summary);
     const detail = labelOf(summary);
     return (
@@ -117,7 +133,9 @@ export function SecToolResult({
                 <Text tone="muted" size="xs">
                     {detail || setup.work}
                 </Text>
-                {lines.length === 1 ? (
+                {waitingFor ? (
+                    <SecretSkeleton look="value" lines={['x'.repeat(waitingFor)]} />
+                ) : lines.length === 1 ? (
                     <SecretValue size="md">{lines[0]}</SecretValue>
                 ) : (
                     <ValueList values={lines} />
@@ -125,7 +143,7 @@ export function SecToolResult({
                 <ControlRow>
                     <CopyButton
                         label={lines.length === 1 ? 'Copy' : 'Copy all'}
-                        text={String(shown)}
+                        text={String(shown ?? '')}
                     />
                     {fresh}
                 </ControlRow>

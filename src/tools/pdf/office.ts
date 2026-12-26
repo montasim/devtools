@@ -138,7 +138,7 @@ const MOST_COLUMNS = 100;
 export const sheetToPdf: PdfEngine = async (files, o, context) => {
     const file = needed(
         files,
-        /\.(xlsx|xlsm|xlsb|xls|ods|csv|tsv)$/i,
+        /\.(xlsx|xlsm|xlsb|xls|ods|numbers|csv|tsv)$/i,
         'a spreadsheet',
         'Choose an Excel, OpenDocument or CSV file.',
     );

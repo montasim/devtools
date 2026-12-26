@@ -1,9 +1,9 @@
 import { ArrowDataTransferHorizontalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Pane, PaneRow, PaneStack, PhoneTabs, Placeholder } from '@/components/ui/code';
+import { Pane, PaneRow, PaneStack, PhoneTabs } from '@/components/ui/code';
 import { DiffView } from '@/components/ui/diff-view';
 import { TextSource } from '@/components/ui/text-source';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -21,10 +21,12 @@ export function TextCompareLive({
     onA,
     onB,
     what,
+    limit,
     ignore,
     wrap,
     json = false,
     tree = false,
+    result,
 }: {
     phone: boolean;
     a: string;
@@ -32,10 +34,12 @@ export function TextCompareLive({
     onA: (text: string) => void;
     onB: (text: string) => void;
     what: string;
+    limit?: string;
     ignore: { space: boolean; fold: boolean; order: boolean };
     wrap: boolean;
     json?: boolean;
     tree?: boolean;
+    result?: ReactNode;
 }) {
     const [tab, setTab] = useState('a');
     const view = useCompareView();
@@ -47,6 +51,7 @@ export function TextCompareLive({
             what={t('the original {{a}}', { a: what })}
             value={a}
             onChange={onA}
+            limit={limit}
         />
     );
     const swap =
@@ -71,6 +76,7 @@ export function TextCompareLive({
             what={t('the changed {{a}}', { a: what })}
             value={b}
             onChange={onB}
+            limit={limit}
             extra={swap}
         />
     );
@@ -79,7 +85,9 @@ export function TextCompareLive({
     const left = useMemo(() => (json ? canonicalJson(shownA) : shownA), [json, shownA]);
     const right = useMemo(() => (json ? canonicalJson(shownB) : shownB), [json, shownB]);
     const { space, fold, order } = ignore;
+    const hasOwn = result !== undefined;
     const diff = useMemo(() => {
+        if (hasOwn) return undefined;
         if (!tree) {
             const found = compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), {
                 space,
@@ -93,7 +101,7 @@ export function TextCompareLive({
         } catch {
             return undefined;
         }
-    }, [tree, left, right, space, fold, order]);
+    }, [hasOwn, tree, left, right, space, fold, order]);
     const changes =
         a.trim() && b.trim() && (left === undefined || right === undefined) ? (
             <ResultEmpty
@@ -114,10 +122,12 @@ export function TextCompareLive({
                         : t('Paste the original and the changed {{a}}', { a: what })
                 }
             />
+        ) : hasOwn ? (
+            result
         ) : !diff ? (
             <ResultEmpty title="The changes will appear here" hint="Fix the JSON first" />
         ) : diff.count === 0 ? (
-            <Placeholder tone="muted">{t('No differences')}</Placeholder>
+            <ResultEmpty title="No differences" hint="With these settings, both sides match" />
         ) : (
             <DiffView
                 layout={view.layout}

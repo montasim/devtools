@@ -11,6 +11,7 @@ import {
 } from '@/lib/csv-table';
 import { readJson, valueOf, writeJson, type JsonNode } from '@/lib/json-tree';
 import { countOf } from '@/lib/text-tools';
+import { uniqueNames } from '@/lib/workbook';
 import { parseJson } from '@/tools/data/json';
 import { ToolError } from '@/tools/define';
 import { writeInserts, type SqlCell, exactNumber } from '@/tools/dev/sql-data';
@@ -59,21 +60,9 @@ export function openTable(text: string, chosen: string) {
             'A quote is never closed',
             `The value that starts on line ${read.grid.open} opens with " but has no closing ".`,
         );
-    const names = new Set<string>();
-    const columns = Array.from(
-        {
-            length: read.grid.rows.reduce(
-                (most, row) => Math.max(most, row.length),
-                read.grid.columns.length,
-            ),
-        },
-        (_, at) => {
-            const given = read.grid.columns[at]?.trim() || `column_${at + 1}`;
-            let name = given;
-            for (let next = 2; names.has(name); next++) name = `${given}_${next}`;
-            names.add(name);
-            return name;
-        },
+    const columns = uniqueNames(
+        read.grid.columns,
+        read.grid.rows.reduce((most, row) => Math.max(most, row.length), read.grid.columns.length),
     );
     const kept = read.grid.rows
         .map((row, index) => ({ row, line: read.grid.lines?.[index] ?? index + 2 }))
@@ -201,7 +190,7 @@ export function rowsOf(text: string) {
     return { list, from };
 }
 
-function jsonGrid(text: string) {
+export function jsonGrid(text: string) {
     const { list, from } = rowsOf(text);
     if (list.every((item) => item.kind === 'array')) {
         const [columns = [], ...rows] = list.map((item) => item.items.map(cellText));
@@ -233,7 +222,7 @@ export const jsonToCsv = textTool({
         const { grid, from } = jsonGrid(input);
         return [...size(grid), from ? `Rows from “${from}”` : 'Every key in any row is a column'];
     },
-    downloads: ['CSV', 'TSV'],
+    downloads: ['CSV', 'TSV', 'Excel (.xlsx)'],
     api: ['json', 'to-csv'],
     examples: [
         [

@@ -1,5 +1,5 @@
-import { t } from '@/lib/language';
-import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
+import { currentLanguage, t } from '@/lib/language';
+import { ownFields, pretty, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
 export type ToolAboutText = {
     title: string;
@@ -47,6 +47,24 @@ const GROUPS: [string, string, string[]][] = [
     ['Shape', 'round', ['round']],
 ];
 
+export function whenWords(when: string): string {
+    const whole = t(when);
+    if (currentLanguage() === 'en' || whole.replace(/[\u2066-\u2069]/g, '') !== when) return whole;
+    for (const word of ['or', 'and']) {
+        const at = when.indexOf(` ${word} `);
+        if (at > 0)
+            return t(`{{a}} ${word} {{b}}`, {
+                a: whenWords(when.slice(0, at)),
+                b: whenWords(when.slice(at + word.length + 2)),
+            });
+    }
+    const [, name, link, value] = /^(.+?) (=|is not|is|>) (.+)$/.exec(when) ?? [];
+    if (!name) return when;
+    if (link === 'is' && value === 'set') return `${t(name)} ≠ ${t('empty')}`;
+    const sign = link === 'is not' ? '≠' : link === 'is' ? '=' : link;
+    return `${t(name)} ${sign} ${t(value.replace(/(?<=[a-z])-(?=[a-z])/g, ' '))}`;
+}
+
 function describe(field: SettingField): AboutSetting {
     const first = valueText(field.i);
     const base = {
@@ -72,7 +90,13 @@ function describe(field: SettingField): AboutSetting {
             detail: `${first} at first. Search a list of ${field.c?.length} choices.`,
         };
     if (field.k === 'choice')
-        return { ...base, kind: 'choice', detail: '', choices: field.c ?? [] };
+        return {
+            ...base,
+            kind: 'choice',
+            detail: '',
+            choices: (field.c ?? []).map(pretty),
+            first: pretty(first),
+        };
     if (field.k === 'color') return { ...base, kind: 'color', detail: first };
     if (field.k === 'switch')
         return { ...base, kind: 'switch', detail: field.i ? 'On at first' : 'Off at first' };
@@ -82,9 +106,11 @@ function describe(field: SettingField): AboutSetting {
             ...base,
             kind: 'range',
             detail:
-                (field.max === undefined
-                    ? `${field.min ?? 0}${unit} or more`
-                    : `${field.min ?? 0}–${field.max}${unit}`) +
+                (field.max === Number.MAX_SAFE_INTEGER
+                    ? 'Any whole number'
+                    : field.max === undefined
+                      ? `${field.min ?? 0}${unit} or more`
+                      : `${field.min ?? 0}–${field.max}${unit}`) +
                 (first ? `, starts at ${first}${unit}` : ''),
         };
     }

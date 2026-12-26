@@ -45,12 +45,10 @@ export function DevBuildRun({
     const problem = keyless ? KEYLESS : run.status === 'error' ? run.error : undefined;
     return (
         <ToolWorkspace
-            history={[{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             run={run}
             idle={Boolean(problem)}
             guide={DEV_BUILD_GUIDES[definition.id]}

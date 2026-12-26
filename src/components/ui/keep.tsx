@@ -488,24 +488,6 @@ function KeepCodeEditor({
     );
 }
 
-function KeepEmpty({
-    icon,
-    title,
-    action,
-    children,
-}: { icon: IconSvgElement; title: string; action?: ReactNode } & Children) {
-    return (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
-            <span className="text-[28px] leading-[1.4] text-primary">
-                <HugeiconsIcon icon={icon} size={17} className="inline-block align-[-.15em]" />
-            </span>
-            <b className="text-lg text-foreground">{t(title)}</b>
-            <span className="max-w-[360px]">{t(children)}</span>
-            {t(action)}
-        </div>
-    );
-}
-
 function KeepSkeleton({ width, height = 12 }: { width: string; height?: number }) {
     return (
         <span
@@ -1186,7 +1168,6 @@ export {
     KeepSecretMark,
     KeepStats,
     KeepCode,
-    KeepEmpty,
     KeepField,
     KeepHeading,
     KeepLayout,

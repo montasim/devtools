@@ -71,12 +71,10 @@ export function SecGeneratorPage({ title = 'Password generator', tasks, state }:
         return <SecToolPage id={id} setup={setup} title={title} tasks={tasks} state={state} />;
     return (
         <ToolWorkspace
-            history={[{ label: 'Generate', kind: 'run', minutesAgo: 2 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             optionsRight={UTILITY_GENERATOR_IDS.has(id)}
             mainAction={{
                 label: 'Download',

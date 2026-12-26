@@ -50,7 +50,37 @@ export const timeFor = (words: number, perMinute: number) =>
 const NATURAL = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const ALPHA = new Intl.Collator('en', { sensitivity: 'base' });
 
+const LINE_NUMBER =
+    /(?:(?<![\w.)])[-−]\p{Sc}?)?(?:(?:\d{1,3}(?:,\d{2,3})*,\d{3}(?!\d)|\d+)(?:\.\d+)?(?:e[-+]?\d+(?!\w))?|(?<![\w.])\.\d+)/iu;
+const numberIn = (line: string) => {
+    const found = LINE_NUMBER.exec(line)?.[0];
+    const value = Number(found?.replace('−', '-').replace(/[,\p{Sc}]/gu, ''));
+    return Number.isFinite(value) ? value : undefined;
+};
+
+function byNumber(lines: string[], descending: boolean) {
+    return lines
+        .map((line) => ({ line, value: numberIn(line) }))
+        .sort((a, b) =>
+            a.value === undefined || b.value === undefined
+                ? Number(a.value === undefined) - Number(b.value === undefined)
+                : descending
+                  ? b.value - a.value
+                  : a.value - b.value,
+        )
+        .map(({ line }) => line);
+}
+
+const WAYS: Record<string, [string, string]> = {
+    length: ['shortest first', 'longest first'],
+    numeric: ['low to high', 'high to low'],
+};
+
+export const orderText = (order: string, descending: boolean) =>
+    `${order} order, ${(WAYS[order] ?? ['A to Z', 'Z to A'])[descending ? 1 : 0]}`;
+
 export function sortLines(lines: string[], order: string, descending: boolean) {
+    if (order === 'numeric') return byNumber(lines, descending);
     const sorted = [...lines].sort((a, b) =>
         order === 'length'
             ? characterCount(a) - characterCount(b) || NATURAL.compare(a, b)
@@ -724,6 +754,11 @@ console.assert(
     'slug options: separator, small words, case and a cut at a word',
 );
 console.assert(sortLines(['item 10', 'item 2'], 'natural', false)[0] === 'item 2', 'natural sort');
+console.assert(
+    sortLines(['-3', '2', 'none', '-10', '1.5', '1.25', 'A-7'], 'numeric', false).join() ===
+        '-10,-3,1.25,1.5,2,A-7,none',
+    'numeric sort',
+);
 console.assert(
     sortLines(['item 10', 'item 2'], 'alphabetical', false)[0] === 'item 10',
     'alphabetical sort',

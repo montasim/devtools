@@ -39,6 +39,7 @@ export type SettingField = {
     d?: string;
     ph?: string;
     opt?: number;
+    own?: number;
     req?: number | string;
     fmt?: FieldFormat;
     pick?: 'date' | 'time';
@@ -66,7 +67,6 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
     'media-rec': 'screen-recorder',
     'text-doc': 'markdown-to-html',
     'text-diff': 'text-diff',
-    'data-table': 'csv-cleaner',
     'data-json': 'json-viewer',
     'dev-play': 'regex-tester',
     'dev-build': 'cron-expression-helper',
@@ -153,6 +153,10 @@ const KNOWN_NAMES: Record<string, string> = {
     fetch: 'JavaScript fetch()',
     httpie: 'HTTPie',
     powershell: 'PowerShell',
+    cmd: 'cmd',
+    bcrypt: 'bcrypt',
+    scrypt: 'scrypt',
+    go: 'Go',
     php: 'PHP',
     node: 'Node.js',
     nolookalikes: 'No look-alikes',
@@ -244,6 +248,9 @@ export function fieldShown(
     if (!when) return true;
     if (/^(?:files added|a file is chosen|archive is open|file chosen)(?: \(|$)/i.test(when))
         return values.__filesAdded === true;
+    const parts = when.split(' and ');
+    if (parts.length > 1 && parts.every((part) => / (?:=|is|>) /.test(part)))
+        return parts.every((part) => fieldShown({ ...field, when: part }, all, values));
     const current = (key: string) =>
         String(values[key] ?? all.find((other) => other.key === key)?.i ?? '').toLowerCase();
     const clauses = when.split(' or ');
@@ -274,7 +281,10 @@ export function layoutSettings(
 ) {
     const shown = (field: SettingField) => fieldShown(field, settings.f, values);
     const usable = (field: SettingField) =>
-        !['button', 'file', 'canvas'].includes(field.k) && !field.view && shown(field);
+        !['button', 'file', 'canvas'].includes(field.k) &&
+        !field.view &&
+        !field.own &&
+        shown(field);
     const fields = settings.f.filter(usable);
     const hidden = settings.f.filter((field) => field.when && !field.view && !shown(field)).length;
     const views = settings.f.filter(

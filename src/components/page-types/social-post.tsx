@@ -45,9 +45,6 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
                 : 'ready';
     return (
         <ToolWorkspace
-            history={[
-                { label: `Write the ${setup.input.toLowerCase()}`, kind: 'open', minutesAgo: 3 },
-            ]}
             run={run}
             guide={setup.guide}
             secrets={secrets}
@@ -58,7 +55,6 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
             states={states}
             title={name}
             tasks={tasks ?? [{ label: name }]}
-            canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

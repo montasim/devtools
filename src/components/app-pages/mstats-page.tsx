@@ -1,4 +1,4 @@
-import { ChartColumnIcon, RotateLeft01Icon } from '@hugeicons/core-free-icons';
+import { RotateLeft01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -17,12 +17,15 @@ import {
     ConnStatTile,
     ConnText,
 } from '@/components/ui/conn';
-import { KeepEmpty, KeepSectionLabel } from '@/components/ui/keep';
+import { KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsLayout, PrefsMeter } from '@/components/ui/prefs';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ArrowLeft02Icon } from '@/lib/arrow-icons';
-import { ART_HUES } from '@/lib/tool-art';
+import { ART_HUES, toolArt } from '@/lib/tool-art';
 import { t } from '@/lib/language';
+
+const EMPTY_ART = toolArt({ id: 'model-stats', name: 'Statistics' }, 'ai', 'Models');
 
 const PERIODS = {
     '7 days': { scale: 0.24, change: '+6% on the week before' },
@@ -148,11 +151,11 @@ export default function ModelStatsPage({ state }: { state: string }) {
         >
             {(size) =>
                 empty ? (
-                    <KeepEmpty icon={ChartColumnIcon} title="Nothing counted yet">
-                        {t(
-                            'This version doesn’t count how often the model runs. When it does, the numbers stay on this device and what you typed is never kept.',
-                        )}
-                    </KeepEmpty>
+                    <ResultEmpty
+                        art={EMPTY_ART}
+                        title="Nothing counted yet"
+                        hint="This version doesn’t count how often the model runs. When it does, the numbers stay on this device and what you typed is never kept."
+                    />
                 ) : (
                     <>
                         <PrefsLayout kind="block">

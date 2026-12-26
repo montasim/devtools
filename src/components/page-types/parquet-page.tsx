@@ -1,18 +1,17 @@
 import { DatabaseIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ParquetDetails } from '@/components/page-types/parquet-details';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
-import { Placeholder, StatusNote } from '@/components/ui/code';
+import { StatusNote } from '@/components/ui/code';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { DataTable } from '@/components/ui/data-table';
+import { RowPager } from '@/components/ui/row-pager';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { problemOf, runMessage, useToolRun } from '@/hooks/use-tool-run';
-import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
 import { DEV_REF_GUIDES } from '@/lib/dev-guides';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { withPaths } from '@/lib/file-paths';
@@ -50,7 +49,6 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
               ? last
               : undefined;
     const row = page && picked.start === page.start ? picked.row : 0;
-    const end = page ? page.start + page.rows.length : 0;
     const total = page?.info.rows ?? 0;
     const now = saving?.file === file ? saving : undefined;
     const go = (start: number) => set(ID, 'row', start + 1);
@@ -82,7 +80,6 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
     };
     return (
         <ToolWorkspace
-            history={[]}
             guide={DEV_REF_GUIDES[ID]}
             run={run}
             state={
@@ -123,9 +120,10 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
             optionsRight
             main={
                 !page ? null : !page.info.columns.length || !total ? (
-                    <Placeholder tone="centered">
-                        {t('This file has columns but no rows.')}
-                    </Placeholder>
+                    <ResultEmpty
+                        title="No rows to show"
+                        hint="This file has columns but no rows."
+                    />
                 ) : (
                     <DataTable
                         columns={['#', ...page.info.columns.map(({ name }) => name)]}
@@ -156,31 +154,13 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
                             </StatusNote>
                         )}
                         <BarSpacer />
-                        {total > PARQUET_PAGE ? (
-                            <>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    disabled={page.start === 0}
-                                    onClick={() => go(Math.max(0, page.start - PARQUET_PAGE))}
-                                >
-                                    <HugeiconsIcon icon={ArrowLeft01Icon} />
-                                    {t('Previous')}
-                                </Button>
-                                <StatusNote>
-                                    {`${(page.start + 1).toLocaleString('en')}–${end.toLocaleString('en')} of ${total.toLocaleString('en')}`}
-                                </StatusNote>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    disabled={end >= total}
-                                    onClick={() => go(end)}
-                                >
-                                    {t('Next')}
-                                    <HugeiconsIcon icon={ArrowRight01Icon} />
-                                </Button>
-                            </>
-                        ) : null}
+                        <RowPager
+                            start={page.start}
+                            shown={page.rows.length}
+                            total={total}
+                            page={PARQUET_PAGE}
+                            onGo={go}
+                        />
                     </>
                 ) : undefined
             }

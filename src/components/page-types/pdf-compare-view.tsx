@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import { settingOf } from '@/components/page-types/pdf-run';
-import { Pane, PaneRow, Placeholder } from '@/components/ui/code';
+import { Pane, PaneRow } from '@/components/ui/code';
 import { StackedPanels } from '@/components/ui/figures';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
-import { Text } from '@/components/ui/typography';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { PdfLayers, PdfPages } from '@/components/ui/document-preview';
 import { useToolValues } from '@/hooks/use-tool-values';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { comparePage } from '@/lib/pdf-compare';
-import { t } from '@/lib/language';
 
 export function PdfCompareView({
     size,
@@ -60,12 +59,10 @@ export function PdfCompareView({
                         surface="card"
                     />
                 ) : (
-                    <Placeholder tone="centered">
-                        <Text size="sm" tone="muted">
-                            {t('Choose the')} {index === 0 ? 'older' : 'newer'}{' '}
-                            {t('PDF to compare')}
-                        </Text>
-                    </Placeholder>
+                    <ResultEmpty
+                        title={index === 0 ? 'Choose the older PDF' : 'Choose the newer PDF'}
+                        hint="Both PDFs are needed to compare them"
+                    />
                 )}
             </Pane>
         ));

@@ -136,3 +136,51 @@ test('Choosing another tool shows its skeleton, never the logo', async ({ page }
         await expect(page.locator('[data-slot=task-title]')).toHaveText(name);
     }
 });
+
+const streamMoves = (page: Page) =>
+    page.locator('[data-slot=hero-stream]').evaluate(async (node) => {
+        const canvas = node as HTMLCanvasElement;
+        const before = canvas.toDataURL();
+        await new Promise((done) => setTimeout(done, 700));
+        return canvas.toDataURL() !== before;
+    });
+const inked = (page: Page) =>
+    page.locator('[data-slot=hero-stream]').evaluate((node) => {
+        const canvas = node as HTMLCanvasElement;
+        const pixels = canvas
+            .getContext('2d')
+            ?.getImageData(0, 0, canvas.width, canvas.height).data;
+        return pixels ? pixels.filter((value, at) => at % 4 === 3 && value > 120).length : 0;
+    });
+
+for (const width of [375, 1440])
+    test(`Home’s stream moves at ${width}px, and rests while results show or it is off screen`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        await ready(page);
+        const canvas = page.locator('[data-slot=hero-stream]');
+        await expect(canvas).toHaveCSS('opacity', '1');
+        expect(await streamMoves(page)).toBe(true);
+        const search = page.getByRole('combobox', { name: 'Search tools', exact: true });
+        await search.fill('merge');
+        await expect(canvas).toHaveCSS('opacity', '0');
+        await page.waitForTimeout(400);
+        expect(await streamMoves(page)).toBe(false);
+        await search.fill('');
+        await expect(canvas).toHaveCSS('opacity', '1');
+        await expect.poll(() => streamMoves(page)).toBe(true);
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(400);
+        expect(await streamMoves(page)).toBe(false);
+    });
+
+test('Reduced motion shows Home’s stream as a still picture', async ({ page }) => {
+    await reduced(page);
+    await page.goto('/');
+    await ready(page);
+    await expect(page.locator('[data-slot=hero-stream]')).toHaveCSS('opacity', '1');
+    expect(await inked(page)).toBeGreaterThan(500);
+    expect(await streamMoves(page)).toBe(false);
+});

@@ -51,6 +51,25 @@ export function bytesText(bytes: number) {
 
 console.assert(bytesText(240_000) === '240 KB' && bytesText(31_400_000) === '31.4 MB', 'sizes');
 
+export function mixSound(sources: MediaStream[]) {
+    const heard = sources.filter((source) => source.getAudioTracks().length);
+    if (heard.length < 2) return { media: heard[0] ?? new MediaStream(), close: () => undefined };
+    const context = new AudioContext();
+    const mixed = context.createMediaStreamDestination();
+    const close = () => {
+        mixed.stream.getTracks().forEach((track) => track.stop());
+        void context.close();
+    };
+    try {
+        for (const source of heard) context.createMediaStreamSource(source).connect(mixed);
+    } catch (problem) {
+        close();
+        throw problem;
+    }
+    void context.resume();
+    return { media: mixed.stream, close };
+}
+
 export async function toWav(blob: Blob) {
     const context = new AudioContext();
     try {

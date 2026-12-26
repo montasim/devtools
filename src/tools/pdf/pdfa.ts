@@ -18,7 +18,7 @@ import { byteLabel } from '@/lib/text-counts';
 import { count } from '@/tools/images/report';
 import { srgbProfile } from '@/tools/pdf/color-profile';
 import { fontCodes, type FontCodes } from '@/tools/pdf/font-codes';
-import { addInvisible, invisibleFont } from '@/tools/pdf/invisible-text';
+import { addInvisible, invisibleFont, type BlankFont } from '@/tools/pdf/invisible-text';
 import { turnsOf, visibleSize, visualPoint } from '@/tools/pdf/layout';
 import { pageGlyphs } from '@/tools/pdf/page-glyphs';
 import { textRuns } from '@/tools/pdf/page-layout';
@@ -241,7 +241,7 @@ async function drawAgain(
     page: PDFPage,
     view: Awaited<ReturnType<typeof readPdf>>['doc'],
     index: number,
-    font: PDFRef,
+    font: BlankFont,
 ) {
     const { canvas } = await drawAt(view, index + 1, 200);
     const blob = await canvasBlob(canvas, 'image/jpeg', 0.9);

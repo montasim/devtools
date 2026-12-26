@@ -46,11 +46,11 @@ function EditorColumn({ children }: Children) {
     return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>;
 }
 
-function EditorTabs({ children }: Children) {
+function EditorTabs({ label = 'Open files', children }: { label?: string } & Children) {
     return (
         <div
             role="tablist"
-            aria-label={t('Open files')}
+            aria-label={t(label)}
             className="flex min-h-[34px] flex-none overflow-x-auto border-b border-border bg-secondary text-[12.5px] phone:min-h-11"
         >
             {children}
@@ -70,13 +70,13 @@ function EditorTab({
             aria-selected={Boolean(active)}
             onClick={onClick}
             className={cn(
-                'cursor-pointer border-e border-border px-5 py-[7px] whitespace-nowrap',
+                'flex-none cursor-pointer border-e border-border px-5 py-[7px] whitespace-nowrap',
                 active
                     ? 'bg-card font-semibold shadow-[inset_0_2px_0_var(--primary)]'
                     : 'text-muted-foreground',
             )}
         >
-            {children}
+            <bdi>{children}</bdi>
         </button>
     );
 }

@@ -74,7 +74,7 @@ export function banglaDigits(text: string) {
 }
 
 const LATIN_RUN =
-    /(?<![\p{L}\d.,:/-])\d[\d.,]*(?:%| ?[A-Za-z°µ×][\w./°²³-]*(?: [A-Za-z][\w-]*)*)/gu;
+    /(?<![\p{L}\d.,:/-])\d[\d.,]*(?:%| ?[A-Za-z°µ×][\w./°²³-]*(?: [A-Za-z][\w-]*)*(?: \d[\d.,]*)?)/gu;
 const THOUSANDS = /(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/g;
 const FROM_RIGHT = /[\u0590-\u08ff]/;
 
@@ -111,6 +111,8 @@ console.assert(
 );
 console.assert(
     digitsIn('ar', 'الحجم 68 KB') === 'الحجم \u206668 KB\u2069' &&
+        digitsIn('ar', 'مثل 10 to 20') === 'مثل \u206610 to 20\u2069' &&
+        digitsIn('ar', 'صورة 4 × 6') === 'صورة \u20664 × 6\u2069' &&
         digitsIn('ar', 'شجرة JSON') === 'شجرة JSON\u200f' &&
         digitsIn('ar', '100 KB') === '\u2066100 KB\u2069' &&
         digitsIn('es', '100 KB') === '100 KB',

@@ -230,7 +230,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'json_format',
                 'Format',
-                'Pretty-print JSON with 2 or 4 spaces or tabs, and optionally sort keys.',
+                'Pretty-print JSON with 0 to 8 spaces, optionally sort keys, and repair comments, trailing commas and quotes.',
                 '/api/v1/tools/json/format',
             ],
             [
@@ -433,6 +433,30 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Minify',
                 'SQL on one line, without comments or extra spaces.',
                 '/api/v1/tools/sql/minify',
+            ],
+            [
+                'sql_test_data',
+                'Linked test data',
+                'Fill the tables of a database with believable test rows that fit together: references point at rows that exist, keys and rules are kept, dates follow each other and totals add up. Reads CREATE TABLE statements, DBML and Mermaid ER diagrams, and writes SQL, CSV or JSON.',
+                '/api/v1/tools/sql/test-data',
+            ],
+            [
+                'sql_plan',
+                'Query plan viewer',
+                'Read the output of EXPLAIN from PostgreSQL, MySQL, MariaDB or SQLite as a tree of steps: the time or cost each step adds, the heaviest one, and what to try to make the query faster. The query isn’t run.',
+                '/api/v1/tools/sql/plan',
+            ],
+            [
+                'sql_compare',
+                'Schema compare',
+                'Compare two database schemas written as CREATE TABLE scripts (a is the schema you have, b the one you want): every added, removed and changed table, column, key, check, index, enum and view, how risky each change is, and the SQL that turns a into b and back.',
+                '/api/v1/tools/sql/compare',
+            ],
+            [
+                'sql_check',
+                'SQL checker',
+                'Find mistakes in SQL without running it: unclosed quotes and brackets, misspelled keywords, clauses in the wrong order, UPDATE or DELETE without WHERE, = NULL and more, each with its line and column. Table and column names aren’t checked.',
+                '/api/v1/tools/sql/check',
             ],
             [
                 'sql_in_clause',
@@ -760,6 +784,12 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Generate',
                 'New random passwords (or memorable word passphrases), each with its strength and entropy. Made with a secure random source; nothing is kept.',
                 '/api/v1/tools/password/generate',
+            ],
+            [
+                'password_hash',
+                'Password hash generator',
+                'Hash a password with bcrypt, Argon2id or scrypt and a fresh random salt, write an htpasswd line, or check a password against a stored hash.',
+                '/api/v1/tools/password/hash',
             ],
         ],
     ],
@@ -1322,7 +1352,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'text_sort_lines',
                 'Sort lines',
-                'Sort alphabetically, naturally or by length',
+                'Sort alphabetically, naturally, by number or by length',
                 '/api/v1/tools/text/sort-lines',
             ],
             [
@@ -1523,13 +1553,19 @@ export const MCP_GROUPS: McpGroup[] = [
         ],
     ],
     [
-        'Docker run ↔ Compose',
+        'Docker run → compose',
         [
             [
                 'docker_run_to_compose',
-                'Docker run ↔ compose',
+                'Docker run → compose',
                 'Turn a docker run command into a Compose file service; options with no equivalent are named.',
                 '/api/v1/tools/docker/run-to-compose',
+            ],
+            [
+                'docker_check',
+                'Docker checker',
+                'Find mistakes in a Compose file, a Dockerfile and a .env file without running them: services that wait for each other, ports used twice, missing names, passwords in plain sight, containers running as root and more, each with its line.',
+                '/api/v1/tools/docker/check',
             ],
         ],
     ],
@@ -1817,7 +1853,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'money_tools_salary',
                 'Hourly ↔ Annual Salary',
-                'Convert hourly, weekly, monthly, and annual pay.',
+                'Convert hourly, daily, weekly, two-weekly, monthly and annual pay.',
                 '/api/v1/tools/money-tools/salary',
             ],
             [
@@ -1977,7 +2013,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'business_calculators_revenue',
                 'Revenue Calculator',
-                'Calculate monthly revenue and project it at a fixed monthly growth rate.',
+                'Project monthly revenue from sales, or recurring revenue from subscriptions with churn.',
                 '/api/v1/tools/business-calculators/revenue',
             ],
             [
@@ -1989,7 +2025,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'business_calculators_roas',
                 'ROAS Calculator',
-                'Calculate return on ad spend as a ratio and percentage.',
+                'Calculate return on ad spend as a ratio and percentage, with the break-even point for your margin.',
                 '/api/v1/tools/business-calculators/roas',
             ],
             [
@@ -2015,6 +2051,36 @@ export const MCP_GROUPS: McpGroup[] = [
                 'CPC Calculator',
                 'Calculate the average cost per click.',
                 '/api/v1/tools/business-calculators/cpc',
+            ],
+            [
+                'business_calculators_vesting',
+                'Vesting schedule',
+                'See how many shares have vested, what vests next and every date until the end.',
+                '/api/v1/tools/business-calculators/vesting',
+            ],
+            [
+                'business_calculators_funding_round',
+                'Funding round calculator',
+                'See what is left of your stake after each funding round, and what it is worth.',
+                '/api/v1/tools/business-calculators/funding-round',
+            ],
+            [
+                'business_calculators_runway',
+                'Runway calculator',
+                'See when the cash runs out, whether growth gets you to profit first, and how much to raise.',
+                '/api/v1/tools/business-calculators/runway',
+            ],
+            [
+                'business_calculators_unit_economics',
+                'Unit economics calculator',
+                'See whether a customer earns back what it cost to win them, and how fast.',
+                '/api/v1/tools/business-calculators/unit-economics',
+            ],
+            [
+                'business_calculators_cap_table',
+                'Cap table calculator',
+                'See who owns what after SAFEs, notes and a funding round, and what each owner gets in a sale.',
+                '/api/v1/tools/business-calculators/cap-table',
             ],
         ],
     ],
@@ -2127,10 +2193,22 @@ export const MCP_GROUPS: McpGroup[] = [
         'Developer',
         [
             [
+                'kubernetes_check',
+                'Kubernetes checker',
+                'Find mistakes in Kubernetes YAML without a cluster: wrong settings, removed API versions, labels and ports that don’t match, unsafe containers and more, each with its line. Also lists CPU and memory, what belongs to what, and what changed since an earlier version.',
+                '/api/v1/tools/kubernetes/check',
+            ],
+            [
                 'form_builder_build',
                 'Form builder',
                 'Build a web form from a list of fields, as an HTML page, a React component checked with Zod, or a JSON Schema.',
                 '/api/v1/tools/form-builder/build',
+            ],
+            [
+                'webhook_signature_check',
+                'Webhook signature checker',
+                'Check the signature of a webhook from Stripe, GitHub, Slack, Shopify or a Standard Webhooks (Svix) sender, with the likely cause when it doesn’t match, or sign a test request and get its headers and a cURL command.',
+                '/api/v1/tools/webhook-signature/check',
             ],
         ],
     ],
@@ -2188,7 +2266,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'csv_analyze',
                 'CSV analyzer',
-                'Profile each column of a CSV: its type, how much is filled, unique values, lowest and highest.',
+                'Profile each column of a CSV: its type, how much is filled, unique values, lowest and highest, and for numbers the mean, standard deviation and outliers.',
                 '/api/v1/tools/csv/analyze',
             ],
             [
@@ -2212,7 +2290,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'csv_missing',
                 'Missing value analyzer',
-                'Count the missing values in each column of a CSV.',
+                'Count the missing values in each column of a CSV and name their lines.',
                 '/api/v1/tools/csv/missing',
             ],
             [
@@ -2238,6 +2316,24 @@ export const MCP_GROUPS: McpGroup[] = [
                 'CSV validator',
                 'Check a CSV: rows of the wrong length, open quotes, repeated or empty column names, and values of the wrong type.',
                 '/api/v1/tools/csv/validate',
+            ],
+            [
+                'csv_combine',
+                'Combine tables',
+                'Bring two to twelve CSV tables together: stack their rows, join columns by a key like VLOOKUP, fill empty cells, update values, match names spelled differently, or find rows in all of them.',
+                '/api/v1/tools/csv/combine',
+            ],
+            [
+                'csv_compare',
+                'Compare tables',
+                'Compare two CSV tables row by row by a key column, whatever their order: changed cells with the old and new value, and added and removed rows. Numbers can differ by a tolerance.',
+                '/api/v1/tools/csv/compare',
+            ],
+            [
+                'csv_pivot',
+                'Pivot table',
+                'Summarize a CSV: sum, count, average, median, lowest or highest by one or more columns, spread a column across the top like a pivot table, count values, or turn columns back into rows.',
+                '/api/v1/tools/csv/pivot',
             ],
         ],
     ],

@@ -49,6 +49,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
     const values = useOwnValues(id);
     const set = useToolValuesStore((store) => store.set);
     const [pasted, setPasted] = useState(false);
+    const [fit, setFit] = useState(100);
     const typed = typeof values.text === 'string' ? values.text : '';
     const schema = useToolRun(toolDefinition(DB), db ? typed : '', values);
     const made = (schema.status === 'ready' ? schema.result : schema.previous) as
@@ -126,8 +127,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
     const showCode = db && values.view === 'Code';
     return (
         <ToolWorkspace
-            fitPercent={100}
-            history={[{ label: 'Edit the source', kind: 'edit', minutesAgo: 3 }]}
+            fitPercent={fit}
             run={db ? schema : drawing}
             guide={db ? GUIDES.db : GUIDES.mermaid}
             state={
@@ -142,7 +142,6 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
             main={(size) => (
@@ -168,6 +167,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
                                 width={diagram.width}
                                 height={diagram.height}
                                 dark={values.theme === 'dark'}
+                                onFit={setFit}
                             />
                         ) : null,
                         copy: code,

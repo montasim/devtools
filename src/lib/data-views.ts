@@ -5,6 +5,7 @@ import type { ToolValue } from '@/stores/tool-values';
 export type DataView = 'table' | 'tree' | 'chart' | 'svg';
 
 const TABLES = new Set([
+    'combine-tables',
     'csv-studio',
     'csv-viewer',
     'csv-analyzer',
@@ -15,6 +16,7 @@ const TABLES = new Set([
     'csv-validator',
     'duplicate-row-finder',
     'missing-value-analyzer',
+    'pivot-table',
     'sort-and-filter-data',
 ]);
 
@@ -49,12 +51,15 @@ const isJson = (text: string) => {
 export function dataDownloads(id: string, values: Values, labels: string[], result: string) {
     const only = (...names: string[]) => labels.filter((label) => names.includes(label));
     if (id === 'csv-studio')
-        return values.view === 'chart' ? only('SVG', 'PNG') : only('CSV', 'TSV', 'JSON');
+        return values.view === 'chart'
+            ? only('SVG', 'PNG')
+            : only('CSV', 'TSV', 'JSON', 'Excel (.xlsx)');
     if (id === 'yaml-to-json') return only(values.direction === 'JSON → YAML' ? 'YAML' : 'JSON');
     if (id === 'toml-formatter') return only(values.output === 'JSON' ? 'JSON' : 'TOML');
     if (id === 'jsonpath-tester') return only(values.show === 'paths' ? 'Text' : 'JSON');
     if (id === 'json-schema-generator') return only(values.mode === 'check' ? 'Text' : 'JSON');
     if (id === 'mock-json-generator') return only(String(values.format ?? 'JSON'));
+    if (id === 'linked-test-data') return only(String(values.format ?? 'SQL'));
     if (id === 'jq-playground' || id === 'json-unescape')
         return only(result && isJson(result) ? 'JSON' : 'Text');
     return labels;

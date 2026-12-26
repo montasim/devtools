@@ -19,12 +19,10 @@ export function MockDataPage({ title = 'Mock data generator', tasks, state }: Pa
     const values = useOwnValues(id);
     return (
         <ToolWorkspace
-            history={[{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             formResult={<MockDataResult />}
             mainAction={{
                 label: 'Download',

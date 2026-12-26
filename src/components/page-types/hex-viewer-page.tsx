@@ -7,17 +7,11 @@ import { FILES_TOOL_SETUPS } from '@/components/page-types/files-tool-setups';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
-import {
-    CodeBlock,
-    CodeSurface,
-    Match,
-    Placeholder,
-    StatusNote,
-    Token,
-} from '@/components/ui/code';
+import { CodeBlock, CodeSurface, Match, StatusNote, Token } from '@/components/ui/code';
 import { ControlRow } from '@/components/ui/figures';
 import { FormField } from '@/components/ui/form-fields';
 import { Input } from '@/components/ui/input';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { ValidInput } from '@/components/ui/valid-input';
 import {
     Select,
@@ -124,7 +118,6 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
         return <FilesSavedPage id={ID} saved={savedReport} title={title} tasks={tasks} />;
     return (
         <ToolWorkspace
-            history={[{ label: 'Open the file', kind: 'open', minutesAgo: 1 }]}
             run={run}
             state={shownState}
             states={states}
@@ -138,7 +131,6 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
                 icon: BinaryIcon,
                 onRemove: () => change({ address: '0', query: '' }),
             }}
-            canUndo
             guide={FILES_TOOL_SETUPS[ID]?.guide}
             mainAction={{
                 label: 'Download',
@@ -251,9 +243,10 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
             }
             main={
                 page?.size === 0 ? (
-                    <Placeholder tone="centered">
-                        {page.name} {t('is empty: it has 0 bytes to show. Choose another file.')}
-                    </Placeholder>
+                    <ResultEmpty
+                        title="This file is empty"
+                        hint="It has no bytes to show. Choose another file."
+                    />
                 ) : (
                     <CodeSurface overflow="clip">
                         <CodeBlock lines={lines} numbered={false} />

@@ -1,5 +1,8 @@
 import { downloadBlob, downloadText } from '@/lib/download';
 import type { PathFile } from '@/lib/file-paths';
+import { saveSheet } from '@/lib/excel-saves';
+import type { SheetPage } from '@/tools/data/excel';
+import { EXCEL_FORMATS } from '@/tools/data/excel-jobs';
 import { saveParquetRows } from '@/lib/parquet-saves';
 import { buildZip } from '@/lib/zip';
 import { reportCsv, reportText, reportTsv, type FilesReport } from '@/tools/files/report';
@@ -19,6 +22,7 @@ export function filesDownloads(
     result: unknown,
     input: PathFile[],
     emailText: (result: unknown) => string,
+    values: Record<string, unknown> = {},
 ): FilesDownload[] {
     const report = result as FilesReport;
     const stem = base(report.name ?? id);
@@ -117,6 +121,14 @@ export function filesDownloads(
             },
         ];
     }
+    if (id === 'excel-viewer')
+        return EXCEL_FORMATS.map((label) => ({
+            label,
+            run: () => {
+                const { sheets, sheet } = result as SheetPage;
+                return input[0] && saveSheet(input[0].file, label, values, sheets[sheet]?.name);
+            },
+        }));
     if (id === 'parquet-viewer')
         return (['CSV', 'JSON'] as const).map((label) => ({
             label,

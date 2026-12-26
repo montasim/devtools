@@ -102,5 +102,7 @@
     ["har-viewer", "open a har file"],
     ["har-viewer", "inspect a network log exported from devtools"],
     ["email-reader", "open an eml file"],
-    ["email-reader", "read an outlook msg file and save its attachments"]
+    ["email-reader", "read an outlook msg file and save its attachments"],
+    ["password-hash-generator", "bcrypt hash a password"],
+    ["password-hash-generator", "make an htpasswd line"]
 ]

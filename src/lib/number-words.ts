@@ -1,4 +1,5 @@
 import { banglaNumberWords } from '@/lib/bangla-words';
+import { cased } from '@/lib/calc-results';
 import type { Language } from '@/lib/language-forms';
 
 type Coin = [one: string, many: string];
@@ -43,6 +44,7 @@ function spanish(value: bigint): string {
             number % 100 ? spanish(value % 100n) : '',
         );
     for (const [size, one, many] of [
+        [1_000_000_000_000_000_000n, 'un trillón', 'trillones'],
         [1_000_000_000_000n, 'un billón', 'billones'],
         [1_000_000n, 'un millón', 'millones'],
         [1000n, 'mil', 'mil'],
@@ -82,6 +84,7 @@ function french(value: bigint, last = true): string {
         return joined(hundreds > 1n ? french(hundreds) : '', cent, rest ? french(rest, last) : '');
     }
     for (const [size, one] of [
+        [1_000_000_000_000_000_000n, 'trillion'],
         [1_000_000_000_000n, 'billion'],
         [1_000_000_000n, 'milliard'],
         [1_000_000n, 'million'],
@@ -140,6 +143,12 @@ function arabicSmall(number: number, feminine: boolean): string {
         .join(' و');
 }
 
+const arabicBefore = (words: string) =>
+    words
+        .replace(/مئتان$/, 'مئتا')
+        .replace(/(ألف|مليون|مليار|تريليون)ان$/, '$1ا')
+        .replace(/(ألف|مليون|مليار|تريليون)ًا$/, '$1');
+
 function arabic(value: bigint, feminine = false): string {
     if (!value) return ARABIC_ONES[0];
     const words: string[] = [];
@@ -154,7 +163,7 @@ function arabic(value: bigint, feminine = false): string {
                 ? one
                 : count === 2n
                   ? two
-                  : `${arabic(count)} ${end >= 3n && end <= 10n ? few : end > 10n ? many : one}`,
+                  : `${arabicBefore(arabic(count))} ${end >= 3n && end <= 10n ? few : end > 10n ? many : one}`,
         );
     }
     const [hundreds, small] = split(rest, 100n);
@@ -171,9 +180,7 @@ function arabicAmount(value: bigint, [one, forms]: Coin): string {
     if (value > 100n && (end === 1n || end === 2n))
         return `${arabic(value - end)} و${end === 1n ? one : two}`;
     const noun = end >= 3n && end <= 10n ? few : end > 10n ? many : one;
-    return `${arabic(value, !!gender)
-        .replace(/مئتان$/, 'مئتا')
-        .replace(/(ألف|مليون|مليار)ان$/, '$1ا')} ${noun}`;
+    return `${arabicBefore(arabic(value, !!gender))} ${noun}`;
 }
 
 const spoken =
@@ -317,8 +324,8 @@ function gendered(words: string, noun: string, language: Language) {
     return words
         .replace(/veintiún(?= \S+$)/, 'veintiuna')
         .replace(/\bun(?= \S+$)/, 'una')
-        .replace(/cientos\b/g, 'cientas')
-        .replace(/quinientos\b/g, 'quinientas');
+        .replace(/cientos\b(?!.* (?:m|b|tr)ill(?:ón|ones))/g, 'cientas')
+        .replace(/quinientos\b(?!.* (?:m|b|tr)ill(?:ón|ones))/g, 'quinientas');
 }
 
 export function numberWords(language: Language, written: string) {
@@ -342,6 +349,38 @@ export function numberWords(language: Language, written: string) {
     return start + joined(whole(value), ...(part ? [words.point, ...decimals] : []));
 }
 
+const ONLY: Partial<Record<Language, string>> = {
+    ar: 'فقط',
+    bn: 'মাত্র',
+    es: 'solamente',
+    fr: 'seulement',
+    hi: 'मात्र',
+};
+
+export function chosenWords(
+    language: Language,
+    written: string,
+    { ordinal, only, letters }: Record<string, string | number | boolean | undefined>,
+) {
+    const said = ordinal === true ? undefined : numberWords(language, written);
+    return said && cased(only === true ? `${said} ${ONLY[language]}` : said, letters);
+}
+
+const LAKH_LANGUAGES = ['bn', 'hi'];
+
+export function wordsNote(
+    language: Language,
+    { ordinal, scale, currency }: Record<string, string | number | boolean | undefined>,
+) {
+    if (language === 'en') return '';
+    if (ordinal === true) return 'Ordinals are written in English';
+    const lakhs = LAKH_LANGUAGES.includes(language);
+    const unused = lakhs
+        ? scale === 'Million and billion' && currency !== undefined
+        : scale === 'Lakh and crore';
+    return unused ? 'Large numbers changes English words only' : '';
+}
+
 const says = (language: Language, written: string, words: string) =>
     console.assert(
         numberWords(language, written) === words,
@@ -350,6 +389,8 @@ const says = (language: Language, written: string, words: string) =>
 says('es', '21,021', 'veintiún mil veintiuno');
 says('es', 'USD 1,000,000.50', 'un millón de dólares con cincuenta centavos');
 says('es', 'INR 221', 'doscientas veintiuna rupias');
+says('es', 'GBP 200,200,200', 'doscientos millones doscientas mil doscientas libras');
+says('es', '1,000,000,000,000,000,000', 'un trillón');
 says('fr', '80,091', 'quatre-vingt mille quatre-vingt-onze');
 says('fr', '271.80', 'deux cent soixante et onze virgule huit zéro');
 says('fr', 'EUR 2,000,000', 'deux millions d’euros');
@@ -357,4 +398,6 @@ says('fr', 'GBP 1.01', 'une livre et un penny');
 says('hi', 'INR 12,345,678.50', 'एक करोड़ तेईस लाख पैंतालीस हज़ार छह सौ अठहत्तर रुपये पचास पैसे');
 says('ar', '3,125', 'ثلاثة آلاف ومئة وخمسة وعشرون');
 says('ar', 'USD 11,003.25', 'أحد عشر ألفًا وثلاثة دولارات وخمسة وعشرون سنتًا');
+says('ar', 'GBP 200,000', 'مئتا ألف جنيه');
+says('ar', 'GBP 21,000', 'واحد وعشرون ألف جنيه');
 says('ar', 'INR 4', 'أربع روبيات');

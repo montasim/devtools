@@ -16,7 +16,7 @@ import { SHORT_LINKS } from '@/components/app-pages/link-data';
 import { LinkResultCard } from '@/components/app-pages/link-result-card';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
-import { HeroBadge, HeroTitle, HomeHero } from '@/components/ui/launcher';
+import { HeroBadge, HeroTitle, HomeHero, NoMatch } from '@/components/ui/launcher';
 import {
     KeepDestination,
     KeepErrorLine,
@@ -31,6 +31,7 @@ import {
     KeepText,
     KeepTextButton,
 } from '@/components/ui/keep';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useLinkStats } from '@/hooks/use-link-stats';
@@ -40,6 +41,7 @@ import type { Expiry } from '@/server/share-inputs';
 import { revokeShare, shortenLink } from '@/server/share.functions';
 import { type OwnedShortLink, shortRow, useShortLinks } from '@/stores/short-links';
 import { t } from '@/lib/language';
+import { EMPTY_ART } from '@/lib/tool-art';
 
 const LONG_URL = 'https://example.com/blog/2026/how-we-cut-build-times';
 
@@ -218,11 +220,29 @@ export default function ShortPage({ state }: { state: string }) {
                         </KeepLayout>
                         {shown.length === 0 ? (
                             <KeepLayout kind={phone ? 'links-tiles' : 'links-table'}>
-                                <KeepText kind="muted-pad">
-                                    {query
-                                        ? t('No links match that search.')
-                                        : t('No links here yet.')}
-                                </KeepText>
+                                {query ? (
+                                    <NoMatch
+                                        icon={Search01Icon}
+                                        title={t('No links match “{{a}}”', { a: query.trim() })}
+                                        detail="Try part of the short link or the site it opens."
+                                    >
+                                        <Button onClick={() => setQuery('')}>
+                                            {t('Clear the search')}
+                                        </Button>
+                                    </NoMatch>
+                                ) : (
+                                    <ResultEmpty
+                                        art={EMPTY_ART.short}
+                                        title={
+                                            filter === 'ended' ? 'No ended links' : 'No live links'
+                                        }
+                                        hint={
+                                            filter === 'ended'
+                                                ? 'Links you stop, or whose time runs out, are listed here.'
+                                                : 'Shorten a long link and it is listed here with its clicks.'
+                                        }
+                                    />
+                                )}
                             </KeepLayout>
                         ) : phone ? (
                             <KeepLayout kind="links-tiles">

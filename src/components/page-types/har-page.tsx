@@ -131,7 +131,6 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
     const failed = har?.entries.filter(({ status }) => !status || status >= 400).length ?? 0;
     return (
         <ToolWorkspace
-            history={[]}
             guide={DEV_REF_GUIDES['har-viewer']}
             state={
                 state && state !== 'ready'

@@ -4,6 +4,8 @@ import {
     PDFDocument,
     PDFHexString,
     PDFName,
+    PDFOperator,
+    PDFOperatorNames,
     popGraphicsState,
     pushGraphicsState,
     rgb,
@@ -14,6 +16,8 @@ import {
 } from 'pdf-lib';
 
 import { ToolError, type RunContext } from '@/tools/define';
+import { addInvisible, invisibleFont, type BlankFont } from '@/tools/pdf/invisible-text';
+import { WORD_PICTURE } from '@/tools/pdf/page-layout';
 import { canvasBlob } from '@/tools/pdf/raster';
 import { standardFont } from '@/tools/pdf/standard-font';
 import { covers, embedPicture, penFor, textPicture, type Pen } from '@/tools/pdf/stamps';
@@ -378,7 +382,12 @@ async function pictureOf(doc: PDFDocument, op: Extract<Op, { kind: 'image' }>) {
     }
 }
 
-type Kit = { doc: PDFDocument; pens: Map<string, Pen>; pictures: Map<Element, PDFImage> };
+type Kit = {
+    doc: PDFDocument;
+    pens: Map<string, Pen>;
+    pictures: Map<Element, PDFImage>;
+    blank?: BlankFont;
+};
 
 async function penOf(kit: Kit, look: Look) {
     const kept = kit.pens.get(look.key);
@@ -419,12 +428,19 @@ async function drawWord(
     const base = at.bottom + at.height * descentShare(op.look.font);
     if (!covers(pen.font, text)) {
         const image = await textPicture(pen, text, op.look.color);
+        page.pushOperators(
+            PDFOperator.of(PDFOperatorNames.BeginMarkedContent, [PDFName.of(WORD_PICTURE)]),
+        );
         page.drawImage(image, {
             x: at.x,
             y: base - size * 0.35,
             width: at.width,
             height: size * 1.35,
         });
+        page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
+        kit.blank ??= invisibleFont(kit.doc);
+        const y = page.getHeight() - base;
+        addInvisible(page, kit.blank, [{ text, x: at.x, y, w: at.width, size, angle: 0 }], '');
         return;
     }
     const natural = drawnWidth(pen.font, text, size);

@@ -38,7 +38,7 @@ function checked(fields: SettingField[], values: Values, result: () => CalcResul
     const found = result();
     if (!found || found.value === '—')
         throw new ToolError('Check the values', found?.detail ?? 'One of them can’t be read.');
-    return JSON.parse(JSON.stringify(found)) as CalcResult;
+    return JSON.parse(JSON.stringify({ ...found, chart: undefined })) as CalcResult;
 }
 
 const read = (id: string, fields: SettingField[], values: Values) =>

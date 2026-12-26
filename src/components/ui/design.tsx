@@ -2,6 +2,7 @@ import type { DesignLook } from '@/lib/design-look';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
+import { useFit } from '@/hooks/use-fit';
 import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
@@ -208,28 +209,30 @@ function DiagramStage({
     width,
     height,
     dark,
+    onFit,
 }: {
     svg: string;
     width: number;
     height: number;
     dark?: boolean;
+    onFit?: (percent: number) => void;
 }) {
     const zoom = useZoom()?.zoom ?? 'fit';
+    const { holder, fit } = useFit(width, height, onFit);
+    const scale = zoom === 'fit' ? fit : zoom / 100;
     return (
         <div
+            ref={holder}
             className={cn(
-                'grid size-full min-h-0 overflow-auto p-5',
+                'grid size-full min-h-0 p-5',
+                zoom === 'fit' ? 'overflow-hidden' : 'overflow-auto',
                 dark ? 'bg-[#1f2020]' : 'bg-white',
             )}
         >
             <img
                 alt={t('Diagram')}
-                className={cn('m-auto', zoom === 'fit' && 'max-h-full max-w-full')}
-                style={
-                    zoom === 'fit' ? undefined : { width: (width * zoom) / 100, maxWidth: 'none' }
-                }
-                width={width}
-                height={zoom === 'fit' ? height : undefined}
+                className={cn('m-auto max-w-none', scale === undefined && 'invisible')}
+                style={{ width: width * (scale ?? 0), height: height * (scale ?? 0) }}
                 src={`data:image/svg+xml,${encodeURIComponent(svg)}`}
             />
         </div>

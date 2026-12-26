@@ -4,6 +4,7 @@ import {
     captureError,
     clockText,
     extensionOf,
+    mixSound,
     recordingType,
     toWav,
     type CaptureKind,
@@ -22,22 +23,50 @@ type Status = 'idle' | 'starting' | 'recording' | 'countdown';
 
 const BARS = 7;
 
-async function streamFor(kind: CaptureKind, settings: Settings) {
-    if (kind === 'voice') return navigator.mediaDevices.getUserMedia({ audio: true });
-    if (kind === 'photo') return navigator.mediaDevices.getUserMedia({ video: true });
-    if (kind === 'camera')
-        return navigator.mediaDevices.getUserMedia({ video: true, audio: settings.mic });
+type Source = { media: MediaStream; close: () => void };
+
+const sourceOf = (media: MediaStream): Source => ({
+    media,
+    close: () => media.getTracks().forEach((track) => track.stop()),
+});
+
+async function openSource(kind: CaptureKind, settings: Settings): Promise<Source> {
+    const ask = async (wanted: MediaStreamConstraints) =>
+        sourceOf(await navigator.mediaDevices.getUserMedia(wanted));
+    const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    if (kind === 'voice') return ask({ audio: true });
+    if (kind === 'photo') return ask({ video });
+    if (kind === 'camera') return ask({ video, audio: settings.mic });
     if (!('getDisplayMedia' in navigator.mediaDevices))
         throw new Error(
             'This browser can’t record the screen; browsers on phones don’t allow it. Open this tool on a computer, or use your phone’s own screen recorder.',
         );
-    const screen = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
-        audio: settings.systemAudio,
-    });
+    const screen = sourceOf(
+        await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: settings.systemAudio,
+        }),
+    );
     if (!settings.mic) return screen;
-    const voice = await navigator.mediaDevices.getUserMedia({ audio: true });
-    return new MediaStream([...screen.getTracks(), ...voice.getAudioTracks()]);
+    let voice: Source | undefined;
+    try {
+        voice = await ask({ audio: true });
+        if (screen.media.getVideoTracks()[0]?.readyState === 'ended')
+            throw new Error('Screen sharing stopped before the recording started.');
+        const sound = mixSound([screen.media, voice.media]);
+        const parts = [screen, voice, sound];
+        return {
+            media: new MediaStream([
+                ...screen.media.getVideoTracks(),
+                ...sound.media.getAudioTracks(),
+            ]),
+            close: () => parts.forEach((source) => source.close()),
+        };
+    } catch (problem) {
+        screen.close();
+        voice?.close();
+        throw problem;
+    }
 }
 
 function wait(seconds: number, tick: (left: number) => void) {
@@ -67,18 +96,25 @@ export function useRecorder(tool: string, kind: CaptureKind, settings: Settings)
     const [stream, setStream] = useState<MediaStream | null>(null);
     const recorder = useRef<MediaRecorder | null>(null);
     const meter = useRef<{ close: () => void } | null>(null);
-    const live = useRef<MediaStream | null>(null);
+    const live = useRef<Source | null>(null);
+    const gone = useRef(false);
 
     const release = () => {
         meter.current?.close();
         meter.current = null;
-        live.current?.getTracks().forEach((track) => track.stop());
+        live.current?.close();
         live.current = null;
         setStream(null);
         setLevels(Array.from({ length: BARS }, () => 0));
     };
 
-    useEffect(() => () => release(), []);
+    useEffect(() => {
+        gone.current = false;
+        return () => {
+            gone.current = true;
+            release();
+        };
+    }, []);
 
     const listen = (media: MediaStream) => {
         if (media.getAudioTracks().length === 0) return;
@@ -107,9 +143,14 @@ export function useRecorder(tool: string, kind: CaptureKind, settings: Settings)
     };
 
     const open = async () => {
-        if (live.current) return live.current;
-        const media = await streamFor(kind, settings);
-        live.current = media;
+        if (live.current) return live.current.media;
+        const source = await openSource(kind, settings);
+        if (gone.current) {
+            source.close();
+            return undefined;
+        }
+        live.current = source;
+        const { media } = source;
         setStream(media);
         listen(media);
         media.getVideoTracks()[0]?.addEventListener('ended', () => recorder.current?.stop());
@@ -121,8 +162,10 @@ export function useRecorder(tool: string, kind: CaptureKind, settings: Settings)
         try {
             setStatus('starting');
             const media = await open();
+            if (!media) return;
             setStatus('countdown');
             await wait(settings.delay, setLeft);
+            if (gone.current) return;
             const track = media.getVideoTracks()[0];
             const shape = track?.getSettings();
             const width = shape?.width ?? 1280;
@@ -167,6 +210,7 @@ export function useRecorder(tool: string, kind: CaptureKind, settings: Settings)
         setStatus('starting');
         try {
             const media = await open();
+            if (!media) return;
             const audioOnly = media.getVideoTracks().length === 0;
             const type = recordingType(settings.format, audioOnly, (option) =>
                 MediaRecorder.isTypeSupported(option),

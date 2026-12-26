@@ -26,8 +26,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CodeLinesSkeleton } from '@/components/ui/code-lines-skeleton';
+import { EditorTab, EditorTabs } from '@/components/ui/ide';
 import { Input } from '@/components/ui/input';
+import { SkeletonRegion } from '@/components/ui/skeleton';
 import { ToolArt } from '@/components/ui/tool-art';
+import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { isTooLong, openWorkbook, opensWorkbooks, sheetSpot, tooLong } from '@/lib/open-workbook';
+import { isWorkbook, WORKBOOK_ACCEPT } from '@/lib/workbook-types';
+import { useOpenSheets } from '@/stores/open-sheets';
 import { byteLabel } from '@/lib/text-counts';
 import {
     fetchText,
@@ -161,8 +168,10 @@ function TextSource({
     extra,
     limit = TEXT_LIMIT,
     onFile,
+    onFiles,
     file,
     marks,
+    tabs,
 }: {
     title?: string;
     label?: string;
@@ -177,9 +186,11 @@ function TextSource({
     compact?: boolean;
     extra?: ReactNode;
     limit?: string;
-    onFile?: (file: File) => void;
+    onFile?: (file: File) => void | Promise<void>;
+    onFiles?: (files: File[]) => void | Promise<void>;
     file?: { name: string; size: number; onClose: () => void };
     marks?: TextMark[];
+    tabs?: ReactNode;
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const worded = useTouchText();
@@ -187,17 +198,47 @@ function TextSource({
     const [dragging, setDragging] = useState(false);
     const [linking, setLinking] = useState(false);
     const [error, setError] = useState('');
-    const take = (text: string) => {
+    const [opening, setOpening] = useState(false);
+    const toolId = useToolIdentity()?.id ?? '';
+    const isTable = opensWorkbooks(toolId);
+    const spot = sheetSpot(toolId, label);
+    const sheets = useOpenSheets((store) => store.books[spot]);
+    const failed = useOpenSheets((store) => store.failed);
+    const turn = useRef(0);
+    const begin = () => {
         setError('');
+        if (failed) useOpenSheets.getState().fail(undefined);
+        turn.current += 1;
+        return turn.current;
+    };
+    const take = (text: string) => {
+        begin();
+        setOpening(false);
         onChange(text);
     };
-    const open = (chosen: File | undefined) => {
-        if (!chosen) return;
-        setError('');
+    const read = async (files: File[], chosen: File, isLatest: () => boolean) => {
+        if (onFiles) return onFiles(files);
         if (onFile) return onFile(chosen);
-        readTextFile(chosen).then(take, (problem: unknown) =>
-            setError(problem instanceof Error ? problem.message : String(problem)),
-        );
+        const text =
+            isTable && isWorkbook(chosen.name)
+                ? await openWorkbook(toolId, spot, chosen, isLatest)
+                : await readTextFile(chosen);
+        if (isLatest()) take(text);
+    };
+    const open = (files: File[]) => {
+        const [chosen] = files;
+        if (!chosen) return;
+        const own = begin();
+        const isLatest = () => turn.current === own;
+        setOpening(files.some((file) => isWorkbook(file.name)));
+        read(files, chosen, isLatest)
+            .catch((problem: unknown) => {
+                if (onFiles || isLatest())
+                    setError(problem instanceof Error ? problem.message : String(problem));
+            })
+            .finally(() => {
+                if (isLatest()) setOpening(false);
+            });
     };
     const paste = () => {
         onPaste?.();
@@ -210,6 +251,7 @@ function TextSource({
             );
     };
     const chooseFile = () => picker.current?.click();
+    const problem = error || (failed?.toolId === toolId ? failed.message : '');
     const body = (
         <div
             className="relative flex min-h-0 flex-1 flex-col"
@@ -236,7 +278,7 @@ function TextSource({
                 event.stopPropagation();
                 depth.current = 0;
                 setDragging(false);
-                open(event.dataTransfer.files[0]);
+                open([...event.dataTransfer.files]);
             }}
         >
             <CodeSurface pad={pad}>
@@ -319,9 +361,16 @@ function TextSource({
                     </div>
                 </div>
             )}
-            {error ? (
+            {opening ? (
+                <CodeSurface pad={pad}>
+                    <SkeletonRegion label="Opening the file">
+                        <CodeLinesSkeleton count={8} />
+                    </SkeletonRegion>
+                </CodeSurface>
+            ) : null}
+            {problem ? (
                 <div className="absolute inset-x-3 bottom-3 rounded-lg border border-destructive/40 bg-destructive-soft px-2.5 py-2">
-                    <ImportError>{worded(error)}</ImportError>
+                    <ImportError>{worded(problem)}</ImportError>
                 </div>
             ) : null}
             <div
@@ -339,32 +388,78 @@ function TextSource({
             <input
                 ref={picker}
                 type="file"
-                accept={onFile ? undefined : TEXT_FILE_ACCEPT}
+                accept={
+                    onFile
+                        ? undefined
+                        : isTable
+                          ? `${TEXT_FILE_ACCEPT},${WORKBOOK_ACCEPT}`
+                          : TEXT_FILE_ACCEPT
+                }
+                multiple={Boolean(onFiles)}
                 hidden
                 onChange={(event) => {
-                    open(event.target.files?.[0]);
+                    open([...(event.target.files ?? [])]);
                     event.target.value = '';
                 }}
             />
             <UrlDialog open={linking} onOpenChange={setLinking} onText={take} />
         </div>
     );
-    if (bare) return body;
+    const isSheet = sheets?.some(({ text }) => text === value);
+    const strip = (
+        <>
+            {tabs}
+            {!onFiles && sheets && sheets.length > 1 && isSheet ? (
+                <EditorTabs label="Sheets">
+                    {sheets.map((sheet) => (
+                        <EditorTab
+                            key={sheet.name}
+                            active={sheet.text === value}
+                            onClick={() =>
+                                isTooLong(sheet)
+                                    ? setError(tooLong(sheet).message)
+                                    : take(sheet.text)
+                            }
+                        >
+                            {sheet.hidden ? t('{{a}} (hidden)', { a: sheet.name }) : sheet.name}
+                        </EditorTab>
+                    ))}
+                </EditorTabs>
+            ) : null}
+        </>
+    );
+    if (bare)
+        return (
+            <>
+                {strip}
+                {body}
+            </>
+        );
     return (
         <Pane
             title={title}
             actions={
                 <>
                     {extra}
-                    <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        title={t('Paste')}
+                        aria-pressed={pasted}
+                        onClick={paste}
+                    >
                         <HugeiconsIcon icon={ClipboardIcon} />
-                        {t('Paste')}
+                        <span className={extra ? 'max-[1400px]:sr-only' : undefined}>
+                            {t('Paste')}
+                        </span>
                     </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" title={t('Import')}>
                                 <HugeiconsIcon icon={FileImportIcon} />
-                                {t('Import')}
+                                <span className={extra ? 'max-[1400px]:sr-only' : undefined}>
+                                    {t('Import')}
+                                </span>
                                 <HugeiconsIcon icon={ArrowDown01Icon} />
                             </Button>
                         </DropdownMenuTrigger>
@@ -382,6 +477,7 @@ function TextSource({
                 </>
             }
         >
+            {strip}
             {body}
         </Pane>
     );

@@ -20,9 +20,11 @@ import { ChatPictures } from '@/components/ui/chat-pictures';
 import { ChatTook } from '@/components/ui/chat-took';
 import { DiffLines } from '@/components/ui/diff-lines';
 import { MenuButton } from '@/components/ui/workspace';
-import { useToolRun } from '@/hooks/use-tool-run';
+import { sentenceOf, useToolRun } from '@/hooks/use-tool-run';
 import { ArrowRight02Icon } from '@/lib/arrow-icons';
-import { saveParquet } from '@/lib/data-saves';
+import { saveView } from '@/lib/data-saves';
+import { dataView } from '@/lib/data-views';
+import { opensWorkbooks } from '@/lib/open-workbook';
 import { isDiffTool } from '@/lib/diff-look';
 import { DOCUMENT_KINDS, documentAction, saveDocument } from '@/lib/document-export';
 import { downloadText } from '@/lib/download';
@@ -194,6 +196,7 @@ export function ChatToolResult({
     const pictures = drawing ? [drawing] : madePictures;
     const [began] = useState(() => performance.now());
     const [copied, setCopied] = useState(false);
+    const [failed, setFailed] = useState('');
     const [settingsOpen, setSettingsOpen] = useState(true);
     const resultBox = useRef<HTMLSpanElement>(null);
     const ready = run.status === 'ready' ? String(tool.emailText(run.result)) : '';
@@ -227,12 +230,22 @@ export function ChatToolResult({
             ) : null}
         </>
     ) : null;
+    const watched = (done: unknown) => {
+        setFailed('');
+        if (done instanceof Promise) done.catch((error: unknown) => setFailed(sentenceOf(error)));
+    };
     const asText = (label: string) => () =>
         void downloadTextAs(name, label, shown, resultBox.current);
     const ownDownloads = (tool.downloads.length ? tool.downloads : ['Text']).map((label) => ({
         label,
         onSelect: () => {
-            if (tool.id === 'csv-to-parquet') return void saveParquet(name, { ...chosen, text });
+            if (run.status === 'ready' && opensWorkbooks(tool.id)) {
+                const made = (run.result as { output?: string }).output ?? shown;
+                const kind = dataView(tool.id, chosen, made);
+                const saving = saveView(tool.id, kind, label, name, made, { ...chosen, text });
+                if (saving) return watched(saving);
+                if (label === 'CSV') return downloadResult(name, label, made, made);
+            }
             const file =
                 run.status === 'ready'
                     ? SEC_TOOL_PAGES[tool.id]?.files?.[label]?.(run.result)
@@ -251,10 +264,14 @@ export function ChatToolResult({
                     ? pdfDownloads(tool.id, madePdf, Number(chosen.dpi) || 150)
                     : madeMedia
                       ? mediaDownloads(tool.id, madeMedia)
-                      : filesDownloads(tool.id, run.result, items, (result) =>
-                            tool.emailText(result),
+                      : filesDownloads(
+                            tool.id,
+                            run.result,
+                            items,
+                            (result) => tool.emailText(result),
+                            chosen,
                         )
-              ).map((item) => ({ label: item.label, onSelect: () => void item.run() }))
+              ).map((item) => ({ label: item.label, onSelect: () => watched(item.run()) }))
             : undefined;
     const designed = design
         ? designDownloads(tool.id, ready, run.options).map((item) => ({
@@ -402,6 +419,9 @@ export function ChatToolResult({
                         <ChatText kind="muted-sm">
                             {t('Only the start is shown here. Copy and Download have all of it.')}
                         </ChatText>
+                    ) : null}
+                    {failed ? (
+                        <ChatText kind="muted-sm">{t(`Couldn’t download · ${failed}`)}</ChatText>
                     ) : null}
                     <ChatLayout kind="actions">
                         <Button size="sm" onClick={open}>

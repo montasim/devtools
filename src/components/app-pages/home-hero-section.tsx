@@ -15,11 +15,11 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
-import { matchTools, TOOL_TOTAL } from '@/lib/catalog';
+import { findTool, matchTools, TOOL_TOTAL, type ToolHit } from '@/lib/catalog';
 import { PAGE_PATHS } from '@/lib/app-routes';
-import { dropQuery, opensFile } from '@/lib/drop-query';
+import { dropQuery, opensFile, pastedTools, sheetTools } from '@/lib/drop-query';
 import { sizeText } from '@/lib/files-browse';
-import { handFile } from '@/lib/hand-file';
+import { handFiles } from '@/lib/hand-file';
 import { clipboardFile } from '@/lib/pasted-file';
 import { useState, type Ref } from 'react';
 
@@ -36,10 +36,9 @@ import {
     SearchFileChip,
 } from '@/components/ui/launcher';
 import { Button } from '@/components/ui/button';
+import { HeroStream } from '@/components/ui/hero-stream';
 import { DropCard, HeroLead } from '@/components/ui/home-sections';
 import { foundIn, t } from '@/lib/language';
-
-const KINDS = ['Images', 'PDF', 'CSV', 'JSON', 'Text', 'Audio', 'Video', 'ZIP', 'SVG', 'Fonts'];
 
 export function HomeHeroSection({
     phone,
@@ -79,18 +78,33 @@ export function HomeHeroSection({
     const kind = held ? dropQuery(held.name, held.type) : '';
     const typed = query.trim().toLowerCase();
     const open = async (toolId: string) => {
-        if (held) await handFile(toolId, held);
+        if (held) await handFiles(toolId, [held]);
         onQuery('');
         if (held) onClear();
         void navigate({ to: '/tools/$toolId', params: { toolId } });
     };
     const image = Boolean(held?.type.startsWith('image/')) && kind !== 'image';
     const keywordHits = held || !typed ? [] : matchTools(query, 40);
+    const suited = held
+        ? pastedTools(/\.tsv$/i.test(held.name) ? 'pasted.tsv' : held.name)
+        : undefined;
+    const hitsOf = (ids: string[]) =>
+        ids.map(findTool).filter((hit): hit is ToolHit => Boolean(hit));
+    const suitedHits = hitsOf(suited ?? []);
+    const sheetRows = hitRows(hitsOf(sheetTools(kind)), open);
+    const opening = (format: string) =>
+        toolRows(format, open).filter((row) => opensFile(row.title, format));
     const found = held
-        ? [...toolRows(kind, open), ...(image ? toolRows('image', open) : [])].filter(
+        ? [
+              ...hitRows(suitedHits, open),
+              ...(kind === 'excel' ? sheetRows : []),
+              ...(suitedHits.length ? [] : opening(kind)),
+              ...sheetRows,
+              ...(image ? toolRows('image', open).filter((row) => opensFile(row.title, kind)) : []),
+              ...(suited ? opening('text') : []),
+          ].filter(
               (row, index, all) =>
                   all.findIndex((other) => other.id === row.id) === index &&
-                  opensFile(row.title, kind) &&
                   foundIn(typed, [row.title]),
           )
         : hitRows(keywordHits, open);
@@ -98,6 +112,7 @@ export function HomeHeroSection({
         kind === 'pdf' ? Pdf01Icon : held?.type.startsWith('image/') ? Image01Icon : File01Icon;
     return (
         <HomeHero>
+            <HeroStream quiet={Boolean(held ?? typed)} />
             <HomeNews>
                 <HeroBadge icon={Shield01Icon}>
                     {TOOL_TOTAL} {t('free tools · no account needed')}
@@ -201,7 +216,6 @@ export function HomeHeroSection({
                 icon={Upload04Icon}
                 title={worded('Drop a file, or paste anything')}
                 detail="We’ll suggest the tools that open it."
-                kinds={KINDS}
                 error={worded(pasteError)}
             >
                 <Button variant="primary" onClick={() => pickFile(([file]) => take(file))}>

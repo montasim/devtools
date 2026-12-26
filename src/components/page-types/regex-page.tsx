@@ -123,7 +123,6 @@ export function RegexPage({
         <ToolWorkspace
             run={run}
             fields={ownFields(id)}
-            history={[]}
             guide={DEV_REF_GUIDES[id]}
             state={
                 state && state !== 'ready'
