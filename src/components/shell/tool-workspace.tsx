@@ -671,6 +671,7 @@ export function ToolWorkspace({
     });
     const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ');
     const showInspector = panelInspector && size !== 'phone';
+    const [hadPanel] = useState(Boolean(panelInspector));
     const fields = [
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
@@ -923,7 +924,7 @@ export function ToolWorkspace({
                                                         : (inspectorLabel ?? 'Details')
                                                 }
                                                 shown={panelOpen}
-                                                animate={panelMoved}
+                                                animate={panelMoved || !hadPanel}
                                                 onToggle={togglePanel}
                                                 toggleKeys={panelKeys}
                                             >

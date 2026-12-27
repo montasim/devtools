@@ -8,6 +8,7 @@ import { idleContext, ToolError } from '@/tools/define';
 import { runInWorker } from '@/tools/worker-pool';
 
 const TABLE_TOOLS = new Set([
+    'chart-generator',
     'combine-tables',
     'compare-tables',
     'csv-analyzer',

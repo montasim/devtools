@@ -2,6 +2,7 @@ import type { ProgressInfo, TranslationPipeline } from '@huggingface/transformer
 
 import { keepLargeFiles } from '@/lib/model-cache';
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
 
 export const LANGUAGES = {
@@ -132,6 +133,7 @@ export async function translateWithModel(
     tell.stage?.(fresh ? 'Downloading the translation model' : 'Loading the translation model');
     const translate = await loadTranslationModel(fresh ? tell.progress : () => undefined);
     tell.stage?.(linesLabel(lines.length));
+    const started = performance.now();
     const out: string[] = [];
     for (let i = 0; i < lines.length; i += 8) {
         const done = (await translate(lines.slice(i, i + 8), {
@@ -142,6 +144,12 @@ export async function translateWithModel(
         out.push(...done.map((item) => item.translation_text));
         tell.progress(out.length, lines.length);
     }
+    void noteRun({
+        model: TRANSLATION_MODEL,
+        place: 'translator',
+        ms: performance.now() - started,
+        tokens: lines.reduce((sum, line) => sum + translate.tokenizer.encode(line).length, 0),
+    });
     return out;
 }
 

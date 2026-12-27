@@ -1,6 +1,7 @@
 import type { Page } from 'tesseract.js';
 
 import { ToolError, type RunContext } from '@/tools/define';
+import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
 import { READER_MODEL } from '@/tools/images/model-needs';
 import { READER_LANGUAGES } from '@/tools/images/reader-languages';
@@ -12,7 +13,7 @@ export type TextReader = {
 
 export async function openReader(
     languages: string[],
-    context: Pick<RunContext, 'signal'>,
+    context: Pick<RunContext, 'signal' | 'tool'>,
     progress?: (share: number) => void,
 ): Promise<TextReader> {
     const [{ createWorker }, worker, core] = await Promise.all([
@@ -47,13 +48,19 @@ export async function openReader(
     };
     context.signal.addEventListener('abort', stop, { once: true });
     return {
-        read: async (picture, places = false) =>
-            (
-                await Promise.race([
-                    reader.recognize(picture, {}, { text: true, blocks: places }),
-                    failure,
-                ])
-            ).data,
+        read: async (picture, places = false) => {
+            const started = performance.now();
+            const { data } = await Promise.race([
+                reader.recognize(picture, {}, { text: true, blocks: places }),
+                failure,
+            ]);
+            void noteRun({
+                model: READER_MODEL,
+                place: context.tool ?? 'Other tools',
+                ms: performance.now() - started,
+            });
+            return data;
+        },
         close: () => {
             context.signal.removeEventListener('abort', stop);
             void reader.terminate();

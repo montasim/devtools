@@ -399,6 +399,11 @@ const DATA_ART_RECIPES: Record<string, DataArtRecipe> = {
         fx: ['chart', 'profile', 'studio', 'grid'],
         labels: ['chart', 'profile', 'CSV', 'grid'],
     },
+    'chart-generator': {
+        kind: 'table',
+        fx: ['grid', 'chart', 'studio', 'profile'],
+        labels: ['table', 'chart', 'style', 'download'],
+    },
     'duplicate-row-finder': {
         kind: 'table',
         fx: ['dup', 'profile', 'validate', 'chart'],

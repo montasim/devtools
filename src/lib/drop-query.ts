@@ -84,8 +84,15 @@ export const pastedTools = (name: string): string[] | undefined =>
 const TABLES = ['pivot-table', 'combine-tables', 'compare-tables'];
 
 const ALSO_OPENS: Record<string, string[]> = {
-    excel: ['excel-viewer', 'excel-to-pdf', ...TABLES, 'csv-studio', 'csv-charts'],
-    csv: TABLES,
+    excel: [
+        'excel-viewer',
+        'excel-to-pdf',
+        ...TABLES,
+        'csv-studio',
+        'csv-charts',
+        'chart-generator',
+    ],
+    csv: [...TABLES, 'chart-generator'],
     sqlite: ['database-studio', 'file-inspector', 'hex-viewer'],
     sql: ['database-studio'],
     yaml: ['kubernetes-checker'],

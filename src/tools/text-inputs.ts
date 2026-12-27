@@ -4,6 +4,7 @@ export const TEXT_INPUT_TOOLS = [
     'csv-analyzer',
     'csv-cleaner',
     'csv-charts',
+    'chart-generator',
     'duplicate-row-finder',
     'missing-value-analyzer',
     'csv-column-splitter',

@@ -25,6 +25,6 @@ const row = ({ tool, group, section }: ToolHit, meaning: boolean): MentionTool =
 export function useMentionTools(query: string, limit = 8) {
     const typed = query.trim();
     const found = useMemo(() => (typed ? matchTools(typed, limit) : []), [typed, limit]);
-    const meaning = useMeaningHits(typed, found, 4);
+    const meaning = useMeaningHits(typed, found, 4, 'AI workspace');
     return [...found.map((hit) => row(hit, false)), ...meaning.map((hit) => row(hit, true))];
 }

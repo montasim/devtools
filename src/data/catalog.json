@@ -785,6 +785,10 @@
                             "name": "CSV charts"
                         },
                         {
+                            "id": "chart-generator",
+                            "name": "Chart generator"
+                        },
+                        {
                             "id": "duplicate-row-finder",
                             "name": "Duplicate row finder"
                         },
@@ -2562,6 +2566,10 @@
                             "name": "Email signature generator"
                         },
                         {
+                            "id": "resume-builder",
+                            "name": "Resume builder"
+                        },
+                        {
                             "id": "email-templates",
                             "name": "Email templates"
                         }
@@ -3150,6 +3158,14 @@
                         {
                             "id": "blur-and-redact",
                             "name": "Blur & redact"
+                        },
+                        {
+                            "id": "image-viewer",
+                            "name": "Image viewer"
+                        },
+                        {
+                            "id": "photo-editor",
+                            "name": "Photo editor"
                         }
                     ]
                 },

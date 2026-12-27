@@ -4,6 +4,7 @@ import type { ImageToolSetup } from '@/components/page-types/image-tool-setups';
 import { useKeptSteps } from '@/hooks/use-kept-steps';
 import { pixelAt } from '@/lib/pixel-at';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import type { ObjectPicks } from '@/tools/images/object-edits';
 import type { Area, Stroke } from '@/tools/images/options';
 
 export type ImageMarks = {
@@ -12,12 +13,20 @@ export type ImageMarks = {
     strokes: Stroke[];
     brush: number;
     picked?: string;
+    picks?: ObjectPicks;
+    setPicks: (picks: ObjectPicks) => void;
     setAreas: (areas: Area[]) => void;
     setStrokes: (strokes: Stroke[]) => void;
     pick: (x: number, y: number) => void;
 };
 
-type Held = { file?: File; areas: Area[]; strokes: Stroke[]; picked?: string };
+type Held = {
+    file?: File;
+    areas: Area[];
+    strokes: Stroke[];
+    picked?: string;
+    picks?: ObjectPicks;
+};
 
 const NOTHING: Held = { areas: [], strokes: [] };
 
@@ -31,13 +40,14 @@ export function useImageMarks(
     const [kept, setKept] = useState<Held>(NOTHING);
     const held = kept.file === file ? kept : NOTHING;
     const note = useKeptSteps<Held>(id, '$marks', file, setKept);
-    const { areas, strokes, picked } = held;
+    const { areas, strokes, picked, picks } = held;
     const extra = useMemo(
         () => ({
             ...(areas.length ? { regions: areas } : {}),
             ...(strokes.length ? { strokes } : {}),
+            ...(picks ? { picks } : {}),
         }),
-        [areas, strokes],
+        [areas, strokes, picks],
     );
     if (!kind) return { extra };
     const change = (next: Partial<Held>) => {
@@ -52,6 +62,8 @@ export function useImageMarks(
             areas,
             strokes,
             picked,
+            picks,
+            setPicks: (next) => change({ picks: next }),
             brush: Number(values.brush ?? 6) / 100,
             setAreas: (next) => change({ areas: next }),
             setStrokes: (next) => change({ strokes: next }),

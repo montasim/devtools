@@ -33,6 +33,7 @@ export function ModelList({ settings }: { settings: Settings }) {
                 return (
                     <DownloadableModelCard
                         key={item.id}
+                        id={item.id}
                         icon={item.icon}
                         hue={item.hue}
                         name={item.name}

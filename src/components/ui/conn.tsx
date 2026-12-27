@@ -366,7 +366,7 @@ function ConnField({
                     aria-label={t(input.label)}
                     onChange={(event) => input.onChange(event.target.value)}
                     className={cn(
-                        'h-full min-w-0 bg-transparent text-ellipsis outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden',
+                        'h-full min-w-0 bg-transparent text-ellipsis outline-none placeholder:text-placeholder [&::-webkit-search-cancel-button]:hidden',
                         'flex-1',
                         !grow && !secret && 'field-sizing-content',
                     )}
@@ -757,10 +757,24 @@ function ConnToolOpen({
     );
 }
 
-function ConnStatGrid({ two, children }: { two?: boolean } & Children) {
-    return (
-        <div className={cn('grid gap-3', two ? 'grid-cols-2' : 'grid-cols-4')}>{t(children)}</div>
-    );
+const STAT_COLUMNS = {
+    two: 'grid-cols-2 [&>:last-child:nth-child(odd)]:col-span-2',
+    three: 'grid-cols-3',
+    four: 'grid-cols-4',
+};
+
+function ConnStatGrid({ columns, children }: { columns: keyof typeof STAT_COLUMNS } & Children) {
+    return <div className={cn('grid gap-3', STAT_COLUMNS[columns])}>{t(children)}</div>;
+}
+
+function trendLine(points: number[]) {
+    const most = Math.max(...points) || 1;
+    return points
+        .map((point, index) => {
+            const x = (index / Math.max(1, points.length - 1)) * 100;
+            return `${x.toFixed(1)},${(26 - (point / most) * 24).toFixed(1)}`;
+        })
+        .join(' ');
 }
 
 function ConnStatTile({
@@ -768,11 +782,13 @@ function ConnStatTile({
     value,
     detail,
     colour,
+    points,
 }: {
     label: string;
     value: string;
     detail: string;
     colour: string;
+    points: number[];
 }) {
     return (
         <div className="grid min-w-0 gap-1 rounded-xl border border-border bg-card p-3.5">
@@ -784,7 +800,8 @@ function ConnStatTile({
                     fill="none"
                     stroke={colour}
                     strokeWidth="2"
-                    points="0,22 10,18 20,20 30,14 40,16 50,9 60,12 70,7 80,10 90,4 100,6"
+                    vectorEffect="non-scaling-stroke"
+                    points={trendLine(points)}
                 />
             </svg>
         </div>
@@ -801,9 +818,13 @@ function ConnCardHead({ title, children }: { title: string } & Children) {
     );
 }
 
-function ConnHeat({ rows }: { rows: { label: string; cells: number[] }[] }) {
+function ConnHeat({ label, rows }: { label: string; rows: { label: string; cells: number[] }[] }) {
     return (
-        <div className="grid grid-cols-[30px_repeat(24,1fr)] items-center gap-[3px] text-2xs text-muted-foreground">
+        <div
+            role="img"
+            aria-label={t(label)}
+            className="grid grid-cols-[30px_repeat(24,1fr)] items-center gap-[3px] text-2xs text-muted-foreground"
+        >
             {rows.flatMap((row) => [
                 <span key={row.label}>{t(row.label)}</span>,
                 ...row.cells.map((cell, index) => (
@@ -828,9 +849,13 @@ function ConnHeatAxis({ labels }: { labels: string[] }) {
     );
 }
 
-function ConnCalendar({ cells }: { cells: number[] }) {
+function ConnCalendar({ label, cells }: { label: string; cells: number[] }) {
     return (
-        <div className="grid auto-cols-[11px] grid-flow-col grid-rows-[repeat(7,11px)] gap-[3px] overflow-hidden">
+        <div
+            role="img"
+            aria-label={t(label)}
+            className="grid auto-cols-[11px] grid-flow-col grid-rows-[repeat(7,11px)] gap-[3px] overflow-hidden"
+        >
             {cells.map((cell, index) => (
                 <span
                     key={index}

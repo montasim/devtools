@@ -1,5 +1,6 @@
 import { useMemo, useState, type ComponentType } from 'react';
 
+import { ChartView } from '@/components/page-types/chart-view';
 import { DataResult } from '@/components/page-types/data-result';
 import { DataResultDetails } from '@/components/page-types/data-result-details';
 import { LinkedTablesView } from '@/components/page-types/linked-tables-view';
@@ -14,6 +15,8 @@ import { useDataView } from '@/hooks/use-data-view';
 import { useDelayed } from '@/hooks/use-delayed';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
+import { EditorTab, EditorTabs } from '@/components/ui/ide';
+import { TableEditor } from '@/components/ui/table-editor';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useKeptSteps } from '@/hooks/use-kept-steps';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
@@ -39,7 +42,7 @@ import { unicodeLines, type UnicodeReport } from '@/tools/text/unicode';
 import { t } from '@/lib/language';
 
 const NO_VALUES: Record<string, ToolValue> = {};
-const EXACT = new Set(['query-plan-viewer', 'linked-test-data']);
+const EXACT = new Set(['chart-generator', 'query-plan-viewer', 'linked-test-data']);
 const WRAPPED = new Set(['sql-checker', 'webhook-signature-checker']);
 
 export type LiveTextSetup = {
@@ -51,12 +54,19 @@ export type LiveTextSetup = {
     files?: boolean;
     show?: (result: unknown) => string;
     characters?: boolean;
+    grid?: boolean;
     drawn?: { View: ComponentType<{ result: unknown }>; unless: string };
     guide: { steps: string[]; tip?: string };
 };
 
 export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
     ...DEV_LIVE_PAGES,
+    'chart-generator': {
+        ...DEV_LIVE_PAGES['chart-generator'],
+        grid: true,
+        show: (result) => JSON.stringify(result, null, 2),
+        drawn: { View: ChartView, unless: 'Code' },
+    },
     'query-plan-viewer': {
         ...DEV_LIVE_PAGES['query-plan-viewer'],
         show: (result) => (result as PlanReport).report,
@@ -223,6 +233,7 @@ export function LiveTextPage({
     const run = useToolRun(tool, file ?? typed, values);
     const [pasted, setPasted] = useState(false);
     const [picked, setPicked] = useState(0);
+    const [asText, setAsText] = useState(false);
     const shown = run.status === 'ready' ? run.result : run.previous;
     const firstLoad = useDelayed(
         Boolean(typed) && run.status === 'work' && run.previous === undefined,
@@ -352,6 +363,34 @@ export function LiveTextPage({
                             value: typed,
                             onChange: (text) => remember(setup.toolId, 'text', text),
                             waiting: setup.waiting,
+                            ...(setup.grid
+                                ? {
+                                      tabs: (
+                                          <EditorTabs label="Input as">
+                                              <EditorTab
+                                                  active={!asText}
+                                                  onClick={() => setAsText(false)}
+                                              >
+                                                  {t('Table')}
+                                              </EditorTab>
+                                              <EditorTab
+                                                  active={asText}
+                                                  onClick={() => setAsText(true)}
+                                              >
+                                                  {t('Text')}
+                                              </EditorTab>
+                                          </EditorTabs>
+                                      ),
+                                      grid: asText ? undefined : (
+                                          <TableEditor
+                                              value={typed}
+                                              onChange={(text) =>
+                                                  remember(setup.toolId, 'text', text)
+                                              }
+                                          />
+                                      ),
+                                  }
+                                : {}),
                             ...(setup.files
                                 ? {
                                       limit: FILE_LIMITS.checksum,

@@ -16,6 +16,7 @@ export type FieldFormat =
     | 'longitude'
     | 'zone'
     | 'date'
+    | 'month'
     | 'day'
     | 'pages'
     | 'json'
@@ -279,7 +280,8 @@ export function layoutSettings(
     values: Record<string, string | number | boolean> = {},
     allInPanel = false,
 ) {
-    const shown = (field: SettingField) => fieldShown(field, settings.f, values);
+    const every = [...settings.f, ...(settings.tl ?? []).flatMap((group) => group.f)];
+    const shown = (field: SettingField) => fieldShown(field, every, values);
     const usable = (field: SettingField) =>
         !['button', 'file', 'canvas'].includes(field.k) &&
         !field.view &&
@@ -342,6 +344,12 @@ console.assert(desk.strip.length === 1 && desk.rest.length === 1, 'wide fields g
 console.assert(overflowsToolbar(sample, 'desktop'), 'a field that does not fit needs the panel');
 console.assert(desk.hidden === 1 && desk.views.length === 1, 'conditional and view fields split');
 console.assert(layoutSettings(sample, 'phone', true).strip.length === 2, 'phone shows every field');
+const grouped = { ...sample, f: [], tl: [{ name: 'Group', f: sample.f }] } as ToolSettings;
+console.assert(
+    layoutSettings(grouped, 'desktop', true, 0, { a: 'A' }).list.length === 2 &&
+        layoutSettings(grouped, 'desktop', true, 0, { a: 'B' }).list.length === 3,
+    'a grouped setting follows the others in its tool',
+);
 console.assert(valueText('["a",{"name":"b"}]') === 'a, b', 'lists read as text');
 console.assert(pretty('dark-mode') === 'Dark mode', 'slugs read as words');
 console.assert(pretty('\t') === 'Tab', 'a choice that is only white space still has a name');

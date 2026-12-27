@@ -146,7 +146,7 @@ function CommandBar({
                         else if (chip && onClear) onClear();
                         else event.currentTarget.blur();
                     }}
-                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
                 />
                 {microphone}
                 {shortcut ? (

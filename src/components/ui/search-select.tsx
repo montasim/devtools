@@ -87,7 +87,7 @@ function SearchSelect({
                                 value={query}
                                 onValueChange={setQuery}
                                 placeholder={t('Search {{a}}', { a: label.toLowerCase() })}
-                                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+                                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
                             />
                             <VoiceSearch
                                 value={query}

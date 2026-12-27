@@ -43,6 +43,7 @@ export const OWN_WORDS: Record<string, Record<string, string>> = {
         ...[...'abcdefghijkl'].map((key, at) => [key, `Table ${at + 1}`]),
     ]),
     'docker-checker': { text: 'Compose' },
+    'resume-builder': { resume: 'Resume', photo: 'Photo' },
     'kubernetes-checker': { text: 'Files' },
     'database-studio': { text: 'SQL' },
 };
@@ -100,7 +101,7 @@ function detailOf(key: string, change: ValueChange, field?: SettingField) {
     const value = String(change.shows ?? '');
     if (!field) {
         if (key in TEXTS || /^[c-l]$/.test(key)) return said(sizeOf(value));
-        return key === FORM_KEY ? formDetail(change) : NO_DETAIL;
+        return key === FORM_KEY || key === 'resume' ? formDetail(change) : NO_DETAIL;
     }
     if (isSecretField(field)) return said('');
     if (field.k === 'multiline') return said(sizeOf(value));

@@ -7,6 +7,7 @@ import { StageRow } from '@/components/ui/image-stage';
 import { Canvas } from '@/components/ui/workspace';
 import type { ImageMarks } from '@/hooks/use-image-marks';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+import { pickedOf, pickKind } from '@/tools/images/object-edits';
 import type { ImageResult, MadeFile } from '@/tools/images/report';
 
 export function ImageToolMain({
@@ -17,6 +18,7 @@ export function ImageToolMain({
     source,
     compare,
     marks,
+    action,
     onOpen,
     onFit,
 }: {
@@ -27,6 +29,7 @@ export function ImageToolMain({
     source?: MadeFile;
     compare: { mode: string; position: number; onPosition: (position: number) => void };
     marks?: ImageMarks;
+    action?: string;
     onOpen: (index: number) => void;
     onFit: (percent: number) => void;
 }) {
@@ -86,8 +89,20 @@ export function ImageToolMain({
             />
         );
     }
-    if (source) return <ImageToolStage picture={source} marks={marks} onFit={onFit} />;
+    if (source)
+        return (
+            <ImageToolStage
+                picture={source}
+                marks={marks}
+                things={result.found?.[pickKind(action)]}
+                picked={result.found && pickedOf(result.found, action, marks?.picks)}
+                onFit={onFit}
+            />
+        );
     const one = result.files.length === 1 ? first : result.files[chosen ?? -1];
-    if (one) return <ImageToolStage picture={one} marks={marks} onFit={onFit} />;
+    if (one)
+        return (
+            <ImageToolStage picture={one} marks={marks} things={one.found?.objects} onFit={onFit} />
+        );
     return <ImageToolGrid files={result.files} size={size} onOpen={onOpen} />;
 }

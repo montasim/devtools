@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/overlays';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import { formatProblem } from '@/lib/field-rules';
-import { qrImage } from '@/lib/qr';
 import { SECRET_MASK } from '@/lib/secret-mask';
 import { openAssistant, openEmail } from '@/lib/share-actions';
 import { shareCopy } from '@/lib/share-secrets';
@@ -44,7 +43,6 @@ type Made = {
     url: string;
     code: string;
     ownerToken: string;
-    qr: string;
     note: string;
     secrets: boolean;
 };
@@ -142,9 +140,8 @@ export function ToolShareDialog({
                     secrets: shared.secrets,
                 },
             });
-            const qr = await qrImage(link.url);
             const note = `${locked ? 'needs the password' : 'anyone with the link'} · ${lasts(expiry)}${shared.has ? (withSecrets ? ' · secrets included' : ' · secrets hidden') : ''}`;
-            setMade({ ...link, qr, note, secrets: withSecrets && shared.has });
+            setMade({ ...link, note, secrets: withSecrets && shared.has });
             addLink({
                 id: link.code,
                 url: link.url,
@@ -206,7 +203,6 @@ export function ToolShareDialog({
     ) : made ? (
         <ShareLinkPreview
             url={made.url}
-            qr={made.qr}
             note={`${copied ? 'Copied · ' : ''}${made.note}`}
             change="Stop link"
             onCopy={() => copy(made.url)}

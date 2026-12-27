@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 631 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 633 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -302,6 +302,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | CSV analyzer           | `csv-analyzer`           | `csv-analyze`     |                                                                      |
 | CSV cleaner            | `csv-cleaner`            | `csv-clean`       |                                                                      |
 | CSV charts             | `csv-charts`             | `csv-charts`      |                                                                      |
+| Chart generator        | `chart-generator`        | new               |                                                                      |
 | Duplicate row finder   | `duplicate-row-finder`   | `csv-duplicates`  |                                                                      |
 | Missing value analyzer | `missing-value-analyzer` | `csv-missing`     |                                                                      |
 | CSV column splitter    | `csv-column-splitter`    | `csv-split`       |                                                                      |
@@ -872,6 +873,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Credit note                | `credit-note`               | `business-credit`    |                                 |
 | Email signature generator  | `email-signature-generator` | new                  |                                 |
 | Email templates            | `email-templates`           | new                  |                                 |
+| Resume builder             | `resume-builder`            | new                  |                                 |
 
 ### Calculator
 

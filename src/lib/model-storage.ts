@@ -4,6 +4,7 @@ import { readerFiles, removeReaderFiles } from '@/lib/reader-storage';
 
 const FACE_ID = 'face-finder';
 const READER_ID = 'text-reader';
+const FINDER_ID = 'mirage';
 const CHANGED = 'devtools:models-changed';
 
 export type StoredModel = { id: string; name: string; use: string; bytes: number };
@@ -11,6 +12,7 @@ export type StoredModel = { id: string; name: string; use: string; bytes: number
 export function modelIdOf(url: string) {
     if (/\/(?:blaze_face_short_range\.tflite|vision_wasm_internal[^/]*\.wasm)/.test(url))
         return FACE_ID;
+    if (/\/Cactus-Compute\//.test(url)) return FINDER_ID;
     return url.match(/\/(?:Xenova|onnx-community)\/([^/]+)\//)?.[1];
 }
 
@@ -29,6 +31,7 @@ export function describeModel(id: string) {
         return { name: 'Depth reader', use: 'Portrait background blur' };
     if (/^swin2SR/i.test(id)) return { name: 'Image upscaler', use: 'Upscale image 2×' };
     if (id === FACE_ID) return { name: 'Face finder', use: 'Blur & redact, Redact PDF' };
+    if (id === FINDER_ID) return { name: 'Image analyzer', use: 'Image viewer, Photo editor' };
     if (id === READER_ID)
         return { name: 'Text reader', use: 'Image to text, OCR PDF and scanned PDF pages' };
     return { name: id, use: 'On-device AI' };

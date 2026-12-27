@@ -205,6 +205,7 @@ export function useToolRun(
         if (skip || hit || onPage) return;
         const controller = new AbortController();
         const context = {
+            tool: tool.id,
             signal: controller.signal,
             progress: (done: number, total: number) =>
                 setSettled((last) => ({

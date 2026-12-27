@@ -181,6 +181,7 @@
             "csv-analyzer",
             "csv-cleaner",
             "csv-charts",
+            "chart-generator",
             "duplicate-row-finder",
             "missing-value-analyzer",
             "csv-column-splitter",
@@ -639,6 +640,7 @@
             "credit-note",
             "email-templates",
             "email-signature-generator",
+            "resume-builder",
             "freelance-rate-calculator",
             "vesting-schedule",
             "funding-round-calculator",
@@ -1186,6 +1188,40 @@
                             "k": "color",
                             "i": "#eef2ff",
                             "when": "Transparent background is Off"
+                        }
+                    ]
+                },
+                {
+                    "name": "Objects",
+                    "f": [
+                        {
+                            "key": "objectAction",
+                            "l": "Object action",
+                            "k": "choice",
+                            "i": "None",
+                            "c": [
+                                "None",
+                                "Crop to object",
+                                "Cut out",
+                                "Blur background",
+                                "Dim background",
+                                "Cover text"
+                            ]
+                        },
+                        {
+                            "key": "objectStrength",
+                            "l": "Object strength",
+                            "k": "number",
+                            "i": 50,
+                            "min": 0,
+                            "max": 100,
+                            "u": "%",
+                            "when": "Object action = Blur background, Dim background"
+                        },
+                        {
+                            "key": "picks",
+                            "l": "Pick the objects found in the photo",
+                            "k": "canvas"
                         }
                     ]
                 }
@@ -3506,7 +3542,14 @@
         "image-viewer": {
             "n": "Image Viewer",
             "src": "imageFields (the page’s own setting list)",
-            "f": []
+            "f": [
+                {
+                    "key": "objects",
+                    "l": "Find objects",
+                    "k": "switch",
+                    "i": false
+                }
+            ]
         },
         "batch-rotate-flip-crop": {
             "n": "Rotate, Flip & Crop (batch)",
@@ -10646,6 +10689,181 @@
                     "k": "text",
                     "from": "guide",
                     "d": "Choose a numeric series or count rows by group. Bar and pie combine values with the same category."
+                }
+            ]
+        },
+        "chart-generator": {
+            "n": "Chart generator",
+            "src": "the page’s settings as its REST API takes them",
+            "f": [
+                {
+                    "key": "type",
+                    "l": "Chart type",
+                    "k": "choice",
+                    "i": "bar",
+                    "c": [
+                        "bar",
+                        "line",
+                        "area",
+                        "pie",
+                        "doughnut",
+                        "radar",
+                        "polar-area",
+                        "scatter",
+                        "bubble"
+                    ]
+                },
+                {
+                    "key": "labels",
+                    "l": "Label column",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Month",
+                    "when": "Chart type = bar, line, area, pie, doughnut, radar, polar-area"
+                },
+                {
+                    "key": "x",
+                    "l": "X column",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Price",
+                    "when": "Chart type = scatter, bubble"
+                },
+                {
+                    "key": "values",
+                    "l": "Value columns",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Sales, Cost"
+                },
+                {
+                    "key": "lines",
+                    "l": "Draw as lines",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Sales goal",
+                    "when": "Chart type = bar and Horizontal = off"
+                },
+                {
+                    "key": "size",
+                    "l": "Size column",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Orders",
+                    "when": "Chart type = bubble"
+                },
+                {
+                    "key": "combine",
+                    "l": "Repeated labels",
+                    "k": "choice",
+                    "i": "sum",
+                    "c": [
+                        "sum",
+                        "average",
+                        "count",
+                        "keep"
+                    ],
+                    "when": "Chart type = bar, line, area, pie, doughnut, radar, polar-area"
+                },
+                {
+                    "key": "title",
+                    "l": "Title",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Sales by month"
+                },
+                {
+                    "key": "xTitle",
+                    "l": "X axis name",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "Month",
+                    "when": "Chart type = bar, line, area, scatter, bubble"
+                },
+                {
+                    "key": "yTitle",
+                    "l": "Y axis name",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "USD",
+                    "when": "Chart type = bar, line, area, scatter, bubble"
+                },
+                {
+                    "key": "stacked",
+                    "l": "Stacked",
+                    "k": "switch",
+                    "i": false,
+                    "when": "Chart type = bar, area"
+                },
+                {
+                    "key": "horizontal",
+                    "l": "Horizontal",
+                    "k": "switch",
+                    "i": false,
+                    "when": "Chart type = bar"
+                },
+                {
+                    "key": "smooth",
+                    "l": "Smooth lines",
+                    "k": "switch",
+                    "i": false,
+                    "when": "Chart type = line, area"
+                },
+                {
+                    "key": "zero",
+                    "l": "Start at zero",
+                    "k": "switch",
+                    "i": true,
+                    "when": "Chart type = line, scatter, bubble"
+                },
+                {
+                    "key": "legend",
+                    "l": "Legend",
+                    "k": "choice",
+                    "i": "auto",
+                    "c": [
+                        "auto",
+                        "top",
+                        "bottom",
+                        "left",
+                        "right",
+                        "none"
+                    ]
+                },
+                {
+                    "key": "colors",
+                    "l": "Own colors",
+                    "k": "text",
+                    "opt": 1,
+                    "ph": "#257de0, #f47230"
+                },
+                {
+                    "key": "background",
+                    "l": "Background",
+                    "k": "color",
+                    "i": "#ffffff"
+                },
+                {
+                    "key": "shape",
+                    "l": "Shape",
+                    "k": "choice",
+                    "i": "16:9",
+                    "c": [
+                        "16:9",
+                        "4:3",
+                        "1:1"
+                    ]
+                },
+                {
+                    "key": "view",
+                    "l": "View",
+                    "k": "choice",
+                    "i": "Chart",
+                    "c": [
+                        "Chart",
+                        "Code"
+                    ],
+                    "view": 1
                 }
             ]
         },
@@ -22788,6 +23006,172 @@
             "out": [
                 "Web page (.html)",
                 "Plain text (.txt)"
+            ]
+        },
+        "resume-builder": {
+            "n": "Resume Builder",
+            "src": "src/data/tool-settings.json in devtools-next",
+            "f": [
+                {
+                    "key": "template",
+                    "l": "Template",
+                    "k": "choice",
+                    "i": "Professional",
+                    "c": [
+                        "Professional",
+                        "Executive",
+                        "Minimal",
+                        "Slate",
+                        "Editorial",
+                        "Experienced",
+                        "Student",
+                        "Campus",
+                        "Scholar",
+                        "Heritage",
+                        "Boardroom",
+                        "Lead",
+                        "Classic serif",
+                        "Small capitals",
+                        "Diamond",
+                        "Clean",
+                        "Executive band",
+                        "Modern photo",
+                        "Color header",
+                        "Skills sidebar",
+                        "Hybrid",
+                        "Compact tech",
+                        "Plain CV",
+                        "Doctoral CV",
+                        "Researcher CV",
+                        "Postdoctoral CV"
+                    ]
+                },
+                {
+                    "key": "color",
+                    "l": "Color",
+                    "k": "color",
+                    "i": "#1d2430"
+                },
+                {
+                    "key": "headingFont",
+                    "l": "Heading font",
+                    "k": "choice",
+                    "i": "Source Serif",
+                    "c": [
+                        "Source Serif",
+                        "EB Garamond",
+                        "Merriweather",
+                        "Lora",
+                        "Crimson Pro",
+                        "Cormorant Garamond",
+                        "Liberation Serif",
+                        "Source Sans",
+                        "Inter",
+                        "Roboto",
+                        "Open Sans",
+                        "Montserrat",
+                        "IBM Plex Sans",
+                        "Liberation Sans"
+                    ]
+                },
+                {
+                    "key": "bodyFont",
+                    "l": "Text font",
+                    "k": "choice",
+                    "i": "Source Serif",
+                    "c": [
+                        "Source Serif",
+                        "EB Garamond",
+                        "Merriweather",
+                        "Lora",
+                        "Crimson Pro",
+                        "Cormorant Garamond",
+                        "Liberation Serif",
+                        "Source Sans",
+                        "Inter",
+                        "Roboto",
+                        "Open Sans",
+                        "Montserrat",
+                        "IBM Plex Sans",
+                        "Liberation Sans"
+                    ]
+                },
+                {
+                    "key": "spacing",
+                    "l": "Spacing",
+                    "k": "choice",
+                    "i": "Normal",
+                    "c": [
+                        "Compact",
+                        "Normal",
+                        "Roomy"
+                    ]
+                },
+                {
+                    "key": "dates",
+                    "l": "Dates",
+                    "k": "choice",
+                    "i": "Mar 2024",
+                    "c": [
+                        "Mar 2024",
+                        "March 2024",
+                        "03/2024",
+                        "2024"
+                    ]
+                },
+                {
+                    "key": "paper",
+                    "l": "Paper",
+                    "k": "choice",
+                    "i": "A4",
+                    "c": [
+                        "A4",
+                        "US Letter"
+                    ]
+                },
+                {
+                    "key": "align",
+                    "l": "Text",
+                    "k": "choice",
+                    "i": "Left",
+                    "c": [
+                        "Left",
+                        "Justified"
+                    ]
+                },
+                {
+                    "key": "showPhoto",
+                    "l": "Show the photo",
+                    "k": "switch",
+                    "i": false
+                },
+                {
+                    "key": "zoom",
+                    "l": "Zoom",
+                    "k": "number",
+                    "i": 100,
+                    "min": 100,
+                    "max": 300,
+                    "u": "%"
+                },
+                {
+                    "key": "x",
+                    "l": "Left to right",
+                    "k": "number",
+                    "i": 50,
+                    "min": 0,
+                    "max": 100,
+                    "u": "%"
+                },
+                {
+                    "key": "y",
+                    "l": "Up and down",
+                    "k": "number",
+                    "i": 30,
+                    "min": 0,
+                    "max": 100,
+                    "u": "%"
+                }
             ]
         },
         "email-templates": {

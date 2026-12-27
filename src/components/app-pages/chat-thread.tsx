@@ -167,7 +167,7 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
         useSearchMeaning.getState().status === 'ready' &&
         wantsMeaning(text)
     ) {
-        const hits = await askMeaning(text, 3);
+        const hits = await askMeaning(text, 3, 'AI workspace');
         message.hits = hits.map((hit) => hit.id);
         message.trace = { ...message.trace, by: 'meaning', scores: hits };
     }

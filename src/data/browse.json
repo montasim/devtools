@@ -33,6 +33,7 @@
             "proforma-invoice",
             "credit-note",
             "email-signature-generator",
+            "resume-builder",
             "email-templates",
             "freelance-rate-calculator",
             "signature-extractor",

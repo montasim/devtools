@@ -135,7 +135,7 @@ function AiDock({
                         aria-label={t('Message')}
                         rows={1}
                         placeholder={t('Ask for a change…')}
-                        className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent text-base leading-[1.4] text-foreground outline-none placeholder:text-muted-foreground"
+                        className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent text-base leading-[1.4] text-foreground outline-none placeholder:text-placeholder"
                     />
                     <Button variant="primary" size="icon-sm" aria-label={t('Send')}>
                         <HugeiconsIcon icon={ArrowUp02Icon} />
@@ -153,7 +153,7 @@ function AiBar({ text, onChat }: { text: string; onChat?: () => void }) {
             <input
                 aria-label={t('Ask AI')}
                 placeholder={text}
-                className="h-[34px] min-w-0 flex-1 rounded-[9px] border border-[color-mix(in_srgb,var(--ai)_35%,transparent)] bg-card px-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground"
+                className="h-[34px] min-w-0 flex-1 rounded-[9px] border border-[color-mix(in_srgb,var(--ai)_35%,transparent)] bg-card px-2.5 text-base text-foreground outline-none placeholder:text-placeholder"
             />
             {onChat ? (
                 <Button

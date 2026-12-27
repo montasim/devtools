@@ -37,6 +37,7 @@ import { appIcons, favicons, htmlText, icoIcons, spriteSheet } from '@/tools/ima
 import { rebuild } from '@/tools/images/inpaint';
 import { stripMetadata } from '@/tools/images/metadata';
 import type { Options } from '@/tools/images/options';
+import { editObjects } from '@/tools/images/object-edits';
 import {
     applyEffect,
     borderColor,
@@ -1581,7 +1582,7 @@ const readable: Engine = async (files, _o, context) => {
 export const ENGINES: Record<string, Engine> = {
     'save-as': saveAs,
     'open-image': readable,
-    'photo-editor': editing('Edited', '-edited', edit),
+    'photo-editor': editing('Edited', '-edited', (canvas, o) => edit(editObjects(canvas, o), o)),
     'image-cropper': editing('Cropped', '-cropped', edit),
     'image-rotator': editing('Rotated', '-rotated', edit),
     'image-flipper': editing('Mirrored', '-mirrored', edit),

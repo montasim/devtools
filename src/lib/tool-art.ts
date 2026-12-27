@@ -358,6 +358,7 @@ const RULES: [string, string][] = [
     ['csv analyzer', 'table profile'],
     ['csv cleaner', 'table clean'],
     ['csv charts', 'table chart'],
+    ['chart generator', 'table chart - - #indigo'],
     ['duplicate row', 'table dup'],
     ['missing value', 'table missing'],
     ['column splitter', 'table split'],
@@ -689,6 +690,7 @@ const RULES: [string, string][] = [
     ['credit note', 'doc credit CREDIT - #red'],
     ['email signature', 'email signature - - #indigo'],
     ['email templates', 'email blanks - - #teal'],
+    ['resume builder', 'doc resume RESUME - #blue'],
     [
         'profit margin=margin|markup=markup|break-even=B/E|revenue=revenue|commission=comm',
         'calc metric $',

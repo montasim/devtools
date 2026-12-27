@@ -31,7 +31,7 @@ export function LinkResultCard({
     onOpen?: () => void;
 }) {
     return (
-        <KeepLinkCard url={href.replace(/^https?:\/\//, '')} detail={detail} phone={phone}>
+        <KeepLinkCard href={href} detail={detail} phone={phone}>
             <Button variant="primary" onClick={() => void navigator.clipboard.writeText(href)}>
                 <HugeiconsIcon icon={Copy01Icon} />
                 {t('Copy link')}

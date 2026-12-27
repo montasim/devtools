@@ -73,6 +73,7 @@ test('Settings lists every model and downloads one with progress', async ({ page
         'Background remover',
         'Depth reader',
         'Image upscaler',
+        'Image analyzer',
         'Voice typing model',
         'Speech model',
         'Translation model',
@@ -101,13 +102,13 @@ test('Download all fetches the models one by one and carries on after a failure'
         .route(/huggingface\.co|storage\.googleapis\.com|jsdelivr\.net/, (route) => route.abort());
     await page.goto('/settings?section=models');
     await page.waitForLoadState('networkidle');
-    const all = page.getByRole('button', { name: 'Download all · 823 MB' });
+    const all = page.getByRole('button', { name: 'Download all · 846 MB' });
     await page.evaluate(() => {
         const seen = new Set<string>();
         Object.assign(window, { seenSteps: seen, mostAtOnce: 0 });
         new MutationObserver(() => {
             const text = document.body.innerText;
-            const step = /Downloading (\d) of 9/.exec(text);
+            const step = /Downloading (\d+) of 10/.exec(text);
             if (step) seen.add(step[1]);
             const busy = text.split('\n').filter((line) => line.trim() === 'Downloading').length;
             const state = window as unknown as { mostAtOnce: number };
@@ -115,14 +116,14 @@ test('Download all fetches the models one by one and carries on after a failure'
         }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
     await all.click();
-    await expect(page.getByRole('button', { name: /^Downloading \d of 9$/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Downloading \d+ of 10$/ })).toBeDisabled();
     await expect(all, 'the button comes back for what is missing').toBeEnabled({ timeout: 60_000 });
-    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(9);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(10);
     const run = await page.evaluate(() => {
         const state = window as unknown as { seenSteps: Set<string>; mostAtOnce: number };
         return { steps: [...state.seenSteps], atOnce: state.mostAtOnce };
     });
-    expect(run).toEqual({ steps: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], atOnce: 1 });
+    expect(run).toEqual({ steps: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], atOnce: 1 });
 });
 
 test('Download all keeps going while you visit another page', async ({ page }) => {
@@ -136,14 +137,16 @@ test('Download all keeps going while you visit another page', async ({ page }) =
     await page.goto('/settings?section=models');
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => Object.assign(window, { samePage: true }));
-    await page.getByRole('button', { name: 'Download all · 823 MB' }).click();
-    await expect(page.getByRole('button', { name: 'Downloading 1 of 9' })).toBeVisible();
+    await page.getByRole('button', { name: 'Download all · 846 MB' }).click();
+    await expect(page.getByRole('button', { name: 'Downloading 1 of 10' })).toBeVisible();
     await page.locator('a[href="/"]').first().click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
     await page.waitForTimeout(4000);
     await page.goBack();
-    await expect(page.getByRole('button', { name: /^Downloading [2-9] of 9$/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(9, {
+    await expect(
+        page.getByRole('button', { name: /^Downloading (?:[2-9]|10) of 10$/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(10, {
         timeout: 60_000,
     });
     expect(await page.evaluate(() => 'samePage' in window), 'the page never reloaded').toBe(true);

@@ -172,6 +172,7 @@ function TextSource({
     file,
     marks,
     tabs,
+    grid,
 }: {
     title?: string;
     label?: string;
@@ -191,6 +192,7 @@ function TextSource({
     file?: { name: string; size: number; onClose: () => void };
     marks?: TextMark[];
     tabs?: ReactNode;
+    grid?: ReactNode;
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const worded = useTouchText();
@@ -251,6 +253,22 @@ function TextSource({
             );
     };
     const chooseFile = () => picker.current?.click();
+    const ways = (
+        <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
+            <Button size="sm" onClick={paste}>
+                <HugeiconsIcon icon={ClipboardIcon} />
+                {t('Paste')}
+            </Button>
+            <Button size="sm" onClick={chooseFile}>
+                <HugeiconsIcon icon={FolderOpenIcon} />
+                {t('Open file')}
+            </Button>
+            <Button size="sm" onClick={() => setLinking(true)}>
+                <HugeiconsIcon icon={Link01Icon} />
+                {t('From URL')}
+            </Button>
+        </span>
+    );
     const problem = error || (failed?.toolId === toolId ? failed.message : '');
     const body = (
         <div
@@ -281,16 +299,28 @@ function TextSource({
                 open([...event.dataTransfer.files]);
             }}
         >
-            <CodeSurface pad={pad}>
-                <CodeInput
-                    label={label}
-                    value={value}
-                    onChange={take}
-                    jumpTo={jumpTo}
-                    short={compact}
-                    marks={marks}
-                />
-            </CodeSurface>
+            {grid ? (
+                <CodeSurface pad="none">
+                    {grid}
+                    {value ? null : (
+                        <span className="grid justify-items-start gap-3 px-5 pb-5 text-xs text-muted-foreground">
+                            {t('Or paste or open a table')} · {t(limit)}
+                            {ways}
+                        </span>
+                    )}
+                </CodeSurface>
+            ) : (
+                <CodeSurface pad={pad}>
+                    <CodeInput
+                        label={label}
+                        value={value}
+                        onChange={take}
+                        jumpTo={jumpTo}
+                        short={compact}
+                        marks={marks}
+                    />
+                </CodeSurface>
+            )}
             {file && !value ? (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
                     <div className="grid justify-items-center gap-2 text-center">
@@ -313,7 +343,7 @@ function TextSource({
                     </div>
                 </div>
             ) : null}
-            {value || file ? null : (
+            {value || file || grid ? null : (
                 <div
                     data-slot="source-empty"
                     className="@container-size pointer-events-none absolute inset-0 grid place-items-center p-5"
@@ -342,22 +372,7 @@ function TextSource({
                             {worded(sourcePrompt(what))}
                         </span>
                         <span className="text-xs text-muted-foreground">{t(limit)}</span>
-                        {compact ? null : (
-                            <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
-                                <Button size="sm" onClick={paste}>
-                                    <HugeiconsIcon icon={ClipboardIcon} />
-                                    {t('Paste')}
-                                </Button>
-                                <Button size="sm" onClick={chooseFile}>
-                                    <HugeiconsIcon icon={FolderOpenIcon} />
-                                    {t('Open file')}
-                                </Button>
-                                <Button size="sm" onClick={() => setLinking(true)}>
-                                    <HugeiconsIcon icon={Link01Icon} />
-                                    {t('From URL')}
-                                </Button>
-                            </span>
-                        )}
+                        {compact ? null : ways}
                     </div>
                 </div>
             )}

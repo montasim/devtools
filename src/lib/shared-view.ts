@@ -1,6 +1,7 @@
 import { dateLocale, t } from '@/lib/language';
 import { findTool } from '@/lib/catalog';
 import type { SharedView } from '@/server/share.functions';
+import { chartGenerator, type ChartConfig } from '@/tools/data/chart-generator';
 import { isTableSet, TABLE_KEYS } from '@/tools/data/combine';
 import { idleContext, optionsOf } from '@/tools/define';
 import { currentToolId } from '@/lib/tool-renames';
@@ -50,6 +51,18 @@ console.assert(
     }) !== '{"a":1}',
     'a shared object input is read back from its JSON',
 );
+
+export function sharedChart(view: OpenView | undefined) {
+    if (!view || view.secrets || currentToolId(view.tool) !== chartGenerator.id) return undefined;
+    try {
+        const options = chartGenerator.options.parse(
+            optionsOf(chartGenerator.options, view.options),
+        );
+        return chartGenerator.run(view.content, options, idleContext()) as ChartConfig;
+    } catch {
+        return undefined;
+    }
+}
 
 export function sharedResult(view: OpenView): string | Promise<string> {
     const tool = TOOLS[currentToolId(view.tool)];

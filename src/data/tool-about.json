@@ -3642,7 +3642,7 @@
             ],
             [
                 "Mark and adjust",
-                "Open Choose area and drag over the part to keep. Drag the area to move it, or its corner to resize it. Adjust Aspect ratio, Horizontal focus, Vertical focus, Straighten, Rotation and 36 more. The result follows as you change them.",
+                "Open Choose area and drag over the part to keep. Drag the area to move it, or its corner to resize it. Adjust Aspect ratio, Horizontal focus, Vertical focus, Straighten, Rotation and 38 more. The result follows as you change them.",
                 "tool-stage:photo-editor:1"
             ],
             [
@@ -3664,7 +3664,7 @@
             ],
             [
                 "Settings",
-                "Aspect ratio, Horizontal focus, Vertical focus, Straighten, Rotation and 36 more.",
+                "Aspect ratio, Horizontal focus, Vertical focus, Straighten, Rotation and 38 more.",
                 "settings"
             ],
             [
@@ -3704,8 +3704,8 @@
                 "soft"
             ],
             [
-                "Is my picture uploaded?",
-                "No. All of the work happens in this browser.",
+                "Is my picture sent anywhere?",
+                "No. Finding objects downloads a small model to this browser once. The picture itself stays on this device.",
                 "lock",
                 "round"
             ]
@@ -6441,8 +6441,8 @@
                 "tool-stage:image-viewer:0"
             ],
             [
-                "Wait a moment",
-                "There is nothing to set. The result appears by itself.",
+                "Find objects if you like",
+                "Turn on Find objects to outline and name what is in the picture. Leave it off to only look.",
                 "tool-stage:image-viewer:1"
             ],
             [
@@ -6452,7 +6452,7 @@
             ],
             [
                 "Download",
-                "The measurements as a JSON file.",
+                "The measurements and the objects found as JSON files, and draft alt text.",
                 "tool-stage:image-viewer:3"
             ]
         ],
@@ -6464,7 +6464,7 @@
             ],
             [
                 "Settings",
-                "None needed.",
+                "Find objects.",
                 "settings"
             ],
             [
@@ -6474,7 +6474,7 @@
             ],
             [
                 "Output",
-                "The measurements as a JSON file.",
+                "The measurements and the objects found as JSON files, and draft alt text.",
                 "download"
             ]
         ],
@@ -6499,13 +6499,13 @@
             ],
             [
                 "What do I get at the end?",
-                "The measurements as a JSON file.",
+                "The measurements and the objects found as JSON files, and draft alt text.",
                 "download",
                 "soft"
             ],
             [
-                "Is my picture uploaded?",
-                "No. All of the work happens in this browser.",
+                "Is my picture sent anywhere?",
+                "No. Finding objects downloads a small model to this browser once. The picture itself stays on this device.",
                 "lock",
                 "round"
             ]
@@ -16508,6 +16508,86 @@
                 "The page keeps the working input in this browser while you use it.",
                 "lock",
                 "save-files"
+            ]
+        ]
+    },
+    "chart-generator": {
+        "title": "How to use Chart generator",
+        "lead": "Type a few numbers or open a spreadsheet, pick a chart, and download a picture for a slide or a web page with a live chart.",
+        "stages": [
+            [
+                "Add your numbers",
+                "Type in the table, paste cells from a spreadsheet, or open a file.",
+                "data-tool:chart-generator:0"
+            ],
+            [
+                "Pick a chart",
+                "Nine types, from bar and line to radar and bubble.",
+                "data-tool:chart-generator:1"
+            ],
+            [
+                "Make it yours",
+                "Title, axis names, legend, colors and shape.",
+                "data-tool:chart-generator:2"
+            ],
+            [
+                "Take it with you",
+                "A PNG picture, a web page, or the Chart.js config.",
+                "data-tool:chart-generator:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "A table you type, paste or open: CSV, TSV, Excel, OpenDocument or Numbers.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Chart type, columns, names, legend, colors, background and shape.",
+                "settings"
+            ],
+            [
+                "Result",
+                "A chart that shows each value when you point at it.",
+                "report"
+            ],
+            [
+                "Output",
+                "PNG, a web page (HTML) or a Chart.js config (JSON).",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "How is this different from CSV charts?",
+                "CSV charts draws one column as an SVG. This one draws up to 8 columns at once, stacks them, mixes bars and lines, and has more chart types.",
+                "help",
+                "formats"
+            ],
+            [
+                "What happens when a label repeats?",
+                "Its numbers are added up. Set Repeated labels to Average, Count or Keep to change that.",
+                "settings",
+                "numbers"
+            ],
+            [
+                "Why does my pie have a part called Other?",
+                "A pie keeps its 7 largest parts and joins the rest, so every part has a color people can tell apart.",
+                "help",
+                "limits"
+            ],
+            [
+                "Does the downloaded web page need the internet?",
+                "No. The chart library is inside the file, so it opens anywhere, also offline.",
+                "download",
+                "copy"
+            ],
+            [
+                "Is my table sent anywhere?",
+                "No. The chart is drawn on this device. The table leaves it only if you share or email it, or use the API.",
+                "lock",
+                "privacy-files"
             ]
         ]
     },
@@ -41238,6 +41318,86 @@
             [
                 "What happens to my details?",
                 "They stay in this browser. Details in the signature are seen by everyone you email.",
+                "lock",
+                "privacy"
+            ]
+        ]
+    },
+    "resume-builder": {
+        "title": "How to use Resume builder",
+        "lead": "Fill in your details step by step, see the finished pages as you type, and download a PDF or Word file.",
+        "stages": [
+            [
+                "Pick a template",
+                "Choose one of 26, or start with a blank page. You can change it later under Templates and your text stays.",
+                "tool-stage:resume-builder:0"
+            ],
+            [
+                "Fill in the sections",
+                "Start with Contact details, then open each section. Add, rename, move or remove sections to fit the job.",
+                "tool-stage:resume-builder:1"
+            ],
+            [
+                "Go through the checklist",
+                "Checklist lists what is missing. Press a line to go to its section.",
+                "tool-stage:resume-builder:2"
+            ],
+            [
+                "Download the file",
+                "Download a PDF to send, or a Word file to edit.",
+                "tool-stage:resume-builder:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Sections",
+                "Contact and 20 more, from work experience to publications. You choose which ones show.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Color, two fonts, spacing, date style, paper size and text alignment.",
+                "settings"
+            ],
+            [
+                "Preview",
+                "Shows every page the way the PDF will look.",
+                "report"
+            ],
+            [
+                "Output",
+                "PDF with text you can select, Word (.docx) or plain text.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Can hiring software read the PDF?",
+                "Its text is real text in reading order, with the main column before the side column. For the plainest layout, pick a one-column template.",
+                "help",
+                "formats"
+            ],
+            [
+                "Does the Word file look the same as the PDF?",
+                "No. It has the same text, photo, fonts and color in one plain column, so it is easy to edit.",
+                "file",
+                "plain-back"
+            ],
+            [
+                "How do I keep several resumes?",
+                "Name each one and press Save. My resumes opens them again, and New resume saves the open one first.",
+                "settings",
+                "save-files"
+            ],
+            [
+                "When does my photo show?",
+                "In templates with a place for a photo, when Show the photo is on. The Word file has it too.",
+                "help",
+                "photo"
+            ],
+            [
+                "What happens to what I type?",
+                "It stays in this browser. A shared link holds the text you typed, but never the photo.",
                 "lock",
                 "privacy"
             ]

@@ -64,7 +64,7 @@ function ColorField({
             className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground phone:h-9"
         >
             <Swatch color={color} outlined={outlined} />
-            {name ?? color}
+            {name ?? <bdi dir="ltr">{color}</bdi>}
         </span>
     );
 }

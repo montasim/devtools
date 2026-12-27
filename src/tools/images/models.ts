@@ -1,6 +1,7 @@
 import type { ProgressInfo, RawImage } from '@huggingface/transformers';
 
 import { keepLargeFiles } from '@/lib/model-cache';
+import { noteRun } from '@/lib/model-runs';
 import { ToolError, type RunContext } from '@/tools/define';
 import { canvasFrom, canvasOf, copyOf, penOf, pixelsOf, type Canvas } from '@/tools/images/canvas';
 import { CUTOUT_MODEL, DEPTH_MODEL, UPSCALE_MODEL } from '@/tools/images/model-needs';
@@ -72,17 +73,28 @@ export async function loadImageModel(id: string, progress: RunContext['progress'
     if (model) await load(model, { progress });
 }
 
-async function ask(model: Model, canvas: Canvas, context: RunContext) {
+async function ask(model: Model, canvas: Canvas, context: RunContext, spent: { ms: number }) {
     const { RawImage: Raw } = await import('@huggingface/transformers');
     const image = () => new Raw(pixelsOf(canvas).data, canvas.width, canvas.height, 4);
     const { run, device } = await load(model, context);
     context.signal.throwIfAborted();
+    let started = performance.now();
     const out = await run(image()).catch(async (cause: unknown) => {
         if (device === 'wasm') throw cause;
-        return (await onProcessor(model, context)).run(image());
+        const slower = await onProcessor(model, context);
+        started = performance.now();
+        return slower.run(image());
     });
+    spent.ms += performance.now() - started;
     const first = (Array.isArray(out) ? out[0] : out) as RawImage | { depth: RawImage };
     return 'depth' in first ? first.depth : first;
+}
+
+async function askOnce(model: Model, place: string, canvas: Canvas, context: RunContext) {
+    const spent = { ms: 0 };
+    const made = await ask(model, canvas, context, spent);
+    void noteRun({ model: model.model, place, ...spent });
+    return made;
 }
 
 function canvasOfRaw(raw: RawImage) {
@@ -98,7 +110,7 @@ function canvasOfRaw(raw: RawImage) {
 }
 
 export async function cutOutSubject(source: Canvas, context: RunContext): Promise<Canvas> {
-    const cut = canvasOfRaw(await ask(CUTOUT, source, context));
+    const cut = canvasOfRaw(await askOnce(CUTOUT, 'remove-background', source, context));
     const out = copyOf(source);
     const pen = penOf(out);
     pen.globalCompositeOperation = 'destination-in';
@@ -107,7 +119,7 @@ export async function cutOutSubject(source: Canvas, context: RunContext): Promis
 }
 
 export async function blurBehind(source: Canvas, blur: number, focus: number, context: RunContext) {
-    const depth = await ask(DEPTH, source, context);
+    const depth = await askOnce(DEPTH, 'portrait-background-blur', source, context);
     let low = 255;
     let high = 0;
     for (const value of depth.data) {
@@ -171,12 +183,13 @@ export async function doubleSize(source: Canvas, context: RunContext) {
             `It is ${source.width} × ${source.height} pixels. Upscaling runs on this device and takes images up to 2 megapixels. Crop it first, or use Image Resizer.`,
         );
     const [out, pen] = canvasOf(source.width * 2, source.height * 2);
+    const spent = { ms: 0 };
     const tiles = tilesFor(source.width, source.height);
     for (const [index, tile] of tiles.entries()) {
         context.progress(index, tiles.length);
         const [part, ink] = canvasOf(tile.wide, tile.tall);
         ink.drawImage(source, -tile.left, -tile.top);
-        const big = canvasOfRaw(await ask(UPSCALE, part, context));
+        const big = canvasOfRaw(await ask(UPSCALE, part, context, spent));
         pen.drawImage(
             big,
             (tile.x - tile.left) * 2,
@@ -189,6 +202,7 @@ export async function doubleSize(source: Canvas, context: RunContext) {
             tile.height * 2,
         );
     }
+    void noteRun({ model: UPSCALE.model, place: 'upscale-image', ...spent });
     const alpha = copyOf(source, out.width, out.height);
     pen.globalCompositeOperation = 'destination-in';
     pen.drawImage(alpha, 0, 0);

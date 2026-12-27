@@ -2318,6 +2318,12 @@ export const MCP_GROUPS: McpGroup[] = [
                 '/api/v1/tools/csv/validate',
             ],
             [
+                'csv_chart_config',
+                'Chart generator',
+                'Turn a table into a chart as a Chart.js config: bar, line, area, pie, doughnut, radar, polar area, scatter or bubble.',
+                '/api/v1/tools/csv/chart-config',
+            ],
+            [
                 'csv_combine',
                 'Combine tables',
                 'Bring two to twelve CSV tables together: stack their rows, join columns by a key like VLOOKUP, fill empty cells, update values, match names spelled differently, or find rows in all of them.',
@@ -2334,6 +2340,17 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Pivot table',
                 'Summarize a CSV: sum, count, average, median, lowest or highest by one or more columns, spread a column across the top like a pivot table, count values, or turn columns back into rows.',
                 '/api/v1/tools/csv/pivot',
+            ],
+        ],
+    ],
+    [
+        'Business',
+        [
+            [
+                'resume_build',
+                'Resume builder',
+                'Write a resume or CV in one of 26 templates and get it as a PDF, a Word file or plain text.',
+                '/api/v1/tools/resume/build',
             ],
         ],
     ],

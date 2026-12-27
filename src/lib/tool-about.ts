@@ -43,7 +43,7 @@ const GROUPS: [string, string, string[]][] = [
         'background',
         ['backgroundMode', 'background', 'accent', 'accent2', 'accent3', 'angle'],
     ],
-    ['Photo placement', 'soft', ['fit', 'zoom', 'x', 'y', 'overlay']],
+    ['Photo placement', 'soft', ['showPhoto', 'fit', 'zoom', 'x', 'y', 'overlay']],
     ['Shape', 'round', ['round']],
 ];
 

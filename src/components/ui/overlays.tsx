@@ -9,6 +9,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Dialog as DialogPrimitive, DropdownMenu as MenuPrimitive, ToggleGroup } from 'radix-ui';
 
+import { QrPicture } from '@/components/ui/qr-picture';
 import { Switch } from '@/components/ui/switch';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
@@ -223,9 +224,9 @@ const overlayInputVariants = cva(
         variants: {
             kind: {
                 text: '',
-                prompt: 'placeholder:text-foreground',
-                search: 'ps-8 placeholder:text-foreground',
-                area: 'h-16 resize-none py-2 leading-[1.4] placeholder:text-muted-foreground',
+                prompt: 'placeholder:text-placeholder',
+                search: 'ps-8 placeholder:text-placeholder',
+                area: 'h-16 resize-none py-2 leading-[1.4] placeholder:text-placeholder',
             },
         },
         defaultVariants: { kind: 'text' },
@@ -344,34 +345,22 @@ function OverlaySwitch({
 
 function ShareLinkPreview({
     url,
+    href = url,
     note,
     change,
-    qr,
     onCopy,
     onChange,
 }: {
     url: string;
     note: string;
     change: string;
-    qr?: string;
+    href?: string;
     onCopy?: () => void;
     onChange?: () => void;
 }) {
     return (
         <div className="flex items-center gap-3">
-            {qr ? (
-                <img
-                    src={qr}
-                    alt={t('QR code for {{a}}', { a: url })}
-                    className="size-[84px] flex-none rounded-lg border border-border bg-white p-1"
-                />
-            ) : (
-                <span
-                    role="img"
-                    aria-label={t('QR code for {{a}}', { a: url })}
-                    className="size-[84px] flex-none rounded-lg border-[6px] border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline outline-border"
-                />
-            )}
+            <QrPicture href={href} size="lg" />
             <div className="grid min-w-0 flex-1 gap-1.5">
                 <button
                     type="button"

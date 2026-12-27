@@ -423,7 +423,8 @@ const toolRailVariants = cva('flex flex-none', {
     },
 });
 
-const BOTTOM_VISIBLE = 6;
+const BOTTOM_MOST = 7;
+const BESIDE_MORE = 5;
 
 function RailMore({ items }: { items: RailItem[] }) {
     const active = items.some((item) => item.active);
@@ -460,14 +461,14 @@ function ToolRail({
     items: RailItem[];
     placement: RailPlacement;
 }) {
-    const overflow = placement === 'bottom' && items.length > BOTTOM_VISIBLE + 1;
-    const shown = overflow ? items.slice(0, BOTTOM_VISIBLE) : items;
+    const overflow = placement === 'bottom' && items.length > BOTTOM_MOST;
+    const shown = overflow ? items.slice(0, BESIDE_MORE) : items;
     return (
         <nav aria-label={t(label)} className={cn(toolRailVariants({ placement }))}>
             {shown.map((item) => (
                 <RailButton key={item.label} placement={placement} {...item} />
             ))}
-            {overflow ? <RailMore items={items.slice(BOTTOM_VISIBLE)} /> : null}
+            {overflow ? <RailMore items={items.slice(BESIDE_MORE)} /> : null}
         </nav>
     );
 }
@@ -665,7 +666,8 @@ function Inspector({
             className={cn(
                 'flex flex-none flex-col overflow-hidden border-s border-border bg-card',
                 open ? 'w-[348px]' : 'w-10',
-                animate && 'ease-out motion-safe:transition-[width] motion-safe:duration-200',
+                animate &&
+                    'ease-out motion-safe:transition-[width] motion-safe:duration-200 motion-safe:starting:w-10',
             )}
         >
             {onToggle ? (

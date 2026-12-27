@@ -2,7 +2,7 @@ import { MODEL_CACHE } from '@/lib/model-cache';
 
 export async function keptFile(
     url: string,
-    isWhole: (bytes: Uint8Array) => boolean,
+    isWhole: (bytes: Uint8Array<ArrayBuffer>) => boolean | Promise<boolean>,
     progress?: (done: number, total: number) => void,
 ) {
     const cache = await caches.open(MODEL_CACHE).catch(() => null);
@@ -20,7 +20,7 @@ export async function keptFile(
         progress?.(done, Math.max(total, done));
     }
     const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
-    if (!isWhole(bytes)) throw new Error('The file that arrived isn’t the model');
+    if (!(await isWhole(bytes))) throw new Error('The file that arrived isn’t the model');
     await cache
         ?.put(url, new Response(bytes, { headers: { 'content-length': String(bytes.length) } }))
         .catch(() => undefined);

@@ -31,6 +31,8 @@
     ["csv-cleaner", "fix messy csv columns"],
     ["csv-charts", "make a chart from this csv"],
     ["csv-charts", "plot my data as a bar chart"],
+    ["chart-generator", "chart maker"],
+    ["chart-generator", "make a doughnut chart"],
     ["duplicate-row-finder", "remove duplicate rows from this csv"],
     ["duplicate-row-finder", "find repeated rows in my spreadsheet"],
     ["missing-value-analyzer", "find missing values"],

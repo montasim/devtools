@@ -66,6 +66,7 @@ self.onmessage = async (
     try {
         const run = await load(model);
         if (!audio) return postMessage({ type: 'text', seq, text: '', parts: [] });
+        const started = performance.now();
         const { detect, ...rest } = options;
         const language = detect ? await languageOf(run, audio) : rest.language;
         const out = await run(audio, { ...rest, ...(language ? { language } : {}) });
@@ -73,7 +74,10 @@ self.onmessage = async (
         const parts = (
             (heard?.chunks ?? []) as { text: string; timestamp: HeardPart['time'] }[]
         ).map((part): HeardPart => ({ text: part.text, time: part.timestamp }));
-        postMessage({ type: 'text', seq, text: heard?.text ?? '', parts, language });
+        const text = heard?.text ?? '';
+        const ms = performance.now() - started;
+        const tokens = run.tokenizer.encode(text, { add_special_tokens: false }).length;
+        postMessage({ type: 'text', seq, text, parts, language, ms, tokens });
     } catch (cause) {
         postMessage({
             type: 'error',

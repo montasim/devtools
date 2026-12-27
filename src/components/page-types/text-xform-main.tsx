@@ -55,6 +55,7 @@ export function TextXformMain({
         what?: string;
         label?: string;
         tabs?: ReactNode;
+        grid?: ReactNode;
         jumpTo?: { line: number; at: number };
         filled?: boolean;
     };
@@ -159,6 +160,7 @@ export function TextXformMain({
                 label={editor.label}
                 what={editor.what}
                 tabs={editor.tabs}
+                grid={editor.grid}
                 jumpTo={editor.jumpTo}
                 pasted={pasted}
                 onPaste={onPaste}

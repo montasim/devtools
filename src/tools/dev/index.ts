@@ -7,6 +7,7 @@ import { dockerChecker } from '@/tools/dev/docker-check';
 import { kubernetesChecker } from '@/tools/dev/kubernetes-checker';
 import * as encoders from '@/tools/dev/encode';
 import { formBuilder } from '@/tools/dev/form-builder';
+import { resumeBuilder } from '@/tools/dev/resume-builder';
 import * as formatters from '@/tools/dev/format';
 import { hashGenerator } from '@/tools/dev/hash';
 import * as inspectors from '@/tools/dev/inspect';
@@ -41,6 +42,7 @@ export const devTools: AnyTool[] = [
     dockerChecker,
     kubernetesChecker,
     formBuilder,
+    resumeBuilder,
     hashGenerator,
     jwtDecoder,
     tokenInspector,

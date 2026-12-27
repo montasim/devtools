@@ -139,6 +139,21 @@
         "line chart",
         "visualize data"
     ],
+    "chart-generator": [
+        "chart generator",
+        "chart maker",
+        "graph maker",
+        "graph generator",
+        "make a chart",
+        "make a graph",
+        "pie chart maker",
+        "bar chart maker",
+        "doughnut chart",
+        "radar chart",
+        "bubble chart",
+        "stacked bar chart",
+        "chart js"
+    ],
     "duplicate-row-finder": [
         "duplicate row",
         "dedupe csv",

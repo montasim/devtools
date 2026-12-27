@@ -78,6 +78,19 @@ const ROWS: Record<string, Row> = {
         ],
         'bar and pie charts add up the numbers of each group.',
     ],
+    'chart-generator': [
+        'Chart',
+        'Type your numbers in the table, or paste or open one',
+        [
+            'Type the names in the first row and column of the table, and the numbers beside them. Or paste cells from a spreadsheet, or open a file',
+            'Pick the Chart type. For a few columns, type their names in Value columns; empty draws every number column, up to 8',
+            'Repeated labels says what to do when a label appears more than once: Sum, Average, Count or Keep',
+            'Add a Title and axis names, and set the Legend, Own colors, Background and Shape',
+            'Point at the chart to read a value, or choose a name in the legend to hide it',
+            'Download a PNG, a web page with the live chart, or the Chart.js config. Set View to Code to copy the config',
+        ],
+        'type a column’s name in Draw as lines to show it as a line over the bars, such as a target.',
+    ],
     'duplicate-row-finder': [
         'Rows',
         'Paste CSV or TSV, or open a file',

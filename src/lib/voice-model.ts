@@ -1,4 +1,5 @@
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
 
 export const VOICE_MODEL = 'onnx-community/moonshine-base-ONNX';
@@ -21,7 +22,13 @@ export type VoiceOptions = {
 
 export type HeardPart = { text: string; time: [number, number | null] };
 
-export type Heard = { text: string; parts: HeardPart[]; language?: string };
+export type Heard = {
+    text: string;
+    parts: HeardPart[];
+    language?: string;
+    ms?: number;
+    tokens?: number;
+};
 
 type Reply =
     | { type: 'progress'; done: number; total: number }
@@ -104,13 +111,18 @@ export const speechPieces = (length: number, rate = SPEECH_RATE) => {
     ]);
 };
 
-export async function hear(mono: Float32Array) {
+export async function hear(mono: Float32Array, place: string) {
     let text = '';
+    let ms = 0;
+    let written = 0;
     for (const [from, to] of speechPieces(mono.length)) {
         const tokens = Math.max(8, Math.ceil(((to - from) / SPEECH_RATE) * 6.5));
         const heard = await ask(VOICE_MODEL, mono.slice(from, to), { max_new_tokens: tokens });
         text += ` ${heard.text}`;
+        ms += heard.ms ?? 0;
+        written += heard.tokens ?? 0;
     }
+    if (ms) void noteRun({ model: VOICE_MODEL, place, ms, tokens: written });
     return text.replace(/\s+/g, ' ').trim();
 }
 

@@ -1,4 +1,5 @@
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { noteRun } from '@/lib/model-runs';
 import { hearPiece, loadVoiceModel, SPEECH_RATE, type HeardPart } from '@/lib/voice-model';
 import { ToolError, type RunContext } from '@/tools/define';
 import { clockText, stemOf, type MediaMade } from '@/tools/media/report';
@@ -95,6 +96,8 @@ export async function transcribe(
     const auto = chosen === 'Auto-detect';
     let language = auto ? undefined : chosen.toLowerCase();
     const lines: Line[] = [];
+    let ms = 0;
+    let tokens = 0;
     for (const [from, to] of pausePieces(mono)) {
         if (context.signal.aborted) throw new DOMException('Cancelled', 'AbortError');
         context.progress(from, mono.length);
@@ -105,8 +108,11 @@ export async function transcribe(
             ...(language ? { language } : { detect: true }),
         });
         language ??= heard.language;
+        ms += heard.ms ?? 0;
+        tokens += heard.tokens ?? 0;
         lines.push(...linesOf(heard.parts, heard.text, from / SPEECH_RATE, to / SPEECH_RATE));
     }
+    if (ms) void noteRun({ model: SPEECH_MODEL, place: 'speech-to-text', ms, tokens });
     const text = lines.map((line) => line.text).join(' ');
     if (!/[\p{L}\p{N}]/u.test(text))
         throw new ToolError(

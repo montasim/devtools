@@ -1,3 +1,4 @@
+import { saveChart } from '@/lib/chart-saves';
 import { csvLine } from '@/lib/csv-table';
 import { resultGrid, tableJson, type DataView } from '@/lib/data-views';
 import { downloadBlob, downloadText } from '@/lib/download';
@@ -42,6 +43,9 @@ export function saveView(
 ): boolean | Promise<void> {
     if (label.startsWith('Excel')) {
         return saveAsExcel(name, result, values.outputDelimiter);
+    }
+    if (id === 'chart-generator' && label !== 'JSON') {
+        return saveChart(name, label, result);
     }
     if (view === 'chart' && label === 'PNG') {
         return savePng(name, result);

@@ -1,3 +1,4 @@
+import { chartGenerator } from '@/tools/data/chart-generator';
 import { combineTables } from '@/tools/data/combine';
 import { compareTablesTool } from '@/tools/data/compare-tables';
 import * as csv from '@/tools/data/csv';
@@ -15,6 +16,7 @@ export const dataTools = [
     ...[csv, json, parquet, query, tables].flatMap((module) => Object.values(module)),
     tomlFormatter,
     svgOptimizer,
+    chartGenerator,
     combineTables,
     compareTablesTool,
     excelViewer,

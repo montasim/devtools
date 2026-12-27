@@ -196,8 +196,10 @@ export function invisibleFont(doc: PDFDocument): BlankFont {
 const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 const KEPT_ORDER = /[\p{Script=Latin}\p{Nd}]+(?:[.,:/-][\p{Script=Latin}\p{Nd}]+)*|[^]/gu;
 
+export const isRightToLeft = (text: string) => RIGHT_TO_LEFT.test(text);
+
 export const asDrawn = (text: string) =>
-    RIGHT_TO_LEFT.test(text) ? (text.match(KEPT_ORDER) ?? []).reverse().join('') : text;
+    isRightToLeft(text) ? (text.match(KEPT_ORDER) ?? []).reverse().join('') : text;
 
 function codesOf(font: BlankFont, text: string) {
     const codes: number[] = [];

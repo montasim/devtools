@@ -1,4 +1,5 @@
 import { keptFile } from '@/lib/kept-file';
+import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
 import { extractPdfImages } from '@/lib/pdf-images';
 import { drawPdfPage, openPdf, pdfMessage, pdfPageSize } from '@/lib/pdf-view';
@@ -53,12 +54,15 @@ export const loadFaceFinder = (progress?: RunContext['progress']) =>
         throw error;
     });
 
-export async function findFaces(image: Blob): Promise<Area[]> {
+export async function findFaces(image: Blob, place: string): Promise<Area[]> {
     const faces = await loadFaceFinder();
     markModelUsed(FACE_MODEL);
     const bitmap = await createImageBitmap(image);
     try {
-        return faces.detect(bitmap).detections.flatMap(({ boundingBox: box }) => {
+        const started = performance.now();
+        const { detections } = faces.detect(bitmap);
+        void noteRun({ model: FACE_MODEL, place, ms: performance.now() - started });
+        return detections.flatMap(({ boundingBox: box }) => {
             if (!box) return [];
             const left = clamp((box.originX - box.width * 0.2) / bitmap.width);
             const top = clamp((box.originY - box.height * 0.3) / bitmap.height);

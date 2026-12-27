@@ -8,6 +8,7 @@ export type ToolEffects = 'none' | 'network' | 'secret';
 export type ToolPlace = 'page' | 'worker' | 'model';
 
 export type RunContext = {
+    tool?: string;
     signal: AbortSignal;
     progress: (done: number, total: number) => void;
     stage?: (label: string) => void;

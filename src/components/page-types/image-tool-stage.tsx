@@ -2,12 +2,13 @@ import {
     AreaMarker,
     BrushMarker,
     CompareSlider,
+    FoundOutlines,
     ImageStage,
     PixelPicker,
 } from '@/components/ui/image-stage';
 import { useBlobUrls } from '@/hooks/use-blob-urls';
 import type { ImageMarks } from '@/hooks/use-image-marks';
-import type { MadeFile } from '@/tools/images/report';
+import type { FoundThing, MadeFile } from '@/tools/images/report';
 import { useMemo } from 'react';
 
 export function ImageToolStage({
@@ -15,12 +16,16 @@ export function ImageToolStage({
     under,
     slider,
     marks,
+    things,
+    picked,
     onFit,
 }: {
     picture: MadeFile;
     under?: MadeFile;
     slider?: { position: number; onPosition: (position: number) => void };
     marks?: ImageMarks;
+    things?: FoundThing[];
+    picked?: number[];
     onFit?: (percent: number) => void;
 }) {
     const blobs = useMemo(
@@ -59,6 +64,7 @@ export function ImageToolStage({
                     onStrokes={marks.setStrokes}
                 />
             ) : null}
+            {things?.length ? <FoundOutlines things={things} picked={picked} /> : null}
             {marks?.kind === 'pick' ? <PixelPicker onPick={marks.pick} /> : null}
         </ImageStage>
     );
