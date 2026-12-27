@@ -139,7 +139,9 @@ One vocabulary, in `src/styles/motion.css`. Use it; do not write a new animation
   `toast`). Dialogs settle in with their parts in reading order; panels come from their own edge; menus open from their button.
 - **Notices** sit in `Linger`, so they also leave with an animation.
 - **Presses** answer at once: buttons and cards (`data-press`) shrink slightly while held.
-- In 180–420 ms, out 110–190 ms. Leaving is always quicker than arriving. Nothing loops except work in progress and the art scenes.
+- In 180–420 ms, out 110–190 ms. Leaving is always quicker than arriving. Nothing loops except work in progress, the art scenes and the stream in Home’s hero.
+- **The hero stream** (`HeroStream`, a canvas) names only formats Home recognizes (`src/lib/text-kind.ts` and file
+  types). It fades out while search results show, stops off screen and in a hidden tab, and is a still picture with Reduced.
 - Everything is inside `:root[data-motion='on']`, so Reduced switches at once. `tests/motion.spec.ts` checks this.
 
 ## Same thing, same look

@@ -60,7 +60,14 @@ export function SecToolPage({
         () => ({ ...saved, ...secrets, ...(totp && step ? { time: step * period } : {}) }),
         [saved, secrets, totp, step, period],
     );
-    const waiting = totp && (!secret || !step);
+    const missing =
+        totp && !secret
+            ? {
+                  title: 'The code will appear here',
+                  hint: 'Paste the Base32 secret or the otpauth:// address in Secret',
+              }
+            : setup.needs?.(values);
+    const waiting = missing !== undefined || (totp && !step);
     const run = useToolRun(waiting ? undefined : tool, null, values);
     const result = run.status === 'ready' ? run.result : undefined;
     const name = title ?? tool?.id ?? id;
@@ -90,13 +97,12 @@ export function SecToolPage({
             : run.status === 'error'
               ? 'error'
               : run.status === 'work' &&
-                  (run.previous === undefined || setup.kind === 'keys') &&
+                  (run.previous === undefined || setup.kind === 'keys' || setup.lengthOf) &&
                   !totp
                 ? 'work'
                 : 'ready';
     return (
         <ToolWorkspace
-            history={[{ label: setup.work, kind: 'run', minutesAgo: 1 }]}
             run={run}
             guide={setup.guide}
             secrets={secrets}
@@ -105,22 +111,17 @@ export function SecToolPage({
             states={states}
             title={name}
             tasks={tasks ?? [{ label: name }]}
-            canUndo
             optionsRight={id === 'uuid-generator' || UTILITY_GENERATOR_IDS.has(id)}
             mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
             main={(size) => (
-                <SecToolResult
-                    setup={setup}
-                    run={run}
-                    size={size}
-                    now={now}
-                    secretMissing={totp && !secret}
-                />
+                <SecToolResult setup={setup} run={run} size={size} now={now} missing={missing} />
             )}
             status={
                 <>
                     <StatusNote>
-                        {totp ? t('Worked out on this device') : t('Made on this device')}
+                        {totp || setup.isCheck?.(values)
+                            ? t('Worked out on this device')
+                            : t('Made on this device')}
                     </StatusNote>
                     <BarSpacer />
                     <StatusNote icon={SquareLock02Icon}>

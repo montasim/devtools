@@ -157,6 +157,34 @@ export function DocArt({ fx, a }: { fx: string; a: string }) {
                     <ArtPill cx={104} cy={88} text="−$1,587" size={8} mono fill={INK.red} />
                 </Doc>
             );
+        case 'resume':
+            return (
+                <g>
+                    <ArtSheet x={56} y={6} w={96} h={98} r={6} />
+                    <circle cx={74} cy={24} r={9} fill={INK.hue} />
+                    <ArtLines x={90} y={19} w={52} rows={[0.9, 0.6]} gap={8} h={3.5} />
+                    {[0, 1].map((part) => (
+                        <g key={part}>
+                            <rect
+                                x={65}
+                                y={42 + part * 30}
+                                width={30}
+                                height={4}
+                                rx={2}
+                                fill={INK.hue}
+                            />
+                            <ArtLines
+                                x={65}
+                                y={51 + part * 30}
+                                w={78}
+                                rows={[1, 0.85, 0.6]}
+                                gap={6}
+                                h={2.5}
+                            />
+                        </g>
+                    ))}
+                </g>
+            );
         case 'invoice':
         case 'cheque':
             if (fx === 'cheque')

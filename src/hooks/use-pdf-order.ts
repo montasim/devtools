@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { useKeptSteps } from '@/hooks/use-kept-steps';
 import type { PdfDocument } from '@/lib/pdf-view';
 
 export type PageEntry = { key: string; file: File; page: number; turn: number };
@@ -42,8 +43,11 @@ export function between<Item>(list: Item[], from: Item, to: Item) {
 
 export type PdfOrder = ReturnType<typeof usePdfOrder>;
 
-export function usePdfOrder(files: File[], docs: (PdfDocument | undefined)[]) {
+export function usePdfOrder(tool: string, files: File[], docs: (PdfDocument | undefined)[]) {
     const [held, setHeld] = useState(START);
+    const note = useKeptSteps<PageEntry[]>(tool, '$pages', held.known, (list) =>
+        setHeld((last) => ({ ...last, list })),
+    );
     const [chosen, setChosen] = useState<string[]>([]);
     const [last, setLast] = useState<string>();
     const ready = files.length > 0 && files.every((_, index) => docs[index]);
@@ -56,7 +60,10 @@ export function usePdfOrder(files: File[], docs: (PdfDocument | undefined)[]) {
         () => entries.map(({ file, page, turn }) => ({ file: files.indexOf(file), page, turn })),
         [entries, files],
     );
-    const set = (list: PageEntry[]) => setHeld({ ...held, list });
+    const set = (list: PageEntry[], next = held.next) => {
+        note(entries, list);
+        setHeld({ ...held, list, next });
+    };
     const picked = (entry: PageEntry) => chosen.includes(entry.key);
     return {
         ready: ready && same,
@@ -99,7 +106,7 @@ export function usePdfOrder(files: File[], docs: (PdfDocument | undefined)[]) {
             const list = entries.flatMap((entry, index) =>
                 picked(entry) ? [entry, { ...entry, key: `page-${held.next + index}` }] : [entry],
             );
-            setHeld({ ...held, list, next: held.next + entries.length });
+            set(list, held.next + entries.length);
         },
         remove: () => set(entries.filter((entry) => !picked(entry))),
         reverse: () => set([...entries].reverse()),

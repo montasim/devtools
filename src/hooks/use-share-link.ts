@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
 import type { SharedSecrets } from '@/lib/share-secrets';
-import { qrImage } from '@/lib/qr';
 import { createShare, revokeShare } from '@/server/share.functions';
 import type { Expiry } from '@/server/share-inputs';
 import { useSharedLinks } from '@/stores/shared-links';
 
-export type MadeLink = { url: string; code: string; ownerToken: string; qr: string; note: string };
+export type MadeLink = { url: string; code: string; ownerToken: string; note: string };
 
 const lasts = (expiry: Expiry) => (expiry === 'Never' ? 'never expires' : `expires in ${expiry}`);
 
@@ -39,9 +38,8 @@ export function useShareLink(tool: string, name: string) {
                     secrets: share.secrets,
                 },
             });
-            const qr = await qrImage(link.url);
             const note = `${share.password ? 'needs the password' : 'anyone with the link'} · ${lasts(share.expiry)}`;
-            setMade({ ...link, qr, note });
+            setMade({ ...link, note });
             addLink({
                 id: link.code,
                 url: link.url,

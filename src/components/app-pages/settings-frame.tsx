@@ -30,12 +30,14 @@ export function SettingsFrame({
     title,
     summary,
     tools,
+    empty,
     children,
 }: {
     current: SettingsKey | null;
     title: string;
     summary: ReactNode;
     tools?: (size: WorkspaceSize) => ReactNode;
+    empty?: ReactNode;
     children: (size: WorkspaceSize) => ReactNode;
 }) {
     const navigate = useNavigate();
@@ -108,7 +110,7 @@ export function SettingsFrame({
                                 {bar ? <KeepLayout kind="library-tools">{bar}</KeepLayout> : null}
                             </KeepLayout>
                             <KeepLayout kind="scroll">
-                                <PrefsLayout kind="column">{children(size)}</PrefsLayout>
+                                {empty ?? <PrefsLayout kind="column">{children(size)}</PrefsLayout>}
                             </KeepLayout>
                         </KeepLayout>
                     </KeepLayout>

@@ -90,7 +90,7 @@ export function SearchBox({
                                 if (value) onValueChange('');
                                 else event.currentTarget.blur();
                             }}
-                            className="h-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-muted-foreground"
+                            className="h-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-placeholder"
                         />
                         {voice}
                         {shortcut && !typed ? <Kbd className="phone:hidden">{shortcut}</Kbd> : null}

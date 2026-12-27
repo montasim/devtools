@@ -43,6 +43,9 @@ const VALUE_NAMES: Record<string, string[]> = {
     upper: ['all\\s+caps', 'capitals'],
     inverse: ['invert\\p{L}*', 'toggle\\p{L}*'],
     list: ['bullet\\p{L}*'],
+    'not-outlier': [
+        '(?:remove|drop|exclude|delete|without|no|hide|skip)\\s+(?:the\\s+|any\\s+|all\\s+)*outliers?',
+    ],
     empty: ['blank\\s+lines?'],
     duplicates: ['dupes?'],
     numbers: ['line\\s+numbers?'],
@@ -889,7 +892,7 @@ const translatorShape = {
 const sortShape = {
     id: 'sort-lines',
     options: z.object({
-        order: z.enum(['alphabetical', 'natural', 'length']).default('natural'),
+        order: z.enum(['alphabetical', 'natural', 'numeric', 'length']).default('natural'),
         descending: z.boolean().default(false),
     }),
 };

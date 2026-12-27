@@ -20,4 +20,15 @@ export async function downloadQr(href: string) {
     downloadBlob(qrFileName(href), await (await fetch(url)).blob());
 }
 
-export const qrImage = (href: string) => QRCode.toDataURL(href, { width: 168, margin: 1 });
+export function qrShape(href: string) {
+    const { size, data } = QRCode.create(href, { errorCorrectionLevel: 'M' }).modules;
+    const path = Array.from(data, (dark, at) =>
+        dark ? `M${at % size} ${Math.floor(at / size)}h1v1h-1z` : '',
+    ).join('');
+    return { size, path };
+}
+
+console.assert(
+    qrShape('https://devtoolsn.vercel.app/k3Lm9').path.startsWith('M0 0h1v1h-1z'),
+    'a QR code starts with its corner square',
+);

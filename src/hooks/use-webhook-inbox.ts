@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { problemOf } from '@/hooks/use-tool-run';
 import { NO_VALUES } from '@/hooks/use-net-run';
-import { useToolValuesStore } from '@/stores/tool-values';
+import { quietly, useToolValuesStore } from '@/stores/tool-values';
 import { callNet, type NetJob, type WebhookInbox } from '@/tools/dev-net/caller';
 
 const ID = 'webhook-inbox';
@@ -31,7 +31,7 @@ export function useWebhookInbox() {
                     setProblem(found);
                     if (found.title === 'This inbox is gone') {
                         setInbox(undefined);
-                        remember('');
+                        quietly(() => remember(''));
                     }
                 },
             );

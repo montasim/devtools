@@ -328,7 +328,7 @@ export function CodeEditor({
                     );
                 }}
                 className={cn(
-                    'absolute inset-0 block size-full resize-none overflow-auto bg-transparent pl-(--gutter) text-foreground outline-none [clip-path:inset(0_0_0_var(--gutter))] placeholder:text-muted-foreground',
+                    'absolute inset-0 block size-full resize-none overflow-auto bg-transparent pl-(--gutter) text-foreground outline-none [clip-path:inset(0_0_0_var(--gutter))] placeholder:text-placeholder',
                     vimOn && vim.mode === 'normal' && 'caret-primary',
                 )}
                 style={look}

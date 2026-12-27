@@ -1,5 +1,6 @@
 import { SITE } from '@/lib/site';
 import {
+    AiVisionRecognitionIcon,
     ArrowExpandIcon,
     AudioWave01Icon,
     BlurIcon,
@@ -792,6 +793,13 @@ export const AI_MODELS: {
         hue: ART_HUES.orange,
         detail: 'Enlarge small images 2× with sharper detail',
         size: 8,
+    },
+    {
+        name: 'Image analyzer',
+        icon: AiVisionRecognitionIcon,
+        hue: ART_HUES.teal,
+        detail: 'Find objects, their outlines and words in photos',
+        size: 23,
     },
     {
         name: 'Speech to text',

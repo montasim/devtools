@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { KeepEmpty } from '@/components/ui/keep';
+import { NoMatch } from '@/components/ui/launcher';
 import { OverlayDialog, OverlayInput, ShortcutGroup, ShortcutRow } from '@/components/ui/overlays';
 import { SHORTCUT_GROUPS } from '@/hooks/use-app-shortcut';
 import { useShortcutBindings } from '@/hooks/use-shortcut-bindings';
@@ -78,13 +78,13 @@ export function ShortcutSheet({
                     </Fragment>
                 ))
             ) : (
-                <KeepEmpty
+                <NoMatch
                     icon={Search01Icon}
                     title={t('No shortcuts match “{{a}}”', { a: query.trim() })}
-                    action={<Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>}
+                    detail="Try a command name, like copy or theme."
                 >
-                    {t('Try a command name, like copy or theme.')}
-                </KeepEmpty>
+                    <Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>
+                </NoMatch>
             )}
         </OverlayDialog>
     );

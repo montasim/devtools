@@ -310,5 +310,9 @@
     "Width": "1200",
     "Height": "800",
     "Monthly contribution": "100",
-    "Distance": "5"
+    "Distance": "5",
+    "Your characters": "abcdef0123",
+    "Then by": "name",
+    "Compare columns": "email, phone",
+    "Profit margin": "40"
 }

@@ -147,6 +147,8 @@
     ["pdf-to-powerpoint", "turn pdf pages into editable slides"],
     ["epub-to-pdf", "convert my epub book to pdf"],
     ["epub-to-pdf", "print an ebook as a pdf"],
+    ["pdf-to-epub", "ebook"],
+    ["pdf-to-epub", "kindle"],
     ["pdf-to-epub", "make an epub from a pdf"],
     ["pdf-to-epub", "I want to read this pdf on my e-reader"],
     ["pdf-to-pdfa", "convert my pdf to pdf/a for archiving"],

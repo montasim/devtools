@@ -102,6 +102,12 @@ const FORMATS: Record<FieldFormat, z.ZodType<unknown, string>> = {
     longitude: between(180, 'longitude'),
     zone: test(isZone, 'Type a time zone, such as Europe/Berlin or UTC'),
     date: z.iso.date('Type a date as year-month-day, such as 2026-03-31'),
+    month: z
+        .string()
+        .regex(
+            /^\d{4}(-(0[1-9]|1[0-2]))?$/,
+            'Type a year and month, such as 2024-03, or only the year',
+        ),
     day: test(
         (text) =>
             isDay(text.slice(0, 10)) &&

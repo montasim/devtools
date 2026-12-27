@@ -3,6 +3,7 @@ import type { FeatureExtractionPipeline, ProgressInfo } from '@huggingface/trans
 import { DIM } from '@/lib/meaning';
 import { keepLargeFiles } from '@/lib/model-cache';
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
 
 export const SENTENCE_MODEL = 'Xenova/all-MiniLM-L6-v2';
@@ -39,17 +40,33 @@ const load = () =>
         throw cause;
     });
 
+async function tokensIn(model: FeatureExtractionPipeline, texts: string[]) {
+    const { attention_mask } = (await model.tokenizer(texts, {
+        padding: true,
+        truncation: true,
+    })) as { attention_mask: { data: ArrayLike<bigint> } };
+    return Array.from(attention_mask.data).reduce((sum, one) => sum + Number(one), 0);
+}
+
 export async function embedSentences(
     texts: string[],
     progress: (done: number, total: number) => void,
+    place?: string,
 ) {
     report = progress;
     const model = await load();
     markModelUsed(SENTENCE_MODEL);
     const out = new Float32Array(texts.length * DIM);
+    const started = performance.now();
     for (let i = 0; i < texts.length; i += 32) {
         const batch = await model(texts.slice(i, i + 32), { pooling: 'mean', normalize: true });
         out.set(batch.data as Float32Array, i * DIM);
+    }
+    if (place) {
+        const ms = performance.now() - started;
+        void tokensIn(model, texts)
+            .catch(() => 0)
+            .then((tokens) => noteRun({ model: SENTENCE_MODEL, place, ms, tokens }));
     }
     return out;
 }

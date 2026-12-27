@@ -102,7 +102,6 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
-            history={[]}
             state={
                 state && state !== 'ready'
                     ? state
@@ -132,7 +131,6 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
                     onRemove: () => setRead(undefined),
                 }
             }
-            canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

@@ -174,16 +174,22 @@ export const calculators = [
     calculator({
         id: 'chmod-calculator',
         description:
-            'Turn file permissions between octal and symbolic, and write the chmod command.',
+            'Turn file permissions between octal and symbolic, say who can do what, and write the chmod command.',
         options: {
             file: z.string().default('file').describe('The file or folder name'),
             octal: z.string().default('').describe('Octal mode, such as 755'),
-            symbolic: z.string().default('').describe('Symbolic mode, such as rwxr-xr-x'),
+            symbolic: z
+                .string()
+                .default('')
+                .describe('Symbolic mode, such as rwxr-xr-x or u=rwx,g=rx,o=rx'),
             'common-modes': z.string().default('').describe('A usual mode, such as 644'),
             special: z.string().default('').describe('setuid, setgid or sticky'),
         },
         api: ['chmod', 'convert'],
-        example: [{ octal: '755' }, 'chmod 755 file\nrwxr-xr-x · from octal'],
+        example: [
+            { octal: '755' },
+            'chmod 755 file\nrwxr-xr-x · from octal\n\nOwner          Can read, write and run\nGroup          Can read and run\nEveryone else  Can read and run',
+        ],
     }),
     calculator({
         id: 'number-base-converter',

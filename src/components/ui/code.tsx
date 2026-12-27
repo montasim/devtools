@@ -258,7 +258,11 @@ function offsetTop(field: HTMLTextAreaElement, offset: number) {
         left: '-100000px',
         top: '0',
         width: `${field.clientWidth}px`,
-        font: style.font,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        fontVariantLigatures: style.fontVariantLigatures,
+        fontFeatureSettings: style.fontFeatureSettings,
         lineHeight: style.lineHeight,
         letterSpacing: style.letterSpacing,
         tabSize: style.tabSize,
@@ -493,14 +497,14 @@ function Pane({
     );
 }
 
-const placeholderVariants = cva('flex min-h-0 flex-1 text-muted-foreground', {
+const placeholderVariants = cva('flex min-h-0 flex-1', {
     variants: {
         tone: {
-            card: 'items-start bg-card p-5',
-            inline: 'items-start py-1.5',
-            muted: 'items-center justify-center bg-secondary p-5 text-center',
-            centered: 'items-center justify-center bg-card p-5 text-center',
-            canvas: 'min-w-0 items-center justify-center overflow-hidden bg-canvas',
+            card: 'items-start bg-card p-5 text-placeholder',
+            inline: 'items-start py-1.5 text-muted-foreground',
+            muted: 'items-center justify-center bg-secondary p-5 text-center text-muted-foreground',
+            centered: 'items-center justify-center bg-card p-5 text-center text-muted-foreground',
+            canvas: 'min-w-0 items-center justify-center overflow-hidden bg-canvas text-muted-foreground',
         },
     },
     defaultVariants: { tone: 'card' },

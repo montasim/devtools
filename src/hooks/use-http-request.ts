@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useKeptSteps } from '@/hooks/use-kept-steps';
 import { NO_VALUES } from '@/hooks/use-net-run';
 import { parseCurl } from '@/lib/curl-request';
 import { useToolValuesStore } from '@/stores/tool-values';
@@ -49,6 +50,12 @@ const oneOf = (list: readonly string[], value: unknown) =>
 export function useHttpRequest() {
     const saved = useToolValuesStore((store) => store.tools[ID] ?? NO_VALUES);
     const [typed, setTyped] = useState<Partial<HttpFields>>({});
+    const latest = useRef(typed);
+    const keep = (next: Partial<HttpFields>) => {
+        latest.current = next;
+        setTyped(next);
+    };
+    const note = useKeptSteps<Partial<HttpFields>>(ID, '$typed', ID, keep);
     const text = (key: keyof HttpFields) => {
         const kept = String(saved[key] ?? '');
         const full = typed[key];
@@ -56,7 +63,8 @@ export function useHttpRequest() {
     };
     const set = (key: keyof HttpFields, value: string) => {
         const clean = CLEAN[key]?.(value) ?? value;
-        setTyped((current) => ({ ...current, [key]: value }));
+        if (value !== text(key)) note(latest.current, { ...latest.current, [key]: value });
+        keep({ ...latest.current, [key]: value });
         if (key !== 'authToken') useToolValuesStore.getState().set(ID, key, clean);
     };
     const setUrl = (value: string) => {

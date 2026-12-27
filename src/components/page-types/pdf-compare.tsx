@@ -113,7 +113,6 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
-            history={[]}
             guide={{
                 steps: [
                     'Choose both PDFs together, or add them one at a time with the older version first.',

@@ -189,7 +189,6 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
     };
     return (
         <ToolWorkspace
-            history={[{ label: `${preset.name} ${pixels}`, kind: 'setting', minutesAgo: 1 }]}
             guide={setup.guide}
             secrets={{ photo: file?.name ?? '' }}
             state={shownState}
@@ -208,7 +207,6 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
                       }
                     : undefined
             }
-            canUndo
             exactFormats
             mainAction={{
                 label: 'Download',

@@ -891,5 +891,74 @@
             "viewportHeight": 900,
             "rootFontSize": 16
         }
+    },
+    "vesting-schedule": {
+        "api": [
+            "business-calculators",
+            "vesting"
+        ],
+        "options": {
+            "shares": 48000,
+            "start": "2024-01-31",
+            "years": 4,
+            "cliff": 12,
+            "every": "Month",
+            "asOf": "2025-03-01"
+        }
+    },
+    "funding-round-calculator": {
+        "api": [
+            "business-calculators",
+            "funding-round"
+        ],
+        "options": {
+            "stake": 50,
+            "valuation": "Pre-money",
+            "rounds": "Seed: 1M, 4M, 10%\nSeries A: 5M, 20M"
+        }
+    },
+    "runway-calculator": {
+        "api": [
+            "business-calculators",
+            "runway"
+        ],
+        "options": {
+            "cash": 500000,
+            "expenses": 60000,
+            "revenue": 20000,
+            "growth": 5,
+            "expenseGrowth": 1,
+            "target": 18,
+            "buffer": 20,
+            "dilution": 20
+        }
+    },
+    "unit-economics-calculator": {
+        "api": [
+            "business-calculators",
+            "unit-economics"
+        ],
+        "options": {
+            "arpa": 100,
+            "margin": 80,
+            "churn": 5,
+            "costFrom": "Per customer",
+            "cac": 600
+        }
+    },
+    "cap-table-calculator": {
+        "api": [
+            "business-calculators",
+            "cap-table"
+        ],
+        "options": {
+            "owners": "Founders: 8M\nSeed fund: 1M, paid 500K",
+            "unused": 1000000,
+            "convertibles": "Angel: 200K, cap 5M",
+            "pre": 15000000,
+            "raise": 5000000,
+            "pool": 10,
+            "sale": 40000000
+        }
     }
 }

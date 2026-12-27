@@ -358,6 +358,7 @@ const RULES: [string, string][] = [
     ['csv analyzer', 'table profile'],
     ['csv cleaner', 'table clean'],
     ['csv charts', 'table chart'],
+    ['chart generator', 'table chart - - #indigo'],
     ['duplicate row', 'table dup'],
     ['missing value', 'table missing'],
     ['column splitter', 'table split'],
@@ -438,6 +439,12 @@ const RULES: [string, string][] = [
     ['code playground', 'code play </> - #teal'],
     ['^developer/transform/javascript', 'code format JS - #amber'],
     ['messagepack', 'convert - {} 0x - #slate'],
+    ['docker checker', 'code validate yml - #sky'],
+    ['kubernetes', 'code validate k8s - #indigo'],
+    ['database studio', 'code play SQL - #teal'],
+    ['query plan', 'code validate SQL - #orange'],
+    ['schema compare', 'code format SQL - #teal'],
+    ['linked test data', 'code generate SQL - #indigo'],
     ['docker', 'convert - run yml #sky'],
     ['graphql', 'code format gql - #pink'],
     ['email header', 'net mail From: - !mail'],
@@ -683,6 +690,7 @@ const RULES: [string, string][] = [
     ['credit note', 'doc credit CREDIT - #red'],
     ['email signature', 'email signature - - #indigo'],
     ['email templates', 'email blanks - - #teal'],
+    ['resume builder', 'doc resume RESUME - #blue'],
     [
         'profit margin=margin|markup=markup|break-even=B/E|revenue=revenue|commission=comm',
         'calc metric $',
@@ -866,6 +874,14 @@ function fallback(tool: CatalogTool, groupId: string) {
         .join('');
     return { ...recipe, a: recipe.a || initials };
 }
+
+export const EMPTY_ART: Record<'saved' | 'recent' | 'shared' | 'short' | 'favorites', ArtRecipe> = {
+    saved: groupArt('files', ART_HUES.green),
+    recent: { scene: 'clock', fx: 'clock', a: '', b: '', icon: '', hue: ART_HUES.violet },
+    shared: toolArt({ id: 'share-text', name: 'Share text' }, 'social', 'Composer'),
+    short: toolArt({ id: 'url-shortener', name: 'URL shortener' }, 'social', 'Links'),
+    favorites: { scene: 'text', fx: 'lines', a: '', b: '', icon: 'star', hue: ART_HUES.amber },
+};
 
 console.assert(
     toolArt({ id: 'image-cropper', name: 'Image cropper' }, 'images', 'Photo editor').fx === 'crop',

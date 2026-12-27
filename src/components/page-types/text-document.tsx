@@ -45,7 +45,6 @@ import { countsLabel } from '@/lib/text-counts';
 import { sourcePrompt } from '@/lib/text-import';
 import { extensionFor } from '@/lib/shown-result';
 import { missingFormats } from '@/lib/download-formats';
-import type { HistorySeed } from '@/lib/tool-history';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
@@ -124,14 +123,6 @@ const exportFirst = (first: string) => [
 
 console.assert(exportFirst('PDF').join() === 'PDF,HTML,Markdown', 'chosen export leads');
 console.assert(exportFirst('Word').join() === 'Word,HTML,Markdown,PDF', 'Word is added first');
-
-const HISTORY: HistorySeed[] = [
-    { label: 'Open thesis.tex', kind: 'open', minutesAgo: 5800 },
-    { label: 'Edit chapter 2', kind: 'edit', minutesAgo: 60 },
-    { label: 'Compile', kind: 'run', minutesAgo: 58 },
-    { label: 'Fix \\begin on line 31', kind: 'edit', minutesAgo: 12 },
-    { label: 'Compile', kind: 'run', minutesAgo: 11 },
-];
 
 export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
@@ -242,15 +233,8 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                   detail: '2 images link to other sites and won’t show in the PDF.',
               },
           };
-    const history: HistorySeed[] = latex
-        ? HISTORY
-        : [
-              { label: `Open ${own?.file ?? 'notes.md'}`, kind: 'open', minutesAgo: 30 },
-              { label: 'Edit the text', kind: 'edit', minutesAgo: 4 },
-          ];
     return (
         <ToolWorkspace
-            history={history}
             guide={
                 wordTool
                     ? {
@@ -300,7 +284,6 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                             onRemove: () => undefined,
                         }
             }
-            canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

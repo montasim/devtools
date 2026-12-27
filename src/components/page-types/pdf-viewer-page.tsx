@@ -97,7 +97,6 @@ export function PdfViewerPage({ id, title, tasks, state }: PageTypeProps & { id:
     const usable = Boolean(doc) && !opened.locked;
     return (
         <ToolWorkspace
-            history={[]}
             state={shown}
             states={states}
             title={name}

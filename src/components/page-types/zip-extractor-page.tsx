@@ -14,6 +14,7 @@ import { ZipExtractorFolders } from '@/components/page-types/zip-extractor-folde
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Pane, PaneRow, StatusNote } from '@/components/ui/code';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { DataTable } from '@/components/ui/data-table';
 import { ControlRow } from '@/components/ui/figures';
 import { NoMatch } from '@/components/ui/launcher';
@@ -165,7 +166,6 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
         );
     return (
         <ToolWorkspace
-            history={[{ label: 'Open the archive', kind: 'open', minutesAgo: 1 }]}
             run={run}
             state={shownState}
             states={states}
@@ -177,7 +177,6 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                 icon: Zip01Icon,
                 onRemove: () => setJob(null),
             }}
-            canUndo
             guide={GUIDE}
             mainAction={{
                 label: 'Download',
@@ -258,10 +257,9 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                             </Pane>
                         )}
                         {!entries.length ? (
-                            <NoMatch
-                                icon={Folder01Icon}
+                            <ResultEmpty
                                 title="This archive has no files"
-                                detail="It holds only empty folders."
+                                hint="It holds only empty folders."
                             />
                         ) : visible.length ? (
                             <DataTable

@@ -106,7 +106,21 @@ export function blankFont() {
     return Uint8Array.from([...head, ...body]);
 }
 
-const TO_UNICODE = `/CIDInit /ProcSet findresource begin
+const FIRST_RARE = 0xd800;
+const MOST_RARE = 0x800;
+
+const hex = (value: number) => value.toString(16).padStart(4, '0');
+
+const units = (text: string) =>
+    Array.from({ length: text.length }, (_, at) => hex(text.charCodeAt(at))).join('');
+
+function toUnicode(rare: Map<string, number>) {
+    const lines = [...rare].map(([char, code]) => `<${hex(code)}> <${units(char)}>`);
+    const blocks = Array.from({ length: Math.ceil(lines.length / 100) }, (_, at) => {
+        const part = lines.slice(at * 100, at * 100 + 100);
+        return `${part.length} beginbfchar\n${part.join('\n')}\nendbfchar\n`;
+    });
+    return `/CIDInit /ProcSet findresource begin
 12 dict begin
 begincmap
 /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
@@ -115,15 +129,19 @@ begincmap
 1 begincodespacerange
 <0000> <FFFF>
 endcodespacerange
-1 beginbfrange
-<0001> <FFFF> <0001>
+2 beginbfrange
+<0001> <D7FF> <0001>
+<E000> <FFFF> <E000>
 endbfrange
-endcmap
+${blocks.join('')}endcmap
 CMapName currentdict /CMap defineresource pop
 end
 end`;
+}
 
-export function invisibleFont(doc: PDFDocument): PDFRef {
+export type BlankFont = { ref: PDFRef; map: PDFRef; rare: Map<string, number> };
+
+export function invisibleFont(doc: PDFDocument): BlankFont {
     const { context } = doc;
     const name = 'BlankText';
     const file = context.register(
@@ -160,27 +178,54 @@ export function invisibleFont(doc: PDFDocument): PDFRef {
             CIDToGIDMap: context.register(context.flateStream(map)),
         }),
     );
-    return context.register(
+    const rare = new Map<string, number>();
+    const unicode = context.register(context.flateStream(toUnicode(rare)));
+    const ref = context.register(
         context.obj({
             Type: 'Font',
             Subtype: 'Type0',
             BaseFont: name,
             Encoding: 'Identity-H',
             DescendantFonts: [child],
-            ToUnicode: context.register(context.flateStream(TO_UNICODE)),
+            ToUnicode: unicode,
         }),
     );
+    return { ref, map: unicode, rare };
 }
 
-const codes = (text: string) =>
-    Array.from({ length: text.length }, (_, at) =>
-        text.charCodeAt(at).toString(16).padStart(4, '0'),
-    ).join('');
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+const KEPT_ORDER = /[\p{Script=Latin}\p{Nd}]+(?:[.,:/-][\p{Script=Latin}\p{Nd}]+)*|[^]/gu;
 
-export function addInvisible(page: PDFPage, font: PDFRef, runs: Run[]) {
+export const isRightToLeft = (text: string) => RIGHT_TO_LEFT.test(text);
+
+export const asDrawn = (text: string) =>
+    isRightToLeft(text) ? (text.match(KEPT_ORDER) ?? []).reverse().join('') : text;
+
+function codesOf(font: BlankFont, text: string) {
+    const codes: number[] = [];
+    for (const char of text) {
+        if (char.length === 1) codes.push(char.charCodeAt(0));
+        else {
+            const known = font.rare.get(char) ?? FIRST_RARE + font.rare.size;
+            if (known >= FIRST_RARE + MOST_RARE) continue;
+            font.rare.set(char, known);
+            codes.push(known);
+        }
+    }
+    return codes;
+}
+
+export type Unseen = Pick<Run, 'text' | 'x' | 'y' | 'w' | 'size' | 'angle'>;
+
+export function addInvisible(page: PDFPage, font: BlankFont, runs: Unseen[], end = ' ') {
     if (!runs.length) return;
-    const key = page.node.newFontDictionaryKey('Blank');
-    page.node.setFontDictionary(key, font);
+    const known = font.rare.size;
+    const kept = page.node
+        .normalizedEntries()
+        .Font.entries()
+        .find(([, value]) => value === font.ref)?.[0];
+    const key = kept ?? page.node.newFontDictionaryKey('Blank');
+    if (!kept) page.node.setFontDictionary(key, font.ref);
     const { height } = visibleSize(page);
     const turn = degrees(turnsOf(page)).angle;
     page.pushOperators(
@@ -191,7 +236,9 @@ export function addInvisible(page: PDFPage, font: PDFRef, runs: Run[]) {
     for (const run of runs) {
         const { x, y } = visualPoint(page, run.x, height - run.y);
         const theta = ((turn - run.angle) * Math.PI) / 180;
-        const natural = (run.text.length * ADVANCE * run.size) / 1000;
+        const codes = codesOf(font, asDrawn(run.text));
+        if (!codes.length) continue;
+        const natural = (codes.length * ADVANCE * run.size) / 1000;
         page.pushOperators(
             setFontAndSize(key.decodeText(), run.size),
             setCharacterSqueeze(Math.max(1, (run.w / natural) * 100)),
@@ -203,13 +250,15 @@ export function addInvisible(page: PDFPage, font: PDFRef, runs: Run[]) {
                 x,
                 y,
             ),
-            showText(PDFHexString.of(codes(`${run.text} `))),
+            showText(PDFHexString.of([...codes.map(hex), units(end)].join(''))),
         );
     }
     page.pushOperators(endText(), popGraphicsState());
+    if (font.rare.size > known)
+        page.doc.context.assign(font.map, page.doc.context.flateStream(toUnicode(font.rare)));
 }
 
 console.assert(
-    checksum([0, 0, 0, 1, 0, 0, 0, 2]) === 3 && codes('é') === '00e9',
+    checksum([0, 0, 0, 1, 0, 0, 0, 2]) === 3 && units('é') === '00e9' && asDrawn('ab') === 'ab',
     'the blank font is written as a font file',
 );

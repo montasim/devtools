@@ -282,7 +282,7 @@ function ChatHistorySearch({
                 onKeyDown={(event) => {
                     if (event.key === 'Escape') onClose();
                 }}
-                className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+                className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-placeholder"
             />
             <VoiceSearch value={value} onValueChange={onValueChange} label="Search chats" />
         </label>
@@ -536,7 +536,7 @@ function ChatComposer({
     const [asked, setAsked] = useState(false);
     const box = useRef<HTMLTextAreaElement>(null);
     const listId = useId();
-    const dictation = useDictation(setText);
+    const dictation = useDictation(setText, 'AI workspace');
     const voiceTyping = useVoiceTyping();
     const model = useSearchMeaning();
     const attach = (picked: File[]) => setAttached((old) => [...old, ...keepChatFiles(picked)]);
@@ -738,7 +738,7 @@ function ChatComposer({
                         event.preventDefault();
                         send();
                     }}
-                    className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-muted-foreground"
+                    className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-placeholder"
                 />
                 <div className="flex items-center gap-1">
                     <Button

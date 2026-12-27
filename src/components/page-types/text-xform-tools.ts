@@ -15,13 +15,13 @@ import {
     type RedactKind,
     repeatedPhrases,
     shuffleLines,
+    orderText,
     sortLines,
     textArt,
     textStats,
     timeFor,
     tokenEstimate,
 } from '@/lib/text-tools';
-import type { HistorySeed } from '@/lib/tool-history';
 import { SAMPLE_SENTENCES, translateSample } from '@/lib/translate-sample';
 
 type Setting = (key: string) => ToolValue | undefined;
@@ -40,11 +40,11 @@ export type StyleCard = { name: string; family: string; text: string };
 
 export type TextXformTool = TextXformOutput & {
     run?: (input: string[] | undefined, setting: Setting) => Partial<TextXformOutput>;
-    history?: HistorySeed[];
     work?: WorkPlan;
     error?: { title: string; detail: string; action?: string };
     waiting?: string;
     narrow?: boolean;
+    wraps?: boolean;
     loads?: string;
     cards?: (text: string, group: string) => StyleCard[];
     cardsWhen?: (setting: Setting) => boolean;
@@ -209,10 +209,6 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
         work: MODEL_WORK('Grouping by meaning', 'Group the lines'),
         error: MEANING_ERROR,
-        history: [
-            { label: 'Paste 5 lines of feedback', kind: 'open', minutesAgo: 14 },
-            { label: 'Group by meaning · 3 groups', kind: 'ai', minutesAgo: 13 },
-        ],
     },
     'find-similar-lines': {
         input: FEEDBACK,
@@ -251,10 +247,6 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
         work: MODEL_WORK('Finding similar lines', 'Compare every pair'),
         error: MEANING_ERROR,
-        history: [
-            { label: 'Paste 5 lines of feedback', kind: 'open', minutesAgo: 9 },
-            { label: 'Find similar lines · 2 pairs', kind: 'ai', minutesAgo: 8 },
-        ],
     },
     'key-phrase-extractor': {
         input: FEEDBACK,
@@ -289,10 +281,6 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
         work: MODEL_WORK('Finding key phrases', 'Rank the phrases'),
         error: { title: 'No text', detail: 'Paste some text to find its key phrases.' },
-        history: [
-            { label: 'Paste 5 lines of feedback', kind: 'open', minutesAgo: 30 },
-            { label: 'Key phrases · 10', kind: 'ai', minutesAgo: 29 },
-        ],
     },
     translator: {
         input: [
@@ -350,10 +338,6 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             title: 'Language not available',
             detail: 'This browser has no translator for this pair. Choose Downloaded model as the engine.',
         },
-        history: [
-            { label: 'Paste 3 lines', kind: 'open', minutesAgo: 6 },
-            { label: 'English → Spanish', kind: 'setting', minutesAgo: 5 },
-        ],
     },
     'text-cleaner': {
         input: ['pear  ', 'apple', 'pear', '  fig', 'apple'],
@@ -461,17 +445,9 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             const lines = input ?? SORTABLE;
             const order = String(setting('order') ?? 'natural');
             const descending = setting('descending') === true;
-            const way =
-                order === 'length'
-                    ? descending
-                        ? 'longest first'
-                        : 'shortest first'
-                    : descending
-                      ? 'Z to A'
-                      : 'A to Z';
             return {
                 result: sortLines(lines, order, descending),
-                summary: `${countOf(lines.length, 'line')} · ${order} order, ${way}`,
+                summary: `${countOf(lines.length, 'line')} · ${orderText(order, descending)}`,
             };
         },
     },

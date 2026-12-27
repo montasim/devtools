@@ -15,11 +15,11 @@ const MAX_MS = 120_000;
 const canRecord = () =>
     typeof MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
 
-async function heard(chunks: Blob[], type: string) {
-    return hear(await toSpeech(new Blob(chunks, { type })));
+async function heard(chunks: Blob[], type: string, place: string) {
+    return hear(await toSpeech(new Blob(chunks, { type })), place);
 }
 
-export function useDictation(onText: (text: string) => void) {
+export function useDictation(onText: (text: string) => void, place = 'Search') {
     const [listening, setListening] = useState(false);
     const [note, setNote] = useState('');
     const [asking, setAsking] = useState<{ need: ModelNeed; before: string } | null>(null);
@@ -73,7 +73,7 @@ export function useDictation(onText: (text: string) => void) {
             setNote('Finishing the text…');
             try {
                 await live;
-                const text = chunks.length ? await heard(chunks, rec.mimeType) : '';
+                const text = chunks.length ? await heard(chunks, rec.mimeType, place) : '';
                 if (text) onText(lead + text);
                 setNote(text ? '' : 'No speech was heard. Try again, a little closer.');
             } catch {
@@ -94,7 +94,7 @@ export function useDictation(onText: (text: string) => void) {
                 await new Promise((wait) => setTimeout(wait, LIVE_MS));
                 if (rec.state !== 'recording' || !chunks.length) continue;
                 try {
-                    const text = await heard(chunks, rec.mimeType);
+                    const text = await heard(chunks, rec.mimeType, place);
                     if (rec.state === 'recording' && text) onText(lead + text);
                 } catch {
                     continue;

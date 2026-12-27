@@ -53,6 +53,13 @@ test('dropped text files fill their tools', async ({ page }) => {
     }
 });
 
+test('the drop card has its two buttons and no row of format labels', async ({ page }) => {
+    await openHome(page);
+    const card = page.locator('[data-slot=drop-card]');
+    await expect(card.getByRole('button')).toHaveCount(2);
+    await expect(card.getByRole('listitem')).toHaveCount(0);
+});
+
 test('pasting into the search box types there', async ({ page }) => {
     await openHome(page);
     const search = page.getByPlaceholder(/^Search \d+ tools/);
@@ -146,3 +153,32 @@ test('Ask instead takes a full row when there is no room beside the toolkit', as
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect.poll(async () => (await top('Ask instead')) - (await top('Your toolkit'))).toBe(0);
 });
+
+for (const [format, text, option, address, filled] of [
+    ['jwt', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln', 'JWT decoder', 'jwt-decoder', /^eyJ/],
+    ['sql', 'select id from users where id = 1', 'SQL formatter', 'sql-formatter', /^select id/],
+    ['yaml', 'name: app\nports:\n  - 80', 'YAML formatter', 'yaml-formatter', /^name: app/],
+    ['md', '# Title\n\n- one\n- two', 'Markdown to HTML', 'markdown-to-html', /^# Title/],
+    ['curl', 'curl -X POST https://example.com', 'cURL converter', 'curl-converter', /^curl -X/],
+    ['url', 'https://example.com/a?b=1', 'URL parser', 'url-parser', /^https:/],
+    ['base64', 'SGVsbG8sIHdvcmxkIQ==', 'Base64 decoder', 'base64-decoder', /^SGVs/],
+    ['tsv', 'id\tname\n1\tAda', 'TSV to CSV', 'tsv-to-csv', /^id\tname/],
+    ['timestamp', '1767225600', 'Timestamp converter', 'timestamp-converter', /^1767225600$/],
+] as const)
+    test(`pasted ${format} is recognized and arrives in ${option}`, async ({ page }) => {
+        await openHome(page);
+        await expect(async () => {
+            await pasteText(page, text);
+            await expect(page.getByText(new RegExp(`^pasted\\.${format} `))).toBeVisible({
+                timeout: 1000,
+            });
+        }).toPass();
+        await expect(page.getByRole('option', { name: /^Text cleaner/ })).toHaveCount(1);
+        await page.getByRole('option', { name: new RegExp(`^${option}`) }).click();
+        await expect(page).toHaveURL(new RegExp(`/tools/${address}$`));
+        const field =
+            format === 'timestamp'
+                ? page.getByRole('textbox', { name: 'Timestamp', exact: true })
+                : page.locator('textarea').first();
+        await expect(field).toHaveValue(filled);
+    });

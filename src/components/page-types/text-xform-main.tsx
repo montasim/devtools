@@ -28,6 +28,7 @@ import { t } from '@/lib/language';
 export function TextXformMain({
     size,
     tool,
+    resultTitle,
     fallback,
     pasted,
     onPaste,
@@ -39,6 +40,7 @@ export function TextXformMain({
 }: {
     size: WorkspaceSize;
     tool?: TextXformTool;
+    resultTitle?: ReactNode;
     fallback: TextXformOutput;
     pasted: boolean;
     onPaste: () => void;
@@ -47,8 +49,15 @@ export function TextXformMain({
         onChange: (value: string) => void;
         waiting: string;
         limit?: string;
-        onFile?: (file: File) => void;
+        onFile?: (file: File) => void | Promise<void>;
+        onFiles?: (files: File[]) => void | Promise<void>;
         file?: { name: string; size: number; onClose: () => void };
+        what?: string;
+        label?: string;
+        tabs?: ReactNode;
+        grid?: ReactNode;
+        jumpTo?: { line: number; at: number };
+        filled?: boolean;
     };
     group?: string;
     skeleton?: number;
@@ -59,6 +68,11 @@ export function TextXformMain({
     const id = useToolIdentity()?.id;
     const report = useMemo(() => reportLines(id, shown.result), [id, shown.result]);
     const [side, setSide] = useState(editor ? 'input' : 'result');
+    const [jumped, setJumped] = useState(editor?.jumpTo);
+    if (editor?.jumpTo !== jumped) {
+        setJumped(editor?.jumpTo);
+        setSide('input');
+    }
     const typed = editor?.value.trim() ? editor.value : '';
     const makeCards = tool?.cards;
     const preview = useMemo(() => clipForPreview(typed), [typed]);
@@ -68,7 +82,7 @@ export function TextXformMain({
     );
     const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
     const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
-    const empty = editor && !typed && !editor.file;
+    const empty = editor && !editor.file && !(editor.filled ?? typed);
     const blank = !shown.result.some((line) => line.trim());
     const nothing = Boolean(empty || (problem && blank));
     const resultView = empty ? (
@@ -104,10 +118,18 @@ export function TextXformMain({
         <CodeSurface>
             {tool?.loads ? (
                 <ResultFade key={shown.result.length ? 'result' : 'none'}>
-                    <CodeBlock lines={report} worded={report !== shown.result} wrap={tool.narrow} />
+                    <CodeBlock
+                        lines={report}
+                        worded={id !== 'query-plan-viewer' && report !== shown.result}
+                        wrap={tool.narrow || tool.wraps}
+                    />
                 </ResultFade>
             ) : (
-                <CodeBlock lines={report} worded={report !== shown.result} wrap={tool?.narrow} />
+                <CodeBlock
+                    lines={report}
+                    worded={report !== shown.result}
+                    wrap={tool?.narrow || tool?.wraps}
+                />
             )}
         </CodeSurface>
     );
@@ -133,7 +155,13 @@ export function TextXformMain({
                 onChange={editor.onChange}
                 limit={editor.limit}
                 onFile={editor.onFile}
+                onFiles={editor.onFiles}
                 file={editor.file}
+                label={editor.label}
+                what={editor.what}
+                tabs={editor.tabs}
+                grid={editor.grid}
+                jumpTo={editor.jumpTo}
                 pasted={pasted}
                 onPaste={onPaste}
             />
@@ -172,7 +200,7 @@ export function TextXformMain({
             <PaneStack split={tool.cards ? 'short' : 'found'}>
                 {source(false)}
                 {found}
-                <Pane title={shown.resultTitle} actions={copy}>
+                <Pane title={resultTitle ?? shown.resultTitle} actions={copy}>
                     {resultView}
                 </Pane>
             </PaneStack>
@@ -181,7 +209,7 @@ export function TextXformMain({
         <PaneRow>
             {source(false)}
             <Pane
-                title={shown.resultTitle}
+                title={resultTitle ?? shown.resultTitle}
                 actions={copy}
                 width={tool?.narrow ? 'narrow' : undefined}
             >

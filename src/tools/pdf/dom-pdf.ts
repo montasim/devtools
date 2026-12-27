@@ -4,9 +4,13 @@ import {
     PDFDocument,
     PDFHexString,
     PDFName,
+    PDFOperator,
+    PDFOperatorNames,
+    PDFString,
     popGraphicsState,
     pushGraphicsState,
     rgb,
+    setCharacterSpacing,
     setCharacterSqueeze,
     type PDFFont,
     type PDFImage,
@@ -14,6 +18,14 @@ import {
 } from 'pdf-lib';
 
 import { ToolError, type RunContext } from '@/tools/define';
+import {
+    addInvisible,
+    invisibleFont,
+    isRightToLeft,
+    type BlankFont,
+    type Unseen,
+} from '@/tools/pdf/invisible-text';
+import { WORD_PICTURE } from '@/tools/pdf/page-layout';
 import { canvasBlob } from '@/tools/pdf/raster';
 import { standardFont } from '@/tools/pdf/standard-font';
 import { covers, embedPicture, penFor, textPicture, type Pen } from '@/tools/pdf/stamps';
@@ -21,7 +33,14 @@ import { covers, embedPicture, penFor, textPicture, type Pen } from '@/tools/pdf
 const TO_POINTS = 0.75;
 const MAX_PAGES = 1000;
 
-type Look = { size: number; color: string; font: string; key: string; line: number };
+type Look = {
+    size: number;
+    color: string;
+    font: string;
+    key: string;
+    line: number;
+    spacing: number;
+};
 
 type Turn = { angle: number; x: number; y: number };
 
@@ -29,6 +48,7 @@ type Op = { top: number; bottom: number; left: number; right: number; turn?: Tur
     | { kind: 'fill'; color: string }
     | { kind: 'image'; element: HTMLImageElement | SVGElement | HTMLCanvasElement }
     | { kind: 'word'; text: string; look: Look }
+    | { kind: 'link'; href: string }
 );
 
 const SOLID = /^rgba?\(([^)]+)\)$/;
@@ -232,6 +252,10 @@ function readSheet(root: HTMLElement, counts: Counts) {
             for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) edge(side);
         }
         const tag = element.localName;
+        const href = tag === 'a' ? (element as HTMLAnchorElement).href : '';
+        if (/^(https?|mailto|tel):/.test(href))
+            for (const rect of element.getClientRects())
+                ops.push({ kind: 'link', href, ...place(rect) });
         if (tag === 'img' || tag === 'svg' || tag === 'canvas') {
             if (sized) {
                 ops.push({
@@ -255,6 +279,7 @@ function readSheet(root: HTMLElement, counts: Counts) {
             font: `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${size}px ${style.fontFamily}`,
             key: JSON.stringify([style.fontFamily, bold, italic]),
             line: 0,
+            spacing: Number.parseFloat(style.letterSpacing) || 0,
         };
         const before = generated(view.getComputedStyle(element, '::before').content, counts);
         const own =
@@ -330,12 +355,11 @@ export function cutPages(
 }
 
 const measured = new Map<string, number>();
-let brush: CanvasRenderingContext2D | null = null;
 
-function descentShare(font: string) {
+function descentShare(font: string, owner: Document) {
     const kept = measured.get(font);
     if (kept !== undefined) return kept;
-    brush ??= document.createElement('canvas').getContext('2d');
+    const brush = owner.createElement('canvas').getContext('2d');
     if (!brush) return 0.2;
     brush.font = font;
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = brush.measureText('Hg');
@@ -378,7 +402,44 @@ async function pictureOf(doc: PDFDocument, op: Extract<Op, { kind: 'image' }>) {
     }
 }
 
-type Kit = { doc: PDFDocument; pens: Map<string, Pen>; pictures: Map<Element, PDFImage> };
+export type PdfExtras = {
+    fontFor: (family: string, bold: boolean, italic: boolean) => ArrayBuffer | undefined;
+};
+
+type Hidden = { page: PDFPage; run: Unseen; isSpaced: boolean };
+
+export function joined(last: Hidden, next: Hidden): Hidden | undefined {
+    const [a, b] = [last.run, next.run];
+    const gap = a.x - (b.x + b.w);
+    const follows =
+        last.page === next.page &&
+        isRightToLeft(a.text) &&
+        isRightToLeft(b.text) &&
+        Math.abs(a.y - b.y) < 0.5 &&
+        a.size === b.size &&
+        gap > -a.size * 0.2 &&
+        gap < a.size * 2;
+    if (!follows) return undefined;
+    const text = `${a.text}${last.isSpaced ? ' ' : ''}${b.text}`;
+    return { ...next, run: { ...a, text, x: b.x, w: a.x + a.w - b.x } };
+}
+
+function writeHidden(kit: Kit) {
+    const { hidden, blank } = kit;
+    kit.hidden = undefined;
+    if (hidden && blank) addInvisible(hidden.page, blank, [hidden.run], hidden.isSpaced ? ' ' : '');
+}
+
+type Kit = {
+    doc: PDFDocument;
+    owner: Document;
+    extras?: PdfExtras;
+    pens: Map<string, Pen>;
+    letters: Map<PDFFont, Set<number>>;
+    pictures: Map<Element, PDFImage>;
+    blank?: BlankFont;
+    hidden?: Hidden;
+};
 
 async function penOf(kit: Kit, look: Look) {
     const kept = kit.pens.get(look.key);
@@ -388,14 +449,29 @@ async function penOf(kit: Kit, look: Look) {
         boolean,
         boolean,
     ];
-    const pen = await penFor(
-        kit.doc,
-        standardFont(family, bold, italic),
-        family,
-        `${italic ? 'italic ' : ''}${bold ? 'bold' : ''}`.trim(),
-    );
+    const slant = `${italic ? 'italic ' : ''}${bold ? 'bold' : ''}`.trim();
+    const bytes = kit.extras?.fontFor(family, bold, italic);
+    const pen = bytes
+        ? {
+              doc: kit.doc,
+              font: await kit.doc.embedFont(bytes, { subset: true, features: PLAIN_LETTERS }),
+              drawn: new Map<string, PDFImage>(),
+              family,
+              slant,
+          }
+        : await penFor(kit.doc, standardFont(family, bold, italic), family, slant);
+    if (bytes) kit.letters.set(pen.font, new Set(pen.font.getCharacterSet()));
     kit.pens.set(look.key, pen);
     return pen;
+}
+
+const PLAIN_LETTERS = { liga: false, clig: false, dlig: false, calt: false, hlig: false };
+
+function canDraw(kit: Kit, font: PDFFont, text: string) {
+    const known = kit.letters.get(font);
+    return known
+        ? Array.from(text).every((char) => known.has(char.codePointAt(0) ?? 0))
+        : covers(font, text);
 }
 
 const SAME: Record<string, string> = { '\u00a0': ' ', '\u2011': '-', '\u200b': '', '\ufeff': '' };
@@ -411,27 +487,72 @@ async function drawWord(
     op: Extract<Op, { kind: 'word' }>,
     at: { x: number; bottom: number; width: number; height: number },
     scale: number,
+    isSpaced: boolean,
 ) {
     const pen = await penOf(kit, op.look);
     const text = op.text.replace(/[\u00a0\u2011\u200b\ufeff]/g, (char) => SAME[char] ?? '');
     if (!text) return;
     const size = op.look.size * scale;
-    const base = at.bottom + at.height * descentShare(op.look.font);
-    if (!covers(pen.font, text)) {
+    const base = at.bottom + at.height * descentShare(op.look.font, kit.owner);
+    if (!canDraw(kit, pen.font, text)) {
         const image = await textPicture(pen, text, op.look.color);
+        page.pushOperators(
+            PDFOperator.of(PDFOperatorNames.BeginMarkedContent, [PDFName.of(WORD_PICTURE)]),
+        );
         page.drawImage(image, {
             x: at.x,
             y: base - size * 0.35,
             width: at.width,
             height: size * 1.35,
         });
+        page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
+        kit.blank ??= invisibleFont(kit.doc);
+        const y = page.getHeight() - base;
+        const run = { text, x: at.x, y, w: at.width, size, angle: 0 };
+        const next = { page, run, isSpaced };
+        const both = kit.hidden && joined(kit.hidden, next);
+        if (!both) writeHidden(kit);
+        kit.hidden = both ?? next;
+        if (op.turn) writeHidden(kit);
         return;
     }
-    const natural = drawnWidth(pen.font, text, size);
+    writeHidden(kit);
+    const isReal = kit.letters.has(pen.font);
+    const spacing = isReal ? op.look.spacing * scale : 0;
+    const natural = drawnWidth(pen.font, text, size) + spacing * Array.from(text).length;
     const squeeze = natural ? Math.min(160, Math.max(60, (at.width / natural) * 100)) : 100;
     page.pushOperators(pushGraphicsState(), setCharacterSqueeze(squeeze));
-    page.drawText(text, { x: at.x, y: base, size, font: pen.font, color: inkFor(op.look.color) });
+    if (spacing) page.pushOperators(setCharacterSpacing(spacing));
+    page.drawText(isReal && isSpaced ? `${text} ` : text, {
+        x: at.x,
+        y: base,
+        size,
+        font: pen.font,
+        color: inkFor(op.look.color),
+    });
     page.pushOperators(popGraphicsState());
+}
+
+const endsWord = (op: Extract<Op, { kind: 'word' }>, next?: Op) =>
+    !next ||
+    next.top > op.bottom ||
+    next.bottom < op.top ||
+    next.left < op.left ||
+    next.left - op.right > op.look.size * 0.12;
+
+function addLink(page: PDFPage, href: string, box: Record<'x' | 'y' | 'width' | 'height', number>) {
+    const { context } = page.doc;
+    page.node.addAnnot(
+        context.register(
+            context.obj({
+                Type: 'Annot',
+                Subtype: 'Link',
+                Rect: [box.x, box.y, box.x + box.width, box.y + box.height],
+                Border: [0, 0, 0],
+                A: { Type: 'Action', S: 'URI', URI: PDFString.of(href) },
+            }),
+        ),
+    );
 }
 
 export type Sheet = { root: HTMLElement; height: number; title?: string };
@@ -465,10 +586,18 @@ function addOutline(doc: PDFDocument, entries: { title: string; page: number }[]
     catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
 }
 
-export async function domPdf(sheets: Sheet[], context: RunContext, title = '') {
+export async function domPdf(sheets: Sheet[], context: RunContext, title = '', extras?: PdfExtras) {
     const doc = await PDFDocument.create();
+    if (extras) doc.registerFontkit((await import('@/tools/pdf/font-subset')).wholeLetters);
     if (title) doc.setTitle(title);
-    const kit: Kit = { doc, pens: new Map(), pictures: new Map() };
+    const kit: Kit = {
+        doc,
+        owner: sheets[0]?.root.ownerDocument ?? document,
+        ...(extras ? { extras } : {}),
+        pens: new Map(),
+        letters: new Map(),
+        pictures: new Map(),
+    };
     const counts: Counts = new Map();
     let words = 0;
     const entries: { title: string; page: number }[] = [];
@@ -481,7 +610,9 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '') {
         const bottom = Number.parseFloat(style?.paddingBottom ?? '0') || 0;
         const side = Number.parseFloat(style?.paddingRight ?? '0') || 0;
         const { ops, atoms, breaks } = readSheet(root, counts);
-        words += ops.filter((op) => op.kind === 'word').length;
+        const texts = ops.filter((op) => op.kind === 'word');
+        const following = new Map(texts.map((op, at) => [op, texts[at + 1]]));
+        words += texts.length;
         const own = root.offsetWidth;
         const widest = ops.reduce((most, op) => (op.turn ? most : Math.max(most, op.right)), 0);
         const width = widest > own + 2 ? widest + side : own;
@@ -516,6 +647,7 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '') {
                     height: (lower - upper) * scale,
                 };
                 if (op.turn) {
+                    writeHidden(kit);
                     const [cos, sin] = [Math.cos(-op.turn.angle), Math.sin(-op.turn.angle)];
                     const x = op.turn.x * scale;
                     const y = (height - op.turn.y - shift) * scale;
@@ -539,8 +671,11 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '') {
                         op,
                         { x: box.x, bottom: box.y, width: box.width, height: box.height },
                         scale,
+                        endsWord(op, following.get(op)),
                     );
-                else {
+                else if (op.kind === 'link') {
+                    if (extras) addLink(page, op.href, box);
+                } else {
                     const image = kit.pictures.get(op.element) ?? (await pictureOf(doc, op));
                     if (image) {
                         kit.pictures.set(op.element, image);
@@ -549,6 +684,7 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '') {
                 }
                 if (op.turn) page.pushOperators(popGraphicsState());
             }
+            writeHidden(kit);
         }
         context.progress(done + 1, sheets.length);
     }
@@ -574,3 +710,16 @@ console.assert(
         roman(49) === 'xlix',
     'list numbers drawn by styles are worked out',
 );
+{
+    const page = {} as PDFPage;
+    const word = (text: string, x: number) => ({
+        page,
+        run: { text, x, y: 10, w: 30, size: 10, angle: 0 },
+        isSpaced: true,
+    });
+    console.assert(
+        joined(word('مرحبا', 100), word('بالعالم', 67))?.run.text === 'مرحبا بالعالم' &&
+            !joined(word('আমার', 100), word('সোনার', 133)),
+        'Arabic words on one line are one piece of hidden text',
+    );
+}

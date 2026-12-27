@@ -154,6 +154,14 @@
     opacity: 1;
 }
 
+[data-slot='hero-stream'] {
+    opacity: 0;
+}
+
+[data-slot='hero-stream'][data-state='on'] {
+    opacity: 1;
+}
+
 [data-slot='expand'] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -214,6 +222,13 @@
         [data-slot='app-main'] [data-slot='home-column'] > *,
         [data-slot='app-main'] [data-slot='launcher-body'] > * {
             animation-play-state: paused;
+        }
+    }
+
+    [data-slot='hero-stream'] {
+        transition: opacity 190ms ease-in;
+        &[data-state='on'] {
+            transition: opacity 420ms ease-out;
         }
     }
 

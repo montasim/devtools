@@ -1,6 +1,7 @@
 import { Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
+import { ImageToolFound } from '@/components/page-types/image-tool-found';
 import type { ImageToolSetup } from '@/components/page-types/image-tool-setups';
 import { Button } from '@/components/ui/button';
 import { ImageRows } from '@/components/ui/image-stage';
@@ -15,6 +16,7 @@ export function ImageToolDetails({
     files,
     result,
     marks,
+    action,
     onFiles,
     onAdd,
 }: {
@@ -22,9 +24,11 @@ export function ImageToolDetails({
     files: File[];
     result?: ImageResult;
     marks?: ImageMarks;
+    action?: string;
     onFiles: (files: File[]) => void;
     onAdd: () => void;
 }) {
+    const seen = result?.files.length === 1 ? result.files[0]?.found : undefined;
     const marked = marks ? marks.areas.length + marks.strokes.length : 0;
     const move = (from: number, to: number) => {
         const next = [...files];
@@ -78,6 +82,11 @@ export function ImageToolDetails({
                         </>
                     ) : null}
                 </InspectorSection>
+            ) : null}
+            {result?.found ? (
+                <ImageToolFound found={result.found} action={action} marks={marks} />
+            ) : seen ? (
+                <ImageToolFound found={seen} />
             ) : null}
             {marks?.picked ? (
                 <InspectorSection title="Picked color">

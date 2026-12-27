@@ -16,6 +16,7 @@ export type FieldFormat =
     | 'longitude'
     | 'zone'
     | 'date'
+    | 'month'
     | 'day'
     | 'pages'
     | 'json'
@@ -39,6 +40,7 @@ export type SettingField = {
     d?: string;
     ph?: string;
     opt?: number;
+    own?: number;
     req?: number | string;
     fmt?: FieldFormat;
     pick?: 'date' | 'time';
@@ -66,7 +68,6 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
     'media-rec': 'screen-recorder',
     'text-doc': 'markdown-to-html',
     'text-diff': 'text-diff',
-    'data-table': 'csv-cleaner',
     'data-json': 'json-viewer',
     'dev-play': 'regex-tester',
     'dev-build': 'cron-expression-helper',
@@ -153,6 +154,10 @@ const KNOWN_NAMES: Record<string, string> = {
     fetch: 'JavaScript fetch()',
     httpie: 'HTTPie',
     powershell: 'PowerShell',
+    cmd: 'cmd',
+    bcrypt: 'bcrypt',
+    scrypt: 'scrypt',
+    go: 'Go',
     php: 'PHP',
     node: 'Node.js',
     nolookalikes: 'No look-alikes',
@@ -244,6 +249,9 @@ export function fieldShown(
     if (!when) return true;
     if (/^(?:files added|a file is chosen|archive is open|file chosen)(?: \(|$)/i.test(when))
         return values.__filesAdded === true;
+    const parts = when.split(' and ');
+    if (parts.length > 1 && parts.every((part) => / (?:=|is|>) /.test(part)))
+        return parts.every((part) => fieldShown({ ...field, when: part }, all, values));
     const current = (key: string) =>
         String(values[key] ?? all.find((other) => other.key === key)?.i ?? '').toLowerCase();
     const clauses = when.split(' or ');
@@ -272,9 +280,13 @@ export function layoutSettings(
     values: Record<string, string | number | boolean> = {},
     allInPanel = false,
 ) {
-    const shown = (field: SettingField) => fieldShown(field, settings.f, values);
+    const every = [...settings.f, ...(settings.tl ?? []).flatMap((group) => group.f)];
+    const shown = (field: SettingField) => fieldShown(field, every, values);
     const usable = (field: SettingField) =>
-        !['button', 'file', 'canvas'].includes(field.k) && !field.view && shown(field);
+        !['button', 'file', 'canvas'].includes(field.k) &&
+        !field.view &&
+        !field.own &&
+        shown(field);
     const fields = settings.f.filter(usable);
     const hidden = settings.f.filter((field) => field.when && !field.view && !shown(field)).length;
     const views = settings.f.filter(
@@ -332,6 +344,12 @@ console.assert(desk.strip.length === 1 && desk.rest.length === 1, 'wide fields g
 console.assert(overflowsToolbar(sample, 'desktop'), 'a field that does not fit needs the panel');
 console.assert(desk.hidden === 1 && desk.views.length === 1, 'conditional and view fields split');
 console.assert(layoutSettings(sample, 'phone', true).strip.length === 2, 'phone shows every field');
+const grouped = { ...sample, f: [], tl: [{ name: 'Group', f: sample.f }] } as ToolSettings;
+console.assert(
+    layoutSettings(grouped, 'desktop', true, 0, { a: 'A' }).list.length === 2 &&
+        layoutSettings(grouped, 'desktop', true, 0, { a: 'B' }).list.length === 3,
+    'a grouped setting follows the others in its tool',
+);
 console.assert(valueText('["a",{"name":"b"}]') === 'a, b', 'lists read as text');
 console.assert(pretty('dark-mode') === 'Dark mode', 'slugs read as words');
 console.assert(pretty('\t') === 'Tab', 'a choice that is only white space still has a name');

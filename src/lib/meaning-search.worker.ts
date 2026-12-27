@@ -3,7 +3,7 @@ import { embedSentences } from '@/lib/sentence-model';
 
 type Ask =
     | { type: 'index'; key: string; texts: string[] }
-    | { type: 'query'; seq: number; text: string; limit: number };
+    | { type: 'query'; seq: number; text: string; limit: number; place: string };
 
 const CACHE = 'devtools-meaning-index';
 let index: Float32Array | undefined;
@@ -51,7 +51,7 @@ self.onmessage = async (event: MessageEvent<Ask>) => {
             postMessage({ type: 'ready' });
             return;
         }
-        const query = await embedSentences([ask.text], () => undefined);
+        const query = await embedSentences([ask.text], () => undefined, ask.place);
         postMessage({ type: 'hits', seq: ask.seq, hits: closest(query, ask.limit) });
     } catch (cause) {
         postMessage({

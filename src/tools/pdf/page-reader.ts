@@ -227,16 +227,24 @@ function cutShot({ canvas, scale }: Drawn, box: Box) {
     return cut;
 }
 
-function hideWords({ pen, scale }: Drawn, runs: Run[]) {
+function hideBoxes({ pen, scale }: Drawn, boxes: Box[]) {
+    for (const { x, y, w, h } of boxes) {
+        const [px, py] = [Math.max(0, (x - 2) * scale), Math.max(0, y * scale)];
+        pen.fillStyle = hex(pen.getImageData(Math.floor(px), Math.floor(py), 1, 1).data);
+        pen.fillRect(x * scale, y * scale, w * scale, h * scale);
+    }
+}
+
+function hideWords(drawn: Drawn, runs: Run[]) {
+    const boxes: Box[] = [];
     for (const { runs: row } of piecesOf(runs)) {
         const x = Math.min(...row.map((run) => run.x)) - 1;
         const right = Math.max(...row.map((run) => run.x + run.w)) + 1;
         const size = Math.max(...row.map((run) => run.size));
         const top = Math.min(...row.map((run) => run.y)) - size * 0.95;
-        const [px, py] = [Math.max(0, (x - 2) * scale), Math.max(0, top * scale)];
-        pen.fillStyle = hex(pen.getImageData(Math.floor(px), Math.floor(py), 1, 1).data);
-        pen.fillRect(x * scale, top * scale, (right - x) * scale, size * 1.3 * scale);
+        boxes.push({ x, y: top, w: right - x, h: size * 1.3 });
     }
+    hideBoxes(drawn, boxes);
 }
 
 const PAGE_NUMBER = /^(?:[–—-]\s*)?(?:page\s+)?\d{1,4}(?:\s*(?:of|\/)\s*\d{1,4})?(?:\s*[–—-])?$/i;
@@ -303,6 +311,16 @@ export async function readPages(files: File[], o: Options, context: RunContext, 
                 const most = 8000 / Math.max(width, height);
                 const dpi = Math.min(shows ? PICTURE_DPI : LOOK_DPI, most * 72);
                 const bare = await drawBare(doc, number, dpi, scanned);
+                if (!scanned)
+                    hideBoxes(
+                        bare,
+                        drawn.words.map(({ x, y, w, h }) => ({
+                            x: x - 1,
+                            y: y - 1,
+                            w: w + 2,
+                            h: h + 2,
+                        })),
+                    );
                 if (wants.colors && !scanned && runs.length) {
                     const full = await drawBare(doc, number, dpi, true);
                     paintRuns(runs, bare, full);

@@ -50,13 +50,11 @@ export function DesignPicturePage({ id, title, tasks, state }: PageTypeProps & {
     );
     return (
         <ToolWorkspace
-            history={[{ label: 'Change the settings', kind: 'setting', minutesAgo: 3 }]}
             run={run}
             state={state && state !== 'ready' ? state : run.status === 'error' ? 'error' : 'ready'}
             states={states}
             title={name}
             tasks={tasks ?? [{ label: name }]}
-            canUndo
             exactFormats
             fitPercent={fit}
             guide={{

@@ -192,6 +192,8 @@ function rulesOf(path: ArrayLike<number>, matrix: Matrix, stroked: boolean) {
     return rules;
 }
 
+export const WORD_PICTURE = 'WordPicture';
+
 export async function drawnOn(page: PDFPageProxy) {
     const { OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const list = await page.getOperatorList();
@@ -214,11 +216,16 @@ export async function drawnOn(page: PDFPageProxy) {
     const kept: Matrix[] = [];
     const rules: Rule[] = [];
     const pictures: Box[] = [];
+    const words: Box[] = [];
+    const marks: boolean[] = [];
     for (const [index, fn] of list.fnArray.entries()) {
         const args = list.argsArray[index] as unknown[] | null;
         if (fn === OPS.save) kept.push(matrix);
         else if (fn === OPS.restore) matrix = kept.pop() ?? matrix;
         else if (fn === OPS.transform) matrix = times(matrix, args as unknown as Matrix);
+        else if (fn === OPS.beginMarkedContent || fn === OPS.beginMarkedContentProps)
+            marks.push((args?.[0] as { name?: string } | undefined)?.name === WORD_PICTURE);
+        else if (fn === OPS.endMarkedContent) marks.pop();
         else if (fn === OPS.paintFormXObjectBegin) {
             kept.push(matrix);
             const own = args?.[0] as ArrayLike<number> | null;
@@ -239,10 +246,15 @@ export async function drawnOn(page: PDFPageProxy) {
             const box = { x: Math.min(...xs), y: Math.min(...ys), w: 0, h: 0 };
             box.w = Math.max(...xs) - box.x;
             box.h = Math.max(...ys) - box.y;
-            if (box.w > 2 && box.h > 2) pictures.push(box);
+            if (marks.includes(true)) words.push(box);
+            else if (box.w > 2 && box.h > 2) pictures.push(box);
         }
     }
-    return { rules, pictures: joined(pictures).filter(({ w, h }) => w >= 12 && h >= 12) };
+    return {
+        rules,
+        words,
+        pictures: joined(pictures).filter(({ w, h }) => w >= 12 && h >= 12),
+    };
 }
 
 const touches = (a: Box, b: Box, room = 1) =>

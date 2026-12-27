@@ -21,6 +21,7 @@ import { ApiView } from '@/components/ui/api-view';
 import { apiFor } from '@/lib/api-docs';
 import { isNeeded } from '@/lib/field-rules';
 import { ToolValuesContext, type ToolValue } from '@/hooks/use-tool-values';
+import { useValueSteps } from '@/hooks/use-value-steps';
 import { FIT_PERCENT, ZoomContext, type Zoom } from '@/hooks/use-zoom';
 import {
     FORM_PAGE_TYPES,
@@ -34,6 +35,7 @@ import {
     valueText,
     type SettingField,
 } from '@/lib/tool-settings';
+import { OWN_WORDS } from '@/lib/tool-history';
 import {
     CanvasHint,
     CodeResult,
@@ -48,8 +50,6 @@ import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
 import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
 import type { ModelNeed } from '@/lib/model-consent';
 import { WorkOverlay, type LiveRun } from '@/components/ui/work-card';
-import { useToolHistory } from '@/hooks/use-tool-history';
-import type { HistorySeed } from '@/lib/tool-history';
 import {
     BarSpacer,
     FileChip,
@@ -90,12 +90,14 @@ import { downloadChoices } from '@/lib/download-choices';
 import { chosenLabel, pickFolder } from '@/lib/file-paths';
 import { sizeText } from '@/lib/files-browse';
 import { fingerprintOf, type ToolRun } from '@/hooks/use-tool-run';
+import { sharedText } from '@/lib/share-secrets';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
 import { missingFormats } from '@/lib/download-formats';
 import { shortcutKeys, useAppShortcut } from '@/hooks/use-app-shortcut';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useShellStore } from '@/stores/shell';
 import { useLibraryStore } from '@/stores/library';
+import { sentenceOf } from '@/hooks/use-tool-run';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { formatDuration } from '@/lib/work-format';
 import { setResultActions } from '@/lib/result-actions';
@@ -143,7 +145,6 @@ type ToolWorkspaceProps = Omit<
     takesCode?: boolean;
     hints?: Record<string, string>;
     fitPercent?: number;
-    history?: HistorySeed[];
     fields?: SettingField[];
     formResult?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     formless?: boolean;
@@ -254,7 +255,6 @@ export function ToolWorkspace({
     exactFormats = false,
     hints,
     fitPercent = FIT_PERCENT,
-    history: historySeeds,
     fields: pageFields,
     formResult,
     formless,
@@ -325,27 +325,15 @@ export function ToolWorkspace({
             ? { title: states.work.title, stage: run.stage, progress: run.progress }
             : undefined;
     const work = useWorkProgress(states?.work, state === 'work' && !still && !live);
-    const history = useToolHistory(undefined, `${taskBar.title}:${taskBar.file?.name ?? ''}`);
-    const recordRef = useRef(() => {});
     useEffect(() => {
-        recordRef.current = () => {
-            if (states?.work.title) history.record(states.work.title, 'run');
-        };
-    });
-    useEffect(() => {
-        if (work.status !== 'done') return;
-        recordRef.current();
-        chimeWhenHidden();
+        if (work.status === 'done') chimeWhenHidden();
     }, [work.status]);
     const working = useRef(false);
     useEffect(() => {
         if (run?.status === 'work') working.current = true;
         else if (working.current) {
             working.current = false;
-            if (run?.status === 'ready') {
-                recordRef.current();
-                chimeWhenHidden();
-            }
+            if (run?.status === 'ready') chimeWhenHidden();
         }
     }, [run?.status]);
     const phone = size === 'phone';
@@ -403,7 +391,9 @@ export function ToolWorkspace({
                 {laid.views.length ? (
                     <>
                         {phone || laid.strip.length === 0 ? null : <BarSpacer />}
-                        <SettingsNote>{t('View')}</SettingsNote>
+                        {laid.views[0].l === 'View' ? null : (
+                            <SettingsNote>{t('View')}</SettingsNote>
+                        )}
                         {laid.views.map((field) => (
                             <SettingControl
                                 key={field.key}
@@ -517,7 +507,7 @@ export function ToolWorkspace({
         setPicked({ name, detail: sizeText(bytes / 1e6) });
         setClosed(false);
         tell(
-            `Opened ${name}`,
+            t('Opened {{a}}', { a: name }),
             useChosenFiles.getState().readers[toolKey]
                 ? sizeText(bytes / 1e6)
                 : 'The result still shows the sample for now',
@@ -681,6 +671,7 @@ export function ToolWorkspace({
     });
     const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ');
     const showInspector = panelInspector && size !== 'phone';
+    const [hadPanel] = useState(Boolean(panelInspector));
     const fields = [
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
@@ -724,6 +715,8 @@ export function ToolWorkspace({
     const [savedPrint, setSavedPrint] = useState('');
     useLeaveGuard(Boolean(runPrint) && runPrint !== savedPrint);
     const save = () => {
+        if (run?.tool?.effects === 'secret' && run.status !== 'ready')
+            return tell('Nothing to save', taskBar.title);
         setSavedPrint(runPrint);
         useLibraryStore.getState().save(
             libraryItemFor(
@@ -737,10 +730,14 @@ export function ToolWorkspace({
                           lines: run.tool.emailText(run.result).split('\n'),
                           keep: run.tool.input === 'files',
                       }
-                    : identity && run?.tool?.effects !== 'secret'
-                      ? { toolId: identity.id }
-                      : undefined,
-                identity ? fieldNames(identity.id) : undefined,
+                    : run?.tool?.effects !== 'secret'
+                      ? identity
+                          ? { toolId: identity.id }
+                          : undefined
+                      : run.status === 'ready' && run.tool.input === 'text' && run.tool.shareText
+                        ? { lines: sharedText(run.tool, run.result, false, true).split('\n') }
+                        : undefined,
+                identity ? { ...OWN_WORDS[identity.id], ...fieldNames(identity.id) } : undefined,
             ),
         );
         tell('Saved to Library', taskBar.title);
@@ -779,7 +776,8 @@ export function ToolWorkspace({
         });
     });
     useEffect(() => () => setResultActions(undefined), []);
-    const editable = historySeeds && !readOnly ? history : undefined;
+    const steps = useValueSteps(toolKey, fields);
+    const { canUndo, canRedo, onUndo, onRedo } = taskBar.onUndo ? taskBar : steps;
     const { lineCount, goToLine } = useToolShortcuts({
         frame: ref,
         title: taskBar.title,
@@ -801,18 +799,8 @@ export function ToolWorkspace({
                           : undefined
                       : () => void pick())),
         onFile: open,
-        undo:
-            editable && !taskBar.canUndo
-                ? { run: editable.undo, can: editable.canUndo }
-                : taskBar.onUndo
-                  ? { run: taskBar.onUndo, can: Boolean(taskBar.canUndo) }
-                  : undefined,
-        redo:
-            editable && !taskBar.canRedo
-                ? { run: editable.redo, can: editable.canRedo }
-                : taskBar.onRedo
-                  ? { run: taskBar.onRedo, can: Boolean(taskBar.canRedo) }
-                  : undefined,
+        undo: readOnly ? undefined : { run: () => onUndo?.(), can: Boolean(canUndo) },
+        redo: readOnly ? undefined : { run: () => onRedo?.(), can: Boolean(canRedo) },
         tell,
     });
     const taskBarNode = (
@@ -844,7 +832,11 @@ export function ToolWorkspace({
             file={closable}
             ready={!busy && state !== 'error'}
             readOnly={readOnly}
-            history={historySeeds && !readOnly ? history : undefined}
+            history={taskBar.onUndo || readOnly ? undefined : steps.history}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={onUndo}
+            onRedo={onRedo}
             external={Boolean(taskBarHost)}
         />
     );
@@ -932,7 +924,7 @@ export function ToolWorkspace({
                                                         : (inspectorLabel ?? 'Details')
                                                 }
                                                 shown={panelOpen}
-                                                animate={panelMoved}
+                                                animate={panelMoved || !hadPanel}
                                                 onToggle={togglePanel}
                                                 toggleKeys={panelKeys}
                                             >
@@ -1032,7 +1024,7 @@ export function ToolWorkspace({
                                 {
                                     button: 'History',
                                     title: 'History',
-                                    text: 'Every change is kept. Undo, Redo and History take you back to any version.',
+                                    text: 'Your changes are kept while this tool is open. Undo, Redo and History take you back to any of them.',
                                 },
                                 {
                                     button: 'Save',
@@ -1126,7 +1118,7 @@ function withNotice(
                           done.catch((error: unknown) =>
                               tell(
                                   'Couldn’t download',
-                                  error instanceof Error ? error.message : item.label,
+                                  error instanceof Error ? sentenceOf(error) : item.label,
                                   true,
                               ),
                           );

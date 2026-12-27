@@ -114,7 +114,11 @@ export async function settingsByMeaning(
     );
     if (!texts.length || !phrases.length || !(await MEANING_NEED.present())) return [];
     const vectors = await Promise.race([
-        embedSentences([...phrases, ...texts.map((item) => item.text)], () => undefined),
+        embedSentences(
+            [...phrases, ...texts.map((item) => item.text)],
+            () => undefined,
+            'AI workspace',
+        ),
         new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), WAIT_MS)),
     ]).catch(() => undefined);
     if (!vectors) return [];

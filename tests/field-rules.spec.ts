@@ -80,6 +80,7 @@ test('every setting has an example to show while it is empty', () => {
         if (
             ['text', 'multiline', 'list', 'password', 'number'].includes(String(field.k)) &&
             !paper &&
+            !field.own &&
             !(field.ph || field.fmt || field.i || field.i === 0 || labels[String(field.l)])
         )
             without.push(String(field.l));

@@ -51,7 +51,7 @@ export function BizOwnPdf({
     const [file = given] = opened.files;
     const usable = opened.docs[0]?.doc ? file : undefined;
     const { fields, blanks, ready } = usePdfBlanks(usable);
-    const marks = usePdfMarks(file, blanks);
+    const marks = usePdfMarks(id, file, blanks);
     const [page, setPage] = useState(1);
     const [phoneView, setPhoneView] = useState('edit');
     const isForm = fields.length > 0;
@@ -138,7 +138,6 @@ export function BizOwnPdf({
     );
     return (
         <ToolWorkspace
-            history={[{ label: 'Fill in the PDF', kind: 'edit', minutesAgo: 1 }]}
             run={run}
             state={state}
             states={states}
@@ -150,10 +149,6 @@ export function BizOwnPdf({
                 icon: File01Icon,
                 onRemove: () => onFile(undefined),
             }}
-            canUndo={marks.canUndo}
-            onUndo={marks.undo}
-            canRedo={marks.canRedo}
-            onRedo={marks.redo}
             exactFormats
             fitPercent={75}
             mainAction={{

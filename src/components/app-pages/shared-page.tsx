@@ -16,8 +16,9 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useHydrated } from '@/hooks/use-hydrated';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
+import { ChartView } from '@/components/page-types/chart-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { TOOL_TOTAL } from '@/lib/catalog';
 import { Badge } from '@/components/ui/badge';
@@ -48,8 +49,10 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
 import { isDiffTool } from '@/lib/diff-look';
+import { startFresh } from '@/lib/combined-tables';
 import { handSecrets } from '@/lib/share-secrets';
-import { goneText, sharedContent } from '@/lib/shared-view';
+import { saveChart } from '@/lib/chart-saves';
+import { goneText, sharedChart, sharedContent } from '@/lib/shared-view';
 import { SharedSecretsNote } from '@/components/app-pages/shared-secrets-note';
 import { useSharedResult } from '@/hooks/use-shared-result';
 import { fileNameFor } from '@/lib/shown-result';
@@ -129,6 +132,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
     const [link, setLink] = useState(given);
     const shownResult = useSharedResult(link?.status === 'open' ? link : undefined);
     const real = link?.status === 'open' ? sharedContent(link, shownResult ?? '') : undefined;
+    const chart = useMemo(() => sharedChart(link?.status === 'open' ? link : undefined), [link]);
     const working = link?.status === 'open' && shownResult === undefined;
     const gone =
         link && link.status !== 'open' && link.status !== 'locked' && link.status !== 'away'
@@ -159,6 +163,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
         if (real) {
             const { set } = useToolValuesStore.getState();
             handSecrets(real.toolId, real.typed);
+            startFresh(real.toolId);
             for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
             void navigate({ to: '/tools/$toolId', params: { toolId: real.toolId } });
             return;
@@ -183,7 +188,9 @@ export default function SharedPage({ state, link: given }: { state: string; link
                 const phone = size === 'phone';
                 const opened = shown === 'ready' || shown === 'doc';
                 const noInput = real?.input.length === 0;
-                const shownView = noInput ? 'result' : (view ?? (phone ? 'result' : 'side'));
+                const shownView = noInput
+                    ? 'result'
+                    : (view ?? (phone || chart ? 'result' : 'side'));
                 const top = (
                     <KeepLayout kind="top-bar">
                         <KeepRouteLink kind="home" to="/" aria-label={t('DevTools home')}>
@@ -569,17 +576,23 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         size="sm"
                                         aria-label={t('Download')}
                                         onClick={() =>
-                                            real
-                                                ? download(
-                                                      fileNameFor(real.title, 'txt'),
-                                                      'text/plain',
-                                                      real.resultText,
+                                            real && chart
+                                                ? void saveChart(
+                                                      real.title,
+                                                      'PNG',
+                                                      JSON.stringify(chart),
                                                   )
-                                                : download(
-                                                      'orders-api-response.json',
-                                                      'application/json',
-                                                      RESULT_TEXT,
-                                                  )
+                                                : real
+                                                  ? download(
+                                                        fileNameFor(real.title, 'txt'),
+                                                        'text/plain',
+                                                        real.resultText,
+                                                    )
+                                                  : download(
+                                                        'orders-api-response.json',
+                                                        'application/json',
+                                                        RESULT_TEXT,
+                                                    )
                                         }
                                     >
                                         <HugeiconsIcon icon={Download04Icon} />
@@ -594,6 +607,8 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             <KeepText kind="label">{t('Result')}</KeepText>
                                             {working ? (
                                                 <KeepSkeleton width="60%" height={14} />
+                                            ) : chart ? (
+                                                <ChartView result={chart} inPage />
                                             ) : real && isDiffTool(real.toolId) ? (
                                                 <DiffLines lines={real.result} />
                                             ) : (

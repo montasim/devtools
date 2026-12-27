@@ -32,7 +32,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { HistoryMenu, HistorySection } from '@/components/ui/history';
-import type { ToolHistory } from '@/hooks/use-tool-history';
+import type { ToolHistory } from '@/hooks/use-value-steps';
 import {
     BarActions,
     BarDivider,
@@ -148,10 +148,6 @@ export function ToolTaskBar({
             {size === 'desktop' ? t('Send to chat') : null}
         </Button>
     ) : null;
-    const undoable = canUndo || history?.canUndo;
-    const redoable = canRedo || history?.canRedo;
-    const undo = history && !canUndo ? history.undo : onUndo;
-    const redo = history && !canRedo ? history.redo : onRedo;
     const saveItems = [
         { label: 'Save to Library', icon: Bookmark02Icon, onSelect: onSave },
         ...SAVE_PLACES.map((item) => ({
@@ -211,8 +207,8 @@ export function ToolTaskBar({
                     variant="ghost"
                     size="icon"
                     aria-label={t('Undo')}
-                    disabled={!ready || !undoable}
-                    onClick={undo}
+                    disabled={!canUndo}
+                    onClick={onUndo}
                 >
                     <HugeiconsIcon icon={UndoIcon} />
                 </Button>
@@ -223,7 +219,7 @@ export function ToolTaskBar({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" fit>
-                        <DropdownMenuItem disabled={!redoable} onSelect={redo}>
+                        <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}>
                             <HugeiconsIcon icon={RedoIcon} />
                             {t('Redo')}
                         </DropdownMenuItem>
@@ -315,8 +311,8 @@ export function ToolTaskBar({
                 variant="ghost"
                 size="icon"
                 aria-label={t('Undo')}
-                disabled={!ready || !undoable}
-                onClick={undo}
+                disabled={!canUndo}
+                onClick={onUndo}
             >
                 <HugeiconsIcon icon={UndoIcon} />
             </Button>
@@ -324,8 +320,8 @@ export function ToolTaskBar({
                 variant="ghost"
                 size="icon"
                 aria-label={t('Redo')}
-                disabled={!redoable}
-                onClick={redo}
+                disabled={!canRedo}
+                onClick={onRedo}
             >
                 <HugeiconsIcon icon={RedoIcon} />
             </Button>

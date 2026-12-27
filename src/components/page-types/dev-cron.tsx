@@ -179,12 +179,10 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
     );
     return (
         <ToolWorkspace
-            history={[{ label: 'Change the schedule', kind: 'setting', minutesAgo: 3 }]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             run={run}
             idle={!report.value}
             guide={DEV_BUILD_GUIDES[ID]}

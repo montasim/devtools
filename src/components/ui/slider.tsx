@@ -9,6 +9,7 @@ function Slider({
     value,
     min = 0,
     max = 100,
+    'aria-label': label,
     ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
     const values = value ?? defaultValue ?? [min];
@@ -38,6 +39,7 @@ function Slider({
                 <SliderPrimitive.Thumb
                     data-slot="slider-thumb"
                     key={index}
+                    aria-label={label}
                     className="tap-area block size-3.5 shrink-0 cursor-grab rounded-full border-2 border-primary bg-card outline-none focus-visible:ring-3 focus-visible:ring-primary-soft"
                 />
             ))}

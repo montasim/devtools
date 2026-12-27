@@ -33,6 +33,7 @@ import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
 import { asn1Inspector, certificateDecoder, checksumTool } from '@/tools/security/decoders';
 import * as generatorTools from '@/tools/security/generators';
 import { keyPairGenerator, rsaKeyGenerator, sshKeyGenerator } from '@/tools/security/keys';
+import { passwordHash } from '@/tools/security/password-hash';
 import { totpGenerator } from '@/tools/security/totp';
 import * as socialPostTools from '@/tools/social/post';
 
@@ -72,6 +73,7 @@ const DEFINED = [
     generatorTools.pinGenerator,
     generatorTools.uuidGenerator,
     totpGenerator,
+    passwordHash,
     keyPairGenerator,
     sshKeyGenerator,
     rsaKeyGenerator,

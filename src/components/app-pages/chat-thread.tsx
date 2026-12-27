@@ -24,6 +24,7 @@ import {
     allImages,
     allPdfs,
     allSounds,
+    allTables,
     chatFiles,
     chatText,
     readChatText,
@@ -34,6 +35,8 @@ import { allSent, chatMedia } from '@/lib/chat-media';
 import { messageRequest, splitRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
 import { devText, devWords, lacksWords, pastedTool } from '@/lib/dev-words';
 import { emailWords, isEmailTool } from '@/lib/email-words';
+import { handFiles } from '@/lib/hand-file';
+import { opensWorkbooks } from '@/lib/open-workbook';
 import { fillTool, headlineIn, takesHeadline } from '@/lib/fill-tool';
 import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
@@ -164,7 +167,7 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
         useSearchMeaning.getState().status === 'ready' &&
         wantsMeaning(text)
     ) {
-        const hits = await askMeaning(text, 3);
+        const hits = await askMeaning(text, 3, 'AI workspace');
         message.hits = hits.map((hit) => hit.id);
         message.trace = { ...message.trace, by: 'meaning', scores: hits };
     }
@@ -284,6 +287,7 @@ const worksOnText = (id?: string) => toolDefinition(id)?.input === 'text';
 const opensFiles = (id: string, names: string[]) =>
     toolDefinition(id)?.input === 'files' ||
     (allImages(names) && PICTURE_TOOLS.has(id)) ||
+    (allTables(names) && opensWorkbooks(id)) ||
     (allPdfs(names) && findTool(id)?.group.id === 'pdf');
 
 const isMedia = (names: string[]) => allFilms(names) || allSounds(names);
@@ -302,7 +306,7 @@ function fitsFiles(id: string, names: string[]) {
                   kinds.some((kind) => kind.startsWith('.') && name.toLowerCase().endsWith(kind)),
               );
     }
-    if (id === 'parquet-viewer') return toolsForFiles(names)[0] === id;
+    if (id === 'parquet-viewer' || id === 'excel-viewer') return toolsForFiles(names)[0] === id;
     if (id === 'file-compare' && pictures) return false;
     if (isImageTool(id)) return pictures;
     if (allPdfs(names)) return toolDefinition(id)?.input === 'files';
@@ -602,8 +606,10 @@ export function ChatThread({
         const runnable = runs && id ? toolDefinition(id) : undefined;
         const files = attachedFiles(message);
         const openWithFiles = (toolId: string) => {
+            const show = () => openTool(toolId, message.id);
+            if (files && opensWorkbooks(toolId)) return void handFiles(toolId, files).then(show);
             if (files && takesFiles(toolId)) useChosenFiles.getState().hand(toolId, files);
-            openTool(toolId, message.id);
+            show();
         };
         const compact = Boolean(beside && id === beside && message === last);
         const look = best ? toolLook(best.tool, best.group.id, best.section.name) : undefined;

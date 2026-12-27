@@ -4,12 +4,17 @@ import { chartSvg } from '@/lib/chart-svg';
 import {
     chartData,
     cleanGrid,
+    completeRows,
     delimiterName,
+    dropRows,
+    duplicateRows,
     findColumn,
+    lineOf,
     listOf,
     mergeColumns,
     missingReport,
     missingSet,
+    numberNotes,
     profile,
     sortFilter,
     splitColumn,
@@ -35,9 +40,12 @@ function known(grid: Grid, ...names: string[]) {
     if (missing !== undefined)
         throw new ToolError(
             `There is no column “${missing.trim()}”`,
-            `The columns are ${grid.columns.slice(0, 20).join(', ')}${grid.columns.length > 20 ? '…' : ''}.`,
+            `The columns you can choose from are ${grid.columns.slice(0, 20).join(', ')}${grid.columns.length > 20 ? '…' : ''}.`,
         );
 }
+
+const thenByOf = (options: { sortBy: string; thenBy: string }) =>
+    options.sortBy.trim() ? options.thenBy : '';
 
 const size = (grid: Pick<Grid, 'rows' | 'columns'>) =>
     `${countOf(grid.rows.length, 'row')} · ${countOf(grid.columns.length, 'column')}`;
@@ -50,6 +58,12 @@ const cleaning = {
         .enum(['keep', 'lowercase', 'uppercase', 'number', 'boolean', 'date'])
         .default('keep')
         .describe('Write the values of Column, or of every column, in one form'),
+    dateOrder: z
+        .enum(['auto', 'day-first', 'month-first'])
+        .default('auto')
+        .describe(
+            'How to read dates such as 03/04/2026; auto takes the order from the column and leaves dates it can’t be sure of',
+        ),
     cleanSplit: off('Split Column into several columns'),
     deduplicate: off('Keep only the first of rows that are the same'),
     column: name('The column to normalize, split or rename'),
@@ -61,21 +75,42 @@ const cleaning = {
 const sorting = {
     sortBy: name('The column to sort by; empty keeps the order'),
     descending: off('Sort from high to low'),
+    thenBy: name('A second column, for rows that are equal in the first'),
+    thenDescending: off('Sort the second column from high to low'),
     filterBy: name('The column to filter; empty keeps every row'),
     filter: z
         .enum([
             'contains',
+            'does-not-contain',
             'equals',
+            'not-equals',
             'starts-with',
+            'ends-with',
             'greater-than',
+            'at-least',
             'less-than',
+            'at-most',
+            'between',
             'empty',
             'not-empty',
+            'outlier',
+            'not-outlier',
         ])
         .default('contains')
-        .describe('Which rows to keep'),
-    filterText: name('What to compare the column with'),
+        .describe(
+            'Which rows to keep; an outlier is a number more than 1.5 times the interquartile range outside the quartiles',
+        ),
+    filterText: name(
+        'What to compare the column with: text, a number, a date like 2026-01-31, or for between two of them, like 10 to 20',
+    ),
     caseSensitive: off('Match capital and small letters exactly'),
+    limit: z
+        .number()
+        .int()
+        .min(0)
+        .max(1_000_000)
+        .default(0)
+        .describe('Keep only this many rows from the top; 0 keeps all'),
 };
 
 const missingMarkers = name('Words that also count as missing, such as N/A, null, -');
@@ -102,16 +137,28 @@ function clean(grid: Grid, options: Record<string, unknown>) {
     return { ...cleanGrid(grid, getter(options)), hint: '' };
 }
 
-const PROFILE = ['column', 'type', 'filled', 'unique', 'min', 'max'];
+const PROFILE = [
+    'column',
+    'type',
+    'filled',
+    'unique',
+    'min',
+    'max',
+    'mean',
+    'std dev',
+    'outliers',
+    'most common',
+    'length',
+];
 
-const profileGrid = (grid: Grid, markers: string) => ({
+const profileGrid = (grid: Grid, markers: string, whole?: Grid) => ({
     columns: PROFILE,
-    rows: profile(grid, missingSet(markers)),
+    rows: profile(grid, missingSet(markers), whole),
 });
 
-function draw(grid: Grid, options: Record<string, unknown>, markers = '') {
+function draw(grid: Grid, options: Record<string, unknown>, markers = '', whole?: Grid) {
     known(grid, String(options.chartX ?? ''), String(options.chartY ?? ''));
-    const chart = chartData(grid, getter(options), missingSet(markers));
+    const chart = chartData(grid, getter(options), missingSet(markers), whole);
     if (chart.error || !(chart.bars.length + chart.points.length))
         throw new ToolError(
             'Nothing to draw',
@@ -127,8 +174,8 @@ function draw(grid: Grid, options: Record<string, unknown>, markers = '') {
     return chart;
 }
 
-const chartOf = (grid: Grid, options: Record<string, unknown>, markers?: string) => {
-    const chart = draw(grid, options, markers);
+const chartOf = (grid: Grid, options: Record<string, unknown>, markers?: string, whole?: Grid) => {
+    const chart = draw(grid, options, markers, whole);
     return chartSvg(chart, chart.across, chart.up);
 };
 
@@ -149,27 +196,30 @@ export const csvStudio = textTool({
     },
     run: (text, options) => {
         const cleaned = clean(openTable(text, options.delimiter).grid, options).grid;
-        known(cleaned, options.sortBy, options.filterBy);
+        known(cleaned, options.sortBy, thenByOf(options), options.filterBy);
         const { grid } = sortFilter(cleaned, getter(options));
-        if (options.view === 'chart') return chartOf(grid, options, options.missingMarkers);
+        if (options.view === 'chart')
+            return chartOf(grid, options, options.missingMarkers, cleaned);
         return writeTable(
-            options.view === 'profile' ? profileGrid(grid, options.missingMarkers) : grid,
+            options.view === 'profile' ? profileGrid(grid, options.missingMarkers, cleaned) : grid,
             options.outputDelimiter,
         );
     },
     summary: (_result, options, input) => {
         const { grid, note } = openTable(input, options.delimiter);
         const cleaned = clean(grid, options);
-        const { grid: kept } = sortFilter(cleaned.grid, getter(options));
+        const { grid: kept, hint } = sortFilter(cleaned.grid, getter(options));
         return [
             kept.rows.length === grid.rows.length
                 ? size(kept)
                 : `${kept.rows.length} of ${countOf(grid.rows.length, 'row')}`,
             note,
-            ...(cleaned.hint ? [cleaned.hint] : cleaned.steps.slice(-1)),
+            ...(cleaned.hint ? [cleaned.hint] : cleaned.steps),
+            ...(hint ? [hint] : []),
+            ...(options.view === 'table' ? [] : numberNotes(kept, cleaned.grid)),
         ];
     },
-    downloads: ['CSV', 'TSV', 'JSON', 'SVG', 'PNG'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)', 'SVG', 'PNG'],
     api: ['csv', 'studio'],
     examples: [
         [
@@ -189,7 +239,7 @@ export const csvViewer = textTool({
         const { grid, note } = openTable(input, options.delimiter);
         return [size(grid), note];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'view'],
     examples: [['a;b\n1;2', {}, 'a,b\n1,2']],
 });
@@ -197,7 +247,7 @@ export const csvViewer = textTool({
 export const csvAnalyzer = textTool({
     id: 'csv-analyzer',
     description:
-        'Profile each column of a CSV: its type, how much is filled, unique values, lowest and highest.',
+        'Profile each column of a CSV: its type, how much is filled, unique and most common values, lowest and highest, text lengths, and for numbers the mean, standard deviation and outliers.',
     options: { delimiter, missingMarkers },
     run: (text, options) =>
         writeTable(
@@ -206,15 +256,15 @@ export const csvAnalyzer = textTool({
         ),
     summary: (_result, options, input) => {
         const { grid, note } = openTable(input, options.delimiter);
-        return [size(grid), note];
+        return [size(grid), note, ...numberNotes(grid)];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'analyze'],
     examples: [
         [
             'id,total\nA,5\nB,\nC,40',
             {},
-            'column,type,filled,unique,min,max\nid,category,100%,3,—,—\ntotal,number,66.7%,2,5,40',
+            'column,type,filled,unique,min,max,mean,std dev,outliers,most common,length\nid,category,100%,3,—,—,—,—,—,—,1\ntotal,number,66.7%,2,5,40,22.5,24.7487,0,—,—',
         ],
     ],
 });
@@ -239,7 +289,7 @@ export const csvCleaner = textTool({
         const { steps, hint, grid: done } = clean(grid, options);
         return [size(done), ...steps, ...(hint ? [hint] : [])];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'clean'],
     examples: [
         ['name,at\n Ada , x \n,\nAda,x', { dropEmpty: true, deduplicate: true }, 'name,at\nAda,x'],
@@ -257,8 +307,13 @@ export const csvCharts = textTool({
     options: { delimiter, ...charting },
     run: (text, options) => chartOf(openTable(text, options.delimiter).grid, options),
     summary: (_result, options, input) => {
-        const chart = draw(openTable(input, options.delimiter).grid, options);
-        return [chart.caption, countOf(chart.bars.length || chart.points.length, 'point')];
+        const { grid } = openTable(input, options.delimiter);
+        const chart = draw(grid, options);
+        return [
+            chart.caption,
+            countOf(chart.bars.length || chart.points.length, 'point'),
+            ...numberNotes(grid),
+        ];
     },
     downloads: ['PNG', 'SVG', 'CSV'],
     api: ['csv', 'chart'],
@@ -285,22 +340,37 @@ export const csvCharts = textTool({
     ],
 });
 
-function repeated(grid: Grid) {
-    const first = new Map<string, number>();
-    const rows: string[][] = [];
-    grid.rows.forEach((row, index) => {
-        const key = JSON.stringify(row);
-        const line = grid.lines?.[index] ?? index + 2;
-        const at = first.get(key);
-        if (at === undefined) first.set(key, line);
-        else rows.push([String(line), String(at), ...row]);
-    });
-    return { columns: ['line', 'same as line', ...grid.columns], rows };
+const comparing = {
+    compareColumns: name(
+        'The columns that make two rows the same, separated by commas; empty compares every column',
+    ),
+    keep: z
+        .enum(['first', 'last', 'none'])
+        .default('first')
+        .describe('Which of the repeated rows stays; none drops them all'),
+    ignoreCaseSpaces: off('Treat values that differ only in capitals or extra spaces as the same'),
+};
+
+function repeats(grid: Grid, options: Record<string, unknown>) {
+    known(grid, ...listOf(options.compareColumns));
+    return duplicateRows(grid, getter(options));
 }
+
+const repeated = (grid: Grid, like: Map<number, number>) => ({
+    columns: ['line', 'same as line', ...grid.columns],
+    rows: [...like]
+        .sort(([one], [other]) => one - other)
+        .map(([index, same]) => [
+            String(lineOf(grid, index)),
+            String(lineOf(grid, same)),
+            ...(grid.rows[index] ?? []),
+        ]),
+});
 
 export const duplicateRowFinder = textTool({
     id: 'duplicate-row-finder',
-    description: 'Find rows of a CSV that repeat an earlier row, or get the CSV without them.',
+    description:
+        'Find repeated rows of a CSV, by every column or the ones you name, or get the CSV without them.',
     options: {
         delimiter,
         outputDelimiter,
@@ -308,40 +378,45 @@ export const duplicateRowFinder = textTool({
             .boolean()
             .default(true)
             .describe('On: the CSV without repeats. Off: a list of the repeats and their lines'),
+        ...comparing,
     },
     run: (text, options) => {
         const { grid } = openTable(text, options.delimiter);
+        const like = repeats(grid, options);
         return writeTable(
-            options.deduplicate
-                ? cleanGrid(grid, (key) => key === 'deduplicate').grid
-                : repeated(grid),
+            options.deduplicate ? dropRows(grid, like) : repeated(grid, like),
             options.outputDelimiter,
         );
     },
     summary: (_result, options, input) => {
         const { grid } = openTable(input, options.delimiter);
-        const found = repeated(grid).rows.length;
+        const found = repeats(grid, options).size;
         return [
             found ? countOf(found, 'repeated row') : 'No repeated rows',
             countOf(grid.rows.length - found, 'different row'),
         ];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'duplicates'],
     examples: [
         ['a,b\n1,2\n1,2\n3,4', {}, 'a,b\n1,2\n3,4'],
         ['a,b\n1,2\n1,2\n3,4', { deduplicate: false }, 'line,same as line,a,b\n3,2,1,2'],
+        [
+            'mail,n\nada@x.io,1\nbo@x.io,2\nAda@x.io ,3',
+            { compareColumns: 'mail', keep: 'last', ignoreCaseSpaces: true },
+            'mail,n\nbo@x.io,2\nAda@x.io ,3',
+        ],
     ],
 });
 
 export const missingValueAnalyzer = textTool({
     id: 'missing-value-analyzer',
-    description: 'Count the missing values in each column of a CSV.',
+    description: 'Count the missing values in each column of a CSV and name their lines.',
     options: { delimiter, missingMarkers },
     run: (text, options) =>
         writeTable(
             {
-                columns: ['column', 'missing', 'share', 'written as'],
+                columns: ['column', 'missing', 'share', 'written as', 'lines'],
                 rows: missingReport(
                     openTable(text, options.delimiter).grid,
                     missingSet(options.missingMarkers),
@@ -351,20 +426,22 @@ export const missingValueAnalyzer = textTool({
         ),
     summary: (_result, options, input) => {
         const { grid } = openTable(input, options.delimiter);
-        const gaps = missingReport(grid, missingSet(options.missingMarkers));
+        const markers = missingSet(options.missingMarkers);
+        const gaps = missingReport(grid, markers);
         const total = gaps.reduce((sum, row) => sum + Number(row[1]), 0);
         return [
             total ? countOf(total, 'missing value') : 'Nothing is missing',
             `in ${gaps.filter((row) => row[1] !== '0').length} of ${countOf(grid.columns.length, 'column')}`,
+            `${completeRows(grid, markers)} of ${countOf(grid.rows.length, 'row')} complete`,
         ];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'missing'],
     examples: [
         [
             'a,b\n1,\n2,N/A\n3,x',
             { missingMarkers: 'n/a' },
-            'column,missing,share,written as\na,0,0%,\nb,2,66.7%,"blank, N/A"',
+            'column,missing,share,written as,lines\na,0,0%,,\nb,2,66.7%,"blank, N/A",2–3',
         ],
     ],
 });
@@ -391,7 +468,7 @@ export const csvColumnSplitter = textTool({
             ? [countOf(grid.rows.length, 'row'), splitColumn(grid, getter(options)).note]
             : [size(grid), 'Type the Column to split'];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'split-column'],
     examples: [['id,name\n1,Ada Lovelace', { column: 'name' }, 'id,name_1,name_2\n1,Ada,Lovelace']],
 });
@@ -418,7 +495,7 @@ export const csvColumnMerger = textTool({
             ? [countOf(grid.rows.length, 'row'), mergeColumns(grid, getter(options)).note]
             : [size(grid), 'Add the columns to merge'];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'merge-columns'],
     examples: [
         [
@@ -431,25 +508,35 @@ export const csvColumnMerger = textTool({
 
 export const sortAndFilterData = textTool({
     id: 'sort-and-filter-data',
-    description: 'Sort a CSV by a column and keep only the rows that match.',
+    description:
+        'Sort a CSV by one or two columns and keep only the rows that match: by text, number, date or range, or the outliers.',
     options: { delimiter, outputDelimiter, ...sorting },
     run: (text, options) => {
         const { grid } = openTable(text, options.delimiter);
-        known(grid, options.sortBy, options.filterBy);
+        known(grid, options.sortBy, thenByOf(options), options.filterBy);
         return writeTable(sortFilter(grid, getter(options)).grid, options.outputDelimiter);
     },
     summary: (_result, options, input) => {
         const { grid } = openTable(input, options.delimiter);
         const done = sortFilter(grid, getter(options));
-        return [`${done.grid.rows.length} of ${countOf(grid.rows.length, 'row')}`, done.note];
+        return [
+            `${done.grid.rows.length} of ${countOf(grid.rows.length, 'row')}`,
+            ...(done.hint ? [done.hint] : []),
+            done.note,
+        ];
     },
-    downloads: ['CSV', 'TSV', 'JSON'],
+    downloads: ['CSV', 'TSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'sort-filter'],
     examples: [
         [
             'n,t\na,5\nb,40\nc,',
             { sortBy: 't', descending: true, filterBy: 't', filter: 'not-empty' },
             'n,t\nb,40\na,5',
+        ],
+        [
+            'n,price\na,"1.234,50"\nb,"99,90"\nc,"450,00"',
+            { sortBy: 'price', filterBy: 'price', filter: 'between', filterText: '100 to 2000' },
+            'n,price\nc,"450,00"\na,"1.234,50"',
         ],
     ],
 });
@@ -474,7 +561,7 @@ export const csvValidator = textTool({
             delimiterName(mark),
         ];
     },
-    downloads: ['CSV', 'JSON'],
+    downloads: ['CSV', 'JSON', 'Excel (.xlsx)'],
     api: ['csv', 'validate'],
     examples: [
         [

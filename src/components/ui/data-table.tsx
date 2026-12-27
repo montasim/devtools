@@ -6,6 +6,7 @@ import { reportCell } from '@/lib/bangla-reports';
 import { t, tMeaning } from '@/lib/language';
 
 const MISSING = new Set(['', '—']);
+const NEGATIVE = /^[-−][\d.,]+%?$/;
 
 function DataTable({
     columns,
@@ -144,13 +145,19 @@ function DataTable({
                                                 'bg-primary-soft',
                                         )}
                                     >
-                                        {missing && value === ''
-                                            ? t('missing')
-                                            : worded
-                                              ? t(value)
-                                              : report
-                                                ? reportCell(columns[columnIndex] ?? '', value)
-                                                : value}
+                                        {missing && value === '' ? (
+                                            t('missing')
+                                        ) : worded || report ? (
+                                            NEGATIVE.test(value) ? (
+                                                <bdi dir="ltr">
+                                                    {reportCell(columns[columnIndex] ?? '', value)}
+                                                </bdi>
+                                            ) : (
+                                                reportCell(columns[columnIndex] ?? '', value)
+                                            )
+                                        ) : (
+                                            <bdi dir="auto">{value}</bdi>
+                                        )}
                                     </td>
                                 );
                             })}
@@ -183,16 +190,22 @@ function MoreRows({ children }: { children: ReactNode }) {
     );
 }
 
+function ChartImage({ svg }: { svg: string }) {
+    return (
+        <img
+            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
+            alt={/<title>([^<]*)/.exec(svg)?.[1] ?? t('Chart')}
+            className="h-auto max-h-full w-full max-w-[900px] rounded-lg border border-border object-contain"
+        />
+    );
+}
+
 function ChartPicture({ svg }: { svg: string }) {
     return (
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-card p-5">
-            <img
-                src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
-                alt={/<title>([^<]*)/.exec(svg)?.[1] ?? t('Chart')}
-                className="h-auto max-h-full w-full max-w-[900px] rounded-lg border border-border object-contain"
-            />
+            <ChartImage svg={svg} />
         </div>
     );
 }
 
-export { ChartPicture, DataTable, MoreRows };
+export { ChartImage, ChartPicture, DataTable, MoreRows };

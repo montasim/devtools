@@ -499,5 +499,75 @@
         "read feed",
         "feed reader",
         "podcast feed"
+    ],
+    "sql-checker": [
+        "check sql",
+        "validate sql",
+        "sql validator",
+        "sql linter",
+        "lint sql",
+        "sql syntax error",
+        "find sql mistakes"
+    ],
+    "webhook-signature-checker": [
+        "webhook signature",
+        "verify webhook",
+        "stripe signature",
+        "github webhook secret",
+        "slack signing secret",
+        "shopify hmac",
+        "svix signature",
+        "sign a webhook"
+    ],
+    "docker-checker": [
+        "docker compose validator",
+        "dockerfile linter",
+        "hadolint",
+        "check docker compose",
+        "lint dockerfile",
+        "compose file checker",
+        "docker best practices",
+        "check docker compose file for mistakes"
+    ],
+    "query-plan-viewer": [
+        "explain analyze",
+        "explain visualizer",
+        "postgres explain",
+        "mysql explain",
+        "query planner",
+        "slow query",
+        "execution plan"
+    ],
+    "schema-compare": [
+        "schema diff",
+        "database diff",
+        "compare database schemas",
+        "migration generator",
+        "alter table generator",
+        "sql schema diff"
+    ],
+    "linked-test-data": [
+        "seed data",
+        "database seeder",
+        "fake data for tables",
+        "test data from schema",
+        "relational mock data",
+        "sql test data generator",
+        "fill database schema with fake data"
+    ],
+    "kubernetes-checker": [
+        "kubernetes validator",
+        "kubernetes yaml validator",
+        "k8s",
+        "k8s validator",
+        "kubeconform",
+        "kubeval",
+        "kube score",
+        "kube linter",
+        "check kubernetes yaml",
+        "deployment yaml",
+        "kubernetes diagram",
+        "kubernetes diff",
+        "kubectl"
     ]
 }

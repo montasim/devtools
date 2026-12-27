@@ -1,4 +1,5 @@
 import {
+    AiVisionRecognitionIcon,
     ArrowExpandIcon,
     AudioWave01Icon,
     BlurIcon,
@@ -18,6 +19,7 @@ import {
     CUTOUT_NEED,
     DEPTH_NEED,
     FACE_NEED,
+    OBJECT_NEED,
     READER_NEED,
     UPSCALE_NEED,
 } from '@/tools/images/model-needs';
@@ -32,6 +34,9 @@ const imageModel =
 
 const faceFinder: ModelLoader = async (progress) =>
     (await import('@/tools/images/page-engines')).loadFaceFinder(progress);
+
+const objectFinder: ModelLoader = async (progress) =>
+    (await import('@/tools/images/object-finder')).loadObjectFinder(progress);
 
 const textReader: ModelLoader = async (progress) => {
     const { openReader } = await import('@/tools/images/text-reader');
@@ -119,6 +124,17 @@ export const KNOWN_MODELS: KnownModel[] = [
         detail: 'Upscale image 2×.',
         need: UPSCALE_NEED.id,
         load: imageModel(UPSCALE_NEED.id),
+    },
+    {
+        id: 'mirage',
+        name: 'Image analyzer',
+        model: 'Mirage',
+        icon: AiVisionRecognitionIcon,
+        hue: ART_HUES.teal,
+        megabytes: 23,
+        detail: 'Finds objects in the Image viewer and Photo editor.',
+        need: OBJECT_NEED.id,
+        load: objectFinder,
     },
     {
         id: 'moonshine-base-ONNX',

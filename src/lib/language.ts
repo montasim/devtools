@@ -171,7 +171,9 @@ const localDates = (language: Language, text: string) =>
     });
 
 const isUnknown = (pack: Pack, value: string) =>
-    /[a-z]{2,}\W+[a-z]{2,}/.test(value) && translated(pack, value) === undefined;
+    !value.startsWith('-') &&
+    /[a-z]{2,}\W+[a-z]{2,}/.test(value) &&
+    translated(pack, value) === undefined;
 
 const COUNTED = new Map(Object.entries(COUNTS));
 
@@ -184,7 +186,11 @@ function bySentence(pack: Pack, text: string) {
             const parts = text.includes(clue) ? pattern.exec(text) : null;
             if (
                 !parts ||
-                (key.length < 40 && parts.slice(1).some((part) => isUnknown(pack, part))) ||
+                (text.includes(' · ') && !key.includes(' · ')) ||
+                (key.length < 40 &&
+                    names.some(
+                        (name, at) => !quotes(key, name) && isUnknown(pack, parts[at + 1] ?? ''),
+                    )) ||
                 names.some(
                     (name, at) =>
                         !/^[\d,.]+$/.test(parts[at + 1]) && COUNTED.get(key)?.includes(name),
@@ -336,7 +342,8 @@ export function said<Props extends object>(props: Props): Props {
     return Object.fromEntries(
         Object.entries(props).map(([name, value]) => [
             name,
-            SPOKEN.includes(name) && !(name === 'placeholder' && /^[\d.,:+-]+$/.test(String(value)))
+            SPOKEN.includes(name) &&
+            !(name === 'placeholder' && /^[\d.,:+-]+$|\n/.test(String(value)))
                 ? t(value)
                 : value,
         ]),

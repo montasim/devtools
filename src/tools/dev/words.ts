@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { randomPicks } from '@/lib/secure-random';
 import { countOf } from '@/lib/text-tools';
-import { defineTool } from '@/tools/define';
+import { defineTool, ToolError } from '@/tools/define';
 import { textTool } from '@/tools/dev/text-tool';
 
 const PHRASES: Record<string, string[]> = {
@@ -127,11 +127,29 @@ const ALPHABETS = {
 const nanoOptions = z.object({
     size: z.number().int().min(2).max(256).default(21).describe('Characters in each ID'),
     alphabet: z
-        .enum(['default', 'lowercase', 'uppercase', 'numbers', 'nolookalikes', 'hex'])
+        .enum(['default', 'lowercase', 'uppercase', 'numbers', 'nolookalikes', 'hex', 'custom'])
         .default('default')
-        .describe('The characters to use; default is the URL-safe Nano ID set'),
+        .describe(
+            'The characters to use; default is the URL-safe Nano ID set, custom takes them from characters',
+        ),
+    characters: z
+        .string()
+        .max(256)
+        .default('')
+        .describe('Your own characters, when alphabet is custom'),
     count: z.number().int().min(1).max(1000).default(5).describe('How many IDs to make'),
 });
+
+function lettersOf({ alphabet, characters }: z.infer<typeof nanoOptions>) {
+    if (alphabet !== 'custom') return [...ALPHABETS[alphabet]];
+    const own = [...new Set(characters.replace(/\s/g, ''))];
+    if (own.length < 2)
+        throw new ToolError(
+            'Type your characters',
+            'A custom alphabet needs at least 2 different characters.',
+        );
+    return own;
+}
 
 export const nanoIdGenerator = defineTool<typeof nanoOptions, unknown, string>({
     id: 'nano-id-generator',
@@ -140,11 +158,15 @@ export const nanoIdGenerator = defineTool<typeof nanoOptions, unknown, string>({
     input: 'none',
     output: 'text',
     options: nanoOptions,
-    run: (_input, { size, alphabet, count }) =>
-        Array.from({ length: count }, () => randomPicks([...ALPHABETS[alphabet]], size)).join('\n'),
-    summary: (_result, { size, alphabet, count }) => [
-        countOf(count, 'ID'),
-        `${Math.floor(size * Math.log2(ALPHABETS[alphabet].length))} bits of randomness each`,
+    run: (_input, options) => {
+        const letters = lettersOf(options);
+        return Array.from({ length: options.count }, () => randomPicks(letters, options.size)).join(
+            '\n',
+        );
+    },
+    summary: (_result, options) => [
+        countOf(options.count, 'ID'),
+        `${Math.floor(options.size * Math.log2(lettersOf(options).length))} bits of randomness each`,
     ],
     downloads: ['Text'],
     emailText: (result) => result,

@@ -35,9 +35,9 @@ test('every tool has exactly one home group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(613);
+    expect(found.tools).toBe(633);
     expect(found.twice).toEqual([]);
-    expect(found.ai).toBe(12);
+    expect(found.ai).toBe(14);
     expect(found.homeless).toEqual([]);
 });
 
@@ -69,15 +69,15 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
 const GROUP_TOTALS: Record<string, number> = {
     images: 104,
     pdf: 81,
-    data: 42,
-    developer: 157,
+    data: 49,
+    developer: 163,
     text: 77,
     design: 45,
     files: 17,
     utilities: 92,
-    business: 34,
+    business: 40,
     social: 33,
-    security: 37,
+    security: 38,
     media: 42,
 };
 
@@ -111,7 +111,7 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
     await page.goto('/browse/ai');
     await page.waitForLoadState('networkidle');
     await expect(
-        page.getByText(/Tools that run a model on your device.* · 12 tools/),
+        page.getByText(/Tools that run a model on your device.* · 14 tools/),
     ).toBeVisible();
     await page
         .getByRole('button', { name: /^Remove background/ })

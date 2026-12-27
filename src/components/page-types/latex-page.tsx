@@ -1,5 +1,4 @@
 import { FileEditIcon } from '@hugeicons/core-free-icons';
-import { useEffect, useRef } from 'react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextDocMain } from '@/components/page-types/text-doc-main';
@@ -9,6 +8,7 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useLatex } from '@/hooks/use-latex';
+import { usePickedValue } from '@/hooks/use-picked-value';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadBlob } from '@/lib/download';
@@ -30,14 +30,10 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
     const name =
         (typeof values.name === 'string' ? values.name.trim() : '').replace(/[\\/:*?"<>|]/g, '') ||
         'document';
-    const project = typeof values.project === 'string' ? values.project : 'Current draft';
-    const shown = useRef(project);
-    useEffect(() => {
-        if (shown.current === project) return;
-        shown.current = project;
-        const starter = LATEX_PROJECTS[project]?.source;
+    usePickedValue(ID, 'project', (project) => {
+        const starter = LATEX_PROJECTS[String(project)]?.source;
         if (starter) remember(ID, 'text', starter.join('\n'));
-    }, [project, remember]);
+    });
     const pdf = compiled.pdf;
     const summary =
         compiled.status === 'busy'
@@ -69,10 +65,6 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
     };
     return (
         <ToolWorkspace
-            history={[
-                { label: 'Edit the source', kind: 'edit', minutesAgo: 4 },
-                { label: 'Compile', kind: 'run', minutesAgo: 3 },
-            ]}
             state={
                 !state || state === 'ready'
                     ? compiled.status === 'error'
@@ -83,7 +75,6 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             idle={!source.trim()}
             mainAction={{
                 label: 'Download',

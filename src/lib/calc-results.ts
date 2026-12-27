@@ -1,26 +1,34 @@
 import { americanUnit } from '@/lib/american-units';
 import { evaluate, notedNumber, type Notation } from '@/lib/calculator';
 import { DEV_CALCS, type DevCalcResult } from '@/lib/dev-calc';
+import { GROWTH_CALCS, subscriptionForecast } from '@/lib/growth-calc';
 import { below, fromPool } from '@/lib/sec-gen';
+import { STARTUP_CALCS } from '@/lib/startup-calc';
 import { fieldShown, type SettingField } from '@/lib/tool-settings';
 
 type Value = string | number | boolean;
 type Values = Record<string, Value | undefined>;
 export type CalcTable = { columns: string[]; rows: string[][] };
-export type CalcResult = DevCalcResult & { table?: CalcTable };
+export type CalcChart = {
+    title: string;
+    across: string;
+    up: string;
+    points: (readonly [string, number])[];
+};
+export type CalcResult = DevCalcResult & { table?: CalcTable; chart?: CalcChart };
 
 const n = (v: Value | undefined) => {
     const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/,/g, ''));
     return Number.isFinite(x) ? x : NaN;
 };
 const s = (v: Value | undefined) => String(v ?? '');
-const fmt = (x: number, digits = 2) =>
+export const fmt = (x: number, digits = 2) =>
     Number.isFinite(x) ? x.toLocaleString('en-GB', { maximumFractionDigits: digits }) : '—';
 const money = (x: number) =>
     Number.isFinite(x)
         ? x.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : '—';
-const short = (x: number) =>
+export const short = (x: number) =>
     !Number.isFinite(x)
         ? '—'
         : x && (Math.abs(x) < 1 || Math.abs(x) >= 1e15)
@@ -32,6 +40,13 @@ const short = (x: number) =>
                     .replace('^+', '^')
               : x.toLocaleString('en-GB', { maximumSignificantDigits: 5 })
           : fmt(x, 4);
+const powerOfTen = (x: bigint) =>
+    x
+        .toLocaleString('en-GB', {
+            notation: 'scientific',
+            maximumFractionDigits: 6,
+        })
+        .replace('E', ' × 10^');
 export const plural = (count: number, one: string, many = `${one}s`) =>
     `${fmt(count)} ${Math.abs(count) === 1 ? one : many}`;
 const ordinal = (x: number) => {
@@ -39,9 +54,15 @@ const ordinal = (x: number) => {
     const end = last > 10 && last < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][last % 10] ?? 'th');
     return `${fmt(x)}${end}`;
 };
-const partsOf = (v: Value | undefined) =>
+const GROUPED = /^[^\d,]*\d{1,3}(?:,\d{3})+(?:\.\d+)?[^\d,]*$/;
+export const partsOf = (v: Value | undefined) =>
     s(v)
-        .split(/(?<!\d),|,(?!\d{3}(?!\d))|[\s;]+/)
+        .split(/,(?=\s|$)|[\s;]+/)
+        .flatMap((text, _at, all) =>
+            GROUPED.test(text) && (all.length > 1 || !/^[\d,.]+$/.test(text))
+                ? [text]
+                : text.split(','),
+        )
         .filter(Boolean);
 const numberOf = (text: string) => Number(text.replace(/,/g, ''));
 const nums = (v: Value | undefined) =>
@@ -58,12 +79,15 @@ const left = (v: Value | undefined) => {
         : '';
 };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+const places = (x: number) => {
+    const [digits = '', power = '0'] = x.toExponential().split('e');
+    return Math.max(0, (digits.split('.')[1] ?? '').length - Number(power));
+};
 const ratio = (a: number, b: number) => {
-    let scale = 1;
-    while (scale < 1e6 && ((a * scale) % 1 || (b * scale) % 1)) scale *= 10;
+    const scale = 10 ** Math.max(places(a), places(b));
     const x = Math.round(a * scale);
     const y = Math.round(b * scale);
-    const g = gcd(x, y);
+    const g = gcd(x, y) * (x < 0 && y < 0 ? -1 : 1);
     return g ? `${x / g} : ${y / g}` : '—';
 };
 export const problem = (detail: string): CalcResult => ({ value: '—', detail });
@@ -239,6 +263,17 @@ const isoIn = (d: Date, zone: string) => {
     const wall = isoTime(new Date(d.getTime() + offset * 60_000)).slice(0, -1);
     return `${wall}${offset < 0 ? '-' : '+'}${pad(Math.floor(size / 60))}:${pad(size % 60)}`;
 };
+const MONTH_NAME =
+    '(?<![a-z])(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])';
+const WRITTEN_DATE = new RegExp(
+    [
+        String.raw`^[+-]?\d{4,6}[-/]\d{1,2}`,
+        String.raw`^\d{4}([. ])\d{1,2}\1\d{1,2}(?!\d)`,
+        String.raw`^(?=.*(?<!\d)\d{4}(?!\d)).*${MONTH_NAME}`,
+        String.raw`(?<!\d)\d{1,2}[ -]${MONTH_NAME}[ -]\d{2}(?!\d)`,
+    ].join('|'),
+    'i',
+);
 const readStamp = (typed: string, unitName: string) => {
     const input = typed.trim();
     const numericText = /^[+-]?\d+(?:\.\d+)?$/.test(input);
@@ -255,7 +290,13 @@ const readStamp = (typed: string, unitName: string) => {
                   : 'Nanoseconds';
     const scale =
         { Seconds: 1000, Milliseconds: 1, Microseconds: 1e-3, Nanoseconds: 1e-6 }[read] ?? 1000;
-    const d = new Date(numericText ? n(input) * scale : input ? Date.parse(input) : NaN);
+    const d = new Date(
+        numericText
+            ? n(input) * scale
+            : WRITTEN_DATE.test(input) && !/[\r\n]/.test(input)
+              ? Date.parse(input)
+              : NaN,
+    );
     return { d, read: numericText ? read : undefined };
 };
 const CITIES = [
@@ -289,6 +330,38 @@ const payment = (principal: number, yearly: number, months: number) => {
 };
 
 const PERIODS = { month: 'Month', year: 'Year' };
+const STANDARD_RATIOS: [number, number][] = [
+    [1, 1],
+    [5, 4],
+    [4, 3],
+    [3, 2],
+    [16, 10],
+    [16, 9],
+    [2, 1],
+    [21, 9],
+    [4, 5],
+    [3, 4],
+    [2, 3],
+    [10, 16],
+    [9, 16],
+];
+const MM = 25.4;
+const PAPERS: [string, number, number][] = [
+    ['A6', 105 / MM, 148 / MM],
+    ['A5', 148 / MM, 210 / MM],
+    ['A4', 210 / MM, 297 / MM],
+    ['A3', 297 / MM, 420 / MM],
+    ['US Letter', 8.5, 11],
+    ['4 × 6 in photo', 4, 6],
+    ['5 × 7 in photo', 5, 7],
+    ['8 × 10 in photo', 8, 10],
+];
+const RACES: [string, number][] = [
+    ['5K', 5],
+    ['10K', 10],
+    ['Half marathon', 21.0975],
+    ['Marathon', 42.195],
+];
 function payoff(principal: number, yearly: number, months: number, extra: number) {
     const due = payment(principal, yearly, months) + extra;
     let balance = principal;
@@ -593,8 +666,48 @@ const bigWords = (digits: string) => {
         .filter(Boolean);
     return said.join(' ');
 };
+const crores = (digits: string): string => {
+    const whole = digits.replace(/^0+/, '') || '0';
+    const above = whole.slice(0, -7);
+    const [lakh, thousand, rest] = [whole.slice(-7, -5), whole.slice(-5, -3), whole.slice(-3)].map(
+        Number,
+    );
+    const said = [
+        above ? `${crores(above)} crore` : '',
+        lakh ? `${words(lakh)} lakh` : '',
+        thousand ? `${words(thousand)} thousand` : '',
+    ].filter(Boolean);
+    if (rest) said.push(`${said.length && rest < 100 ? 'and ' : ''}${words(rest)}`);
+    return said.join(' ') || 'zero';
+};
+const spelled = (digits: string, lakhs: boolean) => (lakhs ? crores(digits) : bigWords(digits));
+const ORDINALS: Record<string, string> = {
+    one: 'first',
+    two: 'second',
+    three: 'third',
+    five: 'fifth',
+    eight: 'eighth',
+    nine: 'ninth',
+    twelve: 'twelfth',
+};
+const ranked = (text: string) =>
+    text.replace(
+        /[a-z]+$/,
+        (last) => ORDINALS[last] ?? (last.endsWith('y') ? `${last.slice(0, -1)}ieth` : `${last}th`),
+    );
+export const cased = (text: string, letters: Value | undefined) => {
+    if (s(letters) === 'Upper case') return text.toUpperCase();
+    if (s(letters) === 'Sentence case') return text.charAt(0).toUpperCase() + text.slice(1);
+    return s(letters) === 'Title case'
+        ? text.replace(/\p{L}+/gu, (word) =>
+              word === 'and' ? word : word.charAt(0).toUpperCase() + word.slice(1),
+          )
+        : text;
+};
 const plainNumber = (v: Value | undefined) =>
-    /^([-−]?)(\d{1,24}|\d{1,3}(?:,\d{3}){1,7})(?:\.(\d{1,24}))?$/.exec(s(v).trim());
+    /^([-−]?)(\d{1,24}|\d{1,3}(?:,\d{3}){1,7}|\d{1,2}(?:,\d{2}){1,10},\d{3})(?:\.(\d{1,24}))?$/.exec(
+        s(v).trim(),
+    );
 const NUMBER_HINT = 'Type a number of up to 24 digits, such as 1234.56';
 const CURRENCY: Record<string, [string, string, string, string]> = {
     USD: ['dollar', 'dollars', 'cent', 'cents'],
@@ -611,8 +724,48 @@ const ACTIVITY: Record<string, number> = {
     'Extra active': 1.9,
 };
 
+const monthsText = (months: number) => {
+    if (!Number.isFinite(months)) return 'Never';
+    const years = Math.floor(months / 12);
+    const rest = months % 12;
+    return [
+        ...(years ? [plural(years, 'year')] : []),
+        ...(rest || !years ? [plural(rest, 'month')] : []),
+    ].join(' ');
+};
+const isPrime = (x: number) => {
+    if (x < 4) return x > 1;
+    if (x % 2 === 0) return false;
+    for (let f = 3; f * f <= x; f += 2) if (x % f === 0) return false;
+    return true;
+};
+const nextPrime = (x: number): [string, string][] => {
+    let next = Math.max(2, x + 1);
+    while (Number.isSafeInteger(next) && !isPrime(next)) next++;
+    return Number.isSafeInteger(next) ? [['Next prime', fmt(next, 0)]] : [];
+};
+const isoDuration = (total: number) => {
+    const t = Math.abs(Number(total.toFixed(3)));
+    const rest = Number((t % 60).toFixed(3));
+    const parts = [
+        [Math.floor(t / 3600), 'H'],
+        [Math.floor((t % 3600) / 60), 'M'],
+        [rest, 'S'],
+    ].map(([size, unit]) => (size ? `${size}${unit}` : ''));
+    return `${total < 0 && t ? '-' : ''}PT${parts.join('') || '0S'}`;
+};
+const quartiles = (list: number[]) => {
+    const [low, high] = [rankAt(list, 25), rankAt(list, 75)];
+    return { low, high, spread: high - low };
+};
+const outliersOf = (list: number[]) => {
+    const { low, high, spread } = quartiles(list);
+    const reach = 1.5 * spread;
+    const slack = 1e-12 * (Math.abs(low) + Math.abs(high));
+    return list.filter((x) => low - reach - x > slack || x - high - reach > slack);
+};
 const rankAt = (list: number[], percent: number) => {
-    const rank = (percent / 100) * (list.length - 1);
+    const rank = (percent * (list.length - 1)) / 100;
     const low = list[Math.floor(rank)] ?? NaN;
     return low + ((list[Math.ceil(rank)] ?? NaN) - low) * (rank - Math.floor(rank));
 };
@@ -646,7 +799,13 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         };
     },
     'break-even-calculator': (v) => {
-        const exact = n(v.fixed) / (n(v.price) - n(v.cost));
+        if (n(v.price) <= n(v.cost))
+            return problem(
+                'The price must be above the cost of one unit, or no number of units covers the fixed costs',
+            );
+        const scale = 10 ** Math.max(places(n(v.price)), places(n(v.cost)));
+        const margin = Math.round(n(v.price) * scale) - Math.round(n(v.cost) * scale);
+        const exact = Number(((n(v.fixed) * scale) / margin).toPrecision(15));
         const units = Math.ceil(exact);
         const sales = `${money(units * n(v.price))} in sales`;
         return {
@@ -655,12 +814,35 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         };
     },
     'revenue-calculator': (v) => {
+        if (s(v.model).startsWith('Subscriptions')) return subscriptionForecast(v);
         const g = 1 + n(v.growth) / 100;
         const first = n(v.units) * n(v.price);
-        const total = g === 1 ? first * n(v.months) : (first * (g ** n(v.months) - 1)) / (g - 1);
+        const months = Math.ceil(n(v.months));
+        const total = g === 1 ? first * months : (first * (g ** months - 1)) / (g - 1);
+        const last = first * g ** (months - 1);
+        const amount = (x: number) => (Math.abs(x) >= 1e15 ? short(x) : money(x));
+        let sum = 0;
         return {
-            value: money(total),
-            detail: `Month ${fmt(n(v.months), 0)}: ${money(first * g ** (n(v.months) - 1))}`,
+            value: amount(total),
+            detail: `Month ${fmt(months, 0)}: ${amount(last)}`,
+            rows: [['Last month × 12', amount(last * 12)]],
+            chart: {
+                title: 'Revenue month by month',
+                across: PERIODS.month,
+                up: 'Revenue',
+                points: Array.from(
+                    { length: Math.min(120, months) },
+                    (_, month) => [String(month + 1), first * g ** month] as const,
+                ),
+            },
+            table: {
+                columns: [PERIODS.month, 'Revenue', 'Total so far'],
+                rows: Array.from({ length: Math.min(120, months) }, (_, month) => {
+                    const revenue = first * g ** month;
+                    sum += revenue;
+                    return [String(month + 1), amount(revenue), amount(sum)];
+                }),
+            },
         };
     },
     'commission-calculator': (v) => {
@@ -670,10 +852,20 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Commission ${money(commission)} + base ${money(n(v.base))}`,
         };
     },
-    'roas-calculator': (v) => ({
-        value: `${fmt(n(v.revenue) / n(v.spend))}×`,
-        detail: `${fmt((n(v.revenue) / n(v.spend)) * 100, 0)}% · ${money(n(v.revenue) - n(v.spend))} after ad spend`,
-    }),
+    'roas-calculator': (v) => {
+        const [spend, revenue, margin] = [n(v.spend), n(v.revenue), n(v.margin)];
+        const profit = (revenue * margin) / 100 - spend;
+        return {
+            value: `${fmt(revenue / spend)}×`,
+            detail: `${fmt((revenue / spend) * 100, 0)}% · ${money(revenue - spend)} after ad spend, before other costs`,
+            rows: Number.isFinite(margin)
+                ? [
+                      ['Break-even ROAS', margin > 0 ? `${fmt(100 / margin)}×` : 'Never'],
+                      [profit < 0 ? 'Loss after ads' : 'Profit after ads', money(Math.abs(profit))],
+                  ]
+                : undefined,
+        };
+    },
     'conversion-rate-calculator': (v) => ({
         value: `${fmt((n(v.conversions) / n(v.visitors)) * 100)}%`,
         detail: `${fmt(n(v.conversions), 0)} of ${fmt(n(v.visitors), 0)} visitors`,
@@ -721,12 +913,29 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             s(v.axis) === 'width'
                 ? Math.round((n(v.target) * h) / w)
                 : Math.round((n(v.target) * w) / h);
+        const near = STANDARD_RATIOS.reduce((best, one) =>
+            Math.abs(Math.log((one[0] * h) / (one[1] * w))) <
+            Math.abs(Math.log((best[0] * h) / (best[1] * w)))
+                ? one
+                : best,
+        );
+        const off = ((w * near[1]) / (h * near[0]) - 1) * 100;
+        const share = fmt(Math.abs(off));
         return {
             value: ratio(w, h),
             detail:
                 s(v.axis) === 'width'
                     ? `${fmt(n(v.target))} × ${other}`
                     : `${other} × ${fmt(n(v.target))}`,
+            rows: [
+                [
+                    'Closest standard ratio',
+                    Math.abs(off) < 0.005
+                        ? `${near[0]} : ${near[1]}, exactly`
+                        : `${near[0]} : ${near[1]}, ${share}% ${off > 0 ? 'wider' : 'taller'} than it`,
+                ],
+                ['CSS', `aspect-ratio: ${ratio(w, h).replace(':', '/')};`],
+            ],
         };
     },
     'scientific-calculator': scientific,
@@ -871,6 +1080,15 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 value: `${fmt(((b - a) / Math.abs(a)) * 100)}%`,
                 detail: `From ${fmt(a)} to ${fmt(b)}`,
             };
+        if (mode === 'Find the whole')
+            return b
+                ? {
+                      value: short(a / (b / 100)),
+                      detail: `${fmt(a)} is ${fmt(b)}% of this number`,
+                  }
+                : problem(
+                      'These values don’t give an answer. Check for a 0 or a value that is too large.',
+                  );
         if (mode === 'Percent difference')
             return {
                 value: `${fmt((Math.abs(a - b) / (Math.abs(a + b) / 2)) * 100)}%`,
@@ -882,10 +1100,16 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         value: `${fmt(((n(v.b) - n(v.a)) / Math.abs(n(v.a))) * 100)}%`,
         detail: `${fmt(n(v.a))} → ${fmt(n(v.b))} · ${fmt(n(v.b) - n(v.a))} difference`,
     }),
-    'ratio-calculator': (v) => ({
-        value: short((n(v.b) * n(v.c)) / n(v.a)),
-        detail: `${s(v.a)} : ${s(v.b)} = ${s(v.c)} : x`,
-    }),
+    'ratio-calculator': (v) => {
+        const simplest = ratio(n(v.a), n(v.b));
+        if (!s(v.c).trim())
+            return { value: simplest, detail: `${s(v.a)} : ${s(v.b)} in its simplest form` };
+        return {
+            value: short((n(v.b) * n(v.c)) / n(v.a)),
+            detail: `${s(v.a)} : ${s(v.b)} = ${s(v.c)} : x`,
+            rows: [['Simplest form', simplest]],
+        };
+    },
     'proportion-calculator': (v) => ({
         value: short((n(v.b) * n(v.c)) / n(v.a)),
         detail: `${s(v.a)} / ${s(v.b)} = ${s(v.c)} / x`,
@@ -1073,6 +1297,14 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     'dpi-and-print-size': (v) => {
         const inch = s(v.unit) === 'cm' ? 2.54 : 1;
         const mode = s(v.mode).toLowerCase();
+        const [short = 0, long = 0] = [n(v.width), n(v.height)].sort((a, b) => a - b);
+        const rows = PAPERS.map(([name, narrow, tall]): [string, string] => {
+            const dpi = Math.round(Math.min(short / narrow, long / tall));
+            return [
+                name,
+                `${fmt(dpi)} DPI, ${dpi >= 300 ? 'sharp' : dpi >= 200 ? 'good' : dpi >= 150 ? 'fair' : 'soft up close'}`,
+            ];
+        });
         if (mode === 'pixels')
             return {
                 value: `${fmt((n(v.printWidth) / inch) * n(v.dpi), 0)} × ${fmt((n(v.printHeight) / inch) * n(v.dpi), 0)} px`,
@@ -1086,10 +1318,12 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                     .join(' × ')
                     .concat(' DPI'),
                 detail: `${fmt(n(v.width))} × ${fmt(n(v.height))} px on ${fmt(n(v.printWidth))} × ${fmt(n(v.printHeight))} ${s(v.unit)}`,
+                rows,
             };
         return {
             value: `${fmt((n(v.width) / n(v.dpi)) * inch, 3)} × ${fmt((n(v.height) / n(v.dpi)) * inch, 3)} ${s(v.unit)}`,
-            detail: `At ${fmt(n(v.dpi))} DPI`,
+            detail: `At ${fmt(n(v.dpi))} DPI · below, the DPI when it fills each paper`,
+            rows,
         };
     },
     'resolution-calculator': (v) => {
@@ -1101,25 +1335,37 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
     },
     'sip-calculator': (v) => {
         const r = n(v.rate) / 1200;
+        const raise = 1 + (n(v.raise) || 0) / 100;
+        const start = s(v.when).startsWith('Start') ? 1 + r : 1;
         const at = (years: number): [number, number] => {
-            const months = years * 12;
-            return [
-                n(v.deposit) * months,
-                n(v.deposit) *
-                    (r ? ((1 + r) ** months - 1) / r : months) *
-                    (s(v.when).startsWith('Start') ? 1 + r : 1),
-            ];
+            let [paid, total] = [0, 0];
+            for (let year = 0; year < years; year++) {
+                const months = Math.min(1, years - year) * 12;
+                const deposit = n(v.deposit) * raise ** year;
+                const growth = (1 + r) ** months;
+                paid += deposit * months;
+                total = total * growth + deposit * (r ? (growth - 1) / r : months) * start;
+            }
+            return [paid, total];
         };
         const [paid, total] = at(n(v.years));
+        const last = n(v.deposit) * raise ** Math.max(0, Math.ceil(n(v.years)) - 1);
         return {
             value: money(total),
             detail: `${money(paid)} invested · ${money(total - paid)} gain`,
+            rows: raise === 1 ? undefined : [['Monthly in the last year', money(last)]],
             table: growthTable(n(v.years), at),
         };
     },
     'inflation-calculator': (v) => ({
         value: money(n(v.price) * (1 + n(v.rate) / 100) ** n(v.years)),
         detail: `What ${money(n(v.price))} costs in ${plural(n(v.years), 'year')}`,
+        rows: [
+            [
+                'What the same money will be worth',
+                money(n(v.price) / (1 + n(v.rate) / 100) ** n(v.years)),
+            ],
+        ],
     }),
     'savings-goal-calculator': (v) => {
         const r = n(v.rate) / 1200,
@@ -1127,9 +1373,26 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const total =
             n(v.principal) * (1 + r) ** k +
             (r ? (n(v.deposit) * ((1 + r) ** k - 1)) / r : n(v.deposit) * k);
+        const grown = (1 + r) ** k;
+        const needed = (n(v.target) - n(v.principal) * grown) / (r ? (grown - 1) / r : k);
+        const wait =
+            n(v.principal) >= n(v.target)
+                ? 0
+                : r
+                  ? Math.log(
+                        (n(v.target) * r + n(v.deposit)) / (n(v.principal) * r + n(v.deposit)),
+                    ) / Math.log(1 + r)
+                  : (n(v.target) - n(v.principal)) / n(v.deposit);
         return {
             value: total >= n(v.target) ? 'Goal reached' : `${money(n(v.target) - total)} short`,
             detail: `${money(total)} saved in ${plural(n(v.years), 'year')}`,
+            rows: [
+                [
+                    'Monthly saving needed',
+                    money(Math.max(0, Math.ceil(Number((needed * 100).toPrecision(12))) / 100)),
+                ],
+                ['Time at the current saving', monthsText(Math.ceil(Number(wait.toPrecision(12))))],
+            ],
         };
     },
     'rule-of-72': (v) => ({
@@ -1144,11 +1407,20 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 detail: `A is in ${s(v.ua).toLowerCase()} and B in ${s(v.ub).toLowerCase()}: compare like with like`,
             };
         const [per, size] = PER[kind] ?? ['unit', 1];
-        const a = (n(v.a) / (n(v.qa) * UNIT_PRICE[s(v.ua)])) * size;
-        const b = (n(v.b) / (n(v.qb) * UNIT_PRICE[s(v.ub)])) * size;
+        const a = Number(((n(v.a) / (n(v.qa) * UNIT_PRICE[s(v.ua)])) * size).toPrecision(12));
+        const b = Number(((n(v.b) / (n(v.qb) * UNIT_PRICE[s(v.ub)])) * size).toPrecision(12));
         return {
             value: a === b ? 'Same price' : a < b ? 'A is cheaper' : 'B is cheaper',
             detail: `A ${money(a)} · B ${money(b)} per ${per}`,
+            rows:
+                a === b || !Math.min(a, b)
+                    ? undefined
+                    : [
+                          [
+                              a < b ? 'B costs more by' : 'A costs more by',
+                              `${fmt((Math.max(a, b) / Math.min(a, b) - 1) * 100, 1)}%`,
+                          ],
+                      ],
         };
     },
     'sales-tax-calculator': (v) => {
@@ -1194,7 +1466,8 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         if (!Number.isInteger(x) || x < 0) return problem('Type a whole number, 0 or more');
         if (x > Number.MAX_SAFE_INTEGER)
             return problem('Type a number up to 9,007,199,254,740,991');
-        if (x < 2) return { value: 'Not prime', detail: 'Primes start at 2' };
+        const rows = nextPrime(x);
+        if (x < 2) return { value: 'Not prime', detail: 'Primes start at 2', rows };
         const factors: [number, number][] = [];
         let rest = x;
         for (let f = 2; f * f <= rest; f += f === 2 ? 1 : 2) {
@@ -1204,10 +1477,11 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         }
         if (rest > 1) factors.push([rest, 1]);
         return factors.length === 1 && factors[0]?.[1] === 1
-            ? { value: 'Prime', detail: `${fmt(x, 0)} has no divisors but 1 and itself` }
+            ? { value: 'Prime', detail: `${fmt(x, 0)} has no divisors but 1 and itself`, rows }
             : {
                   value: 'Not prime',
                   detail: `${fmt(x, 0)} = ${factors.map(([f, times]) => (times > 1 ? `${fmt(f, 0)}^${times}` : fmt(f, 0))).join(' × ')}`,
+                  rows,
               };
     },
     'gcd-and-lcm-calculator': (v) => {
@@ -1230,10 +1504,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         for (let i = 2n; i <= BigInt(x); i++) out *= i;
         const text = out.toString();
         return {
-            value:
-                text.length > 27
-                    ? `${text[0]}.${text.slice(1, 7)} × 10^${text.length - 1}`
-                    : out.toLocaleString('en-GB'),
+            value: text.length > 27 ? powerOfTen(out) : out.toLocaleString('en-GB'),
             detail: `${fmt(x)}! · ${plural(text.length, 'digit')}`,
             rows: text.length > 27 && text.length <= 1200 ? [['Exact', text]] : undefined,
         };
@@ -1242,6 +1513,17 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const a = n(v.a);
         const b = n(v.b);
         const root = s(v.mode) === 'Root';
+        const size = b * Math.log10(Math.abs(a) || 1);
+        if (!root && Number.isSafeInteger(a) && Number.isSafeInteger(b) && b >= 0 && size < 5000) {
+            const power = Math.abs(a) < 2 ? BigInt(a ** b) : BigInt(a) ** BigInt(b);
+            const digits = String(power).replace('-', '');
+            const long = digits.length > 27;
+            return {
+                value: long ? powerOfTen(power) : power.toLocaleString('en-GB'),
+                detail: `${fmt(a)} to the power ${fmt(b)}${long ? ` · ${plural(digits.length, 'digit')}` : ''}`,
+                rows: long && digits.length <= 1200 ? [['Exact', String(power)]] : undefined,
+            };
+        }
         const odd = root && a < 0 && Number.isInteger(b) && Math.abs(b % 2) === 1;
         const out = !root ? a ** b : odd ? -((-a) ** (1 / b)) : a ** (1 / b);
         const near = Math.round(out);
@@ -1392,6 +1674,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         return {
             value: clock(total),
             detail: `${plural(list.length, 'duration')} · average ${clock(total / list.length)} · ${fmt(total / 3600, 4)} hours`,
+            rows: [['ISO 8601', isoDuration(total)]],
         };
     },
     'working-days-calculator': (v) => {
@@ -1434,9 +1717,15 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const read = plainNumber(v.number);
         if (!read) return problem(NUMBER_HINT);
         const [, minus, digits = '0', part] = read;
-        const text = bigWords(digits.replaceAll(',', ''));
+        if (v.ordinal === true && (part || minus))
+            return problem('An ordinal such as “third” needs a whole number, 0 or more');
+        const text = spelled(digits.replaceAll(',', ''), s(v.scale) === 'Lakh and crore');
+        const said = v.ordinal === true ? ranked(text) : text;
         return {
-            value: `${minus ? 'minus ' : ''}${text}${part ? ` point ${[...part].map((d) => ONES[+d]).join(' ')}` : ''}`,
+            value: cased(
+                `${minus ? 'minus ' : ''}${said}${part ? ` point ${[...part].map((d) => ONES[+d]).join(' ')}` : ''}`,
+                v.letters,
+            ),
             detail: s(v.number).trim(),
         };
     },
@@ -1454,11 +1743,19 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             BigInt(digits.replaceAll(',', '')) * 100n +
             BigInt(part.padEnd(2, '0').slice(0, 2)) +
             (Number(part[2] ?? 0) >= 5 ? 1n : 0n);
+        const negative = minus && hundredths > 0n;
         const major = hundredths / 100n;
         const minor = Number(hundredths % 100n);
+        const scale = s(v.scale);
+        const lakhs =
+            scale === 'Lakh and crore' ||
+            (scale !== 'Million and billion' && ['BDT', 'INR'].includes(s(v.currency)));
         return {
-            value: `${minus ? 'minus ' : ''}${bigWords(String(major))} ${major === 1n ? one : many}${minor ? ` and ${words(minor)} ${minor === 1 ? small : smalls}` : ''}`,
-            detail: `${s(v.currency)} ${minus ? '−' : ''}${major.toLocaleString('en-GB')}.${String(minor).padStart(2, '0')}${part.length > 2 ? ' · rounded to 2 decimals' : ''}`,
+            value: cased(
+                `${negative ? 'minus ' : ''}${spelled(String(major), lakhs)} ${major === 1n ? one : many}${minor ? ` and ${words(minor)} ${minor === 1 ? small : smalls}` : ''}${v.only === true ? ' only' : ''}`,
+                v.letters,
+            ),
+            detail: `${s(v.currency)} ${negative ? '−' : ''}${major.toLocaleString('en-GB')}.${String(minor).padStart(2, '0')}${part.length > 2 ? ' · rounded to 2 decimals' : ''}`,
         };
     },
     'age-calculator': (v) => {
@@ -1546,20 +1843,36 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         if (bad.length) return problem(`“${bad.join('”, “')}” isn’t a time: ${TIME_HINT}`);
         const unit = s(v.units) === 'Miles' ? 'mi' : 'km';
         const mode = s(v.mode);
+        const pace = mode === 'Pace' ? seconds(s(v.time)) / n(v.distance) : seconds(s(v.pace));
+        const each = unit === 'mi' ? pace / 1.609344 : pace;
+        const lap = (total: number) => clock(total).replace(/^00:/, '');
+        const rows: [string, string][] | undefined =
+            each > 0 && Number.isFinite(each)
+                ? [
+                      ['Pace per kilometer', lap(each)],
+                      ['Pace per mile', lap(each * 1.609344)],
+                      ...RACES.map(([name, length]): [string, string] => [
+                          name,
+                          clock(each * length),
+                      ]),
+                  ]
+                : undefined;
         if (mode === 'Elapsed time')
             return {
-                value: clock(seconds(s(v.pace)) * n(v.distance)),
+                value: clock(pace * n(v.distance)),
                 detail: `${fmt(n(v.distance))} ${unit} at ${s(v.pace)} per ${unit}`,
+                rows,
             };
         if (mode === 'Distance')
             return {
-                value: `${fmt(seconds(s(v.time)) / seconds(s(v.pace)), 2)} ${unit}`,
+                value: `${fmt(seconds(s(v.time)) / pace, 2)} ${unit}`,
                 detail: `${s(v.time)} at ${s(v.pace)} per ${unit}`,
+                rows,
             };
-        const pace = seconds(s(v.time)) / n(v.distance);
         return {
-            value: `${clock(pace).replace(/^00:/, '')} per ${unit}`,
+            value: `${lap(pace)} per ${unit}`,
             detail: `${fmt(3600 / pace, 1)} ${unit}/h`,
+            rows,
         };
     },
     'statistics-calculator': (v) => {
@@ -1578,6 +1891,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 ['Largest', short(list.at(-1) ?? NaN)],
                 ['Lower quartile', short(rankAt(list, 25))],
                 ['Upper quartile', short(rankAt(list, 75))],
+                ['Outliers', outliersOf(list).map(short).join(', ') || 'none'],
                 [
                     'Standard deviation, sample',
                     list.length > 1
@@ -1610,11 +1924,18 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const list = nums(v.numbers).sort((a, b) => a - b);
         const p = Math.min(100, Math.max(0, n(v.percentile)));
         if (!list.length || !Number.isFinite(p))
-            return { value: '—', detail: `Enter numbers to find the ${fmt(p)}th percentile` };
+            return { value: '—', detail: `Enter numbers to find the ${ordinal(p)} percentile` };
         const value = rankAt(list, p);
         return {
-            value: `P${fmt(p)} = ${fmt(value, 3)}`,
+            value: `P${fmt(p)} = ${short(value)}`,
             detail: `${list.filter((x) => x <= value).length} of ${list.length} values at or below · linear interpolation${left(v.numbers)}`,
+            rows: [
+                ['Lower quartile', short(quartiles(list).low)],
+                ['Median', short(rankAt(list, 50))],
+                ['Upper quartile', short(quartiles(list).high)],
+                ['Interquartile range', short(quartiles(list).spread)],
+                ...[90, 95, 99].map((at): [string, string] => [`P${at}`, short(rankAt(list, at))]),
+            ],
         };
     },
     '8px-grid-calculator': (v) => {
@@ -1638,16 +1959,27 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         ).join(' · '),
     }),
     'salary-converter': (v) => {
+        const days = n(v.days ?? 5);
         const yearly =
             {
                 Hourly: n(v.pay) * n(v.hours) * n(v.weeks),
+                Daily: n(v.pay) * days * n(v.weeks),
                 Weekly: n(v.pay) * n(v.weeks),
+                'Every two weeks': (n(v.pay) * n(v.weeks)) / 2,
                 Monthly: n(v.pay) * 12,
                 Annual: n(v.pay),
             }[s(v.period)] ?? NaN;
         return {
             value: `${money(yearly)} a year`,
             detail: `${money(yearly / 12)} a month · ${money(yearly / n(v.weeks) / n(v.hours))} an hour`,
+            rows: [
+                ['Hour', money(yearly / n(v.weeks) / n(v.hours))],
+                ['Day', money(yearly / n(v.weeks) / days)],
+                ['Week', money(yearly / n(v.weeks))],
+                ['Two weeks', money((yearly / n(v.weeks)) * 2)],
+                ['Month', money(yearly / 12)],
+                ['Year', money(yearly)],
+            ],
         };
     },
     'freelance-rate-calculator': (v) => {
@@ -1675,7 +2007,7 @@ export const missingFields = (fields: SettingField[], values: Values) =>
 const UNIT_KEYS = new Set(['from', 'to', 'ua', 'ub', 'units']);
 
 export function calcResult(id: string, values: Values): CalcResult | undefined {
-    const run = DEV_CALCS[id] ?? CALCS[id];
+    const run = DEV_CALCS[id] ?? STARTUP_CALCS[id] ?? GROWTH_CALCS[id] ?? CALCS[id];
     if (!run) return undefined;
     try {
         const result = run(
@@ -1794,6 +2126,23 @@ console.assert(
             'P50 = 3',
     'deviation and percentile',
 );
+console.assert(
+    calcResult('percentile-calculator', {
+        numbers: Array.from({ length: 101 }, (_, x) => x).join(' '),
+        percentile: 29,
+    })?.detail?.startsWith('30 of 101') &&
+        calcResult('unit-price-comparison', {
+            a: 0.06,
+            qa: 3,
+            ua: 'Kilograms',
+            b: 0.02,
+            qb: 1,
+            ub: 'Kilograms',
+        })?.value === 'Same price' &&
+        calcResult('exponent-calculator', { a: 2, b: 127, mode: 'Power' })?.value ===
+            '1.701412 × 10^38',
+    'ranks, equal prices and large powers are exact',
+);
 
 const KNOWN: [string, Values, string][] = [
     ['average-calculator', { list: '4, 8, 12\n' }, '8'],
@@ -1806,6 +2155,19 @@ const KNOWN: [string, Values, string][] = [
     ],
     ['factorial-calculator', { value: 22 }, '1,124,000,727,777,607,680,000'],
     ['modulo-calculator', { a: '0.3', b: '0.1' }, '0'],
+    ['break-even-calculator', { fixed: 1000, price: 60, cost: 100 }, '—'],
+    ['break-even-calculator', { fixed: 1000, price: 0.3, cost: 0.1 }, '5,000 units'],
+    ['ratio-calculator', { a: '1920', b: '1080', c: '' }, '16 : 9'],
+    ['timestamp-converter', { value: '0\n1' }, '—'],
+    ['timestamp-converter', { value: '05/01/2024' }, '—'],
+    ['timestamp-converter', { value: 'decision 2024' }, '—'],
+    [
+        'timestamp-converter',
+        { value: 'Sunday, 06-Nov-94 08:49:37 GMT' },
+        calcResult('timestamp-converter', { value: '784111777' })?.value ?? '',
+    ],
+    ['ratio-calculator', { a: '0.00000125', b: '0.0000025', c: '' }, '1 : 2'],
+    ['break-even-calculator', { fixed: 1e12, price: 0.99, cost: 0 }, '1,010,101,010,102 units'],
     ['modulo-calculator', { a: '-17', b: '5' }, '3'],
     ['modulo-calculator', { a: '5.5', b: '-2' }, '-0.5'],
     ['amount-in-words', { number: '0.999', currency: 'GBP' }, 'one pound'],
@@ -1819,3 +2181,48 @@ const KNOWN: [string, Values, string][] = [
 ];
 for (const [id, values, answer] of KNOWN)
     console.assert(calcResult(id, values)?.value === answer, `${id} gives ${answer}`);
+
+const GRANT = { shares: 48000, start: '2024-01-31', years: 4, cliff: 12, every: 'Month' };
+const KNOWN_ROWS: [string, Values, string, string][] = [
+    [
+        'vesting-schedule',
+        { ...GRANT, asOf: '2025-03-01' },
+        'Next vesting',
+        'Mon, 31 Mar 2025 · 1,000 shares',
+    ],
+    ['vesting-schedule', { ...GRANT, asOf: '2025-01-30' }, 'Not vested yet', '48,000 shares'],
+    [
+        'funding-round-calculator',
+        { stake: 50, valuation: 'Pre-money', rounds: 'Seed: $1M, 4M, 10%' },
+        'Worth at the last round’s price',
+        '1,750,000',
+    ],
+    [
+        'savings-goal-calculator',
+        { target: 10000, principal: 1000, deposit: 100, rate: 5, years: 5 },
+        'Monthly saving needed',
+        '128.18',
+    ],
+    [
+        'savings-goal-calculator',
+        { target: 10000, principal: 1000, deposit: 100, rate: 0, years: 5 },
+        'Time at the current saving',
+        '7 years 6 months',
+    ],
+    ['prime-number-checker', { value: 7919 }, 'Next prime', '7,927'],
+    ['duration-calculator', { durations: 'PT1H30M\n-00:15:00\n20m' }, 'ISO 8601', 'PT1H35M'],
+    [
+        'inflation-calculator',
+        { price: 100, rate: 5, years: 10 },
+        'What the same money will be worth',
+        '61.39',
+    ],
+    ['percentile-calculator', { numbers: '15 20 35 40 50' }, 'Interquartile range', '20'],
+    ['statistics-calculator', { numbers: '1 2 3 4 5 6 7 8 9 100' }, 'Outliers', '100'],
+    ['statistics-calculator', { numbers: '1,2,3,4,5,6,7,8,9,100' }, 'Outliers', '100'],
+];
+for (const [id, values, name, answer] of KNOWN_ROWS)
+    console.assert(
+        new Map(calcResult(id, { percentile: 90, ...values })?.rows).get(name) === answer,
+        `${id} gives ${name} ${answer}`,
+    );

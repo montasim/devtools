@@ -84,7 +84,7 @@ const SOURCES: Record<string, Source> = {
     'excel-to-pdf': {
         title: 'Drop a spreadsheet',
         action: 'Choose spreadsheet',
-        accept: '.xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv',
+        accept: '.xlsx,.xlsm,.xlsb,.xls,.ods,.numbers,.csv,.tsv',
         detail: 'Excel, OpenDocument or CSV. It stays on this device.',
     },
     'powerpoint-to-pdf': {

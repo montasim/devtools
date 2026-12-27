@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { useKeptSteps } from '@/hooks/use-kept-steps';
 import type { Area } from '@/tools/images/options';
 import type { PdfMark, PdfMarkKind } from '@/tools/pdf/options';
 
@@ -11,11 +12,10 @@ type Changes = {
     pictures: File[];
 };
 
-type Held = { file?: File; now: Changes; before: Changes[]; after: Changes[]; chosen?: number };
+type Held = { file?: File; now: Changes; chosen?: number };
 
 const NOTHING: Changes = { marks: [], fields: {}, crops: {}, turns: {}, pictures: [] };
-const EMPTY: Held = { now: NOTHING, before: [], after: [] };
-const MOST_UNDO = 100;
+const EMPTY: Held = { now: NOTHING };
 
 const SIZES: Record<PdfMarkKind, [number, number]> = {
     Text: [0.35, 0.035],
@@ -87,23 +87,21 @@ export function penArea(path: [number, number][]): Area {
 
 export type PdfMarks = ReturnType<typeof usePdfMarks>;
 
-export function usePdfMarks(file: File | undefined, start?: PdfMark[]) {
+export function usePdfMarks(tool: string, file: File | undefined, start?: PdfMark[]) {
     const [kept, setKept] = useState<Held>(EMPTY);
+    const note = useKeptSteps<Changes>(tool, '$marks', file, (now) => setKept({ file, now }));
     const held =
         kept.file === file
             ? kept
             : start
               ? { ...EMPTY, file, now: { ...NOTHING, marks: start } }
               : EMPTY;
-    const { now, before, after, chosen } = held;
-    const change = (next: Partial<Changes>, choose = chosen) =>
-        setKept({
-            file,
-            now: { ...now, ...next },
-            before: [...before, now].slice(-MOST_UNDO),
-            after: [],
-            chosen: choose,
-        });
+    const { now, chosen } = held;
+    const change = (next: Partial<Changes>, choose = chosen) => {
+        const changed = { ...now, ...next };
+        note(now, changed);
+        setKept({ file, now: changed, chosen: choose });
+    };
     const add = (kind: PdfMarkKind, page: number, area: Area, more: Partial<PdfMark> = {}) =>
         change(
             {
@@ -136,17 +134,6 @@ export function usePdfMarks(file: File | undefined, start?: PdfMark[]) {
             }),
         remove: (index: number) =>
             change({ marks: marks.filter((_, at) => at !== index) }, undefined),
-        canUndo: before.length > 0,
-        undo: () => {
-            const last = before.at(-1);
-            if (last)
-                setKept({ file, now: last, before: before.slice(0, -1), after: [now, ...after] });
-        },
-        canRedo: after.length > 0,
-        redo: () => {
-            const [next, ...rest] = after;
-            if (next) setKept({ file, now: next, before: [...before, now], after: rest });
-        },
     };
 }
 

@@ -122,12 +122,10 @@ export function SignaturePage({
     );
     return (
         <ToolWorkspace
-            history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
             state={state}
             idle={!started}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             fields={ownFields(SIGNATURE_TOOL)}
             hints={HINTS}

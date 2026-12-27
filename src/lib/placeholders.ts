@@ -17,6 +17,7 @@ const FORMATS: Record<FieldFormat, string> = {
     longitude: '-0.1276',
     zone: 'Europe/London',
     date: '2026-12-31',
+    month: '2026-12',
     day: '2026-12-31',
     pages: '1-3, 5',
     json: '{"name": "Alex"}',

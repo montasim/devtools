@@ -197,6 +197,22 @@
         "signature maker",
         "signature with photo"
     ],
+    "resume-builder": [
+        "resume",
+        "resume maker",
+        "cv",
+        "cv maker",
+        "cv builder",
+        "curriculum vitae",
+        "write a resume",
+        "resume template",
+        "cv template",
+        "academic cv",
+        "resume with photo",
+        "job application resume",
+        "resume pdf",
+        "resume word"
+    ],
     "email-templates": [
         "email template",
         "job application email",
@@ -326,7 +342,13 @@
         "monthly revenue",
         "sales forecast",
         "revenue growth",
-        "forecast sales"
+        "forecast sales",
+        "mrr",
+        "mrr forecast",
+        "arr",
+        "monthly recurring revenue",
+        "subscription revenue",
+        "saas revenue forecast"
     ],
     "commission-calculator": [
         "sales commission",
@@ -565,5 +587,69 @@
         "circle text",
         "squared letters",
         "box letters"
+    ],
+    "vesting-schedule": [
+        "vesting",
+        "vesting calculator",
+        "stock options",
+        "equity vesting",
+        "four year vest",
+        "one year cliff",
+        "founder shares"
+    ],
+    "funding-round-calculator": [
+        "dilution",
+        "dilution calculator",
+        "funding round",
+        "pre money",
+        "post money valuation",
+        "seed round",
+        "series a",
+        "pro rata",
+        "startup equity"
+    ],
+    "runway-calculator": [
+        "runway",
+        "cash runway",
+        "burn rate",
+        "net burn",
+        "default alive",
+        "months of cash left",
+        "how much to raise",
+        "round size",
+        "startup runway",
+        "run out of cash",
+        "runs out of cash",
+        "run out of money"
+    ],
+    "unit-economics-calculator": [
+        "unit economics",
+        "ltv",
+        "cac",
+        "ltv cac ratio",
+        "customer lifetime value",
+        "cac payback",
+        "payback period",
+        "customer acquisition cost"
+    ],
+    "cap-table-calculator": [
+        "cap table",
+        "capitalization table",
+        "safe calculator",
+        "safe conversion",
+        "convertible note calculator",
+        "equity calculator",
+        "option pool",
+        "exit waterfall",
+        "liquidation preference",
+        "company sale split",
+        "who owns what",
+        "series a calculator",
+        "safes convert",
+        "how do safes convert",
+        "safes convert in a series a",
+        "what founders get in a sale",
+        "founders get when the company is sold",
+        "company is sold"
     ]
 }

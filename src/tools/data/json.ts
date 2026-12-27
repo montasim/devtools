@@ -9,6 +9,7 @@ import {
     writeJson,
     type JsonNode,
 } from '@/lib/json-tree';
+import { repairJson } from '@/lib/json-repair';
 import { countOf } from '@/lib/text-tools';
 import { ToolError } from '@/tools/define';
 import { schemaCheck, schemaOf } from '@/tools/data/schema';
@@ -46,21 +47,41 @@ const shapeText = (node: JsonNode) => {
 
 export const jsonStudio = textTool({
     id: 'json-studio',
-    description: 'Check and format JSON with the indent you pick, and sort its keys if you like.',
+    description:
+        'Check and format JSON with the indent you pick, sort its keys, and repair comments, trailing commas, quotes and Python words.',
     options: {
         indent,
         sortKeys: z.boolean().default(false).describe('Sort the keys A to Z at every level'),
+        repair: z
+            .boolean()
+            .default(false)
+            .describe(
+                'Remove comments and trailing commas, and put single-quoted text, bare keys and words such as True and None the way JSON writes them',
+            ),
     },
     run: (text, options) => {
-        const node = nodeOf(text);
+        const node = nodeOf(options.repair ? repairJson(text).text : text);
         return writeJson(options.sortKeys ? sortNode(node) : node, options.indent);
     },
-    summary: (_result, _options, input) => ['Valid JSON', ...shapeText(nodeOf(input))],
+    summary: (_result, options, input) => {
+        if (!options.repair) return ['Valid JSON', ...shapeText(nodeOf(input))];
+        const { text, fixes } = repairJson(input);
+        return [
+            fixes.length ? 'Repaired' : 'Nothing to repair',
+            ...fixes,
+            ...shapeText(nodeOf(text)),
+        ];
+    },
     downloads: ['JSON'],
     api: ['json', 'format'],
     examples: [
         ['{"b":1,"a":[1.50,true]}', {}, '{\n  "b": 1,\n  "a": [\n    1.50,\n    true\n  ]\n}'],
         ['{"b":1,"a":2}', { sortKeys: true, indent: 0 }, '{"a":2,"b":1}'],
+        [
+            "{name: 'Ada', active: True, /* new */ tags: ['x',],}",
+            { repair: true, indent: 0 },
+            '{"name":"Ada","active":true,"tags":["x"]}',
+        ],
     ],
 });
 

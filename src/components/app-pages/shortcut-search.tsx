@@ -12,7 +12,8 @@ import type { Shortcut } from '@/components/app-pages/settings-data';
 import { Button } from '@/components/ui/button';
 import { ConnBox, ConnField, ConnKeys } from '@/components/ui/conn';
 import { ConfirmButton } from '@/components/ui/confirm-button';
-import { KeepEmpty, KeepSectionLabel } from '@/components/ui/keep';
+import { KeepSectionLabel } from '@/components/ui/keep';
+import { NoMatch } from '@/components/ui/launcher';
 import { PrefsCard, PrefsLayout, PrefsRow } from '@/components/ui/prefs';
 import { foundIn, t } from '@/lib/language';
 
@@ -166,13 +167,13 @@ export function ShortcutSearch({
                 </PrefsLayout>
             ))}
             {matches.length === 0 && (
-                <KeepEmpty
+                <NoMatch
                     icon={Search01Icon}
                     title={t('No shortcuts match “{{a}}”', { a: query.trim() })}
-                    action={<Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>}
+                    detail="Try a command name or a key combination."
                 >
-                    {t('Try a command name or a key combination.')}
-                </KeepEmpty>
+                    <Button onClick={() => setQuery('')}>{t('Clear the search')}</Button>
+                </NoMatch>
             )}
         </PrefsLayout>
     );

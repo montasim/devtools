@@ -130,5 +130,20 @@
     ["stun-turn-tester", "test my stun server"],
     ["stun-turn-tester", "check webrtc ice candidates"],
     ["rss-feed-viewer", "read an rss feed"],
-    ["rss-feed-viewer", "show the items in this podcast feed"]
+    ["rss-feed-viewer", "show the items in this podcast feed"],
+    ["sql-checker", "check this sql for mistakes"],
+    ["sql-checker", "validate my sql query"],
+    ["webhook-signature-checker", "verify a stripe webhook signature"],
+    ["webhook-signature-checker", "why does my github webhook signature not match"],
+    ["docker-checker", "check my docker compose file for mistakes"],
+    ["docker-checker", "lint this dockerfile"],
+    ["query-plan-viewer", "read my postgres explain analyze output"],
+    ["query-plan-viewer", "why is this query plan slow"],
+    ["schema-compare", "compare two database schemas"],
+    ["schema-compare", "make a migration from these two schemas"],
+    ["linked-test-data", "make seed data for my tables"],
+    ["linked-test-data", "fill my database schema with fake data"],
+    ["kubernetes-checker", "check my kubernetes yaml for mistakes"],
+    ["kubernetes-checker", "validate a k8s deployment"],
+    ["kubernetes-checker", "why does my kubernetes service find no pods"]
 ]

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { said, t } from '@/lib/language';
 
 const inputVariants = cva(
-    'h-7 phone:h-9 min-w-0 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground transition-colors text-ellipsis outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary-soft disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive file:border-0 file:bg-transparent file:text-sm file:font-medium',
+    'h-7 phone:h-9 min-w-0 rounded-lg border border-border-strong bg-card px-2 text-sm text-foreground transition-colors text-ellipsis outline-none placeholder:text-placeholder focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary-soft disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive file:border-0 file:bg-transparent file:text-sm file:font-medium',
     {
         variants: {
             tone: {

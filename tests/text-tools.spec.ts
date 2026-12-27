@@ -291,10 +291,15 @@ function checksFor(tool: Tool): [string, Check][] {
                 if (example.secret) return;
                 const box = await main(page).boundingBox();
                 if (!box) throw new Error('no workspace');
-                await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5, {
-                    button: 'right',
-                });
-                await page.getByRole('menuitem', { name: 'Send to another tool' }).hover();
+                const send = page.getByRole('menuitem', { name: 'Send to another tool' });
+                await expect(async () => {
+                    await page.keyboard.press('Escape');
+                    await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5, {
+                        button: 'right',
+                    });
+                    await expect(send).toBeVisible({ timeout: 1000 });
+                }).toPass({ timeout: 15_000 });
+                await send.hover();
                 const submenu = page.getByRole('menu').nth(1);
                 await expect(submenu).toBeVisible();
                 await submenu.getByRole('menuitem').first().click();

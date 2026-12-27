@@ -423,7 +423,8 @@ const toolRailVariants = cva('flex flex-none', {
     },
 });
 
-const BOTTOM_VISIBLE = 6;
+const BOTTOM_MOST = 7;
+const BESIDE_MORE = 5;
 
 function RailMore({ items }: { items: RailItem[] }) {
     const active = items.some((item) => item.active);
@@ -460,14 +461,14 @@ function ToolRail({
     items: RailItem[];
     placement: RailPlacement;
 }) {
-    const overflow = placement === 'bottom' && items.length > BOTTOM_VISIBLE + 1;
-    const shown = overflow ? items.slice(0, BOTTOM_VISIBLE) : items;
+    const overflow = placement === 'bottom' && items.length > BOTTOM_MOST;
+    const shown = overflow ? items.slice(0, BESIDE_MORE) : items;
     return (
         <nav aria-label={t(label)} className={cn(toolRailVariants({ placement }))}>
             {shown.map((item) => (
                 <RailButton key={item.label} placement={placement} {...item} />
             ))}
-            {overflow ? <RailMore items={items.slice(BOTTOM_VISIBLE)} /> : null}
+            {overflow ? <RailMore items={items.slice(BESIDE_MORE)} /> : null}
         </nav>
     );
 }
@@ -665,7 +666,8 @@ function Inspector({
             className={cn(
                 'flex flex-none flex-col overflow-hidden border-s border-border bg-card',
                 open ? 'w-[348px]' : 'w-10',
-                animate && 'ease-out motion-safe:transition-[width] motion-safe:duration-200',
+                animate &&
+                    'ease-out motion-safe:transition-[width] motion-safe:duration-200 motion-safe:starting:w-10',
             )}
         >
             {onToggle ? (
@@ -712,11 +714,15 @@ function Inspector({
     );
 }
 
+function OwnText({ children }: { children: string }) {
+    return <bdi dir="auto">{children}</bdi>;
+}
+
 function InspectorSection({
     title,
     action,
     children,
-}: { title?: string; action?: ReactNode; defaultOpen?: boolean } & Children) {
+}: { title?: ReactNode; action?: ReactNode; defaultOpen?: boolean } & Children) {
     if (!title) return <InspectorSettings>{t(children)}</InspectorSettings>;
     return (
         <section className="group/section">
@@ -746,21 +752,27 @@ function CopyValue({
     label,
     value,
     mono = true,
+    asGiven,
 }: {
     label: string;
     value: string;
     mono?: boolean;
+    asGiven?: boolean;
 }) {
     const [copied, setCopied] = useState(false);
-    const shown = mono ? value : t(value);
+    const shown = mono || asGiven ? value : t(value);
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span className="shrink-0 whitespace-nowrap">{t(label)}</span>
+            <span className="shrink-0 whitespace-nowrap">{asGiven ? label : t(label)}</span>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <button
                         type="button"
-                        aria-label={t('Copy {{a}}: {{b}}', { a: label, b: shown })}
+                        aria-label={
+                            asGiven
+                                ? `${t('Copy')} ${label}: ${shown}`
+                                : t('Copy {{a}}: {{b}}', { a: label, b: shown })
+                        }
                         onClick={() =>
                             navigator.clipboard.writeText(shown).then(
                                 () => {
@@ -785,7 +797,7 @@ function CopyValue({
                 <TooltipContent
                     className={cn('max-w-80 [overflow-wrap:anywhere]', mono && 'font-mono')}
                 >
-                    {copied ? t('Copied') : shown}
+                    <bdi>{copied ? t('Copied') : shown}</bdi>
                 </TooltipContent>
             </Tooltip>
         </div>
@@ -800,13 +812,22 @@ console.assert(
     'long values are kept to one line with a copy button',
 );
 
-function KeyValue({ label, children }: { label: string } & Children) {
+function KeyValue({ label, asGiven, children }: { label: string; asGiven?: boolean } & Children) {
     if (copyable(children))
-        return <CopyValue label={label} value={children} mono={!/\s/.test(children)} />;
+        return (
+            <CopyValue
+                label={label}
+                value={children}
+                mono={!/\s/.test(children)}
+                asGiven={asGiven}
+            />
+        );
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span className="shrink-0">{t(label)}</span>
-            <span className="min-w-0 truncate text-end text-foreground">{t(children)}</span>
+            <span className="shrink-0">{asGiven ? label : t(label)}</span>
+            <span className="min-w-0 truncate text-end text-foreground">
+                {asGiven ? children : t(children)}
+            </span>
         </div>
     );
 }
@@ -1040,6 +1061,7 @@ export {
     InspectorSection,
     InspectorSettings,
     KeyValue,
+    OwnText,
     OptionsStrip,
     MenuButton,
     StatusBar,

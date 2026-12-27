@@ -469,5 +469,16 @@
         "read email file",
         "saved email",
         "outlook msg"
+    ],
+    "password-hash-generator": [
+        "bcrypt",
+        "argon2",
+        "argon2id",
+        "scrypt",
+        "hash a password",
+        "password hashing",
+        "htpasswd",
+        "check bcrypt hash",
+        "verify password hash"
     ]
 }

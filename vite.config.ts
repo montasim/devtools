@@ -45,7 +45,7 @@ export default defineConfig(async ({ mode, command, isPreview }) => {
                 },
             ],
         },
-        optimizeDeps: { exclude: ['@jsquash/avif'] },
+        optimizeDeps: { exclude: ['@jsquash/avif', '@electric-sql/pglite'] },
         worker: { format: 'es' as const },
         ssr: { noExternal: ['@hugeicons/react'] },
         plugins: [

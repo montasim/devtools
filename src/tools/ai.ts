@@ -63,9 +63,9 @@ export async function callTool(
     const options = tool.options.parse(parsed.data.options ?? {});
     try {
         const output =
-            tool.runsIn === 'worker'
+            tool.runsIn === 'worker' && typeof Worker !== 'undefined'
                 ? await runInWorker(tool.id, parsed.data.input, options, context)
-                : await tool.run(parsed.data.input, options, context);
+                : await tool.run(parsed.data.input, options, { ...context, tool: tool.id });
         return {
             kind: 'done',
             output,

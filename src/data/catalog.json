@@ -769,6 +769,10 @@
                             "name": "CSV studio"
                         },
                         {
+                            "id": "database-studio",
+                            "name": "Database studio"
+                        },
+                        {
                             "id": "csv-analyzer",
                             "name": "CSV analyzer"
                         },
@@ -779,6 +783,10 @@
                         {
                             "id": "csv-charts",
                             "name": "CSV charts"
+                        },
+                        {
+                            "id": "chart-generator",
+                            "name": "Chart generator"
                         },
                         {
                             "id": "duplicate-row-finder",
@@ -807,6 +815,22 @@
                         {
                             "id": "csv-viewer",
                             "name": "CSV viewer"
+                        },
+                        {
+                            "id": "excel-viewer",
+                            "name": "Excel viewer"
+                        },
+                        {
+                            "id": "combine-tables",
+                            "name": "Combine tables"
+                        },
+                        {
+                            "id": "compare-tables",
+                            "name": "Compare tables"
+                        },
+                        {
+                            "id": "pivot-table",
+                            "name": "Pivot table"
                         },
                         {
                             "id": "parquet-viewer",
@@ -885,6 +909,10 @@
                         {
                             "id": "json-to-sql-insert",
                             "name": "JSON to SQL INSERT"
+                        },
+                        {
+                            "id": "linked-test-data",
+                            "name": "Linked test data"
                         }
                     ]
                 },
@@ -1019,12 +1047,28 @@
                             "name": "Hash generator"
                         },
                         {
+                            "id": "webhook-signature-checker",
+                            "name": "Webhook signature checker"
+                        },
+                        {
                             "id": "sql-formatter",
                             "name": "SQL formatter"
                         },
                         {
                             "id": "sql-minifier",
                             "name": "SQL minifier"
+                        },
+                        {
+                            "id": "sql-checker",
+                            "name": "SQL checker"
+                        },
+                        {
+                            "id": "query-plan-viewer",
+                            "name": "Query plan viewer"
+                        },
+                        {
+                            "id": "schema-compare",
+                            "name": "Schema compare"
                         },
                         {
                             "id": "yaml-formatter",
@@ -1148,7 +1192,15 @@
                         },
                         {
                             "id": "docker-run-to-compose",
-                            "name": "Docker run ↔ compose"
+                            "name": "Docker run → compose"
+                        },
+                        {
+                            "id": "docker-checker",
+                            "name": "Docker checker"
+                        },
+                        {
+                            "id": "kubernetes-checker",
+                            "name": "Kubernetes checker"
                         },
                         {
                             "id": "graphql-formatter",
@@ -2514,6 +2566,10 @@
                             "name": "Email signature generator"
                         },
                         {
+                            "id": "resume-builder",
+                            "name": "Resume builder"
+                        },
+                        {
                             "id": "email-templates",
                             "name": "Email templates"
                         }
@@ -2574,6 +2630,26 @@
                         {
                             "id": "freelance-rate-calculator",
                             "name": "Freelance rate calculator"
+                        },
+                        {
+                            "id": "vesting-schedule",
+                            "name": "Vesting schedule"
+                        },
+                        {
+                            "id": "funding-round-calculator",
+                            "name": "Funding round calculator"
+                        },
+                        {
+                            "id": "cap-table-calculator",
+                            "name": "Cap table calculator"
+                        },
+                        {
+                            "id": "runway-calculator",
+                            "name": "Runway calculator"
+                        },
+                        {
+                            "id": "unit-economics-calculator",
+                            "name": "Unit economics calculator"
                         },
                         {
                             "id": "simple-interest",
@@ -2785,6 +2861,10 @@
                         {
                             "id": "pin-generator",
                             "name": "PIN generator"
+                        },
+                        {
+                            "id": "password-hash-generator",
+                            "name": "Password hash generator"
                         },
                         {
                             "id": "totp-generator",
@@ -3078,6 +3158,14 @@
                         {
                             "id": "blur-and-redact",
                             "name": "Blur & redact"
+                        },
+                        {
+                            "id": "image-viewer",
+                            "name": "Image viewer"
+                        },
+                        {
+                            "id": "photo-editor",
+                            "name": "Photo editor"
                         }
                     ]
                 },

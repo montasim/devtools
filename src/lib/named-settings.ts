@@ -91,6 +91,13 @@ function readNumber(field: NamedField, after: string): Read | undefined {
     return { value, shown: String(value), length: words.length };
 }
 
+const AHEAD = /(?<![\p{L}\p{N}.,])\d(?:[\d.,]*\d)?[^\S\r\n]+$/u;
+
+function readAhead(field: NamedField, ahead: string): Read | undefined {
+    const read = readNumber(field, ahead);
+    return read && { ...read, length: 0, before: ahead.length };
+}
+
 function readColor(after: string, colors: Record<string, string>): Read | undefined {
     const [words] =
         after.match(
@@ -169,23 +176,28 @@ export function readNamed(
             const tail = rest.slice(end);
             const joined = tail.match(JOIN)?.[0] ?? '';
             const after = tail.slice(joined.length);
-            if (field.kind !== 'switch' && (!joined || OFF.test(before))) continue;
-            const read =
-                field.kind === 'switch'
-                    ? readSwitch(name, before, tail)
-                    : field.kind === 'choice'
-                      ? (readChoice(field, tail.trimStart()) ?? readChoice(field, after))
-                      : field.kind === 'number'
-                        ? readNumber(field, after)
-                        : field.kind === 'color'
-                          ? readColor(after, colors)
-                          : readText(field, name, after, joined, listed);
+            const ahead =
+                field.kind === 'number' && / per /i.test(name) && !readNumber(field, after)
+                    ? before.match(AHEAD)?.[0]
+                    : undefined;
+            if (field.kind !== 'switch' && !ahead && (!joined || OFF.test(before))) continue;
+            const read = ahead
+                ? readAhead(field, ahead)
+                : field.kind === 'switch'
+                  ? readSwitch(name, before, tail)
+                  : field.kind === 'choice'
+                    ? (readChoice(field, tail.trimStart()) ?? readChoice(field, after))
+                    : field.kind === 'number'
+                      ? readNumber(field, after)
+                      : field.kind === 'color'
+                        ? readColor(after, colors)
+                        : readText(field, name, after, joined, listed);
             if (!read) continue;
             const start = from - (read.before ?? 0);
             const near = tail.trimStart();
             const spare = tail.length - near.length;
             const plain = field.kind === 'choice' && Boolean(readChoice(field, near));
-            const gap = field.kind === 'switch' ? 0 : plain ? spare : joined.length;
+            const gap = field.kind === 'switch' || ahead ? 0 : plain ? spare : joined.length;
             const stop = end + gap + read.length;
             rows.push({
                 key: field.key,
@@ -209,6 +221,8 @@ const shape: NamedField[] = [
     { key: 'shadow', label: 'Drop shadow', names: ['Drop shadow'], kind: 'switch' },
     { key: 'tilt', label: 'Tilt left or right', names: ['Tilt left or right'], kind: 'number' },
     { key: 'color', label: 'Ink', names: ['Ink'], kind: 'color' },
+    { key: 'pay', label: 'Pay', names: ['Pay'], kind: 'number' },
+    { key: 'days', label: 'Days per week', names: ['Days per week'], kind: 'number' },
     { key: 'title', label: 'Window title', names: ['Window title'], kind: 'text' },
     { key: 'second', label: 'Second language', names: ['Second language'], kind: 'choice' },
     { key: 'first', label: 'Language', names: ['Language'], kind: 'choice' },
@@ -231,6 +245,9 @@ console.assert(
         said('second language Chinese (Simplified), language English') ===
             'first=English,second=Chinese (Simplified)' &&
         said('window title "My app"') === 'title=My app' &&
+        said('pay 30 hourly, 4 days per week') === 'days=4,pay=30' &&
+        said('days per week 6') === 'days=6' &&
+        said('pay 30, days per week 5') === 'days=5,pay=30' &&
         said('make it nicer') === '',
     'a setting said by its own name takes exactly the value after it',
 );

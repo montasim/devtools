@@ -2,6 +2,7 @@ import { isPrivateKey } from '@/lib/private-key';
 import { SECRET_MASK } from '@/lib/secret-mask';
 import { isSecretName } from '@/lib/secret-headers';
 import { settingsFor } from '@/lib/tool-settings';
+import { otherHeaders, withoutOtherHeaders } from '@/lib/webhook-headers';
 import type { AnyTool } from '@/tools/index';
 
 export const SHARED_SECRETS = '$secrets';
@@ -34,12 +35,22 @@ export const secretOptions = (toolId: string, options: Options) =>
             : [],
     );
 
-const publicOptions = (toolId: string, options: Options) =>
-    Object.fromEntries(
-        Object.entries(options).filter(
-            ([key, value]) => typeof value !== 'string' || !isSecretOption(toolId, key),
+const publicOptions = (toolId: string, options: Options, secret = false) =>
+    withoutOtherHeaders(
+        toolId,
+        Object.fromEntries(
+            Object.entries(options).filter(
+                ([key, value]) =>
+                    typeof value !== 'string' ||
+                    !(isSecretOption(toolId, key) || (secret && fieldOf(toolId, key)?.own)),
+            ),
         ),
     );
+
+const headerItems = (toolId: string, options: Options) => {
+    const lines = otherHeaders(toolId, options).map(([name, value]) => `${name}: ${value}`);
+    return lines.length ? [{ label: 'Other request headers', value: lines.join('\n') }] : [];
+};
 
 const pairsOf = (value: unknown): [string, string][] =>
     Array.isArray(value)
@@ -91,15 +102,16 @@ export function shareCopy(
 ) {
     const found = secretOptions(tool.id, run.options);
     const secret = tool.effects === 'secret' || isPrivateKey(run.content);
-    const has = secret || found.length > 0 || alsoHidden !== undefined;
+    const others = headerItems(tool.id, run.options);
+    const has = secret || found.length + others.length > 0 || alsoHidden !== undefined;
     const values = found.map((item) => item.value);
     const whole = sharedText(tool, run.result, include, secret);
     const text = include ? whole : withoutValues(whole, values);
     const content = tool.input === 'files' ? text : run.content;
     if (!has) return { has, text, content, options: run.options, names: [] };
-    const items = found
-        .filter((item) => item.key !== REPEATED)
-        .map(({ label, value }) => ({ label, value: include ? value : SECRET_MASK }));
+    const items = [...found.filter((item) => item.key !== REPEATED), ...others].map(
+        ({ label, value }) => ({ label, value: include ? value : SECRET_MASK }),
+    );
     if (alsoHidden)
         items.push(
             ...(include ? sentSecrets(run.options) : [{ label: alsoHidden, value: SECRET_MASK }]),
@@ -111,7 +123,7 @@ export function shareCopy(
         ? tool.id === 'totp-generator' || time === undefined
             ? untimed
             : run.options
-        : publicOptions(tool.id, run.options);
+        : publicOptions(tool.id, run.options, secret);
     return {
         has,
         text,
@@ -136,14 +148,18 @@ export function guardShare(
 ) {
     if (given.secrets?.shown) return given;
     const found = secretOptions(tool.id, given.options);
+    const others = headerItems(tool.id, given.options);
     const hidden = hidesContent(tool, given.content) && !given.content.includes(SECRET_MASK);
-    if (!found.length && !hidden && !given.secrets) return given;
+    if (!found.length && !others.length && !hidden && !given.secrets) return given;
     const items =
         given.secrets?.items ??
-        found.filter((item) => item.key !== REPEATED).map(({ label }) => ({ label, value: '' }));
+        [...found.filter((item) => item.key !== REPEATED), ...others].map(({ label }) => ({
+            label,
+            value: '',
+        }));
     return {
         content: hidden ? SECRET_MASK : given.content,
-        options: publicOptions(tool.id, given.options),
+        options: publicOptions(tool.id, given.options, hidesContent(tool, given.content)),
         secrets: {
             ...given.secrets,
             shown: false,

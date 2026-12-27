@@ -21,6 +21,7 @@ const buttonVariants = cva(
                 'outline-danger':
                     'border-border-strong bg-card text-destructive hover:bg-destructive-soft',
                 dashed: 'border-dashed border-border-strong bg-card text-muted-foreground hover:bg-secondary hover:text-foreground',
+                fold: 'border-transparent px-0! font-semibold! text-foreground hover:text-primary-text',
                 link: 'h-auto border-transparent px-0 text-primary underline-offset-4 hover:underline',
             },
             size: {

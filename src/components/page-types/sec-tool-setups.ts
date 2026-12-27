@@ -9,7 +9,14 @@ export type SecToolSetup = {
     guide: { steps: string[]; tip?: string };
     parts?: (result: unknown) => KeyPart[];
     files?: Record<string, (result: unknown) => KeyFile>;
+    needs?: (values: Record<string, unknown>) => { title: string; hint: string } | undefined;
+    isCheck?: (values: Record<string, unknown>) => boolean;
+    lengthOf?: (values: Record<string, unknown>) => number;
 };
+
+const HASH_LENGTHS: Record<string, number> = { Argon2id: 97, scrypt: 88 };
+
+const checksHash = (values: Record<string, unknown>) => values.task === 'Check a hash';
 
 const sshFile = (type: string) =>
     type.startsWith('RSA') ? 'id_rsa' : type.startsWith('ECDSA') ? 'id_ecdsa' : 'id_ed25519';
@@ -52,7 +59,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
         guide: {
             steps: [
                 'Set Length to the characters in each ID: 21 is as safe from repeats as a UUID',
-                'Pick the Alphabet: no look-alikes leaves out characters that are easy to mix up',
+                'Pick the Alphabet: no look-alikes leaves out characters that are easy to mix up, custom takes the ones you type',
                 'Set Count for how many IDs to make',
                 'Press New for a fresh set, then Copy',
             ],
@@ -121,6 +128,36 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Press New for another PIN',
             ],
             tip: `every digit is equally likely, leading zeros included. Short PINs are only safe where wrong guesses are limited. ${VALUE_TIP}`,
+        },
+    },
+    'password-hash-generator': {
+        kind: 'value',
+        work: 'Working on the password',
+        guide: {
+            steps: [
+                'Pick what to make in Task: a bcrypt, Argon2id or scrypt hash, or an htpasswd line for Apache and nginx',
+                'Type the Password. The hash appears with a fresh random salt; press New for another salt',
+                'Raise Cost, Memory or Passes until one hash takes your server about a quarter of a second',
+                'To test a login, pick Check a hash and paste the stored hash in Hash to check',
+            ],
+            tip: 'the same password gives a different hash each time, because the salt is new. The password is never saved, and shared or emailed only if you turn on Include secrets.',
+        },
+        isCheck: checksHash,
+        lengthOf: ({ task, user }) =>
+            task === 'htpasswd line'
+                ? String(user ?? '').trim().length + 61
+                : (HASH_LENGTHS[String(task)] ?? 60),
+        needs: (values) => {
+            const title = checksHash(values)
+                ? 'The answer will appear here'
+                : 'The hash will appear here';
+            const isEmpty = (key: string) => !String(values[key] ?? '').trim();
+            if (!values.password) return { title, hint: 'Type a password in Password' };
+            if (checksHash(values) && isEmpty('hash'))
+                return { title, hint: 'Paste the stored hash in Hash to check' };
+            if (values.task === 'htpasswd line' && isEmpty('user'))
+                return { title, hint: 'Type a user name in User name' };
+            return undefined;
         },
     },
     'uuid-generator': {

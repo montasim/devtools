@@ -7,7 +7,6 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cva } from 'class-variance-authority';
 import {
-    useEffect,
     useRef,
     useState,
     type CSSProperties,
@@ -17,6 +16,7 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useFit } from '@/hooks/use-fit';
 import { useZoom } from '@/hooks/use-zoom';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
@@ -52,24 +52,7 @@ function ImageStage({
     children?: ReactNode;
 }) {
     const zoom = useZoom()?.zoom ?? 'fit';
-    const holder = useRef<HTMLDivElement>(null);
-    const [room, setRoom] = useState<{ width: number; height: number }>();
-    useEffect(() => {
-        const node = holder.current;
-        if (!node) return;
-        const measure = () => setRoom({ width: node.clientWidth, height: node.clientHeight });
-        measure();
-        const watcher = new ResizeObserver(measure);
-        watcher.observe(node);
-        return () => watcher.disconnect();
-    }, []);
-    const fit = room
-        ? Math.min(1, (room.width - 40) / width, (room.height - 40) / height)
-        : undefined;
-    const percent = fit && Math.max(1, Math.round(fit * 100));
-    useEffect(() => {
-        if (percent) onFit?.(percent);
-    }, [percent, onFit]);
+    const { holder, room, fit } = useFit(width, height, onFit);
     const scale = zoom === 'fit' ? (fit ?? 0) : zoom / 100;
     return (
         <div
@@ -469,6 +452,52 @@ function StageRow({ children }: { children: ReactNode }) {
 
 type ImageRow = { key: string; name: string; detail: string };
 
+type StageThing = { name: string; box: StageArea; shape?: [number, number][] };
+
+const outline = cva('fill-none [vector-effect:non-scaling-stroke]', {
+    variants: {
+        strong: { true: 'stroke-primary stroke-2', false: 'stroke-white/80 stroke-1' },
+    },
+});
+
+function FoundOutlines({ things, picked }: { things: StageThing[]; picked?: number[] }) {
+    const share = (value: number) => `${value * 100}%`;
+    return (
+        <div className="pointer-events-none absolute inset-0" data-slot="found-outlines">
+            <svg
+                viewBox="0 0 1 1"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="absolute inset-0 size-full"
+            >
+                {things.map(({ box, shape }, index) => {
+                    const className = outline({ strong: picked?.includes(index) ?? true });
+                    return shape ? (
+                        <polygon
+                            key={index}
+                            points={shape.map((point) => point.join()).join(' ')}
+                            className={className}
+                        />
+                    ) : (
+                        <rect key={index} {...box} className={className} />
+                    );
+                })}
+            </svg>
+            {things.map(({ name, box }, index) =>
+                (picked?.includes(index) ?? true) ? (
+                    <span
+                        key={index}
+                        style={{ left: share(box.x), top: share(box.y) }}
+                        className="absolute max-w-32 truncate rounded-sm bg-primary px-1 text-2xs leading-4 text-primary-foreground"
+                    >
+                        {name}
+                    </span>
+                ) : null,
+            )}
+        </div>
+    );
+}
+
 function ImageRows({
     rows,
     ordered,
@@ -550,6 +579,7 @@ export {
     BrushMarker,
     CompareSlider,
     DrawingPad,
+    FoundOutlines,
     ImageRows,
     ImageStage,
     PixelPicker,

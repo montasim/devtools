@@ -1,3 +1,4 @@
+import { QrPicture } from '@/components/ui/qr-picture';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowDown01Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -66,7 +67,7 @@ const keepLayoutVariants = cva('', {
             'editor-tools': 'flex flex-wrap items-center gap-2',
             'editor-body': 'min-h-0 flex-1 overflow-hidden px-5 py-1.5',
             'editor-body-phone': 'min-h-0 flex-1 overflow-hidden px-5 py-1',
-            'editor-hint': 'grid gap-2.5 pt-1.5 text-muted-foreground',
+            'editor-hint': 'grid gap-2.5 pt-1.5 text-placeholder',
             'warning-slot': 'mx-3 mb-2',
             'phone-bar':
                 'absolute end-0 bottom-0 start-0 z-41 flex flex-none flex-row items-center gap-2 rounded-t-[18px] border-t border-border bg-card px-5 py-2.5 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.3)]',
@@ -352,7 +353,7 @@ function KeepField({
                     onKeyDown={(event) => {
                         if (event.key === 'Enter' && onEnter) onEnter();
                     }}
-                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder [&::-webkit-search-cancel-button]:hidden"
                 />
             ) : (
                 children
@@ -484,24 +485,6 @@ function KeepCodeEditor({
                 onDrop={drop}
                 className="field-sizing-content min-h-full w-full resize-none overflow-hidden bg-transparent ps-(--code-gutter) code-text whitespace-pre text-transparent caret-foreground outline-none selection:bg-primary-soft"
             />
-        </div>
-    );
-}
-
-function KeepEmpty({
-    icon,
-    title,
-    action,
-    children,
-}: { icon: IconSvgElement; title: string; action?: ReactNode } & Children) {
-    return (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
-            <span className="text-[28px] leading-[1.4] text-primary">
-                <HugeiconsIcon icon={icon} size={17} className="inline-block align-[-.15em]" />
-            </span>
-            <b className="text-lg text-foreground">{t(title)}</b>
-            <span className="max-w-[360px]">{t(children)}</span>
-            {t(action)}
         </div>
     );
 }
@@ -729,22 +712,15 @@ function KeepStats({
 }
 
 function KeepLinkCard({
-    url,
+    href,
     detail,
     phone,
     children,
-}: { url: string; detail: string; phone?: boolean } & Children) {
+}: { href: string; detail: string; phone?: boolean } & Children) {
     return (
         <div className="grid gap-3 rounded-xl border border-primary bg-card p-3.5 shadow-[0_0_0_3px_var(--primary-soft)]">
             <div className="flex items-center gap-3">
-                <span
-                    role="img"
-                    aria-label={t('QR code')}
-                    className={cn(
-                        'flex-none rounded-lg border-4 border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline-1 outline-border',
-                        phone ? 'size-16' : 'size-[76px]',
-                    )}
-                />
+                <QrPicture href={href} size={phone ? 'sm' : 'md'} />
                 <div className="grid min-w-0 flex-1 gap-1">
                     <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-text">
                         <span className="size-2 rounded-sm bg-primary shadow-[0_0_0_3px_var(--primary-soft)]" />
@@ -756,7 +732,7 @@ function KeepLinkCard({
                             phone ? 'text-[17px]' : 'text-[19px]',
                         )}
                     >
-                        {url}
+                        {href.replace(/^https?:\/\//, '')}
                     </b>
                     <span className="truncate text-xs text-muted-foreground">{t(detail)}</span>
                 </div>
@@ -851,7 +827,7 @@ function KeepShortenBox({
                     onKeyDown={(event) => {
                         if (event.key === 'Enter') onSubmit?.();
                     }}
-                    className="h-full min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-muted-foreground"
+                    className="h-full min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-placeholder"
                 />
             ) : (
                 <span className={cn('min-w-0 flex-1 truncate', !value && 'text-muted-foreground')}>
@@ -1186,7 +1162,6 @@ export {
     KeepSecretMark,
     KeepStats,
     KeepCode,
-    KeepEmpty,
     KeepField,
     KeepHeading,
     KeepLayout,

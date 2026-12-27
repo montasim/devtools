@@ -117,52 +117,82 @@ export function bump(v: Semver, kind: string, preid: string): Semver {
         : { ...v, pre: [...v.pre, '0'] };
 }
 
-function comparator(v: Semver, part: string): boolean {
-    const m =
-        /^(\^|~|>=|<=|>|<|=)?\s*v?(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?(-[0-9A-Za-z.-]+)?$/.exec(
-            part,
-        );
-    if (!m) return false;
-    const [, op = '', a, b, c, tail = ''] = m;
-    const wild = (x?: string) => x === undefined || /[xX*]/.test(x);
-    if (wild(a)) return true;
-    const base = semver(`${a}.${wild(b) ? 0 : b}.${wild(c) ? 0 : c}${tail}`);
-    if (!base) return false;
-    const cmp = compare(v, base);
-    if (op === '^' || op === '~' || (op === '' && (wild(b) || wild(c)))) {
-        const upper =
-            op === '~' || (op === '' && !wild(b))
-                ? { major: base.major, minor: base.minor + 1, patch: 0, pre: ['0'] }
-                : op === '' || base.major > 0 || wild(b)
-                  ? { major: base.major + 1, minor: 0, patch: 0, pre: ['0'] }
-                  : base.minor > 0 || wild(c)
-                    ? { major: 0, minor: base.minor + 1, patch: 0, pre: ['0'] }
-                    : { major: 0, minor: 0, patch: base.patch + 1, pre: ['0'] };
-        return cmp >= 0 && compare(v, upper) < 0;
+type Bound = { op: string; to: Semver };
+const NUMBER = String.raw`(?:0|[1-9]\d*)`;
+const PLACE = `(${NUMBER}|[xX*])`;
+const LABEL = String.raw`(?:${NUMBER}|\d*[A-Za-z-][0-9A-Za-z-]*)`;
+const BUILD = /\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
+const RANGE_PART = new RegExp(
+    String.raw`^(\^|~>?|>=|<=|>|<|=)?([v=]*)${PLACE}(?:\.${PLACE}(?:\.${PLACE}(?:-(${LABEL}(?:\.${LABEL})*))?)?)?$`,
+);
+const at = (major: number, minor: number, patch: number, pre: string[] = []): Semver => ({
+    major,
+    minor,
+    patch,
+    pre,
+});
+const under = (v: Semver): Bound => ({ op: '<', to: { ...v, pre: ['0'] } });
+
+function bounds(part: string): Bound[] | undefined {
+    const m = RANGE_PART.exec(part.replace(BUILD, ''));
+    if (!m) return undefined;
+    const [, op = '', prefix = '', a = '', b = 'x', c = 'x', tail] = m;
+    const wild = (x: string) => /[xX*]/.test(x);
+    if (wild(a)) return op === '>' || op === '<' ? [under(at(0, 0, 0))] : [];
+    const partial = wild(b) || wild(c);
+    if (!partial && !/^[~^]/.test(op) && !/^v?$/.test(prefix)) return undefined;
+    const low = at(+a, wild(b) ? 0 : +b, partial ? 0 : +c, tail && !partial ? tail.split('.') : []);
+    const past = wild(b) ? at(low.major + 1, 0, 0) : at(low.major, low.minor + 1, 0);
+    const from: Bound = { op: '>=', to: low };
+    if (op === '^') {
+        if (low.major > 0 || wild(b)) return [from, under(at(low.major + 1, 0, 0))];
+        if (low.minor > 0 || partial) return [from, under(at(0, low.minor + 1, 0))];
+        return [from, under(at(0, 0, low.patch + 1))];
     }
-    return (
-        {
-            '>': cmp > 0,
-            '>=': cmp >= 0,
-            '<': cmp < 0,
-            '<=': cmp <= 0,
-            '=': cmp === 0,
-            '': cmp === 0,
-        }[op] ?? false
-    );
+    if (op.startsWith('~')) return [from, under(past)];
+    if (!partial) return [{ op: op || '=', to: low }];
+    if (op === '>') return [{ op: '>=', to: past }];
+    if (op === '<=') return [under(past)];
+    if (op === '<') return [under(low)];
+    return op === '>=' ? [from] : [from, under(past)];
 }
 
+const meets = (v: Semver, { op, to }: Bound) => {
+    const cmp = compare(v, to);
+    return op === '='
+        ? cmp === 0
+        : op === '>'
+          ? cmp > 0
+          : op === '>='
+            ? cmp >= 0
+            : op === '<'
+              ? cmp < 0
+              : cmp <= 0;
+};
+
 export function satisfies(v: Semver, range: string) {
-    return range.split('||').some((set) => {
+    const sets = range.split('||').map((set) => {
         const hyphen = /^\s*(\S+)\s+-\s+(\S+)\s*$/.exec(set);
         const parts = hyphen
             ? [`>=${hyphen[1]}`, `<=${hyphen[2]}`]
             : set
                   .trim()
-                  .replace(/(>=|<=|>|<|=|\^|~)\s+/g, '$1')
+                  .replace(/(~>|>=|<=|>|<|=|\^|~)\s+/g, '$1')
                   .split(/\s+/)
                   .filter(Boolean);
-        return parts.length > 0 && parts.every((part) => comparator(v, part));
+        return parts.map(bounds);
+    });
+    if (sets.flat().includes(undefined)) return false;
+    return sets.some((set) => {
+        const all = set.flatMap((bound) => bound ?? []);
+        const named = all.some(
+            ({ to }) =>
+                to.pre.length &&
+                to.major === v.major &&
+                to.minor === v.minor &&
+                to.patch === v.patch,
+        );
+        return (!v.pre.length || named) && all.every((bound) => meets(v, bound));
     });
 }
 
@@ -184,7 +214,23 @@ export function symbolicOf(mode: number) {
     return chars.join('');
 }
 
+const LETTERS: Record<string, number> = { r: 0o444, w: 0o222, x: 0o111, s: 0o6000, t: 0o1000 };
+const WHO: Record<string, number> = { u: 0o4700, g: 0o2070, o: 0o1007, a: 0o7777 };
+
+function fromClauses(text: string) {
+    let mode = 0;
+    for (const clause of text.replace(/\s+/g, '').split(',')) {
+        const [, who = '', what = ''] = /^([ugoa]*)=([rwxst]*)$/.exec(clause) ?? [];
+        if (!clause.includes('=') || (!who && !what)) return NaN;
+        const mask = [...(who || 'a')].reduce((sum, one) => sum | (WHO[one] ?? 0), 0);
+        const bits = [...what].reduce((sum, one) => sum | (LETTERS[one] ?? 0), 0);
+        mode = (mode & ~mask) | (bits & mask);
+    }
+    return mode;
+}
+
 function fromSymbolic(text: string) {
+    if (text.includes('=')) return fromClauses(text);
     const t = text.replace(/^[-dl]/, (c) => (text.length === 10 ? '' : c));
     if (!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(t)) return NaN;
     let mode = 0;
@@ -228,6 +274,15 @@ export function chmodMode(v: Values) {
         else problems.push(`Special “${special}” isn’t setuid, setgid or sticky`);
     }
     return { mode, from, problems };
+}
+
+function permissionRows(mode: number): [string, string][] {
+    const does = ['read', 'write', 'run'];
+    return ['Owner', 'Group', 'Everyone else'].map((who, row) => {
+        const can = does.filter((_, at) => mode & (1 << (8 - row * 3 - at)));
+        const said = can.length > 1 ? `${can.slice(0, -1).join(', ')} and ${can.at(-1)}` : can[0];
+        return [who, said ? `Can ${said}` : 'No access'];
+    });
 }
 
 const octalText = (mode: number) =>
@@ -427,7 +482,8 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             value: `chmod ${octalText(mode)} ${file}`,
             detail: problems.length
                 ? problems.join(' · ')
-                : `${symbolicOf(mode)} · from ${from.toLowerCase()}`,
+                : `${symbolicOf(mode)} · from ${from.toLowerCase()}${mode & 0o002 ? ' · anyone on this computer can change it' : ''}`,
+            rows: permissionRows(mode),
         };
     },
     'number-base-converter': (v) => {
@@ -522,6 +578,13 @@ console.assert(
     'tilde range',
 );
 console.assert(
+    !satisfies(semver('1.3.0-beta.1') as Semver, '^1.2.0') &&
+        satisfies(semver('1.2.3-beta.2') as Semver, '^1.2.3-beta.1') &&
+        satisfies(semver('1.2.5') as Semver, '<=1.2') &&
+        !satisfies(semver('1.2.5') as Semver, '>1.2'),
+    'pre-releases and partial versions follow npm',
+);
+console.assert(
     get({
         value: 50,
         unit: 'vmin',
@@ -532,6 +595,14 @@ console.assert(
     '50vmin of 1440 × 900 is 450px',
 );
 console.assert(chmodMode({ symbolic: 'rwsr-xr-x' }).mode === 0o4755, 'setuid symbolic');
+console.assert(
+    chmodMode({ symbolic: 'u=rwx,g=rx,o=rx' }).mode === 0o755 &&
+        chmodMode({ symbolic: 'a=r,u=rw' }).mode === 0o644 &&
+        chmodMode({ symbolic: 'ug=rws,o=' }).mode === 0o6660 &&
+        chmodMode({ symbolic: 'u=rws,u=rwx' }).mode === 0o700 &&
+        chmodMode({ symbolic: 'a=rwxt,o=rx' }).mode === 0o775,
+    'chmod clauses',
+);
 console.assert(
     get({ value: 'ff', readAs: 'hex', bits: 8, signed: true })('number-base-converter')?.value ===
         '-1',

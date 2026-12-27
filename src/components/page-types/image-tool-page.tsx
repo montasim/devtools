@@ -172,7 +172,6 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
         result?.files.length === 1 ? result.files[0]?.name : result?.files[chosen ?? -1]?.name;
     return (
         <ToolWorkspace
-            history={[{ label: setup.work, kind: 'run', minutesAgo: 1 }]}
             run={run}
             state={shownState}
             states={states}
@@ -188,7 +187,6 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                       }
                     : undefined
             }
-            canUndo
             exactFormats
             settingsFirst
             takesCode={takesCode}
@@ -213,6 +211,7 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                         chosen={chosen}
                         source={toggled ? original : undefined}
                         marks={marking || result.shown ? marks : undefined}
+                        action={String(run.options.objectAction ?? '')}
                         compare={{
                             mode: String(saved.mode ?? 'Slider'),
                             position: Number(saved.position ?? 50),
@@ -259,6 +258,7 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                         files={files}
                         result={result}
                         marks={marks}
+                        action={result?.found ? String(run.options.objectAction ?? '') : undefined}
                         onFiles={setFiles}
                         onAdd={() => void choose()}
                     />

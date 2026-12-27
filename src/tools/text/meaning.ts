@@ -43,9 +43,9 @@ function linesOf(text: string) {
     return lines;
 }
 
-async function vectors(texts: string[], context: RunContext) {
+async function vectors(texts: string[], context: RunContext, place: string) {
     try {
-        return await embedSentences(texts, context.progress);
+        return await embedSentences(texts, context.progress, place);
     } catch (cause) {
         throw new ToolError(
             'Couldn’t load the model',
@@ -62,7 +62,11 @@ export const groupLinesByMeaning = defineTool({
     options: closeness,
     run: async (text: string, options, context) => {
         const lines = linesOf(text);
-        const groups = groupByMeaning(lines, await vectors(lines, context), options.closeness);
+        const groups = groupByMeaning(
+            lines,
+            await vectors(lines, context, 'group-lines-by-meaning'),
+            options.closeness,
+        );
         return groups
             .flatMap((group) => [
                 `${group.label} · ${group.lines.length}`,
@@ -84,7 +88,11 @@ export const findSimilarLines = defineTool({
     options: closeness,
     run: async (text: string, options, context) => {
         const lines = linesOf(text);
-        const pairs = similarPairs(lines, await vectors(lines, context), options.closeness);
+        const pairs = similarPairs(
+            lines,
+            await vectors(lines, context, 'find-similar-lines'),
+            options.closeness,
+        );
         if (!pairs.length)
             throw new ToolError(
                 'No similar lines',
@@ -119,7 +127,7 @@ export const keyPhraseExtractor = defineTool({
         const chunks = textChunks(text);
         if (!candidates.length || !chunks.length)
             throw new ToolError('No phrases found', 'Paste a few sentences of text.');
-        const all = await vectors([...candidates, ...chunks], context);
+        const all = await vectors([...candidates, ...chunks], context, 'key-phrase-extractor');
         const split = candidates.length * 384;
         const found = keyPhrases(
             candidates,

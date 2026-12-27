@@ -66,13 +66,27 @@ export const problemOf = (error: unknown) =>
                     : error.message,
           };
 
+export const sentenceOf = (error: unknown) => {
+    const { title, detail } = problemOf(error);
+    return [title, detail?.replace(/\.$/, '')].filter(Boolean).join(' · ');
+};
+
 const PLAIN_INPUTS = new Set(['none', 'text', 'json']);
 
 const LARGE_INPUT = 50_000;
 const LARGE_PAUSE_MS = 400;
 
+const lengthOf = (input: unknown, tool?: AnyTool) => {
+    if (typeof input === 'string') return input.length;
+    if (!tool?.workerFrom || typeof input !== 'object' || input === null) return 0;
+    return Object.values(input).reduce(
+        (sum: number, part) => sum + (typeof part === 'string' ? part.length : 0),
+        0,
+    );
+};
+
 const isLarge = (input: unknown, tool?: AnyTool) =>
-    typeof input === 'string' && input.length > (tool?.workerFrom ?? LARGE_INPUT);
+    lengthOf(input, tool) > (tool?.workerFrom ?? LARGE_INPUT);
 
 const isFile = (value: unknown): value is Blob =>
     typeof Blob !== 'undefined' && value instanceof Blob;
@@ -191,6 +205,7 @@ export function useToolRun(
         if (skip || hit || onPage) return;
         const controller = new AbortController();
         const context = {
+            tool: tool.id,
             signal: controller.signal,
             progress: (done: number, total: number) =>
                 setSettled((last) => ({

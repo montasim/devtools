@@ -22,6 +22,11 @@ export const strokeSchema = z.object({
     points: z.array(z.tuple([z.number(), z.number()])),
 });
 
+export const picksSchema = z.object({
+    objects: z.array(z.number().int().min(0)).optional(),
+    words: z.array(z.number().int().min(0)).optional(),
+});
+
 export type Area = z.infer<typeof areaSchema>;
 export type Stroke = z.infer<typeof strokeSchema>;
 
@@ -43,6 +48,7 @@ function schemaFor(field: Field) {
         return z.preprocess(toSwitch, z.boolean()).default(toSwitch(field.i) === true);
     if (field.k === 'choice') return z.enum(field.c ?? ['']).default(String(field.i));
     if (field.key === 'regions') return z.array(areaSchema).max(200).default([]);
+    if (field.key === 'picks') return picksSchema.default({});
     if (field.key === 'strokes') return z.array(strokeSchema).max(500).default([]);
     return z.string().default(String(field.i ?? ''));
 }

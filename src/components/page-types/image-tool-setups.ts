@@ -106,6 +106,10 @@ const TIPS: Record<string, string> = {
     'image-to-text': 'The reader knows English. Straight, sharp pictures read best.',
     'images-to-pdf':
         'Each image becomes one page. PNG, GIF and BMP images keep every pixel; photos are stored as JPEG.',
+    'image-viewer':
+        'Find objects outlines and names what is in the picture. Names can be wrong, so read them first.',
+    'photo-editor':
+        'Object action finds what is in the photo. Tick the objects to keep or crop to in the side panel.',
     'upscale-image': 'It works in parts on this device, and larger images can take minutes.',
     'gif-to-png': 'The first frame is saved. GIF frame extractor saves every frame.',
 };

@@ -40,5 +40,6 @@ export function fillTool(toolId: string, text: string, values: Record<string, To
         store.set(toolId, 'range', '');
     for (const key of staleDetails(toolId, values, store.tools[toolId])) store.set(toolId, key, '');
     for (const [key, value] of Object.entries(values))
-        if (!isSecretField({ key, l: key, k: '' })) store.set(toolId, key, value);
+        if (!isSecretField({ key, l: key, k: '' }) && !isPrivateKey(String(value)))
+            store.set(toolId, key, value);
 }

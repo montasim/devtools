@@ -63,13 +63,13 @@ export function startMeaningSearch(events: {
     });
 }
 
-export function askMeaning(text: string, limit = 8): Promise<MeaningHit[]> {
+export function askMeaning(text: string, limit: number, place: string): Promise<MeaningHit[]> {
     if (!worker) return Promise.resolve([]);
     seq += 1;
     const id = seq;
     return new Promise((resolve) => {
         waiting.set(id, resolve);
-        worker?.postMessage({ type: 'query', seq: id, text, limit });
+        worker?.postMessage({ type: 'query', seq: id, text, limit, place });
     });
 }
 

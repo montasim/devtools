@@ -11,6 +11,7 @@ export const FILE_LIMITS = {
     office: 'Word, Excel or PowerPoint files up to 100 MB',
     documents: 'Files up to 100 MB each',
     table: 'Up to 50 MB',
+    workbook: 'Excel, OpenDocument or Numbers files up to 50 MB',
     json: 'Up to 50 MB',
     parquet: 'Up to 1 GB: only the rows shown are read',
     pdf: 'Up to 100 MB and 250 pages',

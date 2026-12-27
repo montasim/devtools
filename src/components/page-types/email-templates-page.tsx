@@ -92,11 +92,9 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
     );
     return (
         <ToolWorkspace
-            history={[{ label: 'Fill in the form', kind: 'edit', minutesAgo: 3 }]}
             state={state}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             fields={fields}
             hints={HINTS}

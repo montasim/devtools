@@ -7,7 +7,6 @@ import {
     CopyButton,
     Pane,
     PaneToolbar,
-    Placeholder,
     StatusNote,
 } from '@/components/ui/code';
 import { DataTable } from '@/components/ui/data-table';
@@ -106,20 +105,18 @@ export function HttpResponsePane({
             ) : view === 'timing' ? (
                 <DataTable worded columns={['Phase', 'Time']} rows={timing} />
             ) : result.binary ? (
-                <Placeholder tone="muted">
-                    {t('The body is binary (')}
-                    {byteLabel(result.size)}
-                    {t('), so it isn’t shown.')}
-                </Placeholder>
+                <ResultEmpty
+                    title="Nothing to show as text"
+                    hint={t('The body is binary ({{a}}), so it isn’t shown.', {
+                        a: byteLabel(result.size),
+                    })}
+                />
             ) : lines.join('') ? (
                 <CodeSurface>
                     <CodeBlock lines={lines.slice(0, SHOWN_LINES)} wrap />
                 </CodeSurface>
             ) : (
-                <Placeholder tone="muted">
-                    {statusLine(result)}
-                    {t(': the server sent no body')}
-                </Placeholder>
+                <ResultEmpty title="The server sent no body" hint={statusLine(result)} />
             )}
             {result && view === 'body' && (result.truncated || lines.length > SHOWN_LINES) ? (
                 <PaneToolbar size="compact">

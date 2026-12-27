@@ -42,7 +42,6 @@ export function DevNetLookup({
     };
     return (
         <ToolWorkspace
-            history={[]}
             run={run}
             secrets={secrets}
             onSecret={(key, value) => setSecrets((current) => ({ ...current, [key]: value }))}
@@ -58,7 +57,6 @@ export function DevNetLookup({
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             guide={setup.guide}
             hints={setup.hints}
             exactFormats

@@ -5,10 +5,13 @@ import {
     CUTOUT_NEED,
     DEPTH_NEED,
     FACE_NEED,
+    OBJECT_NEED,
     READER_NEED,
     UPSCALE_NEED,
 } from '@/tools/images/model-needs';
-import { imageJob, imageOptions, reading } from '@/tools/images/options';
+import { areaAround, NO_ACTION, pickedOf, pickKind } from '@/tools/images/object-edits';
+import { findObjects } from '@/tools/images/object-finder';
+import { imageJob, imageOptions, picksSchema, reading } from '@/tools/images/options';
 import {
     findFaces,
     imagesInPdf,
@@ -17,7 +20,14 @@ import {
     readText,
     svgToPng,
 } from '@/tools/images/page-engines';
-import { resultText, type ImageResult, type MadeFile } from '@/tools/images/report';
+import {
+    altText,
+    count,
+    objectFacts,
+    resultText,
+    type ImageResult,
+    type MadeFile,
+} from '@/tools/images/report';
 import { runInWorker } from '@/tools/worker-pool';
 
 export type ImageInput = File | PathFile;
@@ -59,7 +69,7 @@ const redact: Run = async (files, values, context) => {
     const [file] = files;
     if (!file) throw new ToolError('Add an image', 'Choose the photo to hide faces in.');
     const shown = await openPicture(file, context);
-    const faces = await findFaces(shown.blob);
+    const faces = await findFaces(shown.blob, 'blur-and-redact');
     const marked = Array.isArray(values.regions) ? (values.regions as unknown[]) : [];
     const result = await inWorker('blur-and-redact')(
         [file],
@@ -89,6 +99,82 @@ const redact: Run = async (files, values, context) => {
     };
 };
 
+const view: Run = async (files, values, context) => {
+    const result = await inWorker('image-viewer')(files, values, context);
+    if (values.objects !== true) return result;
+    const looked: MadeFile[] = [];
+    for (const file of result.files) {
+        context.signal.throwIfAborted();
+        const found = await findObjects(file.blob, file.blob, 'image-viewer', context);
+        looked.push({ ...file, found });
+        if (result.files.length > 1) context.progress(looked.length, result.files.length);
+    }
+    const all = looked.flatMap(({ name, found }) => (found ? [{ name, found }] : []));
+    const total = all.reduce((sum, { found }) => sum + found.objects.length, 0);
+    return {
+        ...result,
+        files: looked,
+        status: [total ? `${count(total, 'object')} found` : 'No objects found', result.status[1]],
+        tone: total ? 'success' : 'warning',
+        sections: [
+            ...all.map(({ name, found }) => ({
+                title: all.length > 1 ? `Objects · ${name}` : 'Objects',
+                facts: objectFacts(found).length
+                    ? objectFacts(found)
+                    : [['Found', '0'] as [string, string]],
+            })),
+            ...result.sections,
+        ],
+        texts: [
+            ...(result.texts ?? []),
+            {
+                label: 'Objects (.json)',
+                name: 'objects.json',
+                type: 'application/json',
+                content: JSON.stringify(
+                    all.map(({ name, found }) => ({ file: name, ...found })),
+                    null,
+                    2,
+                ),
+            },
+            {
+                label: 'Alt text drafts (.txt)',
+                name: 'alt-text.txt',
+                type: 'text/plain',
+                content: all.map(({ name, found }) => `${name}: ${altText(found)}`).join('\n'),
+            },
+        ],
+    };
+};
+
+const editPhoto: Run = async (files, values, context) => {
+    const action = values.objectAction ?? NO_ACTION;
+    const [file] = files;
+    if (action === NO_ACTION || !file) return inWorker('photo-editor')(files, values, context);
+    const { blob } = await openPicture(file, context);
+    const found = await findObjects(file, blob, 'photo-editor', context);
+    const list = found[pickKind(action)];
+    const picks = picksSchema.catch({}).parse(values.picks);
+    const things = pickedOf(found, action, picks).flatMap((index) => list[index] ?? []);
+    const marked = Array.isArray(values.regions) && values.regions.length > 0;
+    const crop = action === 'Crop to object' && !marked ? { regions: areaAround(things) } : {};
+    const result = await inWorker('photo-editor')([file], { ...values, things, ...crop }, context);
+    const what = pickKind(action) === 'words' ? 'word' : 'object';
+    return {
+        ...result,
+        found,
+        status: [
+            things.length
+                ? `Edited · ${count(things.length, what)} picked`
+                : list.length
+                  ? `Pick ${what}s in the side panel`
+                  : `No ${what}s found`,
+            result.status[1],
+        ],
+        tone: things.length ? 'success' : 'warning',
+    };
+};
+
 const toText: Run = async (files, _values, context) => {
     const [file] = files;
     if (!file) throw new ToolError('Add an image', 'Choose the image with the text.');
@@ -98,6 +184,8 @@ const toText: Run = async (files, _values, context) => {
 const PAGE_RUNS: Record<string, Run> = {
     'blur-and-redact': redact,
     'image-to-text': toText,
+    'image-viewer': view,
+    'photo-editor': editPhoto,
     'svg-to-png': (files, values) => svgToPng(files, reading(values)),
     'pdf-to-images': (files, values, context) => pdfToImages(files, reading(values), context),
     'extract-pdf-images': (files, values, context) => imagesInPdf(files, reading(values), context),
@@ -110,6 +198,11 @@ const needsFor = (id: string) => {
     if (id === 'portrait-background-blur') return () => [DEPTH_NEED];
     if (id === 'upscale-image') return () => [UPSCALE_NEED];
     if (id === 'image-to-text') return () => [READER_NEED];
+    if (id === 'image-viewer')
+        return (options: Values) => (options.objects === true ? [OBJECT_NEED] : []);
+    if (id === 'photo-editor')
+        return (options: Values) =>
+            (options.objectAction ?? NO_ACTION) === NO_ACTION ? [] : [OBJECT_NEED];
     if (id === 'blur-and-redact')
         return (options: Values) => (options.faces === true ? [FACE_NEED] : []);
     return undefined;

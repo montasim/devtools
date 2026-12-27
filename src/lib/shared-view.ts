@@ -1,12 +1,14 @@
-import { dateLocale } from '@/lib/language';
+import { dateLocale, t } from '@/lib/language';
 import { findTool } from '@/lib/catalog';
 import type { SharedView } from '@/server/share.functions';
+import { chartGenerator, type ChartConfig } from '@/tools/data/chart-generator';
+import { isTableSet, TABLE_KEYS } from '@/tools/data/combine';
 import { idleContext, optionsOf } from '@/tools/define';
 import { currentToolId } from '@/lib/tool-renames';
 import { isPrivateKey } from '@/lib/private-key';
 import { SECRET_MASK } from '@/lib/secret-mask';
 import { secretOptions, sharedText } from '@/lib/share-secrets';
-import { TOOLS } from '@/tools/index';
+import { TOOLS, type AnyTool } from '@/tools/index';
 
 type OpenView = Extract<SharedView, { status: 'open' }>;
 
@@ -50,6 +52,18 @@ console.assert(
     'a shared object input is read back from its JSON',
 );
 
+export function sharedChart(view: OpenView | undefined) {
+    if (!view || view.secrets || currentToolId(view.tool) !== chartGenerator.id) return undefined;
+    try {
+        const options = chartGenerator.options.parse(
+            optionsOf(chartGenerator.options, view.options),
+        );
+        return chartGenerator.run(view.content, options, idleContext()) as ChartConfig;
+    } catch {
+        return undefined;
+    }
+}
+
 export function sharedResult(view: OpenView): string | Promise<string> {
     const tool = TOOLS[currentToolId(view.tool)];
     if (!tool || tool.input === 'files') return view.content;
@@ -62,6 +76,23 @@ export function sharedResult(view: OpenView): string | Promise<string> {
         return ran instanceof Promise ? ran.then(textOf, () => view.content) : textOf(ran);
     } catch {
         return view.content;
+    }
+}
+
+function sharedTexts(
+    tool: AnyTool | undefined,
+    content: string,
+): Record<string, string> | undefined {
+    if (tool?.input !== 'json' || !content.startsWith('{')) return undefined;
+    try {
+        const texts = JSON.parse(content) as Record<string, unknown>;
+        if (tool.id === 'combine-tables') return isTableSet(texts) ? { ...texts } : undefined;
+        const { a, b, ...rest } = texts;
+        return typeof a === 'string' && typeof b === 'string' && !Object.keys(rest).length
+            ? { a, b }
+            : undefined;
+    } catch {
+        return undefined;
     }
 }
 
@@ -78,15 +109,29 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
             ? ''
             : view.content;
     const openable = given === SECRET_MASK ? '' : given;
+    const texts = sharedTexts(tool, openable);
+    const opened: Record<string, unknown> = { ...(texts ?? { text: openable }), ...options };
     const typed: Record<string, string> = Object.fromEntries([
         ...secretOptions(toolId, options).map(({ key, value }) => [key, value]),
-        ...(isPrivateKey(openable) ? [['text', openable]] : []),
+        ...Object.entries(opened).filter(
+            ([, value]) => typeof value === 'string' && isPrivateKey(value),
+        ),
     ]);
     return {
         toolId,
         name,
         title: view.title ?? name,
-        input: given ? given.split('\n') : [],
+        input: texts
+            ? Object.entries(texts).flatMap(([key, text], at) => [
+                  ...(at ? [''] : []),
+                  toolId === 'combine-tables'
+                      ? t('Table {{a}}', { a: TABLE_KEYS.findIndex((known) => known === key) + 1 })
+                      : t(key === 'a' ? 'Original' : 'Changed'),
+                  ...text.split('\n'),
+              ])
+            : given
+              ? given.split('\n')
+              : [],
         result: result.split('\n'),
         resultText: result,
         meta: `Shared ${ago(new Date(view.createdAt), now)} · ${view.views} view${view.views === 1 ? '' : 's'} · ${expiresIn(view.expiresAt, now)}`,
@@ -94,7 +139,7 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
             ? `Expires ${new Date(view.expiresAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`
             : 'Never expires',
         values: Object.fromEntries(
-            Object.entries({ text: openable, ...options }).filter(([key]) => !(key in typed)),
+            Object.entries(opened).filter(([key]) => !(key in typed)),
         ) as Record<string, string | number | boolean>,
         typed,
         secrets: view.secrets,

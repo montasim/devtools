@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { stubBrowser } from './support';
+import { modelRuns, stubBrowser } from './support';
 
 test.skip(!process.env.MODELS, 'downloads the real models (about 200 MB); run with MODELS=1');
 test.describe.configure({ timeout: 240_000 });
 
 const PHOTO =
     'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/President_Barack_Obama.jpg/330px-President_Barack_Obama.jpg';
+const CATS = 'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/cats.jpg';
 const SPEECH = 'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav';
 const SLOW = { timeout: 150_000 };
 
@@ -63,20 +64,34 @@ async function acceptDownload(page: Page) {
     await expect(dialog).toBeHidden(SLOW);
 }
 
+async function expectCounted(page: Page, model: string, places: string[], tokens = false) {
+    await expect
+        .poll(async () => {
+            const rows = (await modelRuns(page)).filter((row) => row.model === model);
+            return [...new Set(rows.map((row) => row.place))].sort();
+        })
+        .toEqual([...places].sort());
+    for (const row of await modelRuns(page)) {
+        expect(row.ms).toBeGreaterThan(0);
+        expect(row.tokens > 0).toBe(tokens);
+    }
+}
+
 test.beforeEach(async ({ page }) => {
     await stubBrowser(page);
     await page.context().setExtraHTTPHeaders({});
 });
 
-for (const [id, status] of [
-    ['remove-background', 'Background removed'],
-    ['portrait-background-blur', 'Background blurred'],
-    ['upscale-image', 'Enlarged 2×'],
+for (const [id, status, model] of [
+    ['remove-background', 'Background removed', 'modnet'],
+    ['portrait-background-blur', 'Background blurred', 'depth-anything-v2-small'],
+    ['upscale-image', 'Enlarged 2×', 'swin2SR-lightweight-x2-64'],
 ] as const)
     test(`${id} runs its model on a photo`, async ({ page }) => {
         await openWith(page, id, await photo(page));
         await acceptDownload(page);
         await expect(page.getByText(status)).toBeVisible(SLOW);
+        await expectCounted(page, model, [id]);
     });
 
 test('the face finder covers a face in a photo and in a PDF', async ({ page }) => {
@@ -88,6 +103,36 @@ test('the face finder covers a face in a photo and in a PDF', async ({ page }) =
     await openWith(page, 'redact-pdf', await pdfOf(page, person));
     await page.getByRole('button', { name: 'Find faces' }).click();
     await expect(page.getByText('1 face marked')).toBeVisible(SLOW);
+    await expectCounted(page, 'face-finder', ['blur-and-redact', 'redact-pdf']);
+});
+
+test('the image analyzer names objects in a picture and edits by them', async ({ page }) => {
+    const cats = await fetched(page, CATS, 'cats.jpg', 'image/jpeg');
+    await openWith(page, 'image-viewer', cats);
+    await page.getByRole('checkbox', { name: 'Find objects' }).click();
+    await acceptDownload(page);
+    await expect(page.getByText(/^\d+ objects found$/)).toBeVisible(SLOW);
+    await expect(page.locator('[data-slot="found-outlines"] polygon').first()).toBeAttached();
+    await expect(page.getByText('Alt text draft', { exact: true })).toBeVisible();
+    await openWith(page, 'photo-editor', cats);
+    await page.getByRole('button', { name: 'Objects', exact: true }).click();
+    const act = async (name: string) => {
+        await page.getByRole('combobox', { name: 'Object action' }).click();
+        await page.getByRole('option', { name, exact: true }).click();
+    };
+    await act('Crop to object');
+    await expect(page.getByText('Edited · 1 object picked')).toBeVisible(SLOW);
+    const things = page.getByRole('checkbox', { name: /% sure$/ });
+    await things.first().click();
+    await things.last().click();
+    const cropped = page.getByText(/^(?!640 × 480)\d+ × \d+ px$/);
+    await expect(cropped.first()).toBeVisible(SLOW);
+    await act('Blur background');
+    await expect(cropped).toHaveCount(0, SLOW);
+    await expect(page.getByText('Object strength')).toBeVisible();
+    await things.last().click();
+    await expect(page.getByText('Pick objects in the side panel')).toBeVisible(SLOW);
+    await expectCounted(page, 'mirage', ['image-viewer', 'photo-editor']);
 });
 
 test('the text reader reads a picture, a scan and a scanned page', async ({ page }) => {
@@ -103,12 +148,14 @@ test('the text reader reads a picture, a scan and a scanned page', async ({ page
     await page.getByRole('option', { name: 'Scanned pages too' }).click();
     await expect(page.getByText(/Invoice number 4821/).first()).toBeVisible(SLOW);
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expectCounted(page, 'text-reader', ['image-to-text', 'ocr-pdf', 'pdf-to-text']);
 });
 
 test('the speech model writes down a recording', async ({ page }) => {
     await openWith(page, 'speech-to-text', await speech(page));
     await acceptDownload(page);
     await expect(page.getByText(/ask not what your country can do for you/i)).toBeVisible(SLOW);
+    await expectCounted(page, 'whisper-tiny', ['speech-to-text'], true);
 });
 
 test('the voice typing model hears the microphone in the chat and in search', async ({ page }) => {
@@ -147,6 +194,7 @@ test('the voice typing model hears the microphone in the chat and in search', as
     await stop.click();
     await expect(page.getByRole('combobox').first()).toHaveValue(/your country/i, SLOW);
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expectCounted(page, 'moonshine-base-ONNX', ['AI workspace', 'Search'], true);
 });
 
 test('search by meaning finds a tool from a description', async ({ page }) => {
@@ -169,7 +217,9 @@ test('a model downloaded in Settings is used by its tool without asking, until i
     await page.waitForLoadState('networkidle');
     for (const name of ['Background remover', 'Text reader']) {
         await card(name).getByRole('button', { name: 'Download' }).click();
-        await expect(card(name).getByRole('button', { name: 'Remove' })).toBeVisible(SLOW);
+        await expect(card(name).getByRole('button', { name: 'Remove', exact: true })).toBeVisible(
+            SLOW,
+        );
     }
     await openWith(page, 'remove-background', await photo(page));
     await expect(page.getByText('Background removed')).toBeVisible(SLOW);
@@ -177,7 +227,7 @@ test('a model downloaded in Settings is used by its tool without asking, until i
     await expect(page.getByText(/Invoice number 4821/).first()).toBeVisible(SLOW);
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.goto('/settings?section=models');
-    await card('Text reader').getByRole('button', { name: 'Remove' }).click();
+    await card('Text reader').getByRole('button', { name: 'Remove', exact: true }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
     await expect(card('Text reader').getByRole('button', { name: 'Download' })).toBeVisible();
     await openWith(page, 'image-to-text', await scan(page));

@@ -252,7 +252,6 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
     );
     return (
         <ToolWorkspace
-            history={[]}
             run={edits && run.status === 'empty' ? undefined : run}
             state={shownState}
             states={states}
@@ -268,7 +267,6 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                       }
                     : undefined
             }
-            canUndo
             exactFormats
             mainAction={{ label: 'Download', menuLabel: 'Download options', items }}
             main={(size) => {

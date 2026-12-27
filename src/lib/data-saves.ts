@@ -1,6 +1,8 @@
+import { saveChart } from '@/lib/chart-saves';
 import { csvLine } from '@/lib/csv-table';
 import { resultGrid, tableJson, type DataView } from '@/lib/data-views';
 import { downloadBlob, downloadText } from '@/lib/download';
+import { saveAsExcel } from '@/lib/excel-saves';
 import { fileNameFor } from '@/lib/shown-result';
 import type { ToolValue } from '@/stores/tool-values';
 import { idleContext } from '@/tools/define';
@@ -38,14 +40,18 @@ export function saveView(
     name: string,
     result: string,
     values: Record<string, ToolValue | undefined>,
-) {
+): boolean | Promise<void> {
+    if (label.startsWith('Excel')) {
+        return saveAsExcel(name, result, values.outputDelimiter);
+    }
+    if (id === 'chart-generator' && label !== 'JSON') {
+        return saveChart(name, label, result);
+    }
     if (view === 'chart' && label === 'PNG') {
-        void savePng(name, result);
-        return true;
+        return savePng(name, result);
     }
     if (id === 'csv-to-parquet') {
-        void saveParquet(name, values);
-        return true;
+        return saveParquet(name, values);
     }
     if (view !== 'table' && id !== 'json-to-csv') return false;
     if (label !== 'TSV' && label !== 'JSON') return false;

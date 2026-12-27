@@ -20,7 +20,6 @@ export function FilesSavedPage({
     const close = () => useSavedReports.getState().close(id);
     return (
         <ToolWorkspace
-            history={[{ label: 'Open the saved report', kind: 'open', minutesAgo: 1 }]}
             state="ready"
             title={title ?? id}
             tasks={tasks ?? [{ label: title ?? id }]}

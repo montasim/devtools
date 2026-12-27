@@ -89,7 +89,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
 }
@@ -290,6 +290,7 @@
     --border: light-dark(#cbd5e1, #36423c);
     --border-strong: light-dark(#94a3b8, #52625a);
     --muted-foreground: light-dark(#334155, #c3d0c8);
+    --placeholder: light-dark(#475569, #9fb0a6);
 }
 
 :root[data-group-colours='off'] [style*='--h:'] {
@@ -349,6 +350,7 @@
     --color-secondary-foreground: var(--secondary-foreground);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
+    --color-placeholder: var(--placeholder);
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-canvas: var(--canvas);
@@ -399,6 +401,7 @@
     --secondary-foreground: var(--foreground);
     --muted: var(--secondary);
     --muted-foreground: light-dark(#475569, #9fb0a6);
+    --placeholder: light-dark(#94a3b8, #64756b);
     --accent: var(--secondary);
     --accent-foreground: var(--foreground);
     --canvas: light-dark(#e2e8f0, #0f1512);

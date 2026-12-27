@@ -34,14 +34,10 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
     const fields = id === EXAMPLE_TOOLS['util-timer'] ? ownFields(id) : undefined;
     return (
         <ToolWorkspace
-            history={[
-                { label: own?.history ?? 'Start a focus session', kind: 'run', minutesAgo: 3 },
-            ]}
             state={state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            canUndo
             exactFormats
             optionsRight
             mainAction={{

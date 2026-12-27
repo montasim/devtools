@@ -17,6 +17,17 @@ export function toneSamples(wave: string, frequency: number, volume: number, cou
     });
 }
 
+const BROWN = [[0.998, 0.02]];
+const PINK = [
+    [0.99886, 0.0555179],
+    [0.99332, 0.0750759],
+    [0.969, 0.153852],
+    [0.8665, 0.3104856],
+    [0.55, 0.5329522],
+    [-0.7616, -0.016898],
+    [0, 0.5362],
+];
+
 export function noiseSamples(color: string, seed: number, volume: number, count = 240) {
     let state = Math.max(1, Math.floor(seed)) >>> 0;
     const random = () => {
@@ -24,16 +35,15 @@ export function noiseSamples(color: string, seed: number, volume: number, count 
         return (state / 4294967296) * 2 - 1;
     };
     const amp = Math.max(0, Math.min(100, volume)) / 100;
-    let last = 0;
+    const poles = color === 'Brown' ? BROWN : color === 'Pink' ? PINK : [];
+    const held = poles.map(() => 0);
     const raw = Array.from({ length: count }, () => {
         const white = random();
-        last =
-            color === 'Brown'
-                ? last * 0.96 + white * 0.2
-                : color === 'Pink'
-                  ? last * 0.7 + white * 0.5
-                  : white;
-        return last;
+        if (!poles.length) return white;
+        poles.forEach(([keep = 0, gain = 0], index) => {
+            held[index] = (held[index] ?? 0) * keep + white * gain;
+        });
+        return held.reduce((sum, x) => sum + x, 0);
     });
     const peak = raw.reduce((most, x) => Math.max(most, Math.abs(x)), 0) || 1;
     return raw.map((x) => (x / peak) * amp);

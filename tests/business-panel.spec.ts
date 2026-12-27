@@ -53,6 +53,12 @@ const sideways = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 async function checkDocument(page: Page, id: string) {
+    if (id === 'resume-builder') {
+        const blank = page.getByRole('button', { name: 'Start with a blank page' });
+        await expect(blank).toBeVisible(LOAD);
+        await expect(panel(page), 'templates come first').toHaveCount(0);
+        await blank.click();
+    }
     for (const width of [1440, 1200]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(panel(page), `${id} at ${width}`).toBeVisible();

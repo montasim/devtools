@@ -16,6 +16,7 @@ const { TOOLS } = await vite.ssrLoadModule('/src/tools/index.ts');
 const { runApi } = await vite.ssrLoadModule('/src/tools/api-run.ts');
 const { aiTools, callTool } = await vite.ssrLoadModule('/src/tools/ai.ts');
 const { idleContext } = await vite.ssrLoadModule('/src/tools/define.ts');
+const { readZipDirectory, readZipEntry } = await vite.ssrLoadModule('/src/lib/zip.ts');
 const docs = JSON.parse(
     await readFile(new URL('../src/data/api-docs.json', import.meta.url), 'utf8'),
 );
@@ -124,6 +125,19 @@ for (const tool of Object.values(TOOLS)) {
             assert.equal((await runApi(tool, { input: 42 })).body.error.code, 'bad_input');
         });
 }
+
+await check('the resume API writes a Word file and names what it can’t read', async () => {
+    const [example] = TOOLS['resume-builder'].examples;
+    const ask = (options) => runApi(TOOLS['resume-builder'], { options });
+    const made = await ask({ ...example.options, format: 'Word' });
+    const file = new Blob([Buffer.from(made.body.output, 'base64')]);
+    const { records } = await readZipDirectory(file);
+    const text = records.find(({ path }) => path === 'word/document.xml');
+    assert.match(new TextDecoder().decode(await readZipEntry(file, text)), /Led the redesign/);
+    const wrong = await ask({ resume: { entries: { jobs: [] } } });
+    assert.match(wrong.body.error.message, /resume\.entries: Unrecognized key: "jobs"/);
+    assert.equal((await ask({ resume: {} })).body.error.message, 'Your resume is empty');
+});
 
 for (const listed of aiTools()) {
     const tool = TOOLS[listed.name];

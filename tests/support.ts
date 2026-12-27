@@ -264,3 +264,17 @@ export const firstLines = (text: string, count = 2) =>
         .map((line) => line.trim())
         .filter(Boolean)
         .slice(0, count);
+
+type CountedRuns = { model: string; place: string; runs: number; tokens: number; ms: number };
+
+export const modelRuns = (page: Page) =>
+    page.evaluate(async () => {
+        const known = await indexedDB.databases();
+        if (!known.some(({ name }) => name === 'devtools-model-runs')) return [];
+        const opening = indexedDB.open('devtools-model-runs');
+        await new Promise((done) => (opening.onsuccess = done));
+        const all = opening.result.transaction('hours').objectStore('hours').getAll();
+        await new Promise((done) => (all.onsuccess = done));
+        opening.result.close();
+        return all.result as CountedRuns[];
+    });

@@ -1,6 +1,7 @@
 import { Delete02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 
+import { ModelStatsButton } from '@/components/app-pages/model-stats-button';
 import { LanguageChips } from '@/components/ui/language-chips';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { PrefsModelCard } from '@/components/ui/prefs';
@@ -32,20 +33,23 @@ export function StoredModelCard({
             size={megabytes(model.bytes)}
             detail={t('{{a}} · used by {{b}}', { a: usedAgo(lastUsed), b: model.use })}
             actions={
-                <ConfirmButton
-                    confirmation={{
-                        title: t('Remove the {{a}} from this device?', { a: model.name }),
-                        action: 'Remove',
-                        description:
-                            'It frees the space. It can be downloaded again here, and the app asks before downloading it again.',
-                    }}
-                    size="sm"
-                    variant="outline-danger"
-                    onClick={() => void removeModel(model.id)}
-                >
-                    <HugeiconsIcon icon={Delete02Icon} />
-                    {t('Remove')}
-                </ConfirmButton>
+                <>
+                    <ModelStatsButton model={model.id} name={model.name} />
+                    <ConfirmButton
+                        confirmation={{
+                            title: t('Remove the {{a}} from this device?', { a: model.name }),
+                            action: 'Remove',
+                            description:
+                                'It frees the space. It can be downloaded again here, and the app asks before downloading it again.',
+                        }}
+                        size="sm"
+                        variant="outline-danger"
+                        onClick={() => void removeModel(model.id)}
+                    >
+                        <HugeiconsIcon icon={Delete02Icon} />
+                        {t('Remove')}
+                    </ConfirmButton>
+                </>
             }
         >
             {languages ? <LanguageChips languages={languages} /> : null}

@@ -399,6 +399,11 @@ const DATA_ART_RECIPES: Record<string, DataArtRecipe> = {
         fx: ['chart', 'profile', 'studio', 'grid'],
         labels: ['chart', 'profile', 'CSV', 'grid'],
     },
+    'chart-generator': {
+        kind: 'table',
+        fx: ['grid', 'chart', 'studio', 'profile'],
+        labels: ['table', 'chart', 'style', 'download'],
+    },
     'duplicate-row-finder': {
         kind: 'table',
         fx: ['dup', 'profile', 'validate', 'chart'],
@@ -453,6 +458,31 @@ const DATA_ART_RECIPES: Record<string, DataArtRecipe> = {
         kind: 'calc',
         fx: ['chart', 'metric', 'default', 'chart'],
         labels: ['percentiles', 'rank', 'values', 'result'],
+    },
+    'excel-viewer': {
+        kind: 'table',
+        fx: ['grid', 'schema', 'profile', 'studio'],
+        labels: ['Excel file', 'sheets', 'rows', 'CSV or Excel'],
+    },
+    'database-studio': {
+        kind: 'table',
+        fx: ['schema', 'grid', 'flow', 'generate'],
+        labels: ['database', 'tables', 'SQL', 'rows'],
+    },
+    'combine-tables': {
+        kind: 'table',
+        fx: ['grid', 'flow', 'validate', 'generate'],
+        labels: ['tables', 'mode', 'match', 'combined'],
+    },
+    'compare-tables': {
+        kind: 'table',
+        fx: ['grid', 'schema', 'validate', 'generate'],
+        labels: ['two tables', 'key', 'changes', 'list'],
+    },
+    'pivot-table': {
+        kind: 'table',
+        fx: ['grid', 'schema', 'profile', 'generate'],
+        labels: ['rows', 'mode', 'columns', 'summary'],
     },
     'parquet-viewer': {
         kind: 'table',

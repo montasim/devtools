@@ -2,6 +2,7 @@ import { Download04Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { IconSvgElement } from '@hugeicons/react';
 
+import { ModelStatsButton } from '@/components/app-pages/model-stats-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LanguageChips } from '@/components/ui/language-chips';
@@ -11,6 +12,7 @@ import { PrefsModelCard } from '@/components/ui/prefs';
 import { t } from '@/lib/language';
 
 export function DownloadableModelCard({
+    id,
     icon,
     hue,
     name,
@@ -22,6 +24,7 @@ export function DownloadableModelCard({
     progress,
     onDownload,
 }: {
+    id: string;
     icon: IconSvgElement;
     hue: string;
     name: string;
@@ -49,12 +52,15 @@ export function DownloadableModelCard({
             faded={!busy}
             detail={detail}
             actions={
-                busy || checking ? null : (
-                    <Button size="sm" onClick={onDownload}>
-                        <HugeiconsIcon icon={Download04Icon} />
-                        {progress?.failed ? t('Try again') : t('Download')}
-                    </Button>
-                )
+                <>
+                    <ModelStatsButton model={id} name={name} />
+                    {busy || checking ? null : (
+                        <Button size="sm" onClick={onDownload}>
+                            <HugeiconsIcon icon={Download04Icon} />
+                            {progress?.failed ? t('Try again') : t('Download')}
+                        </Button>
+                    )}
+                </>
             }
         >
             {languages ? <LanguageChips languages={languages} /> : null}

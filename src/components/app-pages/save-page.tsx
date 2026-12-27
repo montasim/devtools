@@ -137,6 +137,7 @@ export default function SavePage({ state }: { state: string }) {
                             {way === 'Email' ? null : (
                                 <ShareLinkPreview
                                     url="devtoolsn.vercel.app/k3Lm9"
+                                    href={LINK}
                                     note={t('Copied · {{a}}', {
                                         a: terms.replace('Anyone', 'anyone'),
                                     })}

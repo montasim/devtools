@@ -1,4 +1,11 @@
-const DIFF_TOOLS = new Set(['text-diff', 'markdown-diff', 'json-diff', 'file-compare']);
+const DIFF_TOOLS = new Set([
+    'text-diff',
+    'markdown-diff',
+    'json-diff',
+    'file-compare',
+    'schema-compare',
+    'compare-tables',
+]);
 
 export type DiffTone = 'added' | 'removed' | undefined;
 export type DiffSwap = { lead: string; from: string; to: string };
@@ -32,9 +39,15 @@ export function diffSwap(line: string): DiffSwap | undefined {
             if (isJson(from)) return { lead: line.slice(0, at + 2), from, to };
         }
     }
-    return undefined;
+    const [, lead = '', from = '', to = ''] = /^(~ [^:]*: )(.+) → (.+)$/.exec(line) ?? [];
+    return lead && !from.includes(' → ') ? { lead, from, to } : undefined;
 }
 
+console.assert(
+    JSON.stringify(diffSwap('~ t.name: NULL → NOT NULL')) ===
+        JSON.stringify({ lead: '~ t.name: ', from: 'NULL', to: 'NOT NULL' }),
+    'a changed word has its old and new side',
+);
 console.assert(
     diffTones(['--- a', '+++ b', '@@ -1 +1 @@', '-x', '+y', ' - z']).join() ===
         ',,,removed,added,' &&

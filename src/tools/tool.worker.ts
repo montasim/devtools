@@ -62,6 +62,11 @@ const lazyJob = (
     },
 ];
 
+const passwordHashJob = lazyJob(
+    'password-hash-generator',
+    async () => (await import('@/tools/security/password-hash')).passwordHash as unknown as AnyTool,
+);
+
 const PARQUET_JOBS = [
     lazyJob(
         'csv-to-parquet',
@@ -79,6 +84,39 @@ const PARQUET_JOBS = [
             const { format } = values as { format: 'CSV' | 'JSON' };
             return exportParquet(file, format, context.progress);
         },
+    })),
+];
+
+const TABLE_JOBS = [
+    lazyJob(
+        'combine-tables',
+        async () => (await import('@/tools/data/combine')).combineTables as unknown as AnyTool,
+    ),
+    lazyJob(
+        'compare-tables',
+        async () =>
+            (await import('@/tools/data/compare-tables')).compareTablesTool as unknown as AnyTool,
+    ),
+    lazyJob(
+        'pivot-table',
+        async () => (await import('@/tools/data/pivot')).pivotTable as unknown as AnyTool,
+    ),
+    lazyJob(
+        'excel-viewer',
+        async () => (await import('@/tools/data/excel')).excelViewer as unknown as AnyTool,
+    ),
+    lazyJob('excel-viewer:save', async () => ({
+        run: async (input, values) =>
+            (await import('@/tools/data/excel')).saveSheet(input as PathFile[], values as never),
+    })),
+    lazyJob('sheets:read', async () => ({
+        run: async (input) => {
+            const { file, mark } = input as { file: File; mark: string };
+            return (await import('@/tools/data/excel')).readSheetTexts(file, mark);
+        },
+    })),
+    lazyJob('sheets:write', async () => ({
+        run: async (input) => (await import('@/tools/data/excel')).writeSheet(input as never),
     })),
 ];
 
@@ -111,7 +149,9 @@ const TOOLS: Record<string, WorkerTool | undefined> = Object.fromEntries([
     ...IMAGE_JOBS,
     ...PDF_JOBS,
     ...MEDIA_JOBS,
+    passwordHashJob,
     ...PARQUET_JOBS,
+    ...TABLE_JOBS,
     [SOUND_JOB, saveSound],
     [SPEECH_JOB, speechSound],
     ...[

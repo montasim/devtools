@@ -97,7 +97,6 @@ export function FilesToolPage({
         return <FilesSavedPage id={id} saved={savedReport} title={title} tasks={tasks} />;
     return (
         <ToolWorkspace
-            history={[{ label: setup.work, kind: 'run', minutesAgo: 1 }]}
             run={run}
             secrets={setup.secret ? secrets : undefined}
             onSecret={
@@ -115,7 +114,6 @@ export function FilesToolPage({
                 icon: setup.icon,
                 onRemove: () => setSecrets({}),
             }}
-            canUndo
             exactFormats={setup.secret !== undefined}
             guide={setup.guide}
             hints={setup.filter ? { query: 'name, type or folder' } : undefined}

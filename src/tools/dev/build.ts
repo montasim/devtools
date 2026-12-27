@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import TEMPLATES from '@/data/gitignore-templates.json' with { type: 'json' };
-import { snippet } from '@/lib/http-snippet';
+import { SHELLS, snippet } from '@/lib/http-snippet';
 import { mockRows, MOCK_FIELDS } from '@/lib/mock-data';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, ToolError } from '@/tools/define';
@@ -161,23 +161,40 @@ export const utmLinkBuilder = builder({
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 
+const REQUEST = {
+    url: field('The address to call'),
+    method: z.enum(METHODS).default('GET').describe('The HTTP method'),
+    headers: field('One “Name: value” on each line'),
+    body: field('The request body, sent as typed'),
+};
+const CURL = {
+    shell: z
+        .enum(SHELLS)
+        .default('bash')
+        .describe('Where the command will run; each shell quotes text its own way'),
+    redirects: z.boolean().default(false).describe('Follow redirects to the final address'),
+    limit: z
+        .number()
+        .int()
+        .min(0)
+        .max(3600)
+        .default(0)
+        .describe('Give up after this many seconds; 0 waits as long as it takes'),
+};
+
 const requestTool = (
     id: string,
     language: string,
     name: string,
     slug: string,
     example: [Record<string, string>, string],
+    extra: z.ZodRawShape = {},
 ) =>
     builder({
         id,
         description: `Write ${name} from a method, URL, headers and body, with every value quoted safely.`,
-        options: {
-            url: field('The address to call'),
-            method: z.enum(METHODS).default('GET').describe('The HTTP method'),
-            headers: field('One “Name: value” on each line'),
-            body: field('The request body, sent as typed'),
-        },
-        run: ({ url, method, headers, body }) => {
+        options: { ...REQUEST, ...extra } as typeof REQUEST,
+        run: ({ url, method, headers, body, ...rest }) => {
             const address = needed(url, 'Add a URL', 'Type the address to call in URL.');
             readUrl(address);
             const full = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? address : `https://${address}`;
@@ -185,13 +202,19 @@ const requestTool = (
             const typed = list.some(([key]) => key.toLowerCase() === 'content-type');
             const json = /^\s*[[{]/.test(body) && isJson(body);
             const sent = body.trim() && !['GET', 'HEAD'].includes(method);
-            return snippet(language, {
-                method,
-                url: full,
-                headers:
-                    sent && json && !typed ? [...list, ['Content-Type', 'application/json']] : list,
-                body,
-            }).join('\n');
+            return snippet(
+                language,
+                {
+                    method,
+                    url: full,
+                    headers:
+                        sent && json && !typed
+                            ? [...list, ['Content-Type', 'application/json']]
+                            : list,
+                    body,
+                },
+                z.object(CURL).parse(rest),
+            ).join('\n');
         },
         summary: (_result, { method, headers, body }) => [
             method,
@@ -218,13 +241,20 @@ function isJson(text: string) {
 }
 
 export const requestTools = [
-    requestTool('curl-generator', 'curl', 'a cURL command', 'generate', [
-        { url: 'https://example.com/a?b=1&c=2', headers: "X-Name: O'Brien" },
-        "curl -X GET 'https://example.com/a?b=1&c=2' \\\n  -H 'X-Name: O'\\''Brien'",
-    ]),
+    requestTool(
+        'curl-generator',
+        'curl',
+        'a cURL command',
+        'generate',
+        [
+            { url: 'https://example.com/a?b=1&c=2', headers: "X-Name: O'Brien" },
+            "curl -X GET 'https://example.com/a?b=1&c=2' \\\n  -H 'X-Name: O'\\''Brien'",
+        ],
+        CURL,
+    ),
     requestTool('fetch-code-generator', 'fetch', 'JavaScript fetch code', 'fetch', [
         { url: 'https://example.com/' },
-        "const res = await fetch('https://example.com/', {\n    method: 'GET',\n});\nconst data = await res.json();",
+        "const res = await fetch('https://example.com/', {\n    method: 'GET',\n});\nif (!res.ok) throw new Error('HTTP ' + res.status);\nconst data = await res.json();",
     ]),
     requestTool('axios-code-generator', 'axios', 'Axios code', 'axios', [
         { url: 'https://example.com/' },

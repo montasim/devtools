@@ -31,9 +31,21 @@ export type SchemaResult = {
 
 const KINDS: Record<string, string> = {
     'flowchart-v2': 'Flowchart',
+    c4: 'C4',
     er: 'Entity relationship',
     classDiagram: 'Class',
     stateDiagram: 'State',
+    'flowchart-elk': 'Flowchart',
+    agentflow: 'Agent flow',
+    eventmodeling: 'Event modeling',
+    gitGraph: 'Git graph',
+    quadrantChart: 'Quadrant',
+    railroadAbnf: 'Railroad ABNF',
+    railroadEbnf: 'Railroad EBNF',
+    railroadPeg: 'Railroad PEG',
+    treeView: 'Tree view',
+    usecase: 'Use case',
+    xychart: 'XY',
 };
 export const diagramKind = (type: string) =>
     KINDS[type] ?? type.replace(/-?v?\d+$/, '').replace(/^./, (first) => first.toUpperCase());

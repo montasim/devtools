@@ -20,6 +20,25 @@ const BOTTOM = 326;
 const number = (value: number) =>
     value.toLocaleString('en', { maximumSignificantDigits: 5 }).replace('-', '−');
 
+function tickText(value: number, ticks: number[]) {
+    const step = Math.abs((ticks[1] ?? 1) - (ticks[0] ?? 0));
+    const size = Math.abs(value);
+    const decimals = (unit: number) =>
+        Math.min(20, Math.max(0, -Math.floor(Math.log10(step / unit) + 1e-9)));
+    if (size >= 1e15) {
+        const power = Math.floor(Math.log10(size) + 1e-9);
+        const digits = Math.min(4, decimals(10 ** power));
+        return `${Number((value / 10 ** power).toFixed(digits))} × 10^${power}`.replace('-', '−');
+    }
+    const unit = size >= 1e12 ? 1e12 : size >= 1e9 ? 1e9 : 1;
+    return value
+        .toLocaleString('en', {
+            notation: unit > 1 ? 'compact' : 'standard',
+            maximumFractionDigits: decimals(unit),
+        })
+        .replace('-', '−');
+}
+
 const label = (text: string, most: number) => {
     const letters = [...text.replace(/[\p{Cc}\p{Cs}]/gu, ' ')];
     return (letters.length > most ? `${letters.slice(0, most - 1).join('')}…` : letters.join(''))
@@ -89,7 +108,7 @@ function axes(chart: ChartData) {
     const grid = ticks
         .map(
             (tick) =>
-                `<line x1="${LEFT}" y1="${y(tick).toFixed(1)}" x2="${RIGHT}" y2="${y(tick).toFixed(1)}" stroke="${tick === 0 ? '#8395ac' : '#dbe5ee'}"/>${words(LEFT - 8, y(tick) + 4, number(tick), 'end')}`,
+                `<line x1="${LEFT}" y1="${y(tick).toFixed(1)}" x2="${RIGHT}" y2="${y(tick).toFixed(1)}" stroke="${tick === 0 ? '#8395ac' : '#dbe5ee'}"/>${words(LEFT - 8, y(tick) + 4, tickText(tick, ticks), 'end')}`,
         )
         .join('');
     if (kind === 'scatter') {
@@ -101,7 +120,7 @@ function axes(chart: ChartData) {
         const from = across[0] ?? 0;
         const span = (across[across.length - 1] ?? 1) - from;
         const x = (value: number) => LEFT + ((value - from) / span) * (RIGHT - LEFT);
-        return `${grid}${across.map((tick) => words(x(tick), BOTTOM + 19, number(tick))).join('')}${points
+        return `${grid}${across.map((tick) => words(x(tick), BOTTOM + 19, tickText(tick, across))).join('')}${points
             .map(
                 (point) =>
                     `<circle cx="${x(point.x).toFixed(1)}" cy="${y(point.y).toFixed(1)}" r="${points.length > 100 ? 2 : 4}" fill="${COLORS[0]}" fill-opacity=".8"/>`,
@@ -136,6 +155,25 @@ function axes(chart: ChartData) {
                   .join('');
     return grid + marks + names;
 }
+
+export const lineChart = (
+    title: string,
+    across: string,
+    up: string,
+    points: (readonly [string, number])[],
+) =>
+    chartSvg(
+        {
+            kind: 'line',
+            bars: points.map(([name, value]) => ({ label: name, value })),
+            points: [],
+            caption: title,
+            across,
+            up,
+        },
+        across,
+        up,
+    );
 
 export function chartSvg(chart: ChartData, across: string, up: string) {
     const body =

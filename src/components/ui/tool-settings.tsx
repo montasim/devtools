@@ -7,7 +7,8 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useChosenFiles } from '@/stores/chosen-files';
-import { calcResult, missingFields, type CalcResult } from '@/lib/calc-results';
+import { calcResult, missingFields, type CalcChart, type CalcResult } from '@/lib/calc-results';
+import { lineChart } from '@/lib/chart-svg';
 import { DEV_CALCS } from '@/lib/dev-calc';
 import { readStops, withNewStop, writeStops, type GradientStop } from '@/lib/gradient-stops';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CodeBlock, CopyButton, Token } from '@/components/ui/code';
-import { DataTable } from '@/components/ui/data-table';
+import { ChartImage, DataTable } from '@/components/ui/data-table';
 import { ColorField } from '@/components/ui/design';
 import { FileImportMenu } from '@/components/ui/file-import-menu';
 import { FormGroup, FormHeading } from '@/components/ui/form-fields';
@@ -153,7 +154,7 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
         max > min &&
         max - min <= 1000
     )
-        return <RangeControl field={field} min={min} max={max} />;
+        return <RangeControl field={field} min={min} max={max} needed={needed} />;
     const number = field.k === 'number';
     return (
         <ValidInput
@@ -184,10 +185,22 @@ function Control({ field, place, needed }: { field: SettingField; place: Place; 
     );
 }
 
-function RangeControl({ field, min, max }: { field: SettingField; min: number; max: number }) {
+function RangeControl({
+    field,
+    min,
+    max,
+    needed,
+}: {
+    field: SettingField;
+    min: number;
+    max: number;
+    needed?: boolean;
+}) {
     const ctx = useToolValues();
-    const start = Number(savedValue(field, ctx));
-    const first = Number.isFinite(start) ? start : min;
+    const saved = savedValue(field, ctx);
+    const isBlank = ctx !== null && valueText(saved) === '';
+    const start = Number(saved);
+    const first = !isBlank && Number.isFinite(start) ? start : min;
     const [own, setOwn] = useState(first);
     const at = ctx ? first : own;
     const move = (next: number) => {
@@ -199,9 +212,12 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
     return (
         <ValidInput
             field={field}
-            value={at}
+            value={isBlank ? '' : at}
+            needed={needed}
+            placeholder={field.ph ?? ''}
             onSave={(next) => {
                 if (next !== '') move(Number(next));
+                else if (valueText(field.i) === '') ctx?.set(field.key, '');
             }}
             aria-label={t('{{a}} value', { a: field.l })}
             inputMode="decimal"
@@ -413,9 +429,9 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 {...group}
                 data-setting={field.key}
                 data-kind={field.k}
-                className="flex min-h-7 items-center gap-x-3 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=slider]]:min-w-12! [&>span:nth-child(2)]:w-auto [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1"
+                className="flex min-h-7 items-center gap-x-3 has-[[data-slot=field-problem]]:flex-wrap [&_[data-slot=slider]]:min-w-12! [&>span:nth-child(2)]:w-auto [&>span:nth-child(2)]:min-w-min [&>span:nth-child(2)]:flex-1"
             >
-                <span className="shrink-0 text-xs text-muted-foreground">{fieldName(field)}</span>
+                <span className="min-w-0 text-xs text-muted-foreground">{fieldName(field)}</span>
                 <Control key={String(hydrated)} field={field} place={place} needed={needed} />
             </Row>
         );
@@ -542,6 +558,11 @@ function ToolForm({
     );
 }
 
+const drawnChart = ({ title, across, up, points }: CalcChart) =>
+    lineChart(t(title), t(across), t(up), points)
+        .replace(/>([\d,.−]+)<\/text>/g, (_whole, number: string) => `>${t(number)}</text>`)
+        .replace('width="720" height="400"', 'width="1440" height="800"');
+
 const IN_WORDS = new Set(['number-to-words', 'amount-in-words']);
 
 function FormResult({
@@ -569,11 +590,14 @@ function FormResult({
         (identity && !missing.length
             ? calcResult(identity.id, hydrated ? values : { ...values, now: firstNow() })
             : undefined);
-    const said =
-        found?.detail &&
-        IN_WORDS.has(identity?.id ?? '') &&
-        numberWords(currentLanguage(), found.detail);
-    const result = said && found ? { ...found, value: said } : found;
+    const detail = IN_WORDS.has(identity?.id ?? '') ? found?.detail : undefined;
+    const said = detail && chosenWords(currentLanguage(), detail, values);
+    const note = detail && found?.value !== '—' && wordsNote(currentLanguage(), values);
+    const result = found && {
+        ...found,
+        ...(said ? { value: said } : {}),
+        ...(note ? { detail: `${detail} · ${note}` } : {}),
+    };
     const worded = (text: string) =>
         (identity?.id ?? '') in DEV_CALCS && !/[a-z]{2}/i.test(text) ? text : t(text);
     const drawn = (text: string) =>
@@ -583,12 +607,17 @@ function FormResult({
             <ResultEmpty
                 title="The result will appear here"
                 hint={t('Enter {{a}}', {
-                    a: missing.map((label) => label.toLowerCase()).join(', '),
+                    a: missing.map((label) => t(label).toLowerCase()).join(', '),
                 })}
             />
         );
     return (
-        <div className="grid flex-1 content-start gap-2.5 bg-card p-5">
+        <div
+            className={cn(
+                'grid flex-1 content-start gap-2.5 bg-card p-5',
+                result?.chart && !phone && 'overflow-y-auto',
+            )}
+        >
             <span
                 data-copy="skip"
                 className="text-xs font-semibold text-muted-foreground uppercase"
@@ -606,28 +635,33 @@ function FormResult({
                 {result ? drawn(result.value) : t('Updates as you type')}
             </span>
             {result?.detail ? (
-                <span className="text-muted-foreground">{drawn(result.detail)}</span>
+                <span className="min-w-0 wrap-anywhere text-muted-foreground">
+                    {drawn(result.detail)}
+                </span>
             ) : null}
             {t(children)}
             {result?.rows?.length ? (
-                <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border bg-canvas p-3">
+                <dl className="m-0 grid grid-cols-[fit-content(55%)_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border bg-canvas p-3">
                     {result.rows.map(([label, value]) => (
                         <Fragment key={label}>
                             <dt className="text-muted-foreground">{tMeaning(label, 'result')}</dt>
-                            <dd className="m-0 font-mono text-[12.5px] break-all">
+                            <dd className="m-0 min-w-0 font-mono text-[12.5px] wrap-anywhere">
                                 {drawn(value)}
                             </dd>
                         </Fragment>
                     ))}
                 </dl>
             ) : null}
+            {result?.chart ? <ChartImage svg={drawnChart(result.chart)} /> : null}
             {result?.table ? (
-                <DataTable
-                    separated
-                    worded
-                    columns={result.table.columns}
-                    rows={result.table.rows}
-                />
+                <div className={result.chart ? 'min-w-0' : 'contents'}>
+                    <DataTable
+                        separated
+                        worded
+                        columns={result.table.columns}
+                        rows={result.table.rows}
+                    />
+                </div>
             ) : null}
             {!result && outputs?.length ? (
                 <span className="text-muted-foreground">
@@ -709,7 +743,9 @@ function CodeResult({ name }: { name: string }) {
 
 export {
     CanvasHint,
+    choiceName,
     CodeResult,
+    fieldName,
     FormResult,
     SettingControl,
     SettingFields,
@@ -717,4 +753,4 @@ export {
     SettingsNote,
     ToolForm,
 };
-import { numberWords } from '@/lib/number-words';
+import { chosenWords, wordsNote } from '@/lib/number-words';
