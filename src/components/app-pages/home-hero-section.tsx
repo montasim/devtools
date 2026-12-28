@@ -174,7 +174,7 @@ export function HomeHeroSection({
                                     query={query}
                                     onPage={(label) => {
                                         onQuery('');
-                                        void navigate({ to: PAGE_PATHS[label] });
+                                        void navigate({ href: PAGE_PATHS[label] });
                                     }}
                                 />
                             )}
@@ -194,6 +194,10 @@ export function HomeHeroSection({
                                     query={query}
                                     found={keywordHits}
                                     onTool={open}
+                                    onPage={(label) => {
+                                        onQuery('');
+                                        void navigate({ href: PAGE_PATHS[label] });
+                                    }}
                                     onAskAi={() => {
                                         onQuery('');
                                         void navigate({ to: '/ai' });

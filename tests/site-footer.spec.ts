@@ -25,7 +25,7 @@ for (const width of [375, 900, 1100, 1280, 1700])
                 .filter((label) => label.scrollWidth > label.clientWidth)
                 .map((label) => label.textContent),
         }));
-        expect(shape).toEqual({ overflow: 0, links: 23, cut: [] });
+        expect(shape).toEqual({ overflow: 0, links: 24, cut: [] });
     });
 
 test('a footer link opens its page', async ({ page }) => {

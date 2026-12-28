@@ -1057,5 +1057,6 @@
     "Draw up to {{a}}. Filter or group the rows first.": "a",
     "{{a}} labels are too many for this chart": "a",
     "Draw up to {{a}} bars, or set Chart type to Line.": "a",
-    "A radar chart is readable up to {{a}} labels. Set Chart type to Line or Bar.": "a"
+    "A radar chart is readable up to {{a}} labels. Set Chart type to Line or Bar.": "a",
+    "{{a}} links worth keeping, each with its catch": "a"
 }

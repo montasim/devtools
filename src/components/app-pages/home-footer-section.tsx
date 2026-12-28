@@ -61,6 +61,7 @@ export function HomeFooterSection() {
                     <FooterLink to="/library">{t('Library')}</FooterLink>
                     <FooterLink to="/mcp">{t('MCP')}</FooterLink>
                     <FooterLink to="/games">{t('Games')}</FooterLink>
+                    <FooterLink to="/reference">{t('Reference')}</FooterLink>
                 </FooterColumn>
                 <FooterColumn title="Help">
                     <FooterAnchor

@@ -666,17 +666,20 @@ function GroupCardLoading({
 
 function GroupHeader({
     glyph,
+    back,
     title,
     detail,
     children,
 }: {
     glyph: ReactNode;
+    back?: ReactNode;
     title: string;
     detail: string;
     children?: ReactNode;
 }) {
     return (
         <div className="flex flex-none flex-wrap items-center gap-3 border-b border-border px-5 py-3.5">
+            {back ? <span className="-ms-[5.5px] -me-1 phone:-ms-[9.5px]">{back}</span> : null}
             {glyph}
             <div className="min-w-0 flex-[1_1_240px]">
                 <h1 className="text-[18px] leading-[1.3] font-semibold">{t(title)}</h1>
@@ -773,7 +776,7 @@ function ToolSection({
 }: {
     title?: string;
     detail?: string;
-    columns?: 'auto' | 'three' | 'two';
+    columns?: 'auto' | 'three' | 'two' | 'full';
     fewOnPhone?: boolean;
     actions?: ReactNode;
 } & Children) {
@@ -782,7 +785,9 @@ function ToolSection({
             ? 'grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1'
             : columns === 'two'
               ? 'grid-cols-2 max-sm:grid-cols-1'
-              : 'grid-cols-[repeat(auto-fill,minmax(232px,1fr))]';
+              : columns === 'full'
+                ? '-mx-5 grid-cols-1'
+                : 'grid-cols-[repeat(auto-fill,minmax(232px,1fr))]';
     return (
         <section className="grid gap-3">
             {title ? (

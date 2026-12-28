@@ -1,5 +1,6 @@
 import {
     BookOpen01Icon,
+    Bookmark02Icon,
     Cancel01Icon,
     Clock01Icon,
     GameController01Icon,
@@ -68,6 +69,7 @@ const PAGES = [
     { label: 'URL shortener', icon: Link01Icon, hue: ART_HUES.cyan },
     { label: 'MCP', icon: Plug01Icon, hue: ART_HUES.indigo },
     { label: 'Games', icon: GameController01Icon, hue: ART_HUES.olive },
+    { label: 'Reference', icon: Bookmark02Icon, hue: ART_HUES.pink },
 ];
 
 const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };

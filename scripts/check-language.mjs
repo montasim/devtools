@@ -86,6 +86,15 @@ for (const group of catalog.groups) {
     }
 }
 
+for (const topic of JSON.parse(read('src/data/reference.json')).topics) {
+    const cells = topic.entries.flatMap((entry) =>
+        entry.cells.filter((_, index) => !(topic.commands && index === 1)),
+    );
+    for (const text of [topic.label, topic.detail, ...topic.columns, ...cells]) {
+        if (text.includes(' ') && !known(text)) problems.push(`no Bangla: ${text}`);
+    }
+}
+
 if (problems.length > 0) {
     console.error([...new Set(problems)].join('\n'));
     process.exit(1);

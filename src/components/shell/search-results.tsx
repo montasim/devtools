@@ -119,6 +119,7 @@ export function SearchResults({
                     query={query}
                     found={keywordHits}
                     onTool={onTool}
+                    onPage={onPage}
                     onAskAi={() => {
                         onPage('AI workspace');
                     }}
