@@ -35,9 +35,9 @@ test('every tool has exactly one home group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(633);
+    expect(found.tools).toBe(634);
     expect(found.twice).toEqual([]);
-    expect(found.ai).toBe(14);
+    expect(found.ai).toBe(15);
     expect(found.homeless).toEqual([]);
 });
 
@@ -67,7 +67,7 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
 });
 
 const GROUP_TOTALS: Record<string, number> = {
-    images: 104,
+    images: 105,
     pdf: 81,
     data: 49,
     developer: 163,
@@ -111,7 +111,7 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
     await page.goto('/browse/ai');
     await page.waitForLoadState('networkidle');
     await expect(
-        page.getByText(/Tools that run a model on your device.* · 14 tools/),
+        page.getByText(/Tools that run a model on your device.* · 15 tools/),
     ).toBeVisible();
     await page
         .getByRole('button', { name: /^Remove background/ })
@@ -204,4 +204,19 @@ test('special collections use browse pages and group links navigate into their s
     await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: /^Favorites/ }).click();
     await expect(page).toHaveURL(/\/favorites$/);
+});
+
+test('the sidebar shows Favorites only while a tool is starred', async ({ page }) => {
+    await stubBrowser(page);
+    await page.goto('/tools/amount-in-words');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'All tools', exact: true }).click();
+    const nav = page.locator('nav').first();
+    const favourites = nav.getByRole('button', { name: /^Favorites/ });
+    await expect(nav.getByRole('button', { name: /^On-device AI/ })).toBeVisible();
+    await expect(favourites).toHaveCount(0);
+    await page.getByRole('button', { name: 'Add to Favorites' }).click();
+    await expect(favourites).toHaveText(/1/);
+    await page.getByRole('button', { name: 'Remove from Favorites' }).click();
+    await expect(favourites).toHaveCount(0);
 });

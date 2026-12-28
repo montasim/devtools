@@ -27059,5 +27059,21 @@
                 "when": "Company sold for is set"
             }
         ]
+    },
+    "find-photos-of-a-person": {
+        "n": "Find photos of a person",
+        "f": [
+            {
+                "key": "strictness",
+                "l": "Strictness",
+                "k": "number",
+                "i": 36,
+                "min": 20,
+                "max": 70
+            }
+        ],
+        "out": [
+            "ZIP found-photos.zip"
+        ]
     }
 }

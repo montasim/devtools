@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { ALL_TOOLS, GROUPS } from '@/lib/catalog';
 import { GAMES } from '@/lib/games';
+import { TOPICS } from '@/lib/reference';
 import { SITE } from '@/lib/site';
 
 const PAGES = [
@@ -9,6 +10,7 @@ const PAGES = [
     '/ai',
     '/on-device-ai',
     '/games',
+    '/reference',
     '/share',
     '/short',
     '/mcp',
@@ -22,6 +24,7 @@ const addresses = () => [
         ...GROUPS.filter((group) => group.id !== 'ai').map((group) => `/browse/${group.id}`),
         ...ALL_TOOLS.map((hit) => `/tools/${hit.tool.id}`),
         ...GAMES.map((game) => `/games/${game.id}`),
+        ...TOPICS.map((topic) => `/reference/${topic.id}`),
     ]),
 ];
 

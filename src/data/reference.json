@@ -1,0 +1,253 @@
+{
+    "topics": [
+        {
+            "id": "free-hosting",
+            "label": "Free hosting",
+            "detail": "Where to put a site, an API or a small app without paying.",
+            "words": ["free host", "hosting"],
+            "columns": ["Good for", "What’s free", "The catch"],
+            "entries": [
+                {
+                    "name": "Cloudflare Workers",
+                    "href": "https://developers.cloudflare.com/workers/platform/pricing/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Sites, APIs and small apps",
+                        "100,000 requests a day; static files are free and unlimited",
+                        "10 ms of processor time per request, and errors once the day’s requests run out"
+                    ]
+                },
+                {
+                    "name": "Cloudflare Pages",
+                    "href": "https://developers.cloudflare.com/pages/platform/limits/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Static sites",
+                        "500 builds a month and 100 projects",
+                        "Up to 20,000 files per site, each 25 MB at most"
+                    ]
+                },
+                {
+                    "name": "Netlify",
+                    "href": "https://www.netlify.com/pricing/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Websites and landing pages",
+                        "300 credits, enough for about 15 GB of traffic or 20 deploys",
+                        "Everything uses the same credits: 15 for a deploy, 20 for each GB of traffic"
+                    ]
+                },
+                {
+                    "name": "Vercel",
+                    "href": "https://vercel.com/docs/plans/hobby",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Next.js and other frontend apps",
+                        "100 GB of traffic and 1 million function calls a month",
+                        "Going over a limit can pause your projects for 30 days"
+                    ]
+                },
+                {
+                    "name": "Render",
+                    "href": "https://render.com/docs/free",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Web servers and APIs",
+                        "750 hours a month and a 1 GB Postgres database",
+                        "Sleeps after 15 quiet minutes and takes about a minute to wake; the database expires after 30 days"
+                    ]
+                },
+                {
+                    "name": "GitHub Pages",
+                    "href": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Docs, portfolios and project sites",
+                        "A 1 GB site with about 100 GB of traffic a month",
+                        "Static files only, and not for running an online business"
+                    ]
+                },
+                {
+                    "name": "Surge",
+                    "href": "https://surge.sh/pricing",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Static sites sent from the command line",
+                        "Unlimited projects, with your own domains and HTTPS",
+                        "450 MB per project; passwords and redirects need the paid plan"
+                    ]
+                },
+                {
+                    "name": "Railway",
+                    "href": "https://docs.railway.com/reference/pricing/plans",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Small apps with a database",
+                        "$5 of usage a month without a card, for 1 project with 3 services",
+                        "Sleeps when idle and stops when the $5 runs out"
+                    ]
+                },
+                {
+                    "name": "Fly.io",
+                    "href": "https://docs.fly.io/about/free-plan",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Containers and small servers",
+                        "$5 of usage a month and up to 3 machines, with a card on file",
+                        "Without a card, machines stop after 5 minutes; past $5, you pay for the whole month"
+                    ]
+                },
+                {
+                    "name": "Heroku",
+                    "href": "https://help.heroku.com/RSBRUH58/removal-of-heroku-free-product-plans-faq",
+                    "checked": "2026-12-29",
+                    "ended": true,
+                    "cells": [
+                        "Web apps and APIs",
+                        "Nothing since November 2022",
+                        "The cheapest plan is $5 a month and sleeps after 30 quiet minutes"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "free-domains",
+            "label": "Free domains",
+            "detail": "A name for your project without buying one.",
+            "words": ["free domain", "free subdomain"],
+            "columns": ["What you get", "How to get it", "The catch"],
+            "entries": [
+                {
+                    "name": "is-a.dev",
+                    "href": "https://docs.is-a.dev/faq/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "yourname.is-a.dev",
+                        "Open a pull request on GitHub with one small file",
+                        "Only for portfolios and non-commercial projects, and reviews have no fixed time"
+                    ]
+                },
+                {
+                    "name": "JS.ORG",
+                    "href": "https://js.org/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "yourproject.js.org",
+                        "Add a CNAME file to your site, then open a pull request on GitHub",
+                        "Only for JavaScript projects, not personal portfolios"
+                    ]
+                },
+                {
+                    "name": "EU.org",
+                    "href": "https://nic.eu.org/policy.html",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "yourname.eu.org",
+                        "Sign up, send a request and give your nameservers",
+                        "A person approves each request, which can take days; commercial sites are a last resort"
+                    ]
+                },
+                {
+                    "name": "DuckDNS",
+                    "href": "https://www.duckdns.org/faqs.jsp",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "yourname.duckdns.org",
+                        "Sign in with an account such as GitHub or Google",
+                        "Made for home servers: it holds IP addresses and TXT records only"
+                    ]
+                },
+                {
+                    "name": "FreeDNS",
+                    "href": "https://freedns.afraid.org/faq/",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "A subdomain on one of thousands of shared domains",
+                        "Sign up and pick a domain",
+                        "The site itself advises against shared domains for long-term use"
+                    ]
+                },
+                {
+                    "name": "DigitalPlat FreeDomain",
+                    "href": "https://github.com/DigitalPlatDev/FreeDomain",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "yourname.us.kg, yourname.dpdns.org and similar",
+                        "Sign up in its dashboard and give your nameservers",
+                        "One domain per account"
+                    ]
+                },
+                {
+                    "name": "GitHub Student Developer Pack",
+                    "href": "https://education.github.com/pack",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "A .me or .tech domain for a year, or one from Name.com",
+                        "Join GitHub Education as a student",
+                        "Free for the first year only, so check the renewal price first"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "useful-skills",
+            "label": "Useful skills",
+            "detail": "Skill packs for Claude Code and other coding agents.",
+            "words": ["agent skills", "claude skills", "skills"],
+            "columns": ["What it does", "How to install it", "Good to know"],
+            "commands": true,
+            "entries": [
+                {
+                    "name": "Superpowers",
+                    "href": "https://github.com/obra/superpowers",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "A full way of working: agree on a design, plan it, then build it with tests first",
+                        "/plugin install superpowers@claude-plugins-official",
+                        "It starts by itself and shapes the whole job"
+                    ]
+                },
+                {
+                    "name": "Skills for Real Engineers",
+                    "href": "https://github.com/mattpocock/skills",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Small, separate skills for everyday engineering, by Matt Pocock",
+                        "npx skills@latest add mattpocock/skills",
+                        "Run its setup skill once in each project"
+                    ]
+                },
+                {
+                    "name": "Anthropic skills",
+                    "href": "https://github.com/anthropics/skills",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Word, PDF, PowerPoint and Excel files, plus design and web testing",
+                        "/plugin marketplace add anthropics/skills",
+                        "Made as examples, so test them before relying on them"
+                    ]
+                },
+                {
+                    "name": "Vercel agent skills",
+                    "href": "https://github.com/vercel-labs/agent-skills",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "React and Next.js speed, interface reviews and clear writing",
+                        "npx skills add vercel-labs/agent-skills",
+                        "Works with many coding agents, not only Claude Code"
+                    ]
+                },
+                {
+                    "name": "skills.sh",
+                    "href": "https://github.com/vercel-labs/skills",
+                    "checked": "2026-12-29",
+                    "cells": [
+                        "Finds, installs and updates skills from the command line",
+                        "npx skills find",
+                        "Needs Node.js 22.20 or later"
+                    ]
+                }
+            ]
+        }
+    ]
+}

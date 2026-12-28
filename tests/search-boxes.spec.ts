@@ -119,6 +119,8 @@ test('Every search box has a microphone', async ({ page }) => {
         '/',
         '/library',
         '/games',
+        '/reference',
+        '/reference/free-hosting',
         '/mcp',
         '/browse/images',
         '/settings?section=general',

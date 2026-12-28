@@ -86,7 +86,7 @@ export function NotFoundView({ address }: { address: string }) {
                 placeholder={t('Search {{a}} tools, or describe what you need', { a: TOOL_TOTAL })}
                 onTool={openTool}
                 onPage={(label) => {
-                    if (isPageLabel(label)) void navigate({ to: PAGE_PATHS[label] });
+                    if (isPageLabel(label)) void navigate({ href: PAGE_PATHS[label] });
                 }}
             />
             <PageStateSection>

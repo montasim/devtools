@@ -103,7 +103,14 @@ test('a short link goes where it says, counts clicks and can be stopped', async 
 test('unknown addresses are 404 and pages carry their own name and safe headers', async ({
     request,
 }) => {
-    for (const path of ['/nope', '/tools/nope', '/browse/nope', '/games/nope', '/abcdefgh'])
+    for (const path of [
+        '/nope',
+        '/tools/nope',
+        '/browse/nope',
+        '/games/nope',
+        '/reference/nope',
+        '/abcdefgh',
+    ])
         expect((await request.get(path)).status(), path).toBe(404);
     const answer = await request.get('/tools/merge-pdf');
     const html = await answer.text();

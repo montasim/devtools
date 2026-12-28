@@ -1,4 +1,30 @@
+const CATCH_LIMIT_MS = 30_000;
+
+type Catcher = { files: File[]; done: () => void };
+
+let catcher: Catcher | undefined;
+
+export async function catchDownloads(make: () => unknown) {
+    const files: File[] = [];
+    let done: () => void = () => undefined;
+    const arrived = new Promise<void>((resolve) => (done = resolve));
+    const limit = setTimeout(done, CATCH_LIMIT_MS);
+    catcher = { files, done };
+    try {
+        if ((await make()) !== false && !files.length) await arrived;
+        return files;
+    } finally {
+        clearTimeout(limit);
+        catcher = undefined;
+    }
+}
+
 export function downloadBlob(name: string, blob: Blob) {
+    if (catcher) {
+        catcher.files.push(new File([blob], name, { type: blob.type }));
+        catcher.done();
+        return;
+    }
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -32,6 +58,10 @@ console.assert(
 );
 
 export function printDocument(html: string) {
+    if (catcher) {
+        catcher.done();
+        return;
+    }
     const frame = document.createElement('iframe');
     frame.setAttribute('aria-hidden', 'true');
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';

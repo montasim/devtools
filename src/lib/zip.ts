@@ -300,7 +300,7 @@ export async function buildZip(
         const smaller = packed && packed.length < raw.length ? packed : undefined;
         prepared.push({
             name,
-            body: smaller ?? raw,
+            body: smaller ?? (input.data instanceof Blob ? input.data : raw),
             crc,
             size: raw.length,
             packed: (smaller ?? raw).length,

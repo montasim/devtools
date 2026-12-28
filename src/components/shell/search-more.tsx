@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useMeaningHits } from '@/hooks/use-meaning-hits';
-import { pagesFor } from '@/lib/app-routes';
+import { pagesFor, type PageLabel } from '@/lib/app-routes';
+import { referenceHits, TOPIC_LOOKS } from '@/lib/reference';
 import type { ToolHit } from '@/lib/catalog';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_NEED } from '@/lib/sentence-model';
@@ -18,18 +19,21 @@ export function SearchMore({
     query,
     found,
     onTool,
+    onPage,
     onAskAi,
 }: {
     query: string;
     found: ToolHit[];
     onTool: (toolId: string, groupId: string) => void;
+    onPage: (label: PageLabel) => void;
     onAskAi: () => void;
 }) {
     const typed = query.trim();
     const byMeaning = hitRows(useMeaningHits(typed, found), onTool);
     const model = useSearchMeaning();
     const sentence = Boolean(typed) && wantsMeaning(typed);
-    const matched = found.length + byMeaning.length + pagesFor(typed).length > 0;
+    const links = referenceHits(typed);
+    const matched = found.length + byMeaning.length + pagesFor(typed).length + links.length > 0;
     const offer = sentence && (model.status === 'off' || model.status === 'error');
     const tryAgain = () => {
         model.ask();
@@ -53,6 +57,21 @@ export function SearchMore({
                     }
                 >
                     {rows(byMeaning)}
+                </CommandGroup>
+            ) : null}
+            {links.length ? (
+                <CommandGroup heading={t('Reference')}>
+                    {rows(
+                        links.map(({ topic, entry }) => ({
+                            id: `reference ${topic.id} ${entry?.name ?? ''}`,
+                            icon: TOPIC_LOOKS[topic.label].icon,
+                            hue: TOPIC_LOOKS[topic.label].art.hue,
+                            title: entry?.name ?? topic.label,
+                            detail: entry ? topic.label : 'Page',
+                            note: entry?.cells[0] ?? topic.detail,
+                            onSelect: () => onPage(topic.label),
+                        })),
+                    )}
                 </CommandGroup>
             ) : null}
             {sentence || (typed && !matched) ? (

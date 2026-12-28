@@ -33,8 +33,8 @@ export function forgetModels(ids?: string[]) {
     globalThis.localStorage?.setItem(KEY, JSON.stringify(readAllowed().filter((id) => !gone(id))));
 }
 
-export async function missingModels(needs: ModelNeed[]) {
-    const allowed = new Set(readAllowed());
+export async function missingModels(needs: ModelNeed[], given = readAllowed()) {
+    const allowed = new Set(given);
     const missing: ModelNeed[] = [];
     for (const need of needs)
         if (!allowed.has(need.id) && !(await need.present().catch(() => false))) missing.push(need);

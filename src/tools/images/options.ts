@@ -53,6 +53,7 @@ function schemaFor(field: Field) {
     return z.string().default(String(field.i ?? ''));
 }
 
+export const FACES_JOB = 'faces:read';
 export const imageJob = (engine: string) => `image:${engine}`;
 
 export function imageOptions(id: string) {

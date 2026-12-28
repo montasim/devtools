@@ -374,6 +374,10 @@
                         {
                             "id": "gif-frame-extractor",
                             "name": "GIF frame extractor"
+                        },
+                        {
+                            "id": "find-photos-of-a-person",
+                            "name": "Find photos of a person"
                         }
                     ]
                 },
@@ -3166,6 +3170,10 @@
                         {
                             "id": "photo-editor",
                             "name": "Photo editor"
+                        },
+                        {
+                            "id": "find-photos-of-a-person",
+                            "name": "Find photos of a person"
                         }
                     ]
                 },

@@ -1,4 +1,4 @@
-import { keptFile } from '@/lib/kept-file';
+import { hasHash, keptFile } from '@/lib/kept-file';
 import { noteRun } from '@/lib/model-runs';
 import type { RunContext } from '@/tools/define';
 import { OBJECT_FILES, OBJECT_MODEL } from '@/tools/images/model-needs';
@@ -43,17 +43,12 @@ const ask = (message: Omit<FinderAsk, 'seq'>, moved: Transferable[]) =>
         worker.postMessage({ ...message, seq }, moved);
     });
 
-const isFile = (hash: string) => async (bytes: Uint8Array<ArrayBuffer>) => {
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('') === hash;
-};
-
 async function start(progress?: RunContext['progress']) {
     const { script, engine, model } = OBJECT_FILES;
     const files: FinderFiles = {
-        script: await keptFile(script.url, isFile(script.hash)),
-        engine: await keptFile(engine.url, isFile(engine.hash)),
-        model: await keptFile(model.url, isFile(model.hash), progress),
+        script: await keptFile(script.url, hasHash(script.hash)),
+        engine: await keptFile(engine.url, hasHash(engine.hash)),
+        model: await keptFile(model.url, hasHash(model.hash), progress),
     };
     await ask(
         { files },

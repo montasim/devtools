@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { ShareDrive } from '@/components/shell/share-drive';
 import { Button } from '@/components/ui/button';
 import {
     OverlayDialog,
@@ -16,7 +17,9 @@ import {
     ShareLinkPreview,
 } from '@/components/ui/overlays';
 import type { ToolRun } from '@/hooks/use-tool-run';
+import { driveChoices, type FileChoice } from '@/lib/drive-files';
 import { formatProblem } from '@/lib/field-rules';
+import { canUseDrive, type DriveFile } from '@/lib/google-drive';
 import { SECRET_MASK } from '@/lib/secret-mask';
 import { openAssistant, openEmail } from '@/lib/share-actions';
 import { shareCopy } from '@/lib/share-secrets';
@@ -26,7 +29,10 @@ import { ASSISTANT_NAMES, useSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useSharedLinks } from '@/stores/shared-links';
 import { t } from '@/lib/language';
 
+const DRIVE = 'Google Drive';
 const WAYS = ['Link', 'Email', 'Work with AI'];
+const WAYS_WITH_DRIVE = ['Link', 'Email', DRIVE, 'Work with AI'];
+const NOTHING_YET = 'Paste or type something first. There’s nothing to share yet.';
 const ASKS: Record<string, string> = {
     'Explain this': 'Explain this result step by step',
     'Find problems': 'Find problems or mistakes in this result',
@@ -57,6 +63,7 @@ export function ToolShareDialog({
     run,
     fullRun,
     hiddenSecrets,
+    files,
 }: {
     title: string;
     phone: boolean;
@@ -65,6 +72,7 @@ export function ToolShareDialog({
     run?: ToolRun;
     fullRun?: ToolRun;
     hiddenSecrets?: string;
+    files?: FileChoice[];
 }) {
     const [way, setWay] = useState('Link');
     const [prompt, setPrompt] = useState(ASKS['Explain this'] ?? '');
@@ -75,6 +83,7 @@ export function ToolShareDialog({
     const [to, setTo] = useState('');
     const [message, setMessage] = useState('');
     const [made, setMade] = useState<Made | null>(null);
+    const [inDrive, setInDrive] = useState<DriveFile | null>(null);
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState('');
     const [copied, setCopied] = useState(false);
@@ -101,6 +110,11 @@ export function ToolShareDialog({
                   fullRun ? hiddenSecrets : undefined,
               )
             : undefined;
+    const forDrive = driveChoices(files ?? []);
+    const close = () => {
+        setInDrive(null);
+        onClose();
+    };
     const safe = copyOf(run, false);
     const shared = withSecrets && safe?.has ? copyOf(fullRun ?? run, true) : safe;
     const emailed =
@@ -116,7 +130,7 @@ export function ToolShareDialog({
     const secretNames = shared?.names.join(', ') ?? '';
     const why = !run
         ? 'What this tool makes stays on this device, so there’s no link to share. Download it and send the file.'
-        : 'Paste or type something first. There’s nothing to share yet.';
+        : NOTHING_YET;
 
     const copy = (url: string) =>
         void navigator.clipboard.writeText(url).then(
@@ -235,13 +249,18 @@ export function ToolShareDialog({
         <OverlayDialog
             open={open}
             onOpenChange={(next) => {
-                if (!next) onClose();
+                if (!next) close();
             }}
             placement={phone ? 'sheet' : 'center'}
             width={520}
             title={t('Share {{a}}', { a: title })}
         >
-            <OverlaySegments label="How to share" options={WAYS} value={way} onChange={setWay} />
+            <OverlaySegments
+                label="How to share"
+                options={canUseDrive && files ? WAYS_WITH_DRIVE : WAYS}
+                value={way}
+                onChange={setWay}
+            />
             {problem ? <OverlayText kind="muted-xs">{problem}</OverlayText> : null}
             {way === 'Work with AI' ? (
                 <>
@@ -328,6 +347,18 @@ export function ToolShareDialog({
                         </Button>
                     </OverlayLayout>
                 </>
+            ) : way === DRIVE && (run ? ready : forDrive.length) ? (
+                <ShareDrive
+                    title={title}
+                    choices={forDrive}
+                    text={safe?.has || !forDrive.length ? emailed : undefined}
+                    secretsChoice={secretsChoice}
+                    made={inDrive}
+                    onMade={setInDrive}
+                    onClose={close}
+                />
+            ) : way === DRIVE ? (
+                <OverlayText kind="muted-xs">{NOTHING_YET}</OverlayText>
             ) : (
                 <>
                     {linkTab}

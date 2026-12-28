@@ -30,6 +30,8 @@ import { Route as BrowseGroupIdRouteImport } from './routes/browse/$groupId'
 import { Route as DesignIndexRouteImport } from './routes/design/index'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
+import { Route as ReferenceIndexRouteImport } from './routes/reference/index'
+import { Route as ReferenceTopicIdRouteImport } from './routes/reference/$topicId'
 import { Route as SIdRouteImport } from './routes/s/$id'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsKeysRouteImport } from './routes/settings/keys'
@@ -149,6 +151,16 @@ const GamesGameIdRoute = GamesGameIdRouteImport.update({
   path: '/games/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReferenceIndexRoute = ReferenceIndexRouteImport.update({
+  id: '/reference/',
+  path: '/reference/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferenceTopicIdRoute = ReferenceTopicIdRouteImport.update({
+  id: '/reference/$topicId',
+  path: '/reference/$topicId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SIdRoute = SIdRouteImport.update({
   id: '/s/$id',
   path: '/s/$id',
@@ -236,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/reference/$topicId': typeof ReferenceTopicIdRoute
   '/s/$id': typeof SIdRoute
   '/settings/keys': typeof SettingsKeysRoute
   '/settings/licences': typeof SettingsLicencesRoute
@@ -244,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/tools/$toolId': typeof ToolsToolIdRoute
   '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/reference/': typeof ReferenceIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByTo {
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/reference/$topicId': typeof ReferenceTopicIdRoute
   '/s/$id': typeof SIdRoute
   '/settings/keys': typeof SettingsKeysRoute
   '/settings/licences': typeof SettingsLicencesRoute
@@ -279,6 +294,7 @@ export interface FileRoutesByTo {
   '/tools/$toolId': typeof ToolsToolIdRoute
   '/design': typeof DesignIndexRoute
   '/games': typeof GamesIndexRoute
+  '/reference': typeof ReferenceIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
@@ -308,6 +324,7 @@ export interface FileRoutesById {
   '/api/net': typeof ApiNetRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/reference/$topicId': typeof ReferenceTopicIdRoute
   '/s/$id': typeof SIdRoute
   '/settings/keys': typeof SettingsKeysRoute
   '/settings/licences': typeof SettingsLicencesRoute
@@ -316,6 +333,7 @@ export interface FileRoutesById {
   '/tools/$toolId': typeof ToolsToolIdRoute
   '/design/': typeof DesignIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/reference/': typeof ReferenceIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
@@ -346,6 +364,7 @@ export interface FileRouteTypes {
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
+    | '/reference/$topicId'
     | '/s/$id'
     | '/settings/keys'
     | '/settings/licences'
@@ -354,6 +373,7 @@ export interface FileRouteTypes {
     | '/tools/$toolId'
     | '/design/'
     | '/games/'
+    | '/reference/'
     | '/settings/'
     | '/api/webhook/$id'
     | '/design/pages/$pageId'
@@ -381,6 +401,7 @@ export interface FileRouteTypes {
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
+    | '/reference/$topicId'
     | '/s/$id'
     | '/settings/keys'
     | '/settings/licences'
@@ -389,6 +410,7 @@ export interface FileRouteTypes {
     | '/tools/$toolId'
     | '/design'
     | '/games'
+    | '/reference'
     | '/settings'
     | '/api/webhook/$id'
     | '/design/pages/$pageId'
@@ -417,6 +439,7 @@ export interface FileRouteTypes {
     | '/api/net'
     | '/browse/$groupId'
     | '/games/$gameId'
+    | '/reference/$topicId'
     | '/s/$id'
     | '/settings/keys'
     | '/settings/licences'
@@ -425,6 +448,7 @@ export interface FileRouteTypes {
     | '/tools/$toolId'
     | '/design/'
     | '/games/'
+    | '/reference/'
     | '/settings/'
     | '/api/webhook/$id'
     | '/design/pages/$pageId'
@@ -454,6 +478,7 @@ export interface RootRouteChildren {
   ApiNetRoute: typeof ApiNetRoute
   BrowseGroupIdRoute: typeof BrowseGroupIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
+  ReferenceTopicIdRoute: typeof ReferenceTopicIdRoute
   SIdRoute: typeof SIdRoute
   SettingsKeysRoute: typeof SettingsKeysRoute
   SettingsLicencesRoute: typeof SettingsLicencesRoute
@@ -461,6 +486,7 @@ export interface RootRouteChildren {
   SettingsUsageRoute: typeof SettingsUsageRoute
   ToolsToolIdRoute: typeof ToolsToolIdRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  ReferenceIndexRoute: typeof ReferenceIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
   ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
@@ -616,6 +642,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reference/': {
+      id: '/reference/'
+      path: '/reference'
+      fullPath: '/reference/'
+      preLoaderRoute: typeof ReferenceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reference/$topicId': {
+      id: '/reference/$topicId'
+      path: '/reference/$topicId'
+      fullPath: '/reference/$topicId'
+      preLoaderRoute: typeof ReferenceTopicIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$id': {
       id: '/s/$id'
       path: '/s/$id'
@@ -748,6 +788,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiNetRoute: ApiNetRoute,
   BrowseGroupIdRoute: BrowseGroupIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,
+  ReferenceTopicIdRoute: ReferenceTopicIdRoute,
   SIdRoute: SIdRoute,
   SettingsKeysRoute: SettingsKeysRoute,
   SettingsLicencesRoute: SettingsLicencesRoute,
@@ -755,6 +796,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsUsageRoute: SettingsUsageRoute,
   ToolsToolIdRoute: ToolsToolIdRoute,
   GamesIndexRoute: GamesIndexRoute,
+  ReferenceIndexRoute: ReferenceIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
   ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,

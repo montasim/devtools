@@ -1,5 +1,6 @@
 import {
     BookOpen01Icon,
+    Bookmark02Icon,
     Cancel01Icon,
     Clock01Icon,
     GameController01Icon,
@@ -68,6 +69,7 @@ const PAGES = [
     { label: 'URL shortener', icon: Link01Icon, hue: ART_HUES.cyan },
     { label: 'MCP', icon: Plug01Icon, hue: ART_HUES.indigo },
     { label: 'Games', icon: GameController01Icon, hue: ART_HUES.olive },
+    { label: 'Reference', icon: Bookmark02Icon, hue: ART_HUES.pink },
 ];
 
 const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };
@@ -318,51 +320,51 @@ export function AppSidebar({
                                 />
                             ))}
                         </Expand>
-                        <SidebarItem
-                            icon={StarIcon}
-                            hue={ART_HUES.orange}
-                            label="Favorites"
-                            count={favourites.length}
-                            chevron
-                            open={showFavourites}
-                            compact={rail}
-                            state={
-                                (showFavourites && !rail) || (rail && onFavouritesPage)
-                                    ? 'inside'
-                                    : 'default'
-                            }
-                            onClick={() => {
-                                if (rail) {
-                                    onKeepRail?.();
-                                    void navigate({ to: '/favorites' });
-                                } else {
-                                    onFavourites(!showFavourites);
-                                    void navigate({ to: '/favorites' });
-                                }
-                            }}
-                        />
-                        <Expand list memory={`${mode}:favorites`} open={showFavourites && !rail}>
-                            {favourites.length === 0 ? (
+                        {favourites.length ? (
+                            <>
                                 <SidebarItem
-                                    indent
-                                    tone="muted"
-                                    label="Star a tool to add it here"
+                                    icon={StarIcon}
+                                    hue={ART_HUES.orange}
+                                    label="Favorites"
+                                    count={favourites.length}
+                                    chevron
+                                    open={showFavourites}
+                                    compact={rail}
+                                    state={
+                                        (showFavourites && !rail) || (rail && onFavouritesPage)
+                                            ? 'inside'
+                                            : 'default'
+                                    }
+                                    onClick={() => {
+                                        if (rail) {
+                                            onKeepRail?.();
+                                            void navigate({ to: '/favorites' });
+                                        } else {
+                                            onFavourites(!showFavourites);
+                                            void navigate({ to: '/favorites' });
+                                        }
+                                    }}
                                 />
-                            ) : (
-                                favourites.map((hit) => (
-                                    <SidebarItem
-                                        key={hit.tool.id}
-                                        toolId={hit.tool.id}
-                                        {...toolLook(hit.tool, hit.group.id, hit.section.name)}
-                                        ai={isAiTool(hit.tool.id)}
-                                        label={hit.tool.name}
-                                        indent
-                                        state={hit.tool.id === toolId ? 'current' : 'default'}
-                                        onClick={() => onTool(hit.tool.id, hit.group.id)}
-                                    />
-                                ))
-                            )}
-                        </Expand>
+                                <Expand
+                                    list
+                                    memory={`${mode}:favorites`}
+                                    open={showFavourites && !rail}
+                                >
+                                    {favourites.map((hit) => (
+                                        <SidebarItem
+                                            key={hit.tool.id}
+                                            toolId={hit.tool.id}
+                                            {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                            ai={isAiTool(hit.tool.id)}
+                                            label={hit.tool.name}
+                                            indent
+                                            state={hit.tool.id === toolId ? 'current' : 'default'}
+                                            onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                        />
+                                    ))}
+                                </Expand>
+                            </>
+                        ) : null}
                         <SidebarItem
                             icon={groupIcon(AI_ID)}
                             hue={GROUP_HUES[AI_ID]}

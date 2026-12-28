@@ -1,5 +1,6 @@
 import {
     BookOpen01Icon,
+    Bookmark02Icon,
     GameController01Icon,
     Home01Icon,
     Link01Icon,
@@ -12,6 +13,7 @@ import {
 import { GROUPS, matchTools } from '@/lib/catalog';
 import { t } from '@/lib/language';
 import { folded } from '@/lib/language-forms';
+import { askedTopics, TOPIC_LOOKS } from '@/lib/reference';
 import { typos } from '@/lib/typos';
 
 export const PAGE_PATHS = {
@@ -22,6 +24,10 @@ export const PAGE_PATHS = {
     'URL shortener': '/short',
     MCP: '/mcp',
     Games: '/games',
+    Reference: '/reference',
+    'Free hosting': '/reference/free-hosting',
+    'Free domains': '/reference/free-domains',
+    'Useful skills': '/reference/useful-skills',
     Settings: '/settings',
 } as const;
 
@@ -37,6 +43,7 @@ const PAGE_WORDS = {
     Library: { icon: BookOpen01Icon, words: ['my library', 'saved items', 'saved results'] },
     MCP: { icon: McpServerIcon, words: ['mcp server', 'connect claude'] },
     Games: { icon: GameController01Icon, words: ['play a game'] },
+    Reference: { icon: Bookmark02Icon, words: ['useful links', 'free stuff'] },
     Settings: {
         icon: Settings02Icon,
         words: [
@@ -79,7 +86,11 @@ const PAGE_WORDS = {
 export function pagesFor(query: string) {
     const asked = folded(query.trim());
     if (asked.length < 2) return [];
-    return Object.entries(PAGE_WORDS)
+    const topics = askedTopics(query).map(({ label }) => ({
+        label: label as PageLabel,
+        icon: TOPIC_LOOKS[label].icon,
+    }));
+    const pages = Object.entries(PAGE_WORDS)
         .filter(([label, page]) => {
             const names = [folded(label), folded(t(label))];
             return asked.length < 3
@@ -89,6 +100,7 @@ export function pagesFor(query: string) {
                       page.words.some((word) => asked.includes(word) || word.startsWith(asked));
         })
         .map(([label, page]) => ({ label: label as PageLabel, icon: page.icon }));
+    return [...topics, ...pages];
 }
 
 console.assert(

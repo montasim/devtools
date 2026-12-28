@@ -66,7 +66,7 @@ test.describe('Settings: Model stats', () => {
     test('every model card opens its own stats, which start at none', async ({ page }) => {
         await page.goto('/settings/models');
         await page.waitForLoadState('networkidle');
-        await expect(page.getByRole('button', { name: /^Stats for / })).toHaveCount(10);
+        await expect(page.getByRole('button', { name: /^Stats for / })).toHaveCount(11);
         await page.getByRole('button', { name: 'Stats for Face finder' }).click();
         await expect(page).toHaveURL(/\/settings\/usage\?model=face-finder/);
         await expect(page.getByText('Nothing counted yet')).toBeVisible();

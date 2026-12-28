@@ -23,6 +23,7 @@ import {
     SparklesIcon,
     Sun03Icon,
 } from '@hugeicons/core-free-icons';
+import { UserSearch01Icon } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import { useMemo } from 'react';
 
@@ -765,6 +766,13 @@ export const AI_MODELS: {
         hue: ART_HUES.pink,
         detail: 'Mark every face to blur in image redaction',
         size: 16,
+    },
+    {
+        name: 'Face matcher',
+        icon: UserSearch01Icon,
+        hue: ART_HUES.pink,
+        detail: 'Find the photos of one person in a folder',
+        size: 39,
     },
     {
         name: 'Text reader',

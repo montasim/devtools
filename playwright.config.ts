@@ -18,6 +18,7 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     webServer: {
+        env: { VITE_GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com' },
         command: DEV
             ? `pnpm exec vite dev --port ${PORT} --strictPort`
             : `pnpm build && pnpm exec vite preview --port ${PORT} --strictPort`,

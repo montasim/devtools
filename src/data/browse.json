@@ -197,6 +197,7 @@
             "batch-converter",
             "batch-compressor",
             "blur-and-redact",
+            "find-photos-of-a-person",
             "pixelate-area",
             "image-splitter",
             "image-combiner",

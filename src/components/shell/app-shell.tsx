@@ -61,7 +61,7 @@ export function AppShell({
     const openPage = (label: string) => {
         setDrawer(false);
         setSearch(false);
-        if (isPageLabel(label)) void navigate({ to: PAGE_PATHS[label] });
+        if (isPageLabel(label)) void navigate({ href: PAGE_PATHS[label] });
     };
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>(shellSizeFor);
     const { theme, cycle } = useTheme();

@@ -1,7 +1,7 @@
 import type { PathFile } from '@/lib/file-paths';
 import { ToolError } from '@/tools/define';
 import { ENGINES } from '@/tools/images/engine';
-import { imageJob, reading } from '@/tools/images/options';
+import { FACES_JOB, imageJob, reading } from '@/tools/images/options';
 import * as filesTools from '@/tools/files/index';
 import { MEDIA_TOOL_IDS, mediaJob, SOUND_JOB, SPEECH_JOB } from '@/tools/media/index';
 import type { SoundFormat } from '@/tools/media/open';
@@ -120,6 +120,10 @@ const TABLE_JOBS = [
     })),
 ];
 
+const facesJob = lazyJob(FACES_JOB, async () => ({
+    run: async (input) => (await import('@/tools/images/face-engine')).readFaces(input as File),
+}));
+
 const saveSound: WorkerTool = {
     options: { parse: (values) => values },
     run: async (input, values, context) => {
@@ -150,6 +154,7 @@ const TOOLS: Record<string, WorkerTool | undefined> = Object.fromEntries([
     ...PDF_JOBS,
     ...MEDIA_JOBS,
     passwordHashJob,
+    facesJob,
     ...PARQUET_JOBS,
     ...TABLE_JOBS,
     [SOUND_JOB, saveSound],
