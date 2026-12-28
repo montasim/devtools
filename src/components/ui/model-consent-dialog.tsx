@@ -74,7 +74,7 @@ export function ModelConsentDialog({
                     </DialogTitle>
                     <DialogDescription>
                         {progress?.failed
-                            ? t('{{a}} Nothing was lost; try again when you’re ready.', {
+                            ? t('{{a}} Nothing was lost.', {
                                   a: progress.failed,
                               })
                             : progress

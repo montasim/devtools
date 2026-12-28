@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { plainAdvice } from '@/lib/plain-reason';
 import { countOf } from '@/lib/text-tools';
 import {
     browserPackNeeds,
@@ -81,7 +82,7 @@ export const translator = defineTool({
         } catch (cause) {
             throw new ToolError(
                 'Couldn’t load the model',
-                `The translation model (M2M100, about 632 MB) downloads once for all 34 languages and then runs on this device. Check the connection and try again. ${cause instanceof Error ? cause.message : ''}`.trim(),
+                `The translation model (M2M100, about 632 MB) downloads once for all 34 languages and then runs on this device. ${cause instanceof Error ? plainAdvice(cause.message) : ''}`.trim(),
             );
         }
     },

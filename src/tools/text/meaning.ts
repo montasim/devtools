@@ -9,6 +9,7 @@ import {
     similarPairs,
     textChunks,
 } from '@/lib/meaning';
+import { plainAdvice } from '@/lib/plain-reason';
 import { embedSentences, MEANING_NEED } from '@/lib/sentence-model';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, ToolError, type RunContext } from '@/tools/define';
@@ -49,7 +50,7 @@ async function vectors(texts: string[], context: RunContext, place: string) {
     } catch (cause) {
         throw new ToolError(
             'Couldn’t load the model',
-            `The meaning model downloads once (about 24 MB) and then runs on this device. Check the connection and try again. ${cause instanceof Error ? cause.message : ''}`.trim(),
+            `The meaning model downloads once (about 24 MB) and then runs on this device. ${cause instanceof Error ? plainAdvice(cause.message) : ''}`.trim(),
         );
     }
 }

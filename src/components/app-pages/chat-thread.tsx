@@ -33,8 +33,10 @@ import {
 } from '@/lib/chat-files';
 import { allSent, chatMedia } from '@/lib/chat-media';
 import { messageRequest, splitRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
+import { calcAsked, calcWords } from '@/lib/calc-words';
 import { devText, devWords, lacksWords, pastedTool } from '@/lib/dev-words';
 import { emailWords, isEmailTool } from '@/lib/email-words';
+import { missingFields } from '@/lib/calc-results';
 import { handFiles } from '@/lib/hand-file';
 import { opensWorkbooks } from '@/lib/open-workbook';
 import { fillTool, headlineIn, takesHeadline } from '@/lib/fill-tool';
@@ -48,9 +50,10 @@ import {
     valuesOf,
     type WordSetting,
 } from '@/lib/settings-from-words';
-import { isSecretField, settingsFor } from '@/lib/tool-settings';
+import { fieldShown, isSecretField, settingsFor } from '@/lib/tool-settings';
 import { toolLook } from '@/lib/tool-look';
 import { toolDefinition } from '@/tools';
+import { calcTools } from '@/tools/calc';
 import { isImageTool } from '@/tools/images/index';
 import { isMediaTool, takesFilms, takesSounds } from '@/tools/media/index';
 import { isPdfTool } from '@/tools/pdf/index';
@@ -60,6 +63,7 @@ import { useSearchMeaning } from '@/stores/search-meaning';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useSetting } from '@/stores/settings';
 import { t } from '@/lib/language';
+import { browserTranslates, type Language } from '@/lib/translate';
 
 const OPEN_KEY = 'AI workspace: Open a tool from the chat';
 const PRIVATE = ' · nothing you typed left this device';
@@ -124,7 +128,7 @@ export function chatMessage(
         (!ranked.length || !requestOf(text, chosen).ask);
     const learnt =
         chosen || !learns ? undefined : learntTool(useLearntChoices.getState().choices, asked);
-    const pasted = chosen || files.length ? undefined : pastedTool(text);
+    const pasted = chosen || files.length ? undefined : (pastedTool(text) ?? calcAsked(text));
     return {
         id: crypto.randomUUID(),
         text,
@@ -157,6 +161,17 @@ export function chatMessage(
     };
 }
 
+async function translatorEngine(
+    said: ReturnType<typeof valuesOf>,
+): Promise<WordSetting | undefined> {
+    const from = (said.from ?? 'English') as Language;
+    const to = (said.to ?? 'Spanish') as Language;
+    if (said.engine || from === to || (await browserTranslates(from, to))) return undefined;
+    const value = 'Downloaded model';
+    const words = 'this browser can’t translate this pair';
+    return { key: 'engine', label: 'Engine', words, value, shown: value };
+}
+
 export async function decideMessage(text: string, files: ChatAttachment[], chosen?: string) {
     const began = performance.now();
     await readChatText(files);
@@ -174,6 +189,10 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
     const id = chosen ?? message.hits[0];
     const tool = toolDefinition(id);
     const request = inputOf(message, id);
+    if (id === 'translator') {
+        const engine = await translatorEngine(valuesOf(wordsFor(id, request)));
+        if (engine) message.trace = { ...message.trace, meant: [engine] };
+    }
     if (id && tool && useSearchMeaning.getState().status === 'ready') {
         const meant = await settingsByMeaning(
             tool,
@@ -181,7 +200,11 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
             nameOf(id),
             wordsFor(id, request),
         );
-        if (meant.length) message.trace = { ...message.trace, meant };
+        if (meant.length)
+            message.trace = {
+                ...message.trace,
+                meant: [...(message.trace.meant ?? []), ...meant],
+            };
     }
     message.trace.ms = performance.now() - began;
     return message;
@@ -388,6 +411,23 @@ function inputOf(message: Pick<StoredMessage, 'text' | 'files' | 'chosen'>, id?:
         : requestOf(message.text, message.chosen, id);
 }
 
+const bare = (label = '') => label.replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function saidByName(ask: string, id: string, row: WordSetting) {
+    const name = bare(fieldOf(id, row.key)?.l);
+    if (!name) return false;
+    const end =
+        typeof row.value === 'number'
+            ? '(?=\\s*(?:$|[,;!?\\n]|(?:and|with|at|for|over)\\b))'
+            : '(?!\\w)';
+    const values = [String(row.value), row.shown].map(literal).join('|');
+    return new RegExp(
+        `(?<!\\w)${literal(name)}\\s*(?:is|are|=|:)?\\s*["“']?(?:${values})["”']?${end}`,
+        'i',
+    ).test(ask);
+}
+
 function wordsFor(id: string, request: ChatRequest): WordSetting[] {
     if (isEmailTool(id)) {
         const { rows, rest } = namedSettings({ id }, request.ask, false);
@@ -397,6 +437,24 @@ function wordsFor(id: string, request: ChatRequest): WordSetting[] {
     const tool = toolDefinition(id);
     if (!tool) return namedSettings({ id }, request.ask).rows;
     if (request.ask === request.text && tool.input === 'text') return [];
+    const numbers = calcWords(id, request.ask);
+    if (numbers.length) {
+        const rows = readSettings(tool, request.ask);
+        const named = rows.filter((row) => saidByName(request.ask, id, row));
+        const read = [
+            ...named,
+            ...numbers.filter((row) => !named.some((other) => other.key === row.key)),
+        ];
+        const more = rows.filter((row) => {
+            const field = fieldOf(id, row.key);
+            return (
+                !read.some((other) => other.key === row.key) &&
+                (['choice', 'switch'].includes(field?.k ?? '') ||
+                    request.ask.toLowerCase().includes(bare(field?.l) || '\n\n'))
+            );
+        });
+        return [...read, ...more];
+    }
     const named = namedSettings(tool, request.ask);
     const own = devWords(id, named.rest).filter(
         (row) => !named.rows.some((other) => other.key === row.key),
@@ -416,11 +474,13 @@ export function decidedTool(message: StoredMessage) {
     const opens = Boolean(id && (isEmailTool(id) || (isUtilityTool(id) && settingsFor(id, ''))));
     const input = definition?.input;
     const words = id ? wordsFor(id, request) : [];
+    const lacks = id ? stillNeeds(id, valuesOf(words)) : [];
     const runs = Boolean(
         id &&
         !message.offer &&
         !LIVE_ONLY.has(id) &&
         !lacksWords(id, valuesOf(words)) &&
+        !lacks.length &&
         ((input === 'none' && !needsSecret(id)) ||
             (input === 'text' && request.text) ||
             (input === 'files' && !needsSecret(id) && attachedFiles(message))),
@@ -429,13 +489,45 @@ export function decidedTool(message: StoredMessage) {
         (row) => !words.some((word) => word.key === row.key),
     );
     const settings = [...words, ...meant];
+    const asks = lacks.length && (request.text || words.length || message.chosen) ? lacks : [];
     return {
-        id: message.chosen || runs || opens ? id : undefined,
+        id: message.chosen || runs || opens || asks.length ? id : undefined,
         request,
         runs,
+        asks,
         settings,
         values: valuesOf(settings),
     };
+}
+
+const CALCS = new Set(calcTools.map((tool) => tool.id));
+
+const NEEDS_MORE = new Set([
+    'jsonpath-tester',
+    'jq-playground',
+    'regex-tester',
+    'find-and-replace',
+    'encrypt-text',
+    'decrypt-text',
+    'webhook-signature-checker',
+]);
+
+const STARTS_BLANK: Record<string, string[]> = {
+    'resume-builder': ['Your name'],
+    'form-builder': ['Fields'],
+};
+
+function stillNeeds(id: string, values: ReturnType<typeof valuesOf>) {
+    const fields = settingsFor(id, '')?.f ?? [];
+    if (STARTS_BLANK[id]) return STARTS_BLANK[id];
+    if (CALCS.has(id)) return missingFields(fields, values);
+    return NEEDS_MORE.has(id)
+        ? fields
+              .filter(
+                  (field) => field.req && !values[field.key] && fieldShown(field, fields, values),
+              )
+              .map((field) => field.l)
+        : [];
 }
 
 const LIVE_ONLY = new Set(['share-text', 'websocket-tester', 'webhook-inbox', 'stun-turn-tester']);
@@ -470,6 +562,12 @@ console.assert(
     'attached files go to tools that open files, photo tools included',
 );
 
+export async function handToTool(id: string, files?: File[]) {
+    if (!files) return;
+    if (opensWorkbooks(id)) return handFiles(id, files);
+    if (!worksOnText(id)) useChosenFiles.getState().hand(id, files);
+}
+
 const nameOf = (id: string) => findTool(id)?.tool.name ?? id;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -479,6 +577,7 @@ function traceOf(
     request: ChatRequest,
     runs: boolean,
     rows: WordSetting[],
+    asks: string[],
 ): DecisionTrace {
     const best = message.hits[0];
     const top = trace.scores[0]?.score ?? 0;
@@ -516,34 +615,39 @@ function traceOf(
                           ? `You picked it for a request like this before, so it goes first, ${ranText}`
                           : `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, ${ranText}`,
               }
-            : best && isEmailTool(best)
+            : asks.length
               ? {
                     title: t('Decided: {{a}}', { a: nameOf(best) }),
-                    why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with any details your message names filled in.`,
+                    why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with what your message gave it. It still needs ${asks.join(', ')}.`,
                 }
-              : {
-                    title: t('Offered {{a}}', { a: plural(message.hits.length, 'tool') }),
-                    why:
-                        best === 'share-text'
-                            ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
-                            : LIVE_ONLY.has(best)
-                              ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
-                              : needsSecret(best)
-                                ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
-                                : toolDefinition(best)?.input === 'files'
-                                  ? message.offer
-                                      ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
-                                      : message.files.length
-                                        ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
-                                        : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
-                                  : toolDefinition(best)?.input === 'none'
-                                    ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
-                                    : request.text
-                                      ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                                      : message.files.length
-                                        ? 'An attached text file is read only while this page is open, up to 5 MB. Open the tool and choose it again.'
-                                        : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
-                };
+              : best && isEmailTool(best)
+                ? {
+                      title: t('Decided: {{a}}', { a: nameOf(best) }),
+                      why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with any details your message names filled in.`,
+                  }
+                : {
+                      title: t('Offered {{a}}', { a: plural(message.hits.length, 'tool') }),
+                      why:
+                          best === 'share-text'
+                              ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
+                              : LIVE_ONLY.has(best)
+                                ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
+                                : needsSecret(best)
+                                  ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
+                                  : toolDefinition(best)?.input === 'files'
+                                    ? message.offer
+                                        ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
+                                        : message.files.length
+                                          ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
+                                          : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
+                                    : toolDefinition(best)?.input === 'none'
+                                      ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
+                                      : request.text
+                                        ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                                        : message.files.length
+                                          ? 'An attached text file is read only while this page is open, up to 5 MB. Open the tool and choose it again.'
+                                          : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                  };
     return {
         request: request.ask || message.text,
         time: tookTime(trace.ms),
@@ -569,7 +673,7 @@ function traceOf(
               }),
         decided,
         settings:
-            runs || trace.by === 'chosen' || (best && isEmailTool(best))
+            runs || asks.length || trace.by === 'chosen' || (best && isEmailTool(best))
                 ? rows.map((row) => ({
                       words: `“${row.words}”`,
                       value: `${row.label} · ${row.shown}${row.score === undefined ? '' : ` · ${row.score.toFixed(2)}`}`,
@@ -599,17 +703,14 @@ export function ChatThread({
     const last = messages.at(-1);
     return messages.map((message) => {
         const hits = message.hits.flatMap((id) => findTool(id) ?? []);
-        const { id, request, runs, settings, values } = decidedTool(message);
+        const { id, request, runs, asks, settings, values } = decidedTool(message);
         const { ask, text } = request;
         const given = text || (chatText(message.files) ?? '');
         const best = hits[0];
         const runnable = runs && id ? toolDefinition(id) : undefined;
         const files = attachedFiles(message);
         const openWithFiles = (toolId: string) => {
-            const show = () => openTool(toolId, message.id);
-            if (files && opensWorkbooks(toolId)) return void handFiles(toolId, files).then(show);
-            if (files && takesFiles(toolId)) useChosenFiles.getState().hand(toolId, files);
-            show();
+            void handToTool(toolId, files).then(() => openTool(toolId, message.id));
         };
         const compact = Boolean(beside && id === beside && message === last);
         const look = best ? toolLook(best.tool, best.group.id, best.section.name) : undefined;
@@ -632,7 +733,7 @@ export function ChatThread({
                         onOpen={openWithFiles}
                     />
                 </ChatCard>
-            ) : best && look && (message.chosen || isEmailTool(best.tool.id)) ? (
+            ) : best && look && (message.chosen || asks.length || isEmailTool(best.tool.id)) ? (
                 <ChatCard>
                     <ChatLayout kind="row-wide">
                         <ChatToolIcon icon={look.icon} hue={look.hue} />
@@ -646,6 +747,13 @@ export function ChatThread({
                                     : toolDescription(best.tool.id)) ||
                                     `${best.group.label} · ${best.section.name}`}
                             </ChatText>
+                            {asks.length ? (
+                                <ChatText kind="muted-sm">
+                                    {t('Still needed in the tool: {{a}}', {
+                                        a: asks.map((label) => t(label)).join(', '),
+                                    })}
+                                </ChatText>
+                            ) : null}
                         </ChatLayout>
                     </ChatLayout>
                     {compact ? null : (
@@ -746,7 +854,7 @@ export function ChatThread({
                 <AiDecision
                     trace={
                         message.trace
-                            ? traceOf(message, message.trace, request, runs, settings)
+                            ? traceOf(message, message.trace, request, runs, settings, asks)
                             : EMPTY_TRACE
                     }
                     hidden={!message.trace}

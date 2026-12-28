@@ -84,7 +84,7 @@ export function HomeHeroSection({
         void navigate({ to: '/tools/$toolId', params: { toolId } });
     };
     const image = Boolean(held?.type.startsWith('image/')) && kind !== 'image';
-    const keywordHits = held || !typed ? [] : matchTools(query, 40);
+    const keywordHits = held || !typed ? [] : matchTools(query, TOOL_TOTAL);
     const suited = held
         ? pastedTools(/\.tsv$/i.test(held.name) ? 'pasted.tsv' : held.name)
         : undefined;
@@ -185,7 +185,6 @@ export function HomeHeroSection({
                                             ? t('Open {{a}} with', { a: held.name })
                                             : t('Tools · {{a}}', { a: found.length })
                                     }
-                                    scroll="tall"
                                 >
                                     {rows(found)}
                                 </CommandGroup>

@@ -28,6 +28,29 @@ test('The sidebar search works in place', async ({ page }) => {
     await expect(results(page)).toHaveCount(0);
 });
 
+test('The results are one list with one scroll', async ({ page }) => {
+    for (const [path, name] of [
+        ['/library', 'Search everything'],
+        ['/', 'Search tools'],
+    ] as const) {
+        await open(page, path);
+        const box = page.getByRole('combobox', { name, exact: true });
+        await box.fill('image analyzer');
+        const list = page.getByRole('listbox', { name: 'Suggestions' });
+        await expect(list.getByRole('option').last()).toHaveAccessibleName(/AI workspace/);
+        await expect(list.locator('[cmdk-group-heading]')).toHaveText([/^Tools · \d+$/]);
+        const inner = await list.evaluate(
+            (node) =>
+                [...node.querySelectorAll('*')].filter((part) =>
+                    ['auto', 'scroll'].includes(getComputedStyle(part).overflowY),
+                ).length,
+        );
+        expect(inner, path).toBe(0);
+        await page.keyboard.press('ArrowUp');
+        await expect(list.getByRole('option').last()).toBeInViewport();
+    }
+});
+
 test('Clicking a result opens it, and clicking away closes the list', async ({ page }) => {
     await open(page, '/library');
     const box = page.getByRole('combobox', { name: 'Search everything' });

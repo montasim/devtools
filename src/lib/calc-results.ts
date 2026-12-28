@@ -526,6 +526,9 @@ const QUANTITY: Record<string, Record<string, number>> = {
     Energy: ENERGY,
     Angle: ANGLE,
 };
+export const quantityOf = (unit: string) =>
+    Object.keys(QUANTITY).find((name) => unit in (QUANTITY[name] ?? {})) ?? 'Temperature';
+
 const UNIT_KIND: Record<string, string> = {
     Pieces: 'pieces',
     Grams: 'weight',

@@ -3,6 +3,7 @@ import type { Page } from 'tesseract.js';
 import { ToolError, type RunContext } from '@/tools/define';
 import { noteRun } from '@/lib/model-runs';
 import { markModelUsed } from '@/lib/model-storage';
+import { plainAdvice } from '@/lib/plain-reason';
 import { READER_MODEL } from '@/tools/images/model-needs';
 import { READER_LANGUAGES } from '@/tools/images/reader-languages';
 
@@ -33,12 +34,7 @@ export async function openReader(
         workerBlobURL: false,
         logger: (message) => progress?.(message.progress),
         errorHandler: (error: unknown) =>
-            failed(
-                new ToolError(
-                    'The text reader could not start',
-                    `Check the connection and try again. ${String(error)}`,
-                ),
-            ),
+            failed(new ToolError('The text reader could not start', plainAdvice(String(error)))),
     });
     const reader = await Promise.race([starting, failure]);
     markModelUsed(READER_MODEL);

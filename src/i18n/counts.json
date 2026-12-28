@@ -299,7 +299,7 @@
     "Hide what you choose: email addresses, phone numbers and card numbers by default, and IBANs, IP addresses, web addresses, US Social Security numbers, dates, full names and names you list. Replace them with blocks, numbered placeholders, or keep the last {{a}} characters.": "a",
     "{{a}} styled{{b}}": "a",
     "Translate text between {{a}} languages on the device, line by line, with the browser’s built-in translator or a downloaded translation model. The text is never sent to a server.": "a",
-    "The translation model (M{{a}}M{{b}}, about {{c}} MB) downloads once for all {{d}} languages and then runs on this device. Check the connection and try again. {{e}}": "d",
+    "The translation model (M{{a}}M{{b}}, about {{c}} MB) downloads once for all {{d}} languages and then runs on this device. {{e}}": "d",
     "Inspect at most {{a}} characters at a time.": "a",
     "Make an email signature for Gmail from {{a}} templates, with your photo, links and colors": "a",
     "Preview Bangla typefaces in your text, pin up to {{a}} and copy their CSS": "a",

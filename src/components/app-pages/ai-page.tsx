@@ -72,6 +72,7 @@ import {
     ChatThread,
     decideInChat,
     decidedTool,
+    handToTool,
 } from '@/components/app-pages/chat-thread';
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import type { WorkPlan } from '@/hooks/use-work-progress';
@@ -283,14 +284,16 @@ export default function AiPage({ state }: { state: string }) {
             files[0]?.label ||
             'New chat'
         ).slice(0, 60);
-        const chat = current ?? (allChats.includes(title) ? `${title} · ${message.time}` : title);
+        const timed = `${title} · ${message.time}`;
+        const chat =
+            current ??
+            [title, timed].find((name) => !allChats.includes(name)) ??
+            `${timed} · ${allChats.filter((name) => name.startsWith(timed)).length + 1}`;
         addMessage(chat, message, current === null);
         if (current === null) open(chat);
         if (decision.id && !fullPage) {
             fillTool(decision.id, decision.request.text, decision.values);
-            const handed = attachedFiles(message);
-            if (handed && toolDefinition(decision.id)?.input === 'files')
-                useChosenFiles.getState().hand(decision.id, handed);
+            await handToTool(decision.id, attachedFiles(message));
             setBesideId(decision.id);
             setBesideFor(message.id);
             setBeside(null);

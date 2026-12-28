@@ -10,6 +10,9 @@ import {
 } from '@hugeicons/core-free-icons';
 
 import { GROUPS, matchTools } from '@/lib/catalog';
+import { t } from '@/lib/language';
+import { folded } from '@/lib/language-forms';
+import { typos } from '@/lib/typos';
 
 export const PAGE_PATHS = {
     Home: '/',
@@ -30,13 +33,20 @@ export function isPageLabel(label: string): label is PageLabel {
 
 const PAGE_WORDS = {
     Home: { icon: Home01Icon, words: ['home page', 'start page'] },
-    'AI workspace': { icon: SparklesIcon, words: ['ai chat', 'assistant'] },
+    'AI workspace': { icon: SparklesIcon, words: ['ai chat', 'chat with ai', 'assistant'] },
     Library: { icon: BookOpen01Icon, words: ['my library', 'saved items', 'saved results'] },
     MCP: { icon: McpServerIcon, words: ['mcp server', 'connect claude'] },
     Games: { icon: GameController01Icon, words: ['play a game'] },
     Settings: {
         icon: Settings02Icon,
-        words: ['preferences', 'dark mode', 'keyboard shortcuts', 'font size'],
+        words: [
+            'preferences',
+            'dark mode',
+            'theme',
+            'language settings',
+            'keyboard shortcuts',
+            'font size',
+        ],
     },
     'URL shortener': {
         icon: Link01Icon,
@@ -67,14 +77,17 @@ const PAGE_WORDS = {
 };
 
 export function pagesFor(query: string) {
-    const asked = query.trim().toLowerCase();
-    if (asked.length < 3) return [];
+    const asked = folded(query.trim());
+    if (asked.length < 2) return [];
     return Object.entries(PAGE_WORDS)
-        .filter(
-            ([label, page]) =>
-                label.toLowerCase().includes(asked) ||
-                page.words.some((word) => asked.includes(word) || word.startsWith(asked)),
-        )
+        .filter(([label, page]) => {
+            const names = [folded(label), folded(t(label))];
+            return asked.length < 3
+                ? names.some((name) => name.startsWith(asked))
+                : names.some((name) => name.includes(asked)) ||
+                      (asked.length > 5 && names.some((name) => typos(asked, name) < 2)) ||
+                      page.words.some((word) => asked.includes(word) || word.startsWith(asked));
+        })
         .map(([label, page]) => ({ label: label as PageLabel, icon: page.icon }));
 }
 
@@ -83,6 +96,9 @@ console.assert(
         pagesFor('url short')[0]?.label === 'URL shortener' &&
         pagesFor('json').length === 0 &&
         pagesFor('settings')[0]?.label === 'Settings' &&
+        pagesFor('setings')[0]?.label === 'Settings' &&
+        pagesFor('ai')[0]?.label === 'AI workspace' &&
+        pagesFor('chat')[0]?.label === 'AI workspace' &&
         pagesFor('library')[0]?.label === 'Library' &&
         pagesFor('pastebin')[0]?.label === 'Share' &&
         pagesFor('share text')[0]?.label === 'Share',

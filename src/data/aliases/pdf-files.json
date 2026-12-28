@@ -343,6 +343,7 @@
         "page by range"
     ],
     "word-to-pdf": [
+        "docx",
         "word to pdf",
         "docx to pdf",
         "doc to pdf",
@@ -446,6 +447,7 @@
         "two sided scan"
     ],
     "word-to-markdown": [
+        "docx",
         "word to markdown",
         "docx to markdown",
         "docx to md",
@@ -589,6 +591,7 @@
         "replace a word"
     ],
     "pdf-to-word": [
+        "docx",
         "pdf to word",
         "pdf to docx",
         "pdf to doc",

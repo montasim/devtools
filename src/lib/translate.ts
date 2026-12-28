@@ -88,6 +88,14 @@ export async function browserPackNeeds(from: Language, to: Language): Promise<Mo
         },
     ];
 }
+
+export async function browserTranslates(from: Language, to: Language) {
+    const api = browserTranslator();
+    if (!api) return false;
+    const pair = { sourceLanguage: LANGUAGES[from], targetLanguage: LANGUAGES[to] };
+    return (await availabilityOf(api, pair).catch(() => 'unavailable')) !== 'unavailable';
+}
+
 let model: Promise<TranslationPipeline> | undefined;
 let report: (done: number, total: number) => void = () => undefined;
 

@@ -6,7 +6,7 @@ import { SearchMore } from '@/components/shell/search-more';
 import { SearchPages } from '@/components/shell/search-pages';
 import { Badge } from '@/components/ui/badge';
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
-import { matchTools, toolDescription, type ToolHit } from '@/lib/catalog';
+import { matchTools, TOOL_TOTAL, toolDescription, type ToolHit } from '@/lib/catalog';
 import { ART_HUES } from '@/lib/tool-art';
 import { toolLook } from '@/lib/tool-look';
 import { t } from '@/lib/language';
@@ -30,7 +30,7 @@ export type SearchExtras = {
 };
 
 export function toolRows(query: string, onOpen: (toolId: string, groupId: string) => void) {
-    return hitRows(matchTools(query, 40), onOpen);
+    return hitRows(matchTools(query, TOOL_TOTAL), onOpen);
 }
 
 export function hitRows(hits: ToolHit[], onOpen: (toolId: string, groupId: string) => void) {
@@ -74,7 +74,7 @@ export function SearchResults({
     onPage: (label: string) => void;
 }) {
     const typed = query.trim().length > 0;
-    const keywordHits = typed && !tools ? matchTools(query, 40) : [];
+    const keywordHits = typed && !tools ? matchTools(query, TOOL_TOTAL) : [];
     const shown = typed ? (tools ?? hitRows(keywordHits, onTool)) : [];
     const hits = shown.length > 0;
     return (
@@ -87,7 +87,7 @@ export function SearchResults({
             ) : null}
             <SearchPages query={query} onPage={onPage} />
             {hits ? (
-                <CommandGroup heading={t('Tools · {{a}}', { a: shown.length })} scroll="short">
+                <CommandGroup heading={t('Tools · {{a}}', { a: shown.length })}>
                     {rows(shown)}
                 </CommandGroup>
             ) : null}
