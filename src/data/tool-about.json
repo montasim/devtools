@@ -51082,5 +51082,85 @@
                 "limits"
             ]
         ]
+    },
+    "find-photos-of-a-person": {
+        "title": "How to use Find photos of a person",
+        "lead": "Find every photo of one person in a folder and download them together. It works in your browser and leaves your original files as they were.",
+        "stages": [
+            [
+                "Choose the photos",
+                "Drop a folder, or choose several photos. Folders inside it are searched too.",
+                "tool-stage:find-photos-of-a-person:0"
+            ],
+            [
+                "Add a photo of the person",
+                "Use a clear photo of their face from the front. If it shows several people, the largest face is used.",
+                "tool-stage:find-photos-of-a-person:1"
+            ],
+            [
+                "Check the matches",
+                "The most alike photos come first, with the face marked. Click one to see it larger, and use the arrows beside it or the arrow keys to go through the rest. Raise Strictness if other people are in the list, or lower it if photos are missing.",
+                "tool-stage:find-photos-of-a-person:2"
+            ],
+            [
+                "Download",
+                "Save every found photo in one ZIP, or only the photo you opened.",
+                "tool-stage:find-photos-of-a-person:3"
+            ]
+        ],
+        "facts": [
+            [
+                "Input",
+                "A folder or several photos, and one photo of the person. JPG, PNG, WebP, AVIF, GIF, BMP and HEIC all open.",
+                "file"
+            ],
+            [
+                "Settings",
+                "Strictness.",
+                "settings"
+            ],
+            [
+                "Result",
+                "The photos the person is in, most alike first, with their face marked.",
+                "report"
+            ],
+            [
+                "Output",
+                "The photos themselves, unchanged, in one ZIP. The marks are not in them.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What does Find photos of a person do?",
+                "It compares the faces in your photos with one photo of a person and shows the photos they are in. Your original files are never changed.",
+                "help",
+                "privacy"
+            ],
+            [
+                "Which files can I use?",
+                "A folder or several photos, and one photo of the person. JPG, PNG, WebP, AVIF, GIF, BMP and HEIC all open.",
+                "file",
+                "photo"
+            ],
+            [
+                "How sure is it?",
+                "Not completely. Faces that are turned, covered, very small or blurred can be missed, and people who look alike can be mixed up. Look through the photos before you use them.",
+                "settings",
+                "text-fit"
+            ],
+            [
+                "What do I get at the end?",
+                "The photos themselves, unchanged, in one ZIP. The marks are not in them.",
+                "download",
+                "soft"
+            ],
+            [
+                "Are my photos sent anywhere?",
+                "No. The first use downloads a face model to this browser. The photos stay on this device, and what is read from the faces is forgotten when you close the page.",
+                "lock",
+                "round"
+            ]
+        ]
     }
 }

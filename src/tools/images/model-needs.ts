@@ -26,6 +26,17 @@ export const OBJECT_FILES = {
         hash: '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237',
     },
 };
+export const MATCHER_MODEL = 'face_recognition_sface';
+export const MATCHER_FILES = {
+    detector: {
+        url: '/models/face-detector.onnx',
+        hash: 'ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0',
+    },
+    matcher: {
+        url: 'https://huggingface.co/opencv/face_recognition_sface/resolve/3d7082438a6e4551e840c9b2bb60b71e8da4b524/face_recognition_sface_2021dec.onnx',
+        hash: '0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79',
+    },
+};
 export const READER_MODEL = 'text-reader';
 
 const need = (id: string, name: string, size: string): ModelNeed => ({
@@ -47,6 +58,12 @@ export const OBJECT_NEED: ModelNeed = {
     ...need(OBJECT_MODEL, 'image analyzer', 'about 23 MB'),
     present: async () =>
         Boolean(await (await caches.open(MODEL_CACHE)).match(OBJECT_FILES.model.url)),
+};
+
+export const MATCHER_NEED: ModelNeed = {
+    ...need(MATCHER_MODEL, 'face matcher', 'about 39 MB'),
+    present: async () =>
+        Boolean(await (await caches.open(MODEL_CACHE)).match(MATCHER_FILES.matcher.url)),
 };
 
 const reader = (id: string, name: string, size: string, code: string): ModelNeed => ({

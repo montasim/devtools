@@ -86,6 +86,7 @@
         "mermaid": "12.4.1",
         "modern-gif": "^2.1.0",
         "nitro": "3.0.261103-rc",
+        "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
         "pdf-lib": "1.17.1",
         "pdfjs-dist": "6.4.299",
         "postgres": "4.2.0",

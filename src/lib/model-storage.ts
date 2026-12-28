@@ -5,6 +5,7 @@ import { readerFiles, removeReaderFiles } from '@/lib/reader-storage';
 const FACE_ID = 'face-finder';
 const READER_ID = 'text-reader';
 const FINDER_ID = 'mirage';
+const MATCHER_ID = 'face_recognition_sface';
 const CHANGED = 'devtools:models-changed';
 
 export type StoredModel = { id: string; name: string; use: string; bytes: number };
@@ -13,6 +14,8 @@ export function modelIdOf(url: string) {
     if (/\/(?:blaze_face_short_range\.tflite|vision_wasm_internal[^/]*\.wasm)/.test(url))
         return FACE_ID;
     if (/\/Cactus-Compute\//.test(url)) return FINDER_ID;
+    if (/\/models\/face-detector\.onnx|\/opencv\/face_recognition_sface\//.test(url))
+        return MATCHER_ID;
     return url.match(/\/(?:Xenova|onnx-community)\/([^/]+)\//)?.[1];
 }
 
@@ -32,6 +35,7 @@ export function describeModel(id: string) {
     if (/^swin2SR/i.test(id)) return { name: 'Image upscaler', use: 'Upscale image 2×' };
     if (id === FACE_ID) return { name: 'Face finder', use: 'Blur & redact, Redact PDF' };
     if (id === FINDER_ID) return { name: 'Image analyzer', use: 'Image viewer, Photo editor' };
+    if (id === MATCHER_ID) return { name: 'Face matcher', use: 'Find photos of a person' };
     if (id === READER_ID)
         return { name: 'Text reader', use: 'Image to text, OCR PDF and scanned PDF pages' };
     return { name: id, use: 'On-device AI' };
@@ -89,9 +93,9 @@ export function modelsChanged() {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(CHANGED));
 }
 
-export function onModelsChanged(listener: () => void) {
+export function onModelsChanged(listener: () => void, onFocus = true) {
     window.addEventListener(CHANGED, listener);
-    window.addEventListener('focus', listener);
+    if (onFocus) window.addEventListener('focus', listener);
     return () => {
         window.removeEventListener(CHANGED, listener);
         window.removeEventListener('focus', listener);

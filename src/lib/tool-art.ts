@@ -217,6 +217,7 @@ const RULES: [string, string][] = [
     ['portrait background', 'photo portrait'],
     ['upscale', 'photo upscale'],
     ['blur faces', 'photo faces'],
+    ['photos of a person', 'photo faces - - #pink'],
     ['screenshot studio', 'window studio'],
     ['browser mockup', 'window browser'],
     ['macos window', 'window mac'],

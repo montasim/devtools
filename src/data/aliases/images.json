@@ -293,7 +293,11 @@
         "zoom into photo",
         "look at photo",
         "preview image",
-        "zoom in on image"
+        "zoom in on image",
+        "find objects in photo",
+        "detect objects",
+        "object detection",
+        "what is in this photo"
     ],
     "image-flipper": [
         "flip photo",
@@ -796,5 +800,32 @@
         "camera photo",
         "capture from camera",
         "snap photo"
+    ],
+    "find-photos-of-a-person": [
+        "find a person in photos",
+        "find me in photos",
+        "find someone in a folder of photos",
+        "face search",
+        "search photos by face",
+        "face match",
+        "photos with my face",
+        "sort photos by person",
+        "pick out my photos",
+        "selfie search",
+        "search event photos by face",
+        "find my event photos",
+        "face recognition",
+        "facial recognition",
+        "recognize faces",
+        "which photos am I in",
+        "photos I am in",
+        "sort photos by face",
+        "group photos by face",
+        "match faces",
+        "compare faces",
+        "photo finder",
+        "event photos",
+        "get all photos of",
+        "photos of me"
     ]
 }

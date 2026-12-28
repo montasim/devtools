@@ -1,5 +1,10 @@
 import { MODEL_CACHE } from '@/lib/model-cache';
 
+export const hasHash = (hash: string) => async (bytes: Uint8Array<ArrayBuffer>) => {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('') === hash;
+};
+
 export async function keptFile(
     url: string,
     isWhole: (bytes: Uint8Array<ArrayBuffer>) => boolean | Promise<boolean>,

@@ -105,7 +105,8 @@
             "css-pattern-generator",
             "gif-frame-extractor",
             "webcam-photo",
-            "edit-image"
+            "edit-image",
+            "find-photos-of-a-person"
         ],
         "pdf": [
             "images-to-pdf",
@@ -785,7 +786,8 @@
             "group-lines-by-meaning",
             "find-similar-lines",
             "key-phrase-extractor",
-            "translator"
+            "translator",
+            "find-photos-of-a-person"
         ]
     },
     "tasks": {
@@ -30450,6 +30452,31 @@
                 }
             ],
             "src": "the calculator’s own setting list (utilityFields)"
+        },
+        "find-photos-of-a-person": {
+            "n": "Find photos of a person",
+            "src": "src/tools/images/person-finder.ts and src/components/page-types/photo-finder-page.tsx",
+            "f": [
+                {
+                    "key": "strictness",
+                    "l": "Strictness",
+                    "k": "number",
+                    "i": 36,
+                    "min": 20,
+                    "max": 70
+                }
+            ],
+            "in": [
+                "a folder or several photos (JPG, PNG, WebP, AVIF, HEIC)",
+                "one photo of the person"
+            ],
+            "act": [
+                "Download (This photo, Found photos (.zip))"
+            ],
+            "out": [
+                "ZIP found-photos.zip"
+            ],
+            "no": "Two steps: the photos first, then a photo of the person. Results are a grid with the matching face marked; a click opens one photo."
         }
     }
 }

@@ -186,5 +186,21 @@
     ["pdf-to-images", "pdf to images"],
     ["pdf-to-images", "save pdf pages as images"],
     ["webcam-photo", "take a photo with my webcam"],
-    ["webcam-photo", "take a selfie"]
+    ["webcam-photo", "take a selfie"],
+    ["find-photos-of-a-person", "find all the photos of me in this folder"],
+    ["find-photos-of-a-person", "search my event photos by face"],
+    ["find-photos-of-a-person", "face recognition"],
+    ["find-photos-of-a-person", "facial recognition"],
+    ["find-photos-of-a-person", "which photos am I in"],
+    ["find-photos-of-a-person", "find me in these photos"],
+    ["find-photos-of-a-person", "find photos of my son"],
+    ["find-photos-of-a-person", "sort photos by face"],
+    ["find-photos-of-a-person", "match faces"],
+    ["find-photos-of-a-person", "photo finder"],
+    ["find-photos-of-a-person", "get all photos of Anna"],
+    ["find-photos-of-a-person", "find someone in my photos"],
+    ["image-viewer", "find objects in a photo"],
+    ["image-viewer", "what is in this photo"],
+    ["blur-and-redact", "blur faces"],
+    ["find-photos-of-a-person", "photos of me"]
 ]

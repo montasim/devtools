@@ -48,7 +48,8 @@ import {
 import { Linger } from '@/components/ui/linger';
 import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
 import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
-import type { ModelNeed } from '@/lib/model-consent';
+import { missingModels, type ModelNeed } from '@/lib/model-consent';
+import { onModelsChanged } from '@/lib/model-storage';
 import { WorkOverlay, type LiveRun } from '@/components/ui/work-card';
 import {
     BarSpacer,
@@ -142,6 +143,7 @@ type ToolWorkspaceProps = Omit<
     inspectorLabel?: string;
     keepInspector?: boolean;
     settingsFirst?: boolean;
+    needed?: ReactNode;
     takesCode?: boolean;
     hints?: Record<string, string>;
     fitPercent?: number;
@@ -162,6 +164,7 @@ type ToolWorkspaceProps = Omit<
 
 const NO_VALUES: Record<string, ToolValue> = {};
 const NO_FILES: File[] = [];
+type Picked = { name: string; detail: string; files?: File[] };
 const RECENT_SETTLE_MS = 1500;
 const PANEL_TOOL_IDS = new Set(['mime-type-lookup']);
 
@@ -251,6 +254,7 @@ export function ToolWorkspace({
     inspectorLabel,
     keepInspector = false,
     settingsFirst = false,
+    needed,
     takesCode = false,
     exactFormats = false,
     hints,
@@ -276,9 +280,13 @@ export function ToolWorkspace({
     const opening = useOpening(hydrated);
     const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
-    const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
+    const [picked, setPicked] = useState<Picked | null>(null);
+    const toolKey = identity?.id ?? taskBar.title;
+    const chosenFiles = useChosenFiles((store) => store.files[toolKey] ?? NO_FILES);
     const state: ToolState =
-        closed && !takesCode && (states?.drop || states?.empty) ? 'empty' : givenState;
+        closed && !chosenFiles.length && !takesCode && (states?.drop || states?.empty)
+            ? 'empty'
+            : givenState;
     const [zoom, setZoom] = useState<Zoom>('fit');
     const [ownSecrets, setSecrets] = useTypedSecrets(identity?.id ?? '');
     const secrets = givenSecrets ?? ownSecrets;
@@ -287,6 +295,21 @@ export function ToolWorkspace({
     const [fetching, setFetching] = useState<ModelNeed[]>();
     const fetchDone = Boolean(fetching) && (run?.status === 'ready' || run?.status === 'empty');
     if (fetchDone) setFetching(undefined);
+    useEffect(() => {
+        if (!fetching) return;
+        let live = true;
+        const stop = onModelsChanged(
+            () =>
+                void missingModels(fetching, []).then((missing) => {
+                    if (live && !missing.length) setFetching(undefined);
+                }),
+            false,
+        );
+        return () => {
+            live = false;
+            stop();
+        };
+    }, [fetching]);
     const fetched = run?.progress;
     const fetchProgress: ModelDownload | undefined =
         !fetching || !run || fetchDone
@@ -340,8 +363,6 @@ export function ToolWorkspace({
     const chat = useChatLink();
     const resolvedInspector = typeof inspector === 'function' ? inspector(size) : inspector;
     const [subTool, setSubTool] = useState(0);
-    const toolKey = identity?.id ?? taskBar.title;
-    const chosenFiles = useChosenFiles((store) => store.files[toolKey] ?? NO_FILES);
     const panelHidden = useShellStore((store) => store.hiddenPanels.includes(toolKey));
     const hidePanel = useShellStore((store) => store.togglePanel);
     const saved = useToolValuesStore((state) => state.tools[toolKey] ?? NO_VALUES);
@@ -420,6 +441,7 @@ export function ToolWorkspace({
         <>
             {keepInspector && !settingsFirst && !moved ? resolvedInspector : null}
             <InspectorSettings>
+                {phone ? null : needed}
                 <SettingFields fields={laid.rest} />
             </InspectorSettings>
             {moved || (keepInspector && settingsFirst) ? resolvedInspector : null}
@@ -443,6 +465,11 @@ export function ToolWorkspace({
                     </KeyValue>
                 ))}
             </InspectorSection>
+        </>
+    ) : needed && !phone ? (
+        <>
+            <InspectorSettings>{needed}</InspectorSettings>
+            {resolvedInspector}
         </>
     ) : (
         resolvedInspector
@@ -504,7 +531,7 @@ export function ToolWorkspace({
         const name = chosenLabel(chosen);
         const bytes = chosen.reduce((sum, one) => sum + one.size, 0);
         useChosenFiles.getState().choose(toolKey, chosen);
-        setPicked({ name, detail: sizeText(bytes / 1e6) });
+        setPicked({ name, detail: sizeText(bytes / 1e6), files: chosen });
         setClosed(false);
         tell(
             t('Opened {{a}}', { a: name }),
@@ -594,7 +621,11 @@ export function ToolWorkspace({
         : chat?.file && taskBar.file
           ? { ...taskBar.file, ...chat.file }
           : taskBar.file;
-    const file = shownFile && picked ? { ...shownFile, ...picked } : shownFile;
+    const replaced = picked?.files && chosenFiles.length && picked.files !== chosenFiles;
+    const file =
+        shownFile && picked && !replaced
+            ? { ...shownFile, name: picked.name, detail: picked.detail }
+            : shownFile;
     const canClose = Boolean(!states || states.drop || states.empty);
     const closable = file && {
         ...file,
@@ -618,7 +649,9 @@ export function ToolWorkspace({
         chosenOptions
     );
     const shownRail = empty || readOnly ? undefined : chosenRail;
-    const shownInspector = empty ? undefined : chosenInspector;
+    const neededFirst =
+        needed && !phone ? <InspectorSettings>{needed}</InspectorSettings> : undefined;
+    const shownInspector = empty ? neededFirst : chosenInspector;
     const formInspector =
         !empty && !phone && settingsRight && form ? (
             <InspectorSettings>
@@ -938,7 +971,16 @@ export function ToolWorkspace({
                                 <SettingsSheet
                                     title={chosenSheetTitle}
                                     picked={opened}
-                                    options={shownOptions}
+                                    options={
+                                        needed ? (
+                                            <>
+                                                {needed}
+                                                {shownOptions}
+                                            </>
+                                        ) : (
+                                            shownOptions
+                                        )
+                                    }
                                     details={shownInspector}
                                 />
                             ) : null}

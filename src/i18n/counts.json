@@ -1,4 +1,9 @@
 {
+    "{{a}} photos": "a",
+    "{{a}} photo": "a",
+    "This photo has {{a}} faces. The largest one is used.": "a",
+    "Found in {{a}} of {{b}} photos": "ab",
+    "Found in {{a}} of {{b}} photo": "ab",
     "· {{a}} steps · on this device{{b}}": "a",
     "Remove the background from {{a}} photos": "a",
     "Remove the background from these {{a}} photos and make them square": "a",

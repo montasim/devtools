@@ -11,7 +11,7 @@ Every tool gets one name that is its ID, its address and the key for its saved i
     - names too vague on their own ("CSV", "TOML", "Share");
     - addresses over 26 characters;
     - tools shown under different names in different groups (25 tools): one name is chosen.
-4. All 633 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
+4. All 634 addresses are different, use only a–z, 0–9 and hyphens, and are at most 26 characters.
 5. Old IDs keep working: `/tools/text-case` redirects to `/tools/case-converter`, and old share links still open.
 
 ## Decisions
@@ -32,6 +32,7 @@ The old-to-new map is `src/data/tool-renames.json`.
 | Remove background        | `remove-background`        | `image-workflow-cutout`        |                                                                             |
 | Portrait background blur | `portrait-background-blur` | `image-workflow-portrait-blur` |                                                                             |
 | Upscale image 2×         | `upscale-image`            | `image-workflow-upscale`       | The "2×" would make it upscale-image-2                                      |
+| Find photos of a person  | `find-photos-of-a-person`  | new                            |                                                                             |
 | Image to text            | `image-to-text`            | `image-workflow-ocr`           | Shown as "Image to text" and "Image to text (OCR)"                          |
 | Blur faces in a photo    | `blur-and-redact`          | `image-redact`                 | Shown as "Blur faces in a photo", "Blur & redact" and "Image blur & redact" |
 

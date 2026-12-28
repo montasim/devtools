@@ -452,7 +452,7 @@ function StageRow({ children }: { children: ReactNode }) {
 
 type ImageRow = { key: string; name: string; detail: string };
 
-type StageThing = { name: string; box: StageArea; shape?: [number, number][] };
+type StageThing = { name?: string; box: StageArea; shape?: [number, number][] };
 
 const outline = cva('fill-none [vector-effect:non-scaling-stroke]', {
     variants: {
@@ -484,7 +484,7 @@ function FoundOutlines({ things, picked }: { things: StageThing[]; picked?: numb
                 })}
             </svg>
             {things.map(({ name, box }, index) =>
-                (picked?.includes(index) ?? true) ? (
+                name && (picked?.includes(index) ?? true) ? (
                     <span
                         key={index}
                         style={{ left: share(box.x), top: share(box.y) }}

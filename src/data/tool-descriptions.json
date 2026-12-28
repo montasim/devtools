@@ -631,5 +631,6 @@
     "pivot-table": "Group rows, make a pivot table, count values or turn columns back into rows",
     "kubernetes-checker": "Check Kubernetes YAML for mistakes and risks, see its objects as a map, and compare two versions",
     "database-studio": "Run SQL in SQLite or PostgreSQL on this device, and open or import databases, CSV, JSON and Excel",
-    "cap-table-calculator": "See who owns what after SAFEs, notes and a funding round, and what each owner gets in a sale"
+    "cap-table-calculator": "See who owns what after SAFEs, notes and a funding round, and what each owner gets in a sale",
+    "find-photos-of-a-person": "Find every photo of one person in a folder and download them together"
 }

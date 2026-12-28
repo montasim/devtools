@@ -52,6 +52,9 @@ import {
 } from '@/lib/settings-from-words';
 import { fieldShown, isSecretField, settingsFor } from '@/lib/tool-settings';
 import { toolLook } from '@/lib/tool-look';
+import { ChatFoundPhotos } from '@/components/app-pages/chat-found-photos';
+import { handPhotos, PERSON } from '@/lib/person-photo';
+import { PERSON_FINDER } from '@/tools/images/person-finder';
 import { toolDefinition } from '@/tools';
 import { calcTools } from '@/tools/calc';
 import { isImageTool } from '@/tools/images/index';
@@ -474,7 +477,9 @@ export function decidedTool(message: StoredMessage) {
     const opens = Boolean(id && (isEmailTool(id) || (isUtilityTool(id) && settingsFor(id, ''))));
     const input = definition?.input;
     const words = id ? wordsFor(id, request) : [];
-    const lacks = id ? stillNeeds(id, valuesOf(words)) : [];
+    const attached = id === PERSON_FINDER ? (attachedFiles(message)?.length ?? 0) : 0;
+    const lacks =
+        id === PERSON_FINDER ? personLacks(attached) : id ? stillNeeds(id, valuesOf(words)) : [];
     const runs = Boolean(
         id &&
         !message.offer &&
@@ -489,7 +494,8 @@ export function decidedTool(message: StoredMessage) {
         (row) => !words.some((word) => word.key === row.key),
     );
     const settings = [...words, ...meant];
-    const asks = lacks.length && (request.text || words.length || message.chosen) ? lacks : [];
+    const asks =
+        lacks.length && (request.text || words.length || message.chosen || attached) ? lacks : [];
     return {
         id: message.chosen || runs || opens || asks.length ? id : undefined,
         request,
@@ -517,6 +523,17 @@ const STARTS_BLANK: Record<string, string[]> = {
     'form-builder': ['Fields'],
 };
 
+const PHOTOS_NEEDED = 'Photos';
+const PERSON_NEEDED = 'A photo of the person';
+
+const personLacks = (attached: number) =>
+    attached > 1 ? [PERSON_NEEDED] : attached ? [PHOTOS_NEEDED] : [PHOTOS_NEEDED, PERSON_NEEDED];
+
+console.assert(
+    personLacks(1).join() === PHOTOS_NEEDED && personLacks(5).join() === PERSON_NEEDED,
+    'one attached photo is the person, several are the photos to search',
+);
+
 function stillNeeds(id: string, values: ReturnType<typeof valuesOf>) {
     const fields = settingsFor(id, '')?.f ?? [];
     if (STARTS_BLANK[id]) return STARTS_BLANK[id];
@@ -530,7 +547,13 @@ function stillNeeds(id: string, values: ReturnType<typeof valuesOf>) {
         : [];
 }
 
-const LIVE_ONLY = new Set(['share-text', 'websocket-tester', 'webhook-inbox', 'stun-turn-tester']);
+const LIVE_ONLY = new Set([
+    'share-text',
+    'websocket-tester',
+    'webhook-inbox',
+    'stun-turn-tester',
+    PERSON_FINDER,
+]);
 const SECRET_OPTIONAL = new Set(['http-client']);
 
 const needsSecret = (id: string) => {
@@ -564,6 +587,7 @@ console.assert(
 
 export async function handToTool(id: string, files?: File[]) {
     if (!files) return;
+    if (id === PERSON_FINDER) return handPhotos(files);
     if (opensWorkbooks(id)) return handFiles(id, files);
     if (!worksOnText(id)) useChosenFiles.getState().hand(id, files);
 }
@@ -630,23 +654,25 @@ function traceOf(
                       why:
                           best === 'share-text'
                               ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
-                              : LIVE_ONLY.has(best)
-                                ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
-                                : needsSecret(best)
-                                  ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
-                                  : toolDefinition(best)?.input === 'files'
-                                    ? message.offer
-                                        ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
-                                        : message.files.length
-                                          ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
-                                          : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
-                                    : toolDefinition(best)?.input === 'none'
-                                      ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
-                                      : request.text
-                                        ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                                        : message.files.length
-                                          ? 'An attached text file is read only while this page is open, up to 5 MB. Open the tool and choose it again.'
-                                          : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                              : best === PERSON_FINDER
+                                ? `${nameOf(best)} needs your photos and one photo of the person, so it opens on its own page. Everything stays on this device.`
+                                : LIVE_ONLY.has(best)
+                                  ? `${nameOf(best)} keeps a connection open, so it runs on its own page.`
+                                  : needsSecret(best)
+                                    ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
+                                    : toolDefinition(best)?.input === 'files'
+                                      ? message.offer
+                                          ? 'Your message doesn’t name what to do with the file, so the common choices are offered.'
+                                          : message.files.length
+                                            ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
+                                            : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
+                                      : toolDefinition(best)?.input === 'none'
+                                        ? `Your message doesn’t say what ${nameOf(best)} should work on, so it’s offered to open. Add it to the message to run it here.`
+                                        : request.text
+                                          ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                                          : message.files.length
+                                            ? 'An attached text file is read only while this page is open, up to 5 MB. Open the tool and choose it again.'
+                                            : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
                   };
     return {
         request: request.ask || message.text,
@@ -701,12 +727,22 @@ export function ChatThread({
             ? onOpen(toolId, messageId)
             : void navigate({ to: '/tools/$toolId', params: { toolId } });
     const last = messages.at(-1);
+    const hasPhotos = useChosenFiles((store) => Boolean(store.files[PERSON_FINDER]?.length));
+    const hasPerson = useChosenFiles((store) => Boolean(store.files[PERSON]?.length));
     return messages.map((message) => {
         const hits = message.hits.flatMap((id) => findTool(id) ?? []);
-        const { id, request, runs, asks, settings, values } = decidedTool(message);
+        const best = hits[0];
+        const { id, request, runs, asks: lacks, settings, values } = decidedTool(message);
+        const searching = best?.tool.id === PERSON_FINDER && message === last;
+        const foundPhotos =
+            searching && beside !== PERSON_FINDER && hasPhotos && hasPerson ? (
+                <ChatFoundPhotos />
+            ) : null;
+        const asks = searching
+            ? lacks.filter((label) => !(label === PHOTOS_NEEDED ? hasPhotos : hasPerson))
+            : lacks;
         const { ask, text } = request;
         const given = text || (chatText(message.files) ?? '');
-        const best = hits[0];
         const runnable = runs && id ? toolDefinition(id) : undefined;
         const files = attachedFiles(message);
         const openWithFiles = (toolId: string) => {
@@ -733,7 +769,7 @@ export function ChatThread({
                         onOpen={openWithFiles}
                     />
                 </ChatCard>
-            ) : best && look && (message.chosen || asks.length || isEmailTool(best.tool.id)) ? (
+            ) : best && look && (message.chosen || lacks.length || isEmailTool(best.tool.id)) ? (
                 <ChatCard>
                     <ChatLayout kind="row-wide">
                         <ChatToolIcon icon={look.icon} hue={look.hue} />
@@ -756,6 +792,7 @@ export function ChatThread({
                             ) : null}
                         </ChatLayout>
                     </ChatLayout>
+                    {foundPhotos}
                     {compact ? null : (
                         <ChatLayout kind="actions">
                             <Button
@@ -774,6 +811,7 @@ export function ChatThread({
                 </ChatCard>
             ) : (
                 <ChatCard>
+                    {foundPhotos}
                     {hits.length ? (
                         <>
                             <ChatText kind="muted">{t('Tools that fit this request:')}</ChatText>

@@ -14,6 +14,7 @@ const HREFS: Record<string, string> = {
     'Search by meaning': 'https://huggingface.co/Xenova/all-MiniLM-L6-v2',
     'Face finder':
         'https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Short-Range',
+    'Face matcher': 'https://huggingface.co/opencv/face_recognition_sface',
     'Text reader': 'https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE',
     'Background remover': 'https://huggingface.co/Xenova/modnet',
     'Depth reader': 'https://huggingface.co/onnx-community/depth-anything-v2-small',
@@ -54,6 +55,12 @@ const GROUPS = [
                 hue: ART_HUES.blue,
                 label: 'Chart.js, for Chart generator (MIT)',
                 href: 'https://github.com/chartjs/Chart.js',
+            },
+            {
+                icon: SourceCodeIcon,
+                hue: ART_HUES.blue,
+                label: 'YuNet, for finding faces in photos (MIT)',
+                href: 'https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet',
             },
             {
                 icon: SourceCodeIcon,

@@ -9,6 +9,7 @@ import {
     Search01Icon,
     TextIcon,
     TranslateIcon,
+    UserSearch01Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
@@ -19,6 +20,7 @@ import {
     CUTOUT_NEED,
     DEPTH_NEED,
     FACE_NEED,
+    MATCHER_NEED,
     OBJECT_NEED,
     READER_NEED,
     UPSCALE_NEED,
@@ -37,6 +39,9 @@ const faceFinder: ModelLoader = async (progress) =>
 
 const objectFinder: ModelLoader = async (progress) =>
     (await import('@/tools/images/object-finder')).loadObjectFinder(progress);
+
+const faceMatcher: ModelLoader = async (progress) =>
+    (await import('@/tools/images/face-engine')).matcherFiles(progress);
 
 const textReader: ModelLoader = async (progress) => {
     const { openReader } = await import('@/tools/images/text-reader');
@@ -80,6 +85,17 @@ export const KNOWN_MODELS: KnownModel[] = [
         detail: 'Marks faces in Blur & redact and Redact PDF.',
         need: FACE_NEED.id,
         load: faceFinder,
+    },
+    {
+        id: 'face_recognition_sface',
+        name: 'Face matcher',
+        model: 'YuNet and SFace',
+        icon: UserSearch01Icon,
+        hue: ART_HUES.pink,
+        megabytes: 39,
+        detail: 'Find photos of a person.',
+        need: MATCHER_NEED.id,
+        load: faceMatcher,
     },
     {
         id: 'text-reader',

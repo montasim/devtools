@@ -460,12 +460,14 @@ const paneVariants = cva('flex min-h-0 min-w-0 flex-col bg-card', {
 function Pane({
     title,
     titleSize = 'base',
+    lead,
     actions,
     width,
     children,
 }: {
     title?: ReactNode;
     titleSize?: 'base' | 'xs';
+    lead?: ReactNode;
     actions?: ReactNode;
 } & VariantProps<typeof paneVariants> &
     Children) {
@@ -480,6 +482,7 @@ function Pane({
                             : 'phone:h-auto phone:min-h-11 phone:flex-wrap phone:py-1',
                     )}
                 >
+                    {lead}
                     <b
                         className={cn(
                             'min-w-0 truncate font-semibold text-foreground',

@@ -9,6 +9,7 @@ import { devNetTools } from '@/tools/dev-net/index';
 import { devRefTools } from '@/tools/dev-ref/index';
 import * as filesTools from '@/tools/files/index';
 import { imageTools } from '@/tools/images/index';
+import { personFinder } from '@/tools/images/person-finder';
 import { diagramTools } from '@/tools/diagram/index';
 import { mediaTools } from '@/tools/media/index';
 import { pdfTools } from '@/tools/pdf/index';
@@ -82,6 +83,7 @@ const DEFINED = [
     certificateDecoder,
     ...Object.values(filesTools),
     ...imageTools,
+    personFinder,
     ...diagramTools,
     ...mediaTools,
     ...pdfTools,

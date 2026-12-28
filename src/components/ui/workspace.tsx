@@ -534,7 +534,21 @@ function ThumbGrid({
     );
 }
 
+function ThumbSkeletons({ count }: { count: number }) {
+    return Array.from({ length: count }, (_, index) => (
+        <div key={index} data-slot="thumb-skeleton" className="grid gap-1">
+            <div className="aspect-[4/3]">
+                <Skeleton shape="block" />
+            </div>
+            <Skeleton width="60%" />
+        </div>
+    ));
+}
+
+type ThumbMark = { x: number; y: number; width: number; height: number; ratio: number };
+
 type ThumbLook = {
+    mark?: ThumbMark;
     transform?: string;
     aspect?: string;
     radius?: number;
@@ -545,6 +559,26 @@ type ThumbLook = {
     shadow?: number;
     image?: string;
 };
+
+const THUMB_RATIO = 4 / 3;
+
+function markPlace({ x, y, width, height, ratio }: ThumbMark) {
+    const wide = Math.min(1, ratio / THUMB_RATIO);
+    const tall = Math.min(1, THUMB_RATIO / ratio);
+    const share = (value: number) => `${value * 100}%`;
+    return {
+        left: share((1 - wide) / 2 + x * wide),
+        top: share((1 - tall) / 2 + y * tall),
+        width: share(width * wide),
+        height: share(height * tall),
+    };
+}
+
+console.assert(
+    Object.values(markPlace({ x: 0, y: 0.5, width: 1, height: 0.5, ratio: 2 / 3 })).join() ===
+        '25%,50%,50%,50%',
+    'a mark lands on the picture, not on the space beside it',
+);
 
 function Thumb({
     index,
@@ -603,6 +637,13 @@ function Thumb({
                             borderColor: look.borderColor,
                             borderRadius: look.radius,
                         }}
+                    />
+                ) : null}
+                {look?.mark ? (
+                    <span
+                        data-slot="thumb-mark"
+                        className="absolute rounded-xs border-2 border-primary shadow-[0_0_0_1px_var(--card)]"
+                        style={markPlace(look.mark)}
                     />
                 ) : null}
                 {selected ? (
@@ -1047,6 +1088,7 @@ export {
     InspectorField,
     Thumb,
     ThumbGrid,
+    ThumbSkeletons,
     BarActions,
     BarDivider,
     SettingsSheet,
