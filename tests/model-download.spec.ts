@@ -151,3 +151,30 @@ test('Download all keeps going while you visit another page', async ({ page }) =
     });
     expect(await page.evaluate(() => 'samePage' in window), 'the page never reloaded').toBe(true);
 });
+
+test('a refused download is not called a lost connection', async ({ page }) => {
+    await stubBrowser(page);
+    let answer: 'refuse' | 'offline' = 'refuse';
+    await page
+        .context()
+        .route(/huggingface\.co|hf\.co|cdn-lfs/, (route) =>
+            answer === 'refuse' ? route.fulfill({ status: 403, body: 'no' }) : route.abort(),
+        );
+    await openTool(page, 'group-lines-by-meaning');
+    await inputFields(page).first().click();
+    await page.keyboard.insertText('apples\nbananas\ncars\ntrucks');
+    const dialog = page.getByRole('alertdialog');
+    await dialog.getByRole('button', { name: 'Download' }).click();
+    await expect(dialog).toContainText(
+        'A file this tool needs couldn’t be downloaded. Try again in a few minutes. Nothing was lost.',
+        { timeout: 30_000 },
+    );
+    await expect(dialog).not.toContainText(/connection|https?:/);
+    answer = 'offline';
+    await page.context().setOffline(true);
+    await dialog.getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog).toContainText(
+        'The internet connection dropped. Check it and try again. Nothing was lost.',
+        { timeout: 30_000 },
+    );
+});

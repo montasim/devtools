@@ -1,8 +1,14 @@
 export type ChatRequest = { ask: string; text: string };
 
+export const withoutBlankEdges = (text: string) =>
+    text.trimEnd().includes('\n') ? text.replace(/^(?:[ \t]*\n)+/, '').trimEnd() : text.trim();
+
 export function splitRequest(message: string): ChatRequest {
-    const [first = '', ...rest] = message.replace(/\r/g, '').split('\n');
-    const below = rest.join('\n').trim();
+    const [first = '', ...rest] = withoutBlankEdges(message.replace(/\r/g, '')).split('\n');
+    const below = rest
+        .join('\n')
+        .replace(/^(?:[ \t]*\n)+/, '')
+        .trimEnd();
     if (below) return { ask: first.replace(/:\s*$/, '').trim(), text: below };
     const colon = first.search(/:(?:\s|$)/);
     const quoted = first.match(/(?<=\S\s*)["“]([^"”]+)["”]/);
@@ -49,6 +55,8 @@ console.assert(
     'text in double quotes is the input',
 );
 
+const YAML_KEY = /^[\w.-]+:\s*\n(?:\s+\S|- )/;
+
 const POINTS_AT_TEXT =
     /^(?!(?:i|we|you|he|she|it|they)\b)(?:\S+ ){1,3}(?:this|these|this text|the following)$/i;
 
@@ -58,7 +66,9 @@ export function messageRequest(
     readsSettings: (ask: string) => boolean = () => true,
 ): ChatRequest {
     const split = splitRequest(message);
-    const oneLine = !message.trim().includes('\n');
+    const all = withoutBlankEdges(message);
+    const oneLine = !all.includes('\n');
+    if (chosen && YAML_KEY.test(all) && !readsSettings(split.ask)) return { ask: all, text: all };
     if (
         chosen &&
         oneLine &&
@@ -66,11 +76,9 @@ export function messageRequest(
         !POINTS_AT_TEXT.test(split.ask) &&
         !readsSettings(split.ask)
     )
-        return { ask: message.trim(), text: message.trim() };
-    const pasted = chosen && message.includes('\n') && !/:\s*$/.test(message.split('\n')[0] ?? '');
-    return chosen && (pasted || !split.text) && message.trim()
-        ? { ask: message.trim(), text: message.trim() }
-        : split;
+        return { ask: all, text: all };
+    const pasted = chosen && !oneLine && !/:\s*$/.test(all.split('\n')[0] ?? '');
+    return chosen && (pasted || !split.text) && all ? { ask: all, text: all } : split;
 }
 
 console.assert(
@@ -83,6 +91,13 @@ console.assert(
         messageRequest('I love this: cake', 'x', () => false).text === 'I love this: cake' &&
         messageRequest('shout this: hello there', 'x', () => false).text === 'hello there',
     'with a chosen tool, a message without a request is all input',
+);
+console.assert(
+    messageRequest('services:\n  web:\n    image: a', 'x', () => false).text ===
+        'services:\n  web:\n    image: a' &&
+        messageRequest('\n  a: 1\n  b: 2\n', 'x').text === '  a: 1\n  b: 2' &&
+        splitRequest('Check this:\n\n  a: 1\n  b: 2').text === '  a: 1\n  b: 2',
+    'pasted YAML keeps its first line and its spaces',
 );
 
 export const tookTime = (ms: number) =>

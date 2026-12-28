@@ -42,6 +42,7 @@ import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { ArrowRight01Icon } from '@/lib/arrow-icons';
 import { keepChatFiles } from '@/lib/chat-files';
 import { wantsMeaning } from '@/lib/meaning-search';
+import { withoutBlankEdges } from '@/lib/chat-request';
 import { mentionAt, withoutMention } from '@/lib/mention';
 import { MEANING_NEED } from '@/lib/sentence-model';
 import { useSearchMeaning } from '@/stores/search-meaning';
@@ -559,7 +560,7 @@ function ChatComposer({
     const ready = text.trim() !== '' || attached.length > 0 || chosen !== null;
     const send = () => {
         if (!ready) return;
-        if (onSend?.(text.trim(), attached, chosen?.id) === false) return;
+        if (onSend?.(withoutBlankEdges(text), attached, chosen?.id) === false) return;
         setRecalled(null);
         setText('');
         setCaret(0);

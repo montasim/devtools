@@ -1,5 +1,6 @@
 import TEMPLATES from '@/data/gitignore-templates.json' with { type: 'json' };
 import { labelOf, type WordSetting, type WordValue } from '@/lib/settings-from-words';
+import { unitWords } from '@/lib/unit-words';
 
 const URL_TEXT =
     /(?:https?|wss?):\/\/[^\s"'<>]+|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s"'<>]*)?(?![\w@-])/gi;
@@ -84,7 +85,77 @@ const BASE_NAMES: Record<string, string> = {
 };
 const PREFIXES: Record<string, string> = { '0x': 'hex', '0b': 'binary', '0o': 'octal' };
 
+const CONVERTERS = [
+    'unit-converter',
+    'length-converter',
+    'weight-converter',
+    'temperature-converter',
+    'speed-converter',
+    'area-converter',
+    'volume-converter',
+    'bytes-converter',
+];
+
+const JSON_PATH = /(?<![\w$])\$(?:\.{1,2}[\w*-]+|\.{0,2}\[[^\]]+\])*(?!\w)/;
+const ON_IT = /\s+(?:on|from|for|in|to|against)\s+(?:this|the|my|it|these)\b.*$/i;
+const JQ_WORD =
+    /\b(?:jq|filter)\s+((?:keys|length|map|to_entries|from_entries|type|add|sort|sort_by|group_by|unique|flatten|select|values|first|last|min|max)\b.*)$/;
+const SAID = `(?:'([^']+)'|‘([^’]+)’|\`([^\`]+)\`|([^\\s'‘\`,;]+))`;
+const FIND = new RegExp(
+    `\\bfind\\s+(?:all\\s+|every\\s+)?${SAID}(?:\\s*,?\\s*(?:and\\s+)?(?:then\\s+)?replace\\s+(?:it\\s+|them\\s+)?(?:with|by)\\s+${SAID})?`,
+    'i',
+);
+
+const jqFilter: Pick = (ask) => ({
+    filter: (
+        ask
+            .match(/'([^']+)'|`([^`]+)`/)
+            ?.slice(1)
+            .find(Boolean) ??
+        ask.match(/(?:^|\s)(\.(?=[\w[\s"|]|$)[\s\S]*)$/)?.[1] ??
+        ask.match(JQ_WORD)?.[1]
+    )
+        ?.replace(ON_IT, '')
+        .trim(),
+});
+
+const regexIn: Pick = (ask) => {
+    const slashed = ask.match(/(?<!\S)\/(.+)\/([gimsuvy]*)(?!\S)/);
+    if (slashed) return { pattern: slashed[1], flags: slashed[2] || undefined };
+    const told = ask.match(
+        /\b(?:regex|regexp|pattern|expression|for|match(?:es|ing)?|with)\s+(\S*[\\[\](){}+*?^$|]\S*)/i,
+    );
+    return {
+        pattern:
+            ask
+                .match(/'([^']+)'|`([^`]+)`/)
+                ?.slice(1)
+                .find(Boolean) ?? told?.[1],
+    };
+};
+
+const findWords: Pick = (ask) => {
+    const parts = ask.match(FIND)?.slice(1) ?? [];
+    const pattern = parts.slice(0, 4).find(Boolean);
+    return /^(?:and|&|this|it)$/i.test(pattern ?? '')
+        ? {}
+        : { pattern, replace: parts.slice(4).find(Boolean) };
+};
+
 const PICKS: Record<string, { need: string[]; pick: Pick }> = {
+    'jsonpath-tester': { need: [], pick: (ask) => ({ path: ask.match(JSON_PATH)?.[0] }) },
+    'jq-playground': { need: [], pick: jqFilter },
+    'regex-tester': { need: [], pick: regexIn },
+    'find-and-replace': { need: [], pick: findWords },
+    'webhook-signature-checker': {
+        need: [],
+        pick: (ask) => ({
+            action: /\bsign(?:\s|$)|\b(?:create|make|generate)\b/i.test(ask) ? 'Sign' : 'Check',
+        }),
+    },
+    ...Object.fromEntries(
+        CONVERTERS.map((id) => [id, { need: [], pick: (ask: string) => unitWords(id, ask) }]),
+    ),
     'curl-generator': { need: ['url'], pick: request },
     'fetch-code-generator': { need: ['url'], pick: request },
     'axios-code-generator': { need: ['url'], pick: request },
@@ -387,6 +458,16 @@ console.assert(
         read('nano-id-generator', 'generate 3 nano ids').count === 3 &&
         read('http-status-codes', 'what does status 404 mean?').query === '404',
     'the address, schedule or number in a message fills the tool',
+);
+console.assert(
+    read('jq-playground', 'run jq .items[] | .name on this').filter === '.items[] | .name' &&
+        read('jq-playground', 'jq playground').filter === undefined &&
+        read('jsonpath-tester', 'run $.items[*].name on this').path === '$.items[*].name' &&
+        read('jsonpath-tester', 'it costs $5').path === undefined &&
+        read('regex-tester', 'regex tester /\\d+/gi').pattern === '\\d+' &&
+        read('find-and-replace', 'find cat and replace with dog').replace === 'dog' &&
+        read('find-and-replace', 'find and replace').pattern === undefined,
+    'a filter, path or pattern in a message fills the tool',
 );
 console.assert(
     devText('sql-formatter', 'format sql select 1') === 'select 1' &&

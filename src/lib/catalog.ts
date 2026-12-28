@@ -28,6 +28,7 @@ import mediaAliases from '@/data/aliases/media.json' with { type: 'json' };
 import descriptions from '@/data/tool-descriptions.json' with { type: 'json' };
 import { currentLanguage, t } from '@/lib/language';
 import { folded } from '@/lib/language-forms';
+import { nearest } from '@/lib/typos';
 
 export type CatalogTool = { id: string; name: string };
 export type CatalogSection = { pageType: string; name: string; tools: CatalogTool[] };
@@ -241,14 +242,20 @@ const SKIP = new Set([
 
 const FILLER = new Set(['the', 'this', 'these', 'those', 'that', 'my', 'a', 'an', 'your', 'it']);
 
-const SAME: Record<string, string> = {
-    photo: 'image',
-    photos: 'image',
-    picture: 'image',
-    pictures: 'image',
-    pic: 'image',
-    img: 'image',
-};
+const SAME = new Map([
+    ['photo', 'image'],
+    ['picture', 'image'],
+    ['pic', 'image'],
+    ['img', 'image'],
+    ['jpeg', 'jpg'],
+    ['pptx', 'powerpoint'],
+    ['ppt', 'powerpoint'],
+    ['xlsx', 'excel'],
+    ['xls', 'excel'],
+    ['b64', 'base64'],
+    ['colour', 'color'],
+    ['grey', 'gray'],
+]);
 
 const SHORT = new Set(['qr', 'ai', 'id', 'ip', 'js', 'ts', 'md', 'ui', 'db', 'os', '3d', '2d']);
 
@@ -261,15 +268,19 @@ const stem = (word: string) =>
             ? word.slice(0, -2)
             : word.replace(/s$/, '');
 
-const stems = (text: string) =>
-    (
-        text
-            .toLowerCase()
-            .replaceAll('&', ' and ')
-            .replaceAll('pdf/a', 'pdfa')
-            .replace(/\b(\d+)([a-z]{2,})\b/g, '$1 $2')
-            .match(/[a-z0-9]+/g) ?? []
-    ).map((word) => SAME[word] ?? stem(word));
+const wordsOf = (text: string): string[] =>
+    folded(text)
+        .replaceAll('&', ' and ')
+        .replaceAll('pdf/a', 'pdfa')
+        .replaceAll('wi-fi', 'wifi')
+        .replace(/\bbase[\s-](\d+)\b/g, 'base$1')
+        .replace(/\b(\d+)(?!fa\b)([a-z]{2,})\b/g, '$1 $2')
+        .replace(/([a-z]{3,})2([a-z]{3,})/g, '$1 to $2')
+        .match(/[a-z0-9]+/g) ?? [];
+
+const same = (word: string) => SAME.get(word) ?? word;
+
+const stems = (text: string) => wordsOf(text).map(stem).map(same);
 
 const phrase = (text: string) =>
     stems(text)
@@ -294,21 +305,37 @@ export const meaningTexts = () =>
         text: [tool.name, toolDescription(tool.id), ...(ALIASES[tool.id] ?? [])].join('. '),
     }));
 
+const runsFrom = (name: string) => wordsOf(name).map((_, at, all) => all.slice(at).join(''));
+
 const INDEX = ALL_TOOLS.map((hit) => ({
     hit,
-    name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
+    name: new Set([
+        ...stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`),
+        ...wordsOf(hit.tool.name).map(stem),
+    ]),
     about: new Set(stems(toolDescription(hit.tool.id))),
     phrases: [...new Set((ALIASES[hit.tool.id] ?? []).map(phrase))].filter(
         (alias) => /[a-z]/.test(alias) || alias.length > 2,
     ),
     exact: phrase(hit.tool.name),
+    joined: [hit.tool.name, ...(ALIASES[hit.tool.id] ?? [])].flatMap(runsFrom),
 }));
+
+const NAMED = [
+    ...new Set(
+        INDEX.flatMap(({ name, phrases }) => [
+            ...name,
+            ...phrases.flatMap((said) => said.split(' ')),
+        ]),
+    ),
+];
+const KNOWN = new Set([...NAMED, ...SKIP, ...FILLER, ...INDEX.flatMap(({ about }) => [...about])]);
 
 const ENDINGS = /^(r|er|or|tor|ter|ion|ing|ed)$/;
 
 const named = (name: Set<string>, word: string) => {
     if (name.has(word)) return true;
-    const base = word.replace(/e$/, '');
+    const base = word.replace(/e$/, '').replace(/fy$/, 'fi');
     return (
         base.length > 3 &&
         [...name].some((part) => part.startsWith(base) && ENDINGS.test(part.slice(base.length)))
@@ -322,18 +349,43 @@ const firstOwn = (a: boolean[], b: boolean[]) => {
 
 const NEGATED = /\b(?:no|not|without|never|don['’]?t|dont|exclud\w*)\s+(?:any\s+|the\s+)?[\w-]+/gi;
 
+const MOST_READ = 1000;
+const MOST_MISSPELT = 12;
+
+const isJoined = (word: string) =>
+    word.length > 4 && INDEX.some(({ joined }) => joined.some((run) => run.startsWith(word)));
+
+function respelt(words: string[], typing: boolean) {
+    let left = MOST_MISSPELT;
+    return words.map((word, at) => {
+        const starts =
+            typing && at === words.length - 1 && NAMED.some((name) => name.startsWith(word));
+        if (word.length < 4 || starts || named(KNOWN, word) || isJoined(word) || !left) return word;
+        left -= 1;
+        return same(nearest(word, NAMED)) || word;
+    });
+}
+
 export function rankTools(request: string, limit = 3): { hit: ToolHit; score: number }[] {
-    const kept = request.replace(NEGATED, ' ');
-    const all = stems(kept);
+    const read = request.slice(0, MOST_READ);
+    const kept = read.replace(NEGATED, ' ');
+    const whole = respelt(stems(read), !/\s$/.test(request));
+    const all = kept.trim() && kept !== read ? respelt(stems(kept), false) : whole;
+    const alone = all.length === 1;
+    const together = all.join('');
     const words = all.filter(
         (word) => (word.length > 2 || SHORT.has(word)) && !SKIP.has(word) && !FILLER.has(word),
     );
+    const joinedUp = words.length > 0 && together.length > 4 ? together : '';
     const last = all.at(-1) ?? '';
     const typing =
-        last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request) ? last : '';
-    const asked = phrase(request);
+        alone || (last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request))
+            ? last
+            : '';
+    const asked = whole.filter((word) => !FILLER.has(word)).join(' ');
+    const unknown = words.filter((word) => word.length > 4 && !KNOWN.has(word));
     const spaced = ` ${asked} `;
-    return INDEX.map(({ hit, name, about, phrases, exact }) => {
+    return INDEX.map(({ hit, name, about, phrases, exact, joined }) => {
         const said = phrases.filter((alias) => spaced.includes(` ${alias} `));
         const started =
             typing && !named(name, typing) && [...name].some((part) => part.startsWith(typing))
@@ -348,14 +400,22 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
                 (sum, word) => sum + (named(name, word) ? 3 : about.has(word) ? 1 : 0),
                 spaced.includes(` ${exact} `) ? (exact.includes(' ') ? 8 : 2) : 0,
             ) +
-            said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0);
-        return { hit, score, named: words.map((word) => named(name, word)) };
+            said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0) +
+            3 * unknown.filter((word) => joined.some((run) => run.startsWith(word))).length;
+        const run = score < 3 && joinedUp && joined.some((own) => own.startsWith(joinedUp));
+        return {
+            hit,
+            score: run ? 3 : score,
+            starts: joined[0]?.startsWith(together) ?? false,
+            named: words.map((word) => named(name, word)),
+        };
     })
         .filter((item) => item.score >= 3)
         .sort(
             (a, b) =>
                 b.score - a.score ||
                 firstOwn(a.named, b.named) ||
+                Number(b.starts) - Number(a.starts) ||
                 a.hit.tool.name.length - b.hit.tool.name.length,
         )
         .slice(0, limit)
@@ -379,21 +439,45 @@ const stemOf = (word: string) => {
 };
 
 function matchOwnLanguage(request: string) {
-    const words = ownWords(request);
-    return ALL_TOOLS.map((hit) => {
-        const name = folded(t(hit.tool.name));
-        const about = folded(t(toolDescription(hit.tool.id)));
-        const score = words.reduce((sum, word) => {
-            const stem = stemOf(word);
-            return (
-                sum +
-                (name.includes(word) ? 3 : name.includes(stem) ? 2 : about.includes(stem) ? 1 : 0)
-            );
-        }, 0);
-        return { hit, score, length: name.length };
-    })
+    const asked = folded(request.slice(0, MOST_READ)).trim();
+    const tools = ALL_TOOLS.map((hit) => ({
+        hit,
+        name: folded(t(hit.tool.name)),
+        about: folded(t(toolDescription(hit.tool.id))),
+    }));
+    const known = new Set(tools.flatMap(({ name }) => ownWords(name)));
+    const words = ownWords(asked).map((word) =>
+        tools.some(({ name, about }) => name.includes(stemOf(word)) || about.includes(stemOf(word)))
+            ? word
+            : nearest(word, known) || word,
+    );
+    return tools
+        .map(({ hit, name, about }) => {
+            const score = words.reduce((sum, word) => {
+                const stem = stemOf(word);
+                return (
+                    sum +
+                    (name.includes(word)
+                        ? 3
+                        : name.includes(stem)
+                          ? 2
+                          : about.includes(stem)
+                            ? 1
+                            : 0)
+                );
+            }, 0);
+            const places = words.map((word) => name.indexOf(word));
+            const inOrder = places.every((place, at) => at === 0 || place >= (places[at - 1] ?? 0));
+            return { hit, score, length: name.length, exact: name === asked, inOrder };
+        })
         .filter((item) => item.score > 0)
-        .sort((a, b) => b.score - a.score || a.length - b.length);
+        .sort(
+            (a, b) =>
+                Number(b.exact) - Number(a.exact) ||
+                b.score - a.score ||
+                Number(b.inOrder) - Number(a.inOrder) ||
+                a.length - b.length,
+        );
 }
 
 export function matchTools(request: string, limit = 3): ToolHit[] {
@@ -402,7 +486,13 @@ export function matchTools(request: string, limit = 3): ToolHit[] {
     const own = matchOwnLanguage(request);
     const all = own.map((item) => item.hit);
     const sure = (own[0]?.score ?? 0) >= ownWords(request).length * 2;
-    return [...new Set(sure ? [...all, ...english] : [...english, ...all])].slice(0, limit);
+    const named = findToolByName(request.trim());
+    return [
+        ...new Set([
+            ...(named ? [named] : []),
+            ...(sure ? [...all, ...english] : [...english, ...all]),
+        ]),
+    ].slice(0, limit);
 }
 
 console.assert(
@@ -425,6 +515,15 @@ console.assert(
         matchTools('json valid')[0]?.tool.id === 'json-validator' &&
         matchTools('find and replace')[0]?.tool.id === 'find-and-replace',
     'requests are matched to tools by whole words and their search phrases',
+);
+console.assert(
+    ['jsno', 'json', 'j'].every((typed) => /json/i.test(matchTools(typed)[0]?.tool.name ?? '')) &&
+        matchTools('qrcode')[0]?.tool.id === 'qr-code-generator' &&
+        matchTools('compres image')[0]?.tool.id === 'image-compressor' &&
+        matchTools('csv2json')[0]?.tool.id === 'csv-to-json' &&
+        matchTools('résumé')[0]?.tool.id === 'resume-builder' &&
+        matchTools('no background')[0]?.tool.id === 'remove-background',
+    'slips, words typed together, one letter and accents still find the tool',
 );
 console.assert(
     matchTools('password with no numbers')[0]?.tool.id === 'password-generator' &&

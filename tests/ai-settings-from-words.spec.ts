@@ -339,6 +339,7 @@ test.describe('the AI workspace reads each text tool’s settings from the words
 
 test.describe('settings by meaning with the real model', () => {
     test.skip(!process.env.MODELS, 'downloads the meaning model; run with MODELS=1');
+    test.describe.configure({ timeout: 240_000 });
 
     const MEANT: { ask: string; pick?: string; row: string }[] = [
         { ask: 'ignore upper and lower case', pick: 'text-diff', row: 'Ignore case · On' },
@@ -351,44 +352,31 @@ test.describe('settings by meaning with the real model', () => {
     for (const item of MEANT)
         test(`“${item.ask.split(/[:\n]/)[0] ?? ''}” → ${item.row}`, async ({ page }) => {
             await stubBrowser(page);
-            await page.goto('/ai');
+            await page.goto('/');
             await page.waitForLoadState('networkidle');
-            await page.evaluate(async () => {
-                const path =
-                    performance
-                        .getEntriesByType('resource')
-                        .map((entry) => entry.name)
-                        .find((name) => name.includes('/src/stores/search-meaning.ts')) ??
-                    '/src/stores/search-meaning.ts';
-                const store = (await import(path)) as {
-                    useSearchMeaning: { getState: () => { start: () => void; status: string } };
-                };
-                store.useSearchMeaning.getState().start();
-            });
-            await expect
-                .poll(
-                    () =>
-                        page.evaluate(async () => {
-                            const path =
-                                performance
-                                    .getEntriesByType('resource')
-                                    .map((entry) => entry.name)
-                                    .find((name) =>
-                                        name.includes('/src/stores/search-meaning.ts'),
-                                    ) ?? '/src/stores/search-meaning.ts';
-                            const store = (await import(path)) as {
-                                useSearchMeaning: { getState: () => { status: string } };
-                            };
-                            return store.useSearchMeaning.getState().status;
-                        }),
-                    { timeout: 120_000 },
-                )
-                .toBe('ready');
-            await send(page, item.ask, item.pick ? NAMES.get(item.pick) : undefined);
-            await openSteps(page);
+            await page
+                .getByRole('combobox', { name: 'Search tools' })
+                .fill('hide who is in my picture');
+            await page.getByRole('option', { name: /^Search by meaning/ }).click();
+            await page
+                .getByRole('alertdialog')
+                .getByRole('button', { name: 'Download', exact: true })
+                .click();
             await expect(
-                decision(page).getByText(new RegExp(`^${item.row} · 0\\.\\d\\d$`)),
-            ).toBeVisible();
+                page.getByRole('option', { name: /redact|blur|pixelate/i }).first(),
+            ).toBeVisible({ timeout: 150_000 });
+            await expect(async () => {
+                await page.goto('/ai');
+                await page.waitForLoadState('networkidle');
+                await awake(page);
+                await page.waitForTimeout(5000);
+                await page.getByRole('button', { name: 'New chat', exact: true }).first().click();
+                await send(page, item.ask, item.pick ? NAMES.get(item.pick) : undefined);
+                await openSteps(page);
+                await expect(
+                    decision(page).getByText(new RegExp(`^${item.row} · 0\\.\\d\\d$`)),
+                ).toBeVisible();
+            }).toPass({ timeout: 80_000 });
             await expect(decision(page).getByText(/Settings by meaning/)).toBeVisible();
         });
 });

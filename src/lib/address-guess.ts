@@ -1,5 +1,6 @@
 import { PAGE_PATHS } from '@/lib/app-routes';
 import { findTool, matchTools, type ToolHit } from '@/lib/catalog';
+import { typos } from '@/lib/typos';
 
 export type AddressGuess = { label: string; href: string };
 
@@ -10,23 +11,6 @@ const PAGES: AddressGuess[] = [
 ].filter((page) => page.href !== '/');
 
 const POPULAR = ['json-studio', 'image-compressor', 'merge-pdf'];
-
-function typos(a: string, b: string) {
-    const rows = Array.from({ length: a.length + 1 }, (_, i) =>
-        Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-    );
-    for (let i = 1; i <= a.length; i += 1)
-        for (let j = 1; j <= b.length; j += 1) {
-            const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
-            rows[i][j] = Math.min(
-                rows[i - 1][j] + 1,
-                rows[i][j - 1] + 1,
-                rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
-                swapped ? rows[i - 2][j - 2] + 1 : Infinity,
-            );
-        }
-    return rows[a.length][b.length];
-}
 
 const close = (typed: string, real: string) => typos(typed, real) <= (real.length > 5 ? 2 : 1);
 

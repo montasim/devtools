@@ -1,5 +1,6 @@
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
 import { noteRun } from '@/lib/model-runs';
+import { plainAdvice } from '@/lib/plain-reason';
 import { hearPiece, loadVoiceModel, SPEECH_RATE, type HeardPart } from '@/lib/voice-model';
 import { ToolError, type RunContext } from '@/tools/define';
 import { clockText, stemOf, type MediaMade } from '@/tools/media/report';
@@ -86,10 +87,10 @@ export async function transcribe(
             'Up to 30 minutes fit at once. Cut it into parts with the audio trimmer first.',
         );
     context.stage?.('Getting the speech model');
-    await loadVoiceModel(context.progress, SPEECH_MODEL).catch(() => {
+    await loadVoiceModel(context.progress, SPEECH_MODEL).catch((cause: unknown) => {
         throw new ToolError(
             'The speech model could not be downloaded',
-            'Check your connection and try again. It is needed only once.',
+            `${plainAdvice(cause instanceof Error ? cause.message : String(cause))} It is needed only once.`,
         );
     });
     context.stage?.('Listening');

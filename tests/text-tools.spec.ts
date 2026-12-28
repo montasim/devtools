@@ -330,7 +330,7 @@ function checksFor(tool: Tool): [string, Check][] {
                     .fill(`${tool.name}:\n${example.input}`);
                 await page.getByRole('button', { name: 'Send' }).click();
                 if (!example.plain) {
-                    await expect(page.getByText(`${tool.name} couldn’t run`)).toBeVisible();
+                    await expect(page.getByText(/^Still needed in the tool: /)).toBeVisible();
                     await expect(
                         page.getByRole('button', { name: `Open in ${tool.name}` }).last(),
                     ).toBeVisible();

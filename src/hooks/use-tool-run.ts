@@ -7,8 +7,8 @@ import {
     type ModelFallback,
     type ModelNeed,
 } from '@/lib/model-consent';
-import { isDropped } from '@/lib/plain-reason';
-import { markModelUsed, modelsChanged } from '@/lib/model-storage';
+import { plainAdvice } from '@/lib/plain-reason';
+import { markModelUsed, modelsChanged, onModelsChanged } from '@/lib/model-storage';
 import { isSecretField, settingsFor } from '@/lib/tool-settings';
 import { useHeldInput } from '@/hooks/use-held-input';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
@@ -61,9 +61,7 @@ export const problemOf = (error: unknown) =>
               title: 'This didn’t work',
               detail: !(error instanceof Error)
                   ? 'Try again or change the input.'
-                  : isDropped(error.message)
-                    ? 'The internet connection dropped. Check it and try again.'
-                    : error.message,
+                  : plainAdvice(error.message),
           };
 
 export const sentenceOf = (error: unknown) => {
@@ -263,6 +261,21 @@ export function useToolRun(
             useToolValuesStore.getState().remember(tool.id, fingerprint, freshResult);
     }, [fingerprint, tool, freshResult]);
     const now = hit ?? onPage ?? (settled.key === key ? settled : undefined);
+    const waiting = now?.error?.consent?.needs;
+    useEffect(() => {
+        if (!waiting) return;
+        let live = true;
+        const stop = onModelsChanged(
+            () =>
+                void missingModels(waiting).then((missing) => {
+                    if (live && !missing.length) setAttempt((count) => count + 1);
+                }),
+        );
+        return () => {
+            live = false;
+            stop();
+        };
+    }, [waiting]);
     const status: ToolRunStatus = skip
         ? 'empty'
         : now?.error

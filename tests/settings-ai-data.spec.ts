@@ -373,11 +373,14 @@ test.describe('Settings: AI models, AI workspace and storage', () => {
             });
         });
         await settingsPage(page, 'storage');
-        expect(
-            await page.evaluate(
-                () => (window as unknown as { __persist: { persist: number } }).__persist.persist,
-            ),
-        ).toBeGreaterThan(0);
+        await expect
+            .poll(() =>
+                page.evaluate(
+                    () =>
+                        (window as unknown as { __persist: { persist: number } }).__persist.persist,
+                ),
+            )
+            .toBeGreaterThan(0);
         await page.reload();
         await page.waitForLoadState('networkidle');
         await expect(

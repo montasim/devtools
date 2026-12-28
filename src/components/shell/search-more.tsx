@@ -57,7 +57,7 @@ export function SearchMore({
             ) : null}
             {sentence || (typed && !matched) ? (
                 <CommandGroup
-                    heading={matched ? t('Or') : t('No tool matches “{{a}}”', { a: typed })}
+                    heading={matched ? undefined : t('No tool matches “{{a}}”', { a: typed })}
                 >
                     {offer ? (
                         <CommandItem
