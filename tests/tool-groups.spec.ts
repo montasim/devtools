@@ -205,3 +205,18 @@ test('special collections use browse pages and group links navigate into their s
     await page.getByRole('button', { name: /^Favorites/ }).click();
     await expect(page).toHaveURL(/\/favorites$/);
 });
+
+test('the sidebar shows Favorites only while a tool is starred', async ({ page }) => {
+    await stubBrowser(page);
+    await page.goto('/tools/amount-in-words');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'All tools', exact: true }).click();
+    const nav = page.locator('nav').first();
+    const favourites = nav.getByRole('button', { name: /^Favorites/ });
+    await expect(nav.getByRole('button', { name: /^On-device AI/ })).toBeVisible();
+    await expect(favourites).toHaveCount(0);
+    await page.getByRole('button', { name: 'Add to Favorites' }).click();
+    await expect(favourites).toHaveText(/1/);
+    await page.getByRole('button', { name: 'Remove from Favorites' }).click();
+    await expect(favourites).toHaveCount(0);
+});
