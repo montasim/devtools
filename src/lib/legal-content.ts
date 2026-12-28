@@ -25,7 +25,7 @@ const list = (...items: (string | LegalText[])[]): LegalBlock => ({
 
 export const PRIVACY: LegalDoc = {
     title: 'Privacy Policy',
-    updated: '23 Dec 2026',
+    updated: '28 Dec 2026',
     sections: [
         {
             id: 'local-tools',
@@ -107,6 +107,7 @@ export const PRIVACY: LegalDoc = {
                     'Resend delivers the emails DevTools sends. It receives the recipient’s address and the message, which can be a confirmation link, a share link, a result or a note.',
                     'Work with AI opens ChatGPT, Claude or another assistant you pick with the text you chose to send. Opening an email draft hands the text to your own mail app. Those services handle it under their own privacy policies.',
                     'Saving to Google Drive, Dropbox or OneDrive downloads the file to your device and opens the service, where you upload it yourself.',
+                    'Sharing through Google Drive signs you in with Google in its own window, and only when you choose it. The file goes from your browser straight to your Google Drive. DevTools can reach only the files it put there, stores neither the file nor your Google account details, and forgets the sign-in when you close or reload the page.',
                 ),
             ],
         },

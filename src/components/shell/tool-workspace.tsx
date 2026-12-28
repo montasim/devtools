@@ -725,20 +725,20 @@ export function ToolWorkspace({
               })),
           }
         : taskBar.mainAction;
-    const shownAction = withNotice(
-        {
-            ...pageAction,
-            items: [
-                ...pageAction.items,
-                ...(exactFormats
-                    ? []
-                    : missingFormats(pageAction.items.map((item) => item.label))
-                ).map((label) => ({ label })),
-            ],
-        },
-        file?.name ?? taskBar.title,
-        tell,
-    );
+    const fileName = file?.name ?? taskBar.title;
+    const downloadItems: ToolWorkspaceProps['mainAction']['items'] = [
+        ...pageAction.items,
+        ...(exactFormats ? [] : missingFormats(pageAction.items.map((item) => item.label))).map(
+            (label) => ({ label }),
+        ),
+    ];
+    const shownAction = withNotice({ ...pageAction, items: downloadItems }, fileName, tell);
+    const shareFiles = downloadItems
+        .filter((item) => !item.waiting)
+        .map(({ label, onSelect }) => ({
+            label,
+            onSelect: onSelect ?? (() => downloadShownResult(fileName, label)),
+        }));
     const ranInput = run?.status === 'ready' && !readOnly ? run.input : undefined;
     const ranOptions = run?.options;
     const runPrint = useMemo(
@@ -1102,6 +1102,7 @@ export function ToolWorkspace({
                         run={run}
                         fullRun={fullRun}
                         hiddenSecrets={hiddenSecrets}
+                        files={shareFiles}
                     />
                     <Linger>
                         {note ? (
