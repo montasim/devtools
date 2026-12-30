@@ -118,7 +118,7 @@ test('it marks a person in photos and saves the untouched files', async ({ page 
 
     await page.locator('[data-slot=canvas] [data-slot=thumb]').click();
     await expect(page.locator('[data-slot=found-outlines] rect')).toBeAttached();
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const saving = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: 'This photo' }).click();
     const saved = await (await saving).createReadStream();

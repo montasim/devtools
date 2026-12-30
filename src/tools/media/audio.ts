@@ -99,16 +99,20 @@ const edit =
 const fadeText = (fadeIn: number, fadeOut: number) =>
     fadeIn || fadeOut ? ` · fade in ${fadeIn} s, out ${fadeOut} s` : '';
 
+async function partOf(
+    file: File,
+    options: Options,
+    context: RunContext,
+): Promise<[Pcm, number, number]> {
+    const { input } = await tracksOf(file);
+    const seconds = await input.computeDuration().finally(() => input.dispose());
+    const [start, end] = rangeOf(options, seconds);
+    return [await decodeSound(file, context, { start, end }), start, end];
+}
+
 const trim: MediaEngine = async (files, options, context) => {
     const file = firstOf(files);
-    const audio = await decodeSound(file, context);
-    const [start, end] = rangeOf(options, secondsOf(audio));
-    const cut = {
-        ...audio,
-        channels: audio.channels.map((channel) =>
-            channel.slice(Math.round(start * audio.sampleRate), Math.round(end * audio.sampleRate)),
-        ),
-    };
+    const [cut, start, end] = await partOf(file, options, context);
     return soundMade(
         cut,
         `${stemOf(file.name)}-trim`,
@@ -213,6 +217,7 @@ const channels = edit('channels', (audio, options) => {
         throw new ToolError(
             'This recording is mono',
             'It has one channel, so there is no right side to take or swap. Choose Duplicate to stereo instead.',
+            { label: 'Duplicate to stereo', values: { mode: 'Duplicate to stereo' } },
         );
     return mode === 'Extract right'
         ? [{ ...audio, channels: [right] }, 'Right channel only']
@@ -262,14 +267,7 @@ const join: MediaEngine = async (files, options, context) => {
 
 const fromVideo: MediaEngine = async (files, options, context) => {
     const file = firstOf(files);
-    const audio = await decodeSound(file, context);
-    const [start, end] = rangeOf(options, secondsOf(audio));
-    const cut = {
-        ...audio,
-        channels: audio.channels.map((channel) =>
-            channel.slice(Math.round(start * audio.sampleRate), Math.round(end * audio.sampleRate)),
-        ),
-    };
+    const [cut, start, end] = await partOf(file, options, context);
     const [fadeIn, fadeOut] = [options.n('fadeIn'), options.n('fadeOut')];
     return soundMade(
         shaped(cut, 1, fadeIn, fadeOut),

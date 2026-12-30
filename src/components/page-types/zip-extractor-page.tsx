@@ -180,7 +180,6 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
             guide={GUIDE}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: listing
                     ? [
                           { label: 'All files (.zip)', onSelect: () => extract(all, false) },

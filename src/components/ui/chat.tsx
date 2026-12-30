@@ -787,7 +787,7 @@ function ChatComposer({
                         : {})}
                     onHide={model.hide}
                     reason="Search by meaning finds tools from what you describe, using a model on your device."
-                    onDownload={model.start}
+                    onDownload={() => model.start()}
                     onClose={() => {
                         model.hide();
                         setAsked(false);

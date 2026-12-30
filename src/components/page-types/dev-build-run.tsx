@@ -63,7 +63,6 @@ export function DevBuildRun({
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: dataDownloads(definition.id, values, definition.downloads, text).map(
                     (label) => ({
                         label,

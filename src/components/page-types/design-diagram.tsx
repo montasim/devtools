@@ -143,7 +143,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
             title={title}
             tasks={tasks ?? [{ label: title }]}
             exactFormats
-            mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
+            mainAction={{ label: 'Download', items: downloads }}
             main={(size) => (
                 <TextXformMain
                     size={size}

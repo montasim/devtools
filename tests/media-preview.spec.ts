@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { main, openTool, stubBrowser } from './support';
+import { main, openTool, recordWebm, stubBrowser } from './support';
 
 function wav(seconds: number, rate = 8000) {
     const count = seconds * rate;
@@ -32,45 +32,6 @@ async function choose(
     const chooser = page.waitForEvent('filechooser');
     await main(page).getByRole('button', { name: action }).click();
     await (await chooser).setFiles(file);
-}
-
-async function recordWebm(page: Page) {
-    let made = '';
-    await expect(async () => {
-        made = await recordOnce(page);
-        expect(made.length).toBeGreaterThan(1000);
-    }).toPass();
-    return made;
-}
-
-async function recordOnce(page: Page) {
-    return page.evaluate(async () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 160;
-        canvas.height = 90;
-        const paint = canvas.getContext('2d');
-        const stream = canvas.captureStream(25);
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        const parts: Blob[] = [];
-        recorder.ondataavailable = (event) => parts.push(event.data);
-        let frame = 0;
-        const timer = setInterval(() => {
-            frame += 1;
-            if (!paint) return;
-            paint.fillStyle = `hsl(${frame * 12} 80% 50%)`;
-            paint.fillRect(0, 0, 160, 90);
-        }, 40);
-        recorder.start();
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        const done = new Promise((resolve) => (recorder.onstop = resolve));
-        recorder.stop();
-        await done;
-        clearInterval(timer);
-        const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
-        let text = '';
-        for (const byte of bytes) text += String.fromCharCode(byte);
-        return btoa(text);
-    });
 }
 
 const timecode = (page: Page) => main(page).getByText(/^\d+:\d\d\.\d+ \/ \d+:\d\d\.\d+$/);

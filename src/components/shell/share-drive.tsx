@@ -11,7 +11,7 @@ import {
 import { StripBar } from '@/components/ui/work-card';
 import { fileFrom, textFile, type FileChoice } from '@/lib/drive-files';
 import {
-    askAccess,
+    connectDrive,
     prepareDrive,
     shareInDrive,
     stopInDrive,
@@ -23,7 +23,7 @@ type Step = 'idle' | 'sign-in' | 'upload' | 'stop';
 
 const COPIED = 'Copied · anyone with the link · kept in your Google Drive';
 const MADE = 'Anyone with the link · kept in your Google Drive';
-const PRIVATE = 'Only you can open it · kept in your Google Drive';
+const PRIVATE = 'Not public · kept in your Google Drive';
 
 const reasonOf = (error: unknown) =>
     error instanceof Error ? error.message : 'Google Drive didn’t accept the file.';
@@ -39,6 +39,7 @@ export function ShareDrive({
     made,
     onMade,
     onClose,
+    onlyYou = false,
 }: {
     title: string;
     choices: FileChoice[];
@@ -47,6 +48,7 @@ export function ShareDrive({
     made: DriveFile | null;
     onMade: (file: DriveFile | null) => void;
     onClose: () => void;
+    onlyYou?: boolean;
 }) {
     const [loaded, setLoaded] = useState(false);
     const [step, setStep] = useState<Step>('idle');
@@ -88,7 +90,7 @@ export function ShareDrive({
         setProblem('');
         setStep('sign-in');
         try {
-            const token = await askAccess();
+            const access = await connectDrive(controller.signal);
             controller.signal.throwIfAborted();
             setSent({ done: 0, total: 0 });
             setStep('upload');
@@ -98,9 +100,10 @@ export function ShareDrive({
                     : textFile(title, text ?? '');
             const shared = await shareInDrive(
                 file,
-                token,
+                access,
                 (done, total) => setSent({ done, total }),
                 controller.signal,
+                onlyYou,
             );
             controller.signal.throwIfAborted();
             onMade(shared);
@@ -134,6 +137,26 @@ export function ShareDrive({
     };
 
     const trouble = problem ? <OverlayText kind="muted-xs">{problem}</OverlayText> : null;
+
+    if (made && onlyYou)
+        return (
+            <>
+                <OverlayText>
+                    {t(
+                        'Saved to the DevTools folder in your Google Drive. It’s private unless you share that folder.',
+                    )}
+                </OverlayText>
+                <OverlayLayout>
+                    <OverlayText kind="spacer" />
+                    <Button onClick={() => window.open(made.url, '_blank', 'noopener')}>
+                        {t('Open in Google Drive')}
+                    </Button>
+                    <Button variant="primary" onClick={onClose}>
+                        {t('Done')}
+                    </Button>
+                </OverlayLayout>
+            </>
+        );
 
     if (made)
         return (
@@ -188,9 +211,13 @@ export function ShareDrive({
         <>
             {trouble}
             <OverlayText kind="muted-xs">
-                {t(
-                    'Uploads the file from this device to your own Google Drive and makes a link anyone can open. It stays there until you delete it.',
-                )}
+                {onlyYou
+                    ? t(
+                          'Uploads the file from this device to the DevTools folder in your own Google Drive. It’s private unless you share that folder.',
+                      )
+                    : t(
+                          'Uploads the file from this device to the DevTools folder in your own Google Drive and makes a link anyone can open. It stays there until you delete it.',
+                      )}
             </OverlayText>
             {text === undefined && choices.length > 1 ? (
                 <OverlayPills
@@ -208,7 +235,11 @@ export function ShareDrive({
                     disabled={!loaded && !problem}
                     onClick={() => (loaded ? void upload() : prepare())}
                 >
-                    {loaded || !problem ? t('Upload and create link') : t('Try again')}
+                    {!loaded && problem
+                        ? t('Try again')
+                        : onlyYou
+                          ? t('Save')
+                          : t('Upload and create link')}
                 </Button>
             </OverlayLayout>
         </>

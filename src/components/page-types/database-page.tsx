@@ -225,7 +225,6 @@ export function DatabasePage({ title = 'Database studio', tasks, state }: PageTy
                 idle={!sql.trim() && !side.tables.length}
                 mainAction={{
                     label: 'Download',
-                    menuLabel: 'Download options',
                     items: [
                         item('Rows as CSV', saveList('CSV')),
                         item('Rows as JSON', saveList('JSON')),

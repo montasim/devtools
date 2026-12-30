@@ -48,7 +48,7 @@ export function SettingsFrame({
             ? String(settings.modelsHere.count)
             : key === 'keys'
               ? SHORTCUT_COUNT
-              : key === 'about'
+              : key === 'about' || key === 'apps'
                 ? undefined
                 : ROWS(key);
     const open = (key: SettingsKey) => void navigate({ to: '/settings', search: { section: key } });

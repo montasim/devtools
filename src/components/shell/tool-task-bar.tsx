@@ -3,8 +3,6 @@ import {
     Bookmark02Icon,
     SentIcon,
     SparklesIcon,
-    CloudUploadIcon,
-    DropboxIcon,
     GoogleDriveIcon,
     Copy01Icon,
     ViewIcon,
@@ -46,14 +44,6 @@ import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { t } from '@/lib/language';
 
-export type SavePlace = 'google-drive' | 'onedrive' | 'dropbox';
-
-const SAVE_PLACES = [
-    { place: 'google-drive', label: 'Save to Google Drive', icon: GoogleDriveIcon },
-    { place: 'onedrive', label: 'Save to OneDrive', icon: CloudUploadIcon },
-    { place: 'dropbox', label: 'Save to Dropbox', icon: DropboxIcon },
-] as const;
-
 type ToolTaskBarProps = {
     size: WorkspaceSize;
     title: string;
@@ -71,7 +61,7 @@ type ToolTaskBarProps = {
     onApi?: () => void;
     apiOpen?: boolean;
     onSave?: () => void;
-    onSaveTo?: (place: SavePlace) => void;
+    onSaveToDrive?: () => void;
     onShare?: () => void;
     history?: ToolHistory;
     external?: boolean;
@@ -94,7 +84,7 @@ export function ToolTaskBar({
     onApi,
     apiOpen,
     onSave,
-    onSaveTo,
+    onSaveToDrive,
     onShare,
     history,
     external = false,
@@ -150,11 +140,9 @@ export function ToolTaskBar({
     ) : null;
     const saveItems = [
         { label: 'Save to Library', icon: Bookmark02Icon, onSelect: onSave },
-        ...SAVE_PLACES.map((item) => ({
-            label: item.label,
-            icon: item.icon,
-            onSelect: () => onSaveTo?.(item.place),
-        })),
+        ...(onSaveToDrive
+            ? [{ label: 'Save to Google Drive', icon: GoogleDriveIcon, onSelect: onSaveToDrive }]
+            : []),
     ];
     if (readOnly) {
         const phone = size === 'phone';

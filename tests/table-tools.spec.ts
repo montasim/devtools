@@ -109,7 +109,7 @@ async function dropAnywhere(page: Page, files: ReturnType<typeof csv>[]) {
 }
 
 async function save(page: Page, format: string) {
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const [file] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('menuitem', { name: format }).click(),
@@ -338,7 +338,7 @@ test('a download that fails says so', async ({ page }) => {
         .getByRole('textbox')
         .first()
         .fill(`id,text\n1,${'x'.repeat(40_000)}`);
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Excel .xlsx' }).click();
     await expect(page.getByText('Couldn’t download')).toBeVisible();
     await expect(page.getByText(/^Row 2 has a value too long for Excel/)).toBeVisible();

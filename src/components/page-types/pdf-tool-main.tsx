@@ -4,6 +4,7 @@ import { ImageToolGrid } from '@/components/page-types/image-tool-grid';
 import { ImageToolStage } from '@/components/page-types/image-tool-stage';
 import { ImageToolText } from '@/components/page-types/image-tool-text';
 import { PdfResultView } from '@/components/page-types/pdf-result-view';
+import { ResultSteps } from '@/components/ui/stage-steps';
 import { DocumentFrame, Pane, PaneRow } from '@/components/ui/code';
 import { PdfPages } from '@/components/ui/document-preview';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
@@ -17,6 +18,7 @@ export function PdfToolMain({
     chosen,
     report,
     code,
+    lead,
     actions,
     onOpen,
     onFit,
@@ -27,6 +29,7 @@ export function PdfToolMain({
     chosen?: number;
     report?: ReactNode;
     code: boolean;
+    lead?: ReactNode;
     actions?: ReactNode;
     onOpen: (index: number) => void;
     onFit: (percent: number) => void;
@@ -79,15 +82,23 @@ export function PdfToolMain({
         <Pane
             title={shown?.name ?? t('{{a}} files', { a: files.length })}
             titleSize="xs"
+            lead={lead}
             actions={actions}
         >
-            {!pictures ? (
-                <PdfResultView files={files} chosen={chosen} size={size} onOpen={onOpen} />
-            ) : one ? (
-                <ImageToolStage picture={one} onFit={onFit} />
-            ) : (
-                <ImageToolGrid files={made} size={size} onOpen={onOpen} />
-            )}
+            <ResultSteps
+                at={chosen}
+                total={files.length}
+                noun={pictures ? 'image' : 'file'}
+                onOpen={onOpen}
+            >
+                {!pictures ? (
+                    <PdfResultView files={files} chosen={chosen} size={size} onOpen={onOpen} />
+                ) : one ? (
+                    <ImageToolStage picture={one} onFit={onFit} />
+                ) : (
+                    <ImageToolGrid files={made} size={size} onOpen={onOpen} />
+                )}
+            </ResultSteps>
         </Pane>
     );
 }

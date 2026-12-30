@@ -78,7 +78,6 @@ export function SecGeneratorPage({ title = 'Password generator', tasks, state }:
             optionsRight={UTILITY_GENERATOR_IDS.has(id)}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'Text (.txt)',

@@ -3887,7 +3887,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-rotator:2"
             ],
             [
@@ -3909,7 +3909,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4047,7 +4047,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:exif-remover:2"
             ],
             [
@@ -4069,7 +4069,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4367,7 +4367,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-dimensions:2"
             ],
             [
@@ -4389,7 +4389,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4527,7 +4527,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-watermark:2"
             ],
             [
@@ -4549,7 +4549,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4687,7 +4687,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-filters:2"
             ],
             [
@@ -4709,7 +4709,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4767,7 +4767,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-effects:2"
             ],
             [
@@ -4789,7 +4789,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4847,7 +4847,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:grayscale-image:2"
             ],
             [
@@ -4869,7 +4869,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -4927,7 +4927,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:sepia-filter:2"
             ],
             [
@@ -4949,7 +4949,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5007,7 +5007,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:invert-colors:2"
             ],
             [
@@ -5029,7 +5029,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5087,7 +5087,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:duotone-effect:2"
             ],
             [
@@ -5109,7 +5109,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5167,7 +5167,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:posterize-image:2"
             ],
             [
@@ -5189,7 +5189,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5247,7 +5247,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:black-and-white-threshold:2"
             ],
             [
@@ -5269,7 +5269,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5327,7 +5327,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:emboss-effect:2"
             ],
             [
@@ -5349,7 +5349,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5407,7 +5407,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:edge-detection:2"
             ],
             [
@@ -5429,7 +5429,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5487,7 +5487,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:photo-to-pencil-sketch:2"
             ],
             [
@@ -5509,7 +5509,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5567,7 +5567,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:halftone-generator:2"
             ],
             [
@@ -5589,7 +5589,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5647,7 +5647,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:pixelate-image:2"
             ],
             [
@@ -5669,7 +5669,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5727,7 +5727,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:colorize-image:2"
             ],
             [
@@ -5749,7 +5749,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5807,7 +5807,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:vignette:2"
             ],
             [
@@ -5829,7 +5829,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5887,7 +5887,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:film-grain:2"
             ],
             [
@@ -5909,7 +5909,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -5967,7 +5967,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:blur-image:2"
             ],
             [
@@ -5989,7 +5989,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6047,7 +6047,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:sharpen-image:2"
             ],
             [
@@ -6069,7 +6069,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6127,7 +6127,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:gamma-correction:2"
             ],
             [
@@ -6149,7 +6149,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6207,7 +6207,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:hue-shift:2"
             ],
             [
@@ -6229,7 +6229,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6287,7 +6287,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:solarize:2"
             ],
             [
@@ -6309,7 +6309,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6367,7 +6367,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:color-blindness-simulator:2"
             ],
             [
@@ -6389,7 +6389,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6447,7 +6447,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-viewer:2"
             ],
             [
@@ -6469,7 +6469,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6527,7 +6527,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-flipper:2"
             ],
             [
@@ -6549,7 +6549,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6607,7 +6607,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:add-border-and-frame:2"
             ],
             [
@@ -6629,7 +6629,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6687,7 +6687,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:rounded-corners:2"
             ],
             [
@@ -6709,7 +6709,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6767,7 +6767,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:circle-crop:2"
             ],
             [
@@ -6789,7 +6789,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6847,7 +6847,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:browser-mockup:2"
             ],
             [
@@ -6869,7 +6869,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -6927,7 +6927,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:macos-window-frame:2"
             ],
             [
@@ -6949,7 +6949,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7007,7 +7007,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:windows-window-frame:2"
             ],
             [
@@ -7029,7 +7029,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7087,7 +7087,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:phone-mockup:2"
             ],
             [
@@ -7109,7 +7109,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7167,7 +7167,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:laptop-mockup:2"
             ],
             [
@@ -7189,7 +7189,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7247,7 +7247,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:remove-background:2"
             ],
             [
@@ -7269,7 +7269,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7327,7 +7327,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:upscale-image:2"
             ],
             [
@@ -7349,7 +7349,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7373,7 +7373,7 @@
             ],
             [
                 "How large can a file be?",
-                "Images up to 2 megapixels, because each part is enlarged on this device.",
+                "Images up to 25 megapixels. Each part is enlarged on this device, so a large photo can take minutes.",
                 "settings",
                 "text-fit"
             ],
@@ -7407,7 +7407,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:portrait-background-blur:2"
             ],
             [
@@ -7429,7 +7429,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7567,7 +7567,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:remove-solid-background:2"
             ],
             [
@@ -7589,7 +7589,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7647,7 +7647,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:remove-white-background:2"
             ],
             [
@@ -7669,7 +7669,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7727,7 +7727,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:signature-extractor:2"
             ],
             [
@@ -7749,7 +7749,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7807,7 +7807,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:green-screen-remover:2"
             ],
             [
@@ -7829,7 +7829,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -7887,7 +7887,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:add-text-to-image:2"
             ],
             [
@@ -7909,7 +7909,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8047,7 +8047,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-compressor:2"
             ],
             [
@@ -8069,7 +8069,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8127,7 +8127,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-converter:2"
             ],
             [
@@ -8149,7 +8149,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8207,7 +8207,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-resizer:2"
             ],
             [
@@ -8229,7 +8229,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8287,7 +8287,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-optimizer:2"
             ],
             [
@@ -8309,7 +8309,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8367,7 +8367,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-resize:2"
             ],
             [
@@ -8389,7 +8389,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8447,7 +8447,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-converter:2"
             ],
             [
@@ -8469,7 +8469,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8527,7 +8527,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-compressor:2"
             ],
             [
@@ -8549,7 +8549,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8607,7 +8607,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:image-splitter:2"
             ],
             [
@@ -8629,7 +8629,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8847,7 +8847,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-rotate-flip-crop:2"
             ],
             [
@@ -8869,7 +8869,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -8927,7 +8927,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-rotate:2"
             ],
             [
@@ -8949,7 +8949,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9007,7 +9007,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-crop-to-ratio:2"
             ],
             [
@@ -9029,7 +9029,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9247,7 +9247,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:jpg-to-png:2"
             ],
             [
@@ -9269,7 +9269,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9327,7 +9327,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:png-to-jpg:2"
             ],
             [
@@ -9349,7 +9349,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9407,7 +9407,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:jpg-to-webp:2"
             ],
             [
@@ -9429,7 +9429,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9487,7 +9487,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:png-to-webp:2"
             ],
             [
@@ -9509,7 +9509,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9567,7 +9567,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:webp-to-jpg:2"
             ],
             [
@@ -9589,7 +9589,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9647,7 +9647,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:webp-to-png:2"
             ],
             [
@@ -9669,7 +9669,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9727,7 +9727,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:avif-to-jpg:2"
             ],
             [
@@ -9749,7 +9749,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9807,7 +9807,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:avif-to-png:2"
             ],
             [
@@ -9829,7 +9829,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -9967,7 +9967,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:bmp-to-png:2"
             ],
             [
@@ -9989,7 +9989,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -10047,7 +10047,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:gif-to-png:2"
             ],
             [
@@ -10069,7 +10069,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -10527,7 +10527,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:batch-image-processor:2"
             ],
             [
@@ -10549,7 +10549,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "type"
             ],
             [
@@ -10687,7 +10687,7 @@
             ],
             [
                 "Check the result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "tool-stage:svg-to-png:2"
             ],
             [
@@ -10709,7 +10709,7 @@
             ],
             [
                 "Result",
-                "Click a picture to see it at full size, and zoom in from the status bar.",
+                "Click a picture to see it at full size and use the arrows to go through the rest. Zoom in from the status bar.",
                 "report"
             ],
             [
@@ -48224,7 +48224,7 @@
             ],
             [
                 "Download the workbook",
-                "Excel is first. CSV and JSON are under Download options.",
+                "Excel, CSV and JSON are in the Download menu.",
                 "tool-stage:pdf-to-excel:3"
             ]
         ],

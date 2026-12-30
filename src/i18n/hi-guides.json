@@ -3219,7 +3219,7 @@
     "Drawings made of lines, such as charts, may be left out. Compare the document with the PDF before you send it.": "लाइनों से बने चित्र, जैसे चार्ट, छूट सकते हैं। भेजने से पहले दस्तावेज़ की PDF से तुलना करें।",
     "How to use PDF to Excel": "PDF से Excel कैसे इस्तेमाल करें",
     "Pull the tables out of a PDF into an Excel workbook. Everything runs on this device.": "PDF की टेबल निकालकर Excel वर्कबुक में रखें। सब कुछ इसी डिवाइस पर चलता है।",
-    "Excel is first. CSV and JSON are under Download options.": "Excel सबसे पहले है। CSV और JSON “डाउनलोड के विकल्प” में हैं।",
+    "Excel, CSV and JSON are in the Download menu.": "Excel, CSV और JSON डाउनलोड मेन्यू में हैं।",
     "Yes, when the columns line up. Tables with lines are more exact.": "हाँ, जब कॉलम सीध में हों। लाइनों वाली टेबल ज़्यादा सटीक आती हैं।",
     "Tables without lines are found by their columns. If one looks wrong, compare it with the page.": "बिना लाइनों वाली टेबल उनके कॉलम से पहचानी जाती हैं। कोई टेबल गलत लगे तो उसे पेज से मिलाकर देखें।",
     "How to use PDF to PowerPoint": "PDF से PowerPoint कैसे इस्तेमाल करें",

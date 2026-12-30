@@ -1091,6 +1091,7 @@ const asBase64: Engine = async (files, o) => {
         throw new ToolError(
             'This image is too large to embed',
             'Base64 is for small images. Compress it below 20 MB first.',
+            { tool: 'image-compressor' },
         );
     const vector = isSvgFile(file);
     const { canvas, kind } = vector

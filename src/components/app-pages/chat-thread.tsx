@@ -40,7 +40,9 @@ import { missingFields } from '@/lib/calc-results';
 import { handFiles } from '@/lib/hand-file';
 import { opensWorkbooks } from '@/lib/open-workbook';
 import { fillTool, headlineIn, takesHeadline } from '@/lib/fill-tool';
-import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
+import { meaningLeads } from '@/lib/lead-tools';
+import { askMeaning, wantsMeaning, type MeaningHit } from '@/lib/meaning-search';
+import { askOnline } from '@/stores/online-ai';
 import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
 import {
     fieldOf,
@@ -74,6 +76,7 @@ const ENGINES: Record<MessageTrace['by'], string> = {
     words: 'Search by words · tool names, descriptions and phrases · nothing you typed left this device',
     meaning: 'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device',
     chosen: 'You picked the tool with @ · nothing you typed left this device',
+    online: 'Online AI through OpenRouter · only your request was sent, never files or pasted text',
 };
 const EMPTY_TRACE: DecisionTrace = {
     request: '',
@@ -90,6 +93,8 @@ const FILE_VERSIONS: Record<string, string> = {
     'hash-generator': 'file-checksum',
     'encrypt-text': 'encrypt-file',
 };
+
+type Led = { by: 'online' | 'meaning'; hits: MeaningHit[] };
 
 const rankFor = (asked: string, names: string[]) =>
     rankTools(asked, 100).filter((item) => fitsFiles(item.hit.tool.id, names));
@@ -110,6 +115,7 @@ export function chatMessage(
     text: string,
     files: ChatAttachment[],
     chosen?: string,
+    led?: Led,
 ): StoredMessage & { trace: MessageTrace } {
     const began = performance.now();
     const asked = requestOf(text, chosen).ask || files.map((file) => file.label).join(' ');
@@ -125,13 +131,27 @@ export function chatMessage(
             ).slice(0, 3)
           : rankTools(asked);
     const byKind = chosen ? [] : toolsForFiles(names);
+    const understood = (led?.hits ?? [])
+        .map((hit) => (files.length ? { ...hit, id: FILE_VERSIONS[hit.id] ?? hit.id } : hit))
+        .filter(({ id }) => !files.length || fitsFiles(id, names))
+        .slice(0, 3);
     const guessed =
         !chosen &&
+        !understood.length &&
         (allImages(names) || allPdfs(names) || isMedia(names)) &&
         (!ranked.length || !requestOf(text, chosen).ask);
     const learnt =
         chosen || !learns ? undefined : learntTool(useLearntChoices.getState().choices, asked);
     const pasted = chosen || files.length ? undefined : (pastedTool(text) ?? calcAsked(text));
+    const matched = files.length
+        ? withFileTools(
+              ranked.map((item) => item.hit.tool.id),
+              byKind,
+              Boolean(requestOf(text, chosen).ask),
+              names,
+              readable,
+          )
+        : ranked.map((item) => item.hit.tool.id);
     return {
         id: crypto.randomUUID(),
         text,
@@ -140,15 +160,9 @@ export function chatMessage(
         hits: chosen
             ? [chosen]
             : putFirst(
-                  files.length
-                      ? withFileTools(
-                            ranked.map((item) => item.hit.tool.id),
-                            byKind,
-                            Boolean(requestOf(text, chosen).ask),
-                            names,
-                            readable,
-                        )
-                      : ranked.map((item) => item.hit.tool.id),
+                  understood.length
+                      ? [...new Set([...understood.map((hit) => hit.id), ...matched])].slice(0, 3)
+                      : matched,
                   pasted ?? learnt,
               ),
         at: Date.now(),
@@ -156,8 +170,12 @@ export function chatMessage(
         ...(guessed ? { offer: true } : {}),
         trace: {
             ms: performance.now() - began,
-            by: chosen ? 'chosen' : 'words',
-            scores: ranked.map((item) => ({ id: item.hit.tool.id, score: item.score })),
+            by: chosen ? 'chosen' : understood.length && led ? led.by : 'words',
+            scores: understood.length
+                ? led?.by === 'meaning'
+                    ? understood
+                    : []
+                : ranked.map((item) => ({ id: item.hit.tool.id, score: item.score })),
             ...(learnt ? { learnt } : {}),
             learning: learns,
         },
@@ -175,10 +193,42 @@ async function translatorEngine(
     return { key: 'engine', label: 'Engine', words, value, shown: value };
 }
 
-export async function decideMessage(text: string, files: ChatAttachment[], chosen?: string) {
+function askWithKind(ask: string, names: string[]) {
+    const kind = allPdfs(names)
+        ? 'pdf'
+        : allImages(names)
+          ? 'image'
+          : allFilms(names)
+            ? 'video'
+            : allSounds(names)
+              ? 'audio'
+              : '';
+    return ask && kind && !ask.toLowerCase().includes(kind) ? `${ask} ${kind}` : ask;
+}
+
+async function leadFor(text: string, files: ChatAttachment[]): Promise<Led | undefined> {
+    const { ask } = requestOf(text);
+    const learnt = learning() && learntTool(useLearntChoices.getState().choices, ask);
+    if (pastedTool(text) || calcAsked(text) || learnt) return undefined;
+    const names = files.map((file) => file.label);
+    if (useSearchMeaning.getState().status === 'ready') {
+        const full = askWithKind(ask, names);
+        if (meaningLeads(full))
+            return { by: 'meaning', hits: await askMeaning(full, 40, 'AI workspace') };
+    }
+    const tools = await askOnline(text, names);
+    return tools && { by: 'online', hits: tools.map((id) => ({ id, score: 0 })) };
+}
+
+export async function decideMessage(
+    text: string,
+    files: ChatAttachment[],
+    chosen?: string,
+    led?: Led,
+) {
     const began = performance.now();
     await readChatText(files);
-    const message = chatMessage(text, files, chosen);
+    const message = chatMessage(text, files, chosen, led);
     if (
         !chosen &&
         !message.hits.length &&
@@ -225,7 +275,8 @@ export async function decideInChat(
     messages: StoredMessage[],
     open?: string,
 ) {
-    const plain = await decideMessage(text, files, chosen);
+    const led = chosen ? undefined : await leadFor(text, files);
+    const plain = await decideMessage(text, files, chosen, led);
     if (!messages.length) return plain;
     const [first] = plain.hits;
     if (files.length) {
@@ -243,7 +294,7 @@ export async function decideInChat(
                     media.files.map((file) => file.label),
                 )
             )
-                return decideMessage(text, [...media.files, ...files], chosen);
+                return decideMessage(text, [...media.files, ...files], chosen, led);
         }
         return plain;
     }
@@ -268,14 +319,17 @@ export async function decideInChat(
         if (first && isPdfTool(first) && !fitsFiles(first, names)) continue;
         if (!chosen && OTHER_MEDIA.test(text) && (allImages(names) || allPdfs(names))) continue;
         await readChatText(media.files);
-        const guess = chatMessage(text, media.files, chosen);
+        const guess = chatMessage(text, media.files, chosen, led);
         const best = guess.hits[0];
         const reads = worksOnText(best) && chatText(media.files) !== undefined;
         if (reads && splitRequest(text).text) continue;
         const fits =
             best &&
             fitsFiles(best, names) &&
-            (chosen || guess.trace.scores.some((item) => item.id === best)) &&
+            (chosen ||
+                guess.trace.by === 'online' ||
+                guess.trace.by === 'meaning' ||
+                guess.trace.scores.some((item) => item.id === best)) &&
             (chosen || reads || opensFiles(best, names));
         if (!fits) continue;
         const setup = isImageTool(best) ? imageToolSetup(best) : undefined;
@@ -291,7 +345,7 @@ export async function decideInChat(
             : [];
         const wider = pdfs.length > 1 && names.length < 2 ? pdfs : more;
         const used = wider.length > names.length ? wider : media.files;
-        return { ...(await decideMessage(text, used, chosen)), reused: media.reused };
+        return { ...(await decideMessage(text, used, chosen, led)), reused: media.reused };
     }
     return plain;
 }
@@ -609,6 +663,10 @@ function traceOf(
     const words = trace.by === 'words';
     const points = (score: number) => (words ? plural(score, 'point') : score.toFixed(2));
     const lead = next === undefined ? '' : `, leads the next by ${points(top - next)}`;
+    const placed =
+        trace.by === 'online'
+            ? 'The online AI read your request and put it first'
+            : `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}`;
     const ranText =
         best && toolDefinition(best)?.input === 'files'
             ? 'and you attached files for it, so it ran on them on this device. Nothing was uploaded.'
@@ -637,17 +695,17 @@ function traceOf(
                   why:
                       trace.learnt === best
                           ? `You picked it for a request like this before, so it goes first, ${ranText}`
-                          : `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, ${ranText}`,
+                          : `${placed}, ${ranText}`,
               }
             : asks.length
               ? {
                     title: t('Decided: {{a}}', { a: nameOf(best) }),
-                    why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with what your message gave it. It still needs ${asks.join(', ')}.`,
+                    why: `${placed}, so it opens with what your message gave it. It still needs ${asks.join(', ')}.`,
                 }
               : best && isEmailTool(best)
                 ? {
                       title: t('Decided: {{a}}', { a: nameOf(best) }),
-                      why: `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, so it opens with any details your message names filled in.`,
+                      why: `${placed}, so it opens with any details your message names filled in.`,
                   }
                 : {
                       title: t('Offered {{a}}', { a: plural(message.hits.length, 'tool') }),
@@ -705,6 +763,7 @@ function traceOf(
                       value: `${row.label} · ${row.shown}${row.score === undefined ? '' : ` · ${row.score.toFixed(2)}`}`,
                   }))
                 : [],
+        ...(trace.by === 'online' ? { online: true } : {}),
         engine: rows.some((row) => row.score !== undefined)
             ? `${ENGINES[trace.by].replace(PRIVATE, '')} · ${MEANING_ENGINE}`
             : ENGINES[trace.by],

@@ -138,7 +138,6 @@ export function RegexPage({
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
             exactFormats

@@ -156,6 +156,11 @@ Found by auditing all 611 tools on a large screen. Each of these had drifted bet
   under it (`SearchField` for tools and pages, `Input`, `KeepField` or `ConnField` with the search icon for filters).
   Never a box-shaped button that opens the search dialog; the dialog is for ⌘⇧P, menu items and ⌘K when no box shows.
   Every search box has a microphone, which the shared components add. `tests/search-boxes.spec.ts` checks both.
+- **A new tool must be findable from plain words.** The meaning model and online AI read every tool’s name and description
+  from the catalog, so a tool is known to them as soon as it is listed. `pnpm check:search` fails until the tool also has a description no other tool
+  has, search words in `src/data/aliases` and a plain request in `tests/requests`. `pnpm make:vectors` prepares the tool for the meaning
+  model; without it every visitor’s device works it out. `tests/requests/unseen` measures
+  quality (`pnpm compare:models`): never tune search words to it.
 - **Nothing found** is always `NoMatch` with the words searched for and what to try. `ResultEmpty` and
   `Placeholder` are for "nothing yet".
 - **Counts** read "Files · 3": a middle dot, no brackets.
@@ -231,8 +236,8 @@ found by the user, one page at a time; check all of them on every page:
 - **A borderless button that starts a bar** pulls left by its own padding so its icon sits on the
   gutter (the task bar does this for the close X and the Chat back button).
 - **Neighbouring buttons are 8px apart**, plain buttons and menu buttons alike.
-- **Where actions go.** Download (with every format) is the task bar's last button, right of Share,
-  on every tool page. A page's own actions (Extract selected, Extract all…) sit together at the
+- **Where actions go.** Download is the task bar's last button, right of Share, on every tool page:
+  one button without an arrow that opens a menu with every format, as Save does. A page's own actions (Extract selected, Extract all…) sit together at the
   right of its settings bar, never in place of Download.
 - **Side-panel fields sit on one line**: the label on the left, a 176px control on the right, the same width for
   every text field and list. Only long text (`multiline`, lists, files) and labels over 24 letters go below the label;
@@ -366,7 +371,8 @@ results, Interface size threw menus off the screen, and shared links carried sec
   `pnpm db:migrate` applies them to `DATABASE_URL`. Run it on the live database only when the user says so,
   before the deploy that needs it.
 - The server needs `DATABASE_URL`, `BASE_URL` (the public address, used in key emails), `RESEND_API_KEY` and
-  `FROM_EMAIL`. Without the last two, API keys can't be requested.
+  `FROM_EMAIL`. Without the last two, API keys can't be requested. `OPENROUTER_API_KEY` is optional: without it search
+  and the AI workspace match words only. Free models come and go: `pnpm compare:models` shows which still answer.
 - A page type is loaded on its own (`src/components/page-types/registry.tsx`). Don't import one directly
   from shared code: every tool would download it.
 - A page's title, description and search visibility come from `pageHead`. An unknown address throws

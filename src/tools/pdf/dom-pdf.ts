@@ -396,7 +396,9 @@ async function pictureOf(doc: PDFDocument, op: Extract<Op, { kind: 'image' }>) {
     canvas.height = Math.max(1, Math.round(height * scale));
     try {
         canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height);
-        return await embedPicture(doc, await canvasBlob(canvas, 'image/png'));
+        const image = await embedPicture(doc, await canvasBlob(canvas, 'image/png'));
+        await image.embed();
+        return image;
     } catch {
         return undefined;
     }
@@ -586,6 +588,17 @@ function addOutline(doc: PDFDocument, entries: { title: string; page: number }[]
     catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
 }
 
+const WORK_MS = 50;
+
+function pauses() {
+    let since = performance.now();
+    return async () => {
+        if (document.hidden || performance.now() - since < WORK_MS) return;
+        await new Promise((resolve) => setTimeout(resolve));
+        since = performance.now();
+    };
+}
+
 export async function domPdf(sheets: Sheet[], context: RunContext, title = '', extras?: PdfExtras) {
     const doc = await PDFDocument.create();
     if (extras) doc.registerFontkit((await import('@/tools/pdf/font-subset')).wholeLetters);
@@ -599,9 +612,11 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '', e
         pictures: new Map(),
     };
     const counts: Counts = new Map();
+    const pause = pauses();
     let words = 0;
     const entries: { title: string; page: number }[] = [];
     for (const [done, sheet] of sheets.entries()) {
+        await pause();
         context.signal.throwIfAborted();
         const { root } = sheet;
         if (sheet.title) entries.push({ title: sheet.title, page: doc.getPageCount() });
@@ -638,6 +653,7 @@ export async function domPdf(sheets: Sheet[], context: RunContext, title = '', e
             for (const op of ops) {
                 if (op.bottom <= from + 0.5 || op.top >= to - 0.5) continue;
                 if (op.kind !== 'fill' && op.top < from - 0.5) continue;
+                await pause();
                 const upper = Math.max(op.top, from) + shift;
                 const lower = Math.min(op.bottom, to) + shift;
                 const box = {

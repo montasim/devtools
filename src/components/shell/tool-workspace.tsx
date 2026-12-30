@@ -92,6 +92,7 @@ import { chosenLabel, pickFolder } from '@/lib/file-paths';
 import { sizeText } from '@/lib/files-browse';
 import { fingerprintOf, type ToolRun } from '@/hooks/use-tool-run';
 import { sharedText } from '@/lib/share-secrets';
+import { canUseDrive } from '@/lib/google-drive';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
 import { missingFormats } from '@/lib/download-formats';
 import { shortcutKeys, useAppShortcut } from '@/hooks/use-app-shortcut';
@@ -144,6 +145,8 @@ type ToolWorkspaceProps = Omit<
     keepInspector?: boolean;
     settingsFirst?: boolean;
     needed?: ReactNode;
+    marking?: boolean;
+    busyWith?: string;
     takesCode?: boolean;
     hints?: Record<string, string>;
     fitPercent?: number;
@@ -191,8 +194,14 @@ function stateMain(
     reopen: () => void,
     live?: LiveRun,
     held?: Message,
+    aside = false,
 ) {
-    if (!states) return main;
+    if (!states)
+        return (
+            <WorkOverlay work={work} active={false} live={live} aside={aside}>
+                {main}
+            </WorkOverlay>
+        );
     if (state === 'empty') {
         if (states.empty) return states.empty;
         if (states.drop) {
@@ -232,7 +241,7 @@ function stateMain(
         ) : null;
     return (
         <NoticeLayout notice={notice}>
-            <WorkOverlay work={work} active={state === 'work'} live={live}>
+            <WorkOverlay work={work} active={state === 'work'} live={live} aside={aside}>
                 {main}
             </WorkOverlay>
         </NoticeLayout>
@@ -255,6 +264,8 @@ export function ToolWorkspace({
     keepInspector = false,
     settingsFirst = false,
     needed,
+    marking = false,
+    busyWith,
     takesCode = false,
     exactFormats = false,
     hints,
@@ -290,7 +301,7 @@ export function ToolWorkspace({
     const [zoom, setZoom] = useState<Zoom>('fit');
     const [ownSecrets, setSecrets] = useTypedSecrets(identity?.id ?? '');
     const secrets = givenSecrets ?? ownSecrets;
-    const [panel, setPanel] = useState<'guide' | 'share' | 'line' | 'tour' | null>(null);
+    const [panel, setPanel] = useState<'guide' | 'share' | 'drive' | 'line' | 'tour' | null>(null);
     const [declined, setDeclined] = useState<string>();
     const [fetching, setFetching] = useState<ModelNeed[]>();
     const fetchDone = Boolean(fetching) && (run?.status === 'ready' || run?.status === 'empty');
@@ -343,10 +354,18 @@ export function ToolWorkspace({
     const tell = (title: string, detail?: string, failed?: boolean) =>
         setNote((current) => ({ title, detail, failed, at: (current?.at ?? 0) + 1 }));
     const still = useStillPreview();
+    const [making, setMaking] = useState(false);
+    const busyTitle = making ? 'Preparing the download' : busyWith;
     const live: LiveRun | undefined =
-        run?.tool && run.status === 'work' && states
-            ? { title: states.work.title, stage: run.stage, progress: run.progress }
-            : undefined;
+        run?.tool && run.status === 'work'
+            ? {
+                  title: states?.work.title ?? 'Working',
+                  stage: run.stage,
+                  progress: run.progress,
+              }
+            : busyTitle
+              ? { title: busyTitle }
+              : undefined;
     const work = useWorkProgress(states?.work, state === 'work' && !still && !live);
     useEffect(() => {
         if (work.status === 'done') chimeWhenHidden();
@@ -732,7 +751,12 @@ export function ToolWorkspace({
             (label) => ({ label }),
         ),
     ];
-    const shownAction = withNotice({ ...pageAction, items: downloadItems }, fileName, tell);
+    const shownAction = withNotice(
+        { ...pageAction, items: downloadItems },
+        fileName,
+        tell,
+        setMaking,
+    );
     const shareFiles = downloadItems
         .filter((item) => !item.waiting)
         .map(({ label, onSelect }) => ({
@@ -844,22 +868,7 @@ export function ToolWorkspace({
             apiOpen={apiOpen}
             onShare={() => setPanel('share')}
             onSave={save}
-            onSaveTo={(place) => {
-                const cloud = CLOUDS[place];
-                window.open(cloud.url, '_blank', 'noopener');
-                void downloadShownResult(
-                    file?.name ?? taskBar.title,
-                    shownAction.items[0]?.label ?? shownAction.label,
-                ).then((done) =>
-                    tell(
-                        done ? `Downloaded for ${cloud.name}` : 'Nothing to download yet',
-                        done
-                            ? `Upload the file in the ${cloud.name} tab that opened`
-                            : 'Add something to work on first',
-                        !done,
-                    ),
-                );
-            }}
+            onSaveToDrive={canUseDrive ? () => setPanel('drive') : undefined}
             {...taskBar}
             mainAction={shownAction}
             file={closable}
@@ -942,6 +951,7 @@ export function ToolWorkspace({
                                                           onAction: run.runNow,
                                                       }
                                                     : undefined,
+                                                marking || run?.tool?.input !== 'files',
                                             )}
                                             {shownStatus ? (
                                                 <StatusBar split={statusSplit && size !== 'phone'}>
@@ -1081,9 +1091,7 @@ export function ToolWorkspace({
                                 {
                                     button: taskBar.mainAction.label,
                                     title: taskBar.mainAction.label,
-                                    text: phone
-                                        ? 'Gets the result as a file.'
-                                        : 'Gets the result. The arrow next to it has the other formats.',
+                                    text: 'Opens a menu with every format you can download.',
                                 },
                             ]}
                         />
@@ -1096,6 +1104,17 @@ export function ToolWorkspace({
                     />
                     <ToolShareDialog
                         open={panel === 'share'}
+                        onClose={() => setPanel(null)}
+                        phone={phone}
+                        title={taskBar.title}
+                        run={run}
+                        fullRun={fullRun}
+                        hiddenSecrets={hiddenSecrets}
+                        files={shareFiles}
+                    />
+                    <ToolShareDialog
+                        saving
+                        open={panel === 'drive'}
                         onClose={() => setPanel(null)}
                         phone={phone}
                         title={taskBar.title}
@@ -1125,19 +1144,18 @@ export function ToolWorkspace({
 
 const MULTIPLE = new Set(['img-batch', 'files-browse']);
 
-const CLOUDS = {
-    'google-drive': { name: 'Google Drive', url: 'https://drive.google.com/drive/my-drive' },
-    onedrive: { name: 'OneDrive', url: 'https://onedrive.live.com/' },
-    dropbox: { name: 'Dropbox', url: 'https://www.dropbox.com/home' },
-} as const;
-
 function withNotice(
     action: ToolWorkspaceProps['mainAction'],
     name: string,
     tell: (title: string, detail?: string, failed?: boolean) => void,
+    onMaking: (making: boolean) => void,
 ): ToolWorkspaceProps['mainAction'] {
+    const during = <Made,>(made: Promise<Made>) => {
+        onMaking(true);
+        return made.finally(() => onMaking(false));
+    };
     const fallback = (label: string, detail: string) => () =>
-        void downloadShownResult(name, label).then((done) =>
+        void during(downloadShownResult(name, label)).then((done) =>
             done
                 ? kindFor(label) === 'print'
                     ? undefined
@@ -1158,7 +1176,7 @@ function withNotice(
                 ? () => {
                       const done: unknown = select();
                       if (done instanceof Promise)
-                          done.catch((error: unknown) =>
+                          during(done).catch((error: unknown) =>
                               tell(
                                   'Couldn’t download',
                                   error instanceof Error ? sentenceOf(error) : item.label,
@@ -1171,7 +1189,8 @@ function withNotice(
     });
     return {
         ...action,
-        onClick: action.onClick ?? items[0]?.onSelect ?? fallback(action.label, name),
-        items,
+        items: items.length
+            ? items
+            : [{ label: action.label, onSelect: fallback(action.label, name) }],
     };
 }

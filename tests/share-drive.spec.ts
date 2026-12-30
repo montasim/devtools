@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 
 import { expect, test, type Page, type Route } from '@playwright/test';
@@ -7,6 +8,7 @@ import { inputFields, openTool, stubBrowser } from './support';
 test.skip(Boolean(process.env.PORT), 'the client ID is set only in the production test build');
 
 const LINK = 'https://drive.google.com/file/d/file-1/view?usp=drivesdk';
+const FOLDER = 'https://drive.google.com/drive/folders/';
 const FOLLOW = 'https://www.googleapis.com/upload/drive/v3/files?upload_id=big';
 
 type SignIn = 'ok' | 'popup_closed' | 'popup_failed_to_open' | 'access_denied' | 'other_scope';
@@ -16,12 +18,19 @@ type Setup = {
     upload?: { status: number; body?: string };
     permission?: number;
     slow?: boolean;
+    folder?: string;
+    revoke?: boolean;
 };
+type Call = { method: string; url: string; auth?: string; body: string };
 
-const googleScript = (signIn: SignIn) => `
+const googleScript = (signIn: SignIn, revoke: boolean) => `
 window.signIns = 0;
-window.google = { accounts: { oauth2: { initTokenClient: (config) => ({ requestAccessToken: () => {
+window.google = { accounts: { oauth2: { revoke: (token, done) => {
+    window.revoked = token;
+    setTimeout(() => done({ successful: ${revoke} }), 20);
+}, initTokenClient: (config) => ({ requestAccessToken: () => {
     window.signIns += 1;
+    window.hint = config.login_hint;
     window.askedScope = config.scope;
     const kind = ${JSON.stringify(signIn)};
     setTimeout(() => {
@@ -32,13 +41,15 @@ window.google = { accounts: { oauth2: { initTokenClient: (config) => ({ requestA
 } }) } } };`;
 
 async function stubDrive(page: Page, setup: Setup = {}) {
-    const calls: { method: string; url: string; auth?: string; body: string }[] = [];
+    const files: Call[] = [];
+    const folders = { found: setup.folder, made: [] as Call[], asked: 0 };
+    const calls = Object.assign(files, { folders });
     await page.context().route('https://accounts.google.com/gsi/client', (route) =>
         setup.script === 'blocked'
             ? route.abort()
             : route.fulfill({
                   contentType: 'text/javascript',
-                  body: googleScript(setup.signIn ?? 'ok'),
+                  body: googleScript(setup.signIn ?? 'ok', setup.revoke ?? true),
               }),
     );
     const answer = (route: Route, status: number, body: unknown, headers = {}) =>
@@ -58,12 +69,29 @@ async function stubDrive(page: Page, setup: Setup = {}) {
         const request = route.request();
         if (request.method() === 'OPTIONS') return answer(route, 200, '');
         const url = request.url();
-        calls.push({
+        const call = {
             method: request.method(),
             url,
             auth: request.headers().authorization,
             body: request.postDataBuffer()?.toString('latin1') ?? '',
-        });
+        };
+        const folder = (id: string) => ({ id, webViewLink: `${FOLDER}${id}` });
+        if (url.includes('/about'))
+            return answer(route, 200, {
+                user: { displayName: 'Ada Lovelace', emailAddress: 'ada@example.com' },
+            });
+        if (call.method === 'GET') {
+            folders.asked += 1;
+            if (url.includes('/files?'))
+                return answer(route, 200, { files: folders.found ? [folder(folders.found)] : [] });
+            return answer(route, 200, { trashed: !url.includes(`/${folders.found}?`) });
+        }
+        if (url.includes('/drive/v3/files?') && !url.includes('/upload/')) {
+            folders.made.push(call);
+            folders.found = `folder-${folders.made.length}`;
+            return answer(route, 200, folder(folders.found));
+        }
+        calls.push(call);
         if (request.method() === 'DELETE') return answer(route, 204, '');
         if (url.includes('/permissions'))
             return answer(route, setup.permission ?? 200, { id: 'anyoneWithLink' });
@@ -104,7 +132,8 @@ test('a result goes to Google Drive, becomes a public link, and can be stopped',
     page,
 }) => {
     const { calls, dialog } = await reversed(page);
-    expect(calls, 'nothing is sent before the person asks').toEqual([]);
+    expect(calls, 'nothing is sent before the person asks').toHaveLength(0);
+    expect(calls.folders.asked).toBe(0);
     await dialog.getByRole('button', { name: go }).click();
     await expect(dialog.getByText(LINK)).toBeVisible();
     await expect(dialog.getByText('kept in your Google Drive', { exact: false })).toBeVisible();
@@ -150,7 +179,7 @@ for (const [name, setup, words] of [
         await dialog.getByRole('button', { name: go }).click();
         await expect(dialog.getByText(words, { exact: false })).toBeVisible();
         await expect(dialog.getByRole('button', { name: go })).toBeEnabled();
-        if (setup.signIn) expect(calls).toEqual([]);
+        if (setup.signIn) expect(calls).toHaveLength(0);
     });
 
 test('a blocked Google script says so and offers another try', async ({ page }) => {
@@ -198,12 +227,8 @@ test('a secret is uploaded as dots unless it is included', async ({ page }) => {
 });
 
 function noisePng(size: number) {
-    const rows = Buffer.alloc((size * 3 + 1) * size);
-    let seed = 7;
-    for (let at = 0; at < rows.length; at++) {
-        seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-        rows[at] = at % (size * 3 + 1) ? seed >> 16 : 0;
-    }
+    const rows = randomBytes((size * 3 + 1) * size);
+    for (let row = 0; row < size; row++) rows[row * (size * 3 + 1)] = 0;
     const table = Array.from({ length: 256 }, (_, n) => {
         let c = n;
         for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -283,4 +308,166 @@ test('the window fits a phone', async ({ page }) => {
     expect((last?.x ?? 0) + (last?.width ?? 999)).toBeLessThanOrEqual(375 - 12);
     await dialog.getByRole('button', { name: go }).click();
     await expect(dialog.getByText(LINK)).toBeVisible();
+});
+
+async function saveToDrive(page: Page) {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem')).toHaveText([
+        /Save to Library/,
+        /Save to Google Drive/,
+    ]);
+    await menu.getByRole('menuitem', { name: 'Save to Google Drive' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Save to Google Drive' });
+    await expect(dialog.getByRole('radio', { name: 'Link', exact: true })).toHaveCount(0);
+    return dialog;
+}
+
+test('Save to Google Drive uploads the file and keeps it private', async ({ page }) => {
+    await stubBrowser(page);
+    const calls = await stubDrive(page);
+    await openTool(page, 'reverse-lines');
+    await inputFields(page).first().click();
+    await page.keyboard.insertText('one\ntwo');
+    await expect(shareButton(page)).toBeEnabled({ timeout: 20_000 });
+    const dialog = await saveToDrive(page);
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog.getByText('Saved to the DevTools folder', { exact: false })).toBeVisible();
+    expect(calls, 'one upload, and it is never made public').toHaveLength(1);
+    expect(calls[0]?.body).toContain('two\none');
+    await dialog.getByRole('button', { name: 'Open in Google Drive' }).click();
+    const opened = await page.evaluate(() =>
+        JSON.stringify((window as unknown as { __test: { opened: unknown } }).__test.opened),
+    );
+    expect(opened).toContain(LINK);
+});
+
+test('Save to Google Drive hides a secret unless it is included', async ({ page }) => {
+    await stubBrowser(page);
+    const calls = await stubDrive(page);
+    await openTool(page, 'password-generator');
+    const value = page.getByLabel('Generated value').first();
+    await expect(value).toBeVisible();
+    const password = (await value.innerText()).trim();
+    const dialog = await saveToDrive(page);
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog.getByText('Saved to the DevTools folder', { exact: false })).toBeVisible();
+    expect(calls[0]?.body).not.toContain(password);
+});
+
+const opened = (page: Page) =>
+    page.evaluate(() =>
+        JSON.stringify((window as unknown as { __test: { opened: unknown } }).__test.opened),
+    );
+const seen = (page: Page, name: string) =>
+    page.evaluate((name) => (window as unknown as Record<string, unknown>)[name], name);
+
+test('saves and shares go to one DevTools folder, made again only when it is gone', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    const calls = await stubDrive(page);
+    await openTool(page, 'reverse-lines');
+    await inputFields(page).first().click();
+    await page.keyboard.insertText('one\ntwo');
+    await expect(shareButton(page)).toBeEnabled({ timeout: 20_000 });
+    const saving = await saveToDrive(page);
+    const save = async () => {
+        await saving.getByRole('button', { name: 'Save', exact: true }).click();
+        await expect(saving.getByText('Saved to the DevTools', { exact: false })).toBeVisible();
+        await saving.getByRole('button', { name: 'Done' }).click();
+        await expect(saving).toHaveCount(0);
+    };
+    const parents = () =>
+        calls
+            .filter(({ url }) => url.includes('uploadType'))
+            .map(({ body }) => /"parents":\["([^"]+)"\]/.exec(body)?.[1]);
+    await save();
+    const dialog = await driveTab(page);
+    await dialog.getByRole('button', { name: go }).click();
+    await expect(dialog.getByText(LINK)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    expect(calls.folders.made).toHaveLength(1);
+    expect(JSON.parse(calls.folders.made[0]?.body ?? '{}')).toEqual({
+        name: 'DevTools',
+        mimeType: 'application/vnd.google-apps.folder',
+        appProperties: { devtools: 'folder' },
+    });
+    expect(parents()).toEqual(['folder-1', 'folder-1']);
+    expect(
+        calls.filter(({ url }) => url.includes('/permissions')).map(({ url }) => url),
+        'only the shared file is made public, never the folder',
+    ).toEqual([expect.stringContaining('/files/file-1/permissions')]);
+
+    calls.folders.found = undefined;
+    await saveToDrive(page);
+    await save();
+    expect(calls.folders.made, 'a deleted folder is made again').toHaveLength(2);
+    expect(parents().at(-1)).toBe('folder-2');
+});
+
+test('Connected apps: connect, open the folder, come back, disconnect', async ({ page }) => {
+    await stubBrowser(page);
+    const calls = await stubDrive(page, { folder: 'folder-old' });
+    await page.goto('/settings?section=apps');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText('Nothing connected yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(page.getByText('Ada Lovelace (ada@example.com)', { exact: false })).toBeVisible();
+    await expect(page.getByText('Google Drive is connected')).toBeVisible();
+    expect(calls.folders.made, 'the folder from before is used again').toHaveLength(0);
+    expect(calls, 'connecting uploads nothing').toHaveLength(0);
+    await page.getByRole('button', { name: 'Open folder' }).click();
+    expect(await opened(page)).toContain(`${FOLDER}folder-old`);
+
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText('ada@example.com', { exact: false })).toBeVisible();
+    const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+    expect(kept, 'the sign-in is never saved').not.toContain('token-1');
+    await page.getByRole('button', { name: 'Disconnect' }).click();
+    const sure = page.getByRole('alertdialog');
+    await expect(sure.getByText('links you shared keep working', { exact: false })).toBeVisible();
+    await sure.getByRole('button', { name: 'Disconnect' }).click();
+    await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeEnabled();
+    expect(await seen(page, 'hint'), 'Google is told which account').toBe('ada@example.com');
+    expect(await seen(page, 'revoked'), 'Google is told to remove access').toBe('token-1');
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('ada@');
+});
+
+test('Connected apps says what went wrong, and always lets go on this device', async ({ page }) => {
+    await stubBrowser(page);
+    await stubDrive(page, { signIn: 'popup_closed' });
+    await page.goto('/settings?section=apps');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(page.getByText('window was closed', { exact: false })).toBeVisible();
+    await page.evaluate(() =>
+        localStorage.setItem(
+            'devtools.google-drive',
+            JSON.stringify({
+                state: { account: { name: 'Ada', email: 'ada@example.com', folderUrl: 'x' } },
+                version: 0,
+            }),
+        ),
+    );
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Disconnect' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Disconnect' }).click();
+    await expect(page.getByText('Disconnected on this device', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeEnabled();
+});
+
+test('Connected apps fits a phone and is found by the settings search', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await stubBrowser(page);
+    await stubDrive(page);
+    await page.goto('/settings');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('searchbox', { name: 'Search settings' }).fill('google');
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Open folder' })).toBeVisible();
+    const box = await page.getByRole('button', { name: 'Disconnect' }).boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(375 - 12);
 });

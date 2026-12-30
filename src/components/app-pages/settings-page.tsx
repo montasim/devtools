@@ -69,7 +69,11 @@ export default function SettingsPage({ state }: { state: string }) {
               ? `${sizeText(settings.storage.used)}${settings.storage.quota ? ` of ${sizeText(settings.storage.quota)}` : ''} in this browser`
               : category.key === 'keys'
                 ? `${SHORTCUT_COUNT} shortcuts · press keys to find one`
-                : `${plural(rows.length, 'setting')}${changed ? ` · ${changed} modified` : ''}`;
+                : category.key === 'apps'
+                  ? settings.driveConnected
+                      ? 'Google Drive is connected'
+                      : 'Nothing connected yet'
+                  : `${plural(rows.length, 'setting')}${changed ? ` · ${changed} modified` : ''}`;
     const item = (entry: SettingItem, label: string, index: number) => (
         <SettingsItem key={index} item={entry} category={label} settings={settings} />
     );

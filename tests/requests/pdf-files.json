@@ -160,5 +160,7 @@
     ["file-to-pdf", "convert a mix of documents and photos to pdf"],
     ["file-to-pdf", "turn an rtf file into a pdf"],
     ["file-to-images", "turn my word document into jpg pictures"],
-    ["file-to-images", "save powerpoint slides as png images"]
+    ["file-to-images", "save powerpoint slides as png images"],
+    ["remove-pdf-watermark", "remove the watermark from my pdf"],
+    ["rotate-pdf-pages", "rotate the pages of this pdf"]
 ]

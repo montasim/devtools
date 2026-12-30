@@ -2,6 +2,7 @@ import { BookOpen01Icon, Settings02Icon, SparklesIcon } from '@hugeicons/core-fr
 import type { IconSvgElement } from '@hugeicons/react';
 
 import { GROUP_HUES } from '@/components/app-pages/home-data';
+import { SearchBest } from '@/components/shell/search-best';
 import { SearchMore } from '@/components/shell/search-more';
 import { SearchPages } from '@/components/shell/search-pages';
 import { Badge } from '@/components/ui/badge';
@@ -85,6 +86,7 @@ export function SearchResults({
                     hint="Try a tool name like “resize”, or describe what you want to do."
                 />
             ) : null}
+            {typed && !tools ? <SearchBest query={query} onTool={onTool} /> : null}
             <SearchPages query={query} onPage={onPage} />
             {hits ? (
                 <CommandGroup heading={t('Tools · {{a}}', { a: shown.length })}>

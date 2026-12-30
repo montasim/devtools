@@ -1,5 +1,4 @@
 import { FolderSearchIcon, UserSearch01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { FilesSavedPage } from '@/components/page-types/files-saved-page';
@@ -8,7 +7,7 @@ import { PhotoFinderDetails } from '@/components/page-types/photo-finder-details
 import { PhotoFinderNeeds } from '@/components/page-types/photo-finder-needs';
 import { PhotoFinderMain } from '@/components/page-types/photo-finder-main';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
+import { BackToAll } from '@/components/ui/stage-steps';
 import { Pane, StatusNote } from '@/components/ui/code';
 import { NoMatch } from '@/components/ui/launcher';
 import { DropZone } from '@/components/ui/state';
@@ -17,7 +16,6 @@ import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { problemOf, runMessage } from '@/hooks/use-tool-run';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
-import { ArrowLeft02Icon } from '@/lib/arrow-icons';
 import { downloadBlob } from '@/lib/download';
 import { chosenLabel, commonFolder, pathOf, pickFolder } from '@/lib/file-paths';
 import { t } from '@/lib/language';
@@ -170,7 +168,6 @@ export function PhotoFinderPage({ title = PERSON_FINDER, tasks, state }: PageTyp
             fitPercent={fit}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     ...(open && matches.length
                         ? [
@@ -207,10 +204,10 @@ export function PhotoFinderPage({ title = PERSON_FINDER, tasks, state }: PageTyp
                         titleSize="xs"
                         lead={
                             open ? (
-                                <Button size="sm" onClick={() => setOpenFile(undefined)}>
-                                    <HugeiconsIcon icon={ArrowLeft02Icon} />
-                                    {t('All photos')}
-                                </Button>
+                                <BackToAll
+                                    label="All photos"
+                                    onBack={() => setOpenFile(undefined)}
+                                />
                             ) : undefined
                         }
                         actions={

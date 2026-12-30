@@ -3219,7 +3219,7 @@
     "Drawings made of lines, such as charts, may be left out. Compare the document with the PDF before you send it.": "Les dessins faits de lignes, comme les graphiques, peuvent être omis. Comparez le document avec le PDF avant de l’envoyer.",
     "How to use PDF to Excel": "Comment utiliser PDF en Excel",
     "Pull the tables out of a PDF into an Excel workbook. Everything runs on this device.": "Extrayez les tableaux d’un PDF dans un classeur Excel. Tout s’exécute sur cet appareil.",
-    "Excel is first. CSV and JSON are under Download options.": "Excel est en premier. CSV et JSON se trouvent dans Options de téléchargement.",
+    "Excel, CSV and JSON are in the Download menu.": "Excel, CSV et JSON sont dans le menu Télécharger.",
     "Yes, when the columns line up. Tables with lines are more exact.": "Oui, quand les colonnes sont alignées. Les tableaux avec des lignes sont plus précis.",
     "Tables without lines are found by their columns. If one looks wrong, compare it with the page.": "Les tableaux sans lignes sont repérés grâce à leurs colonnes. Si l’un d’eux semble faux, comparez-le à la page.",
     "How to use PDF to PowerPoint": "Comment utiliser PDF en PowerPoint",

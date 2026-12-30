@@ -16,15 +16,23 @@ export type RunContext = {
 
 export type ToolAction = { label: string; run: () => void; ask?: boolean };
 
+export type ToolHelp = {
+    tool?: string;
+    label?: string;
+    values?: Record<string, string | number | boolean>;
+};
+
 export class ToolError extends Error {
     readonly detail: string;
     readonly action?: ToolAction;
+    readonly help?: ToolHelp;
 
-    constructor(title: string, detail: string, action?: ToolAction) {
+    constructor(title: string, detail: string, next?: ToolAction | ToolHelp) {
         super(title);
         this.name = 'ToolError';
         this.detail = detail;
-        this.action = action;
+        if (next && 'run' in next) this.action = next;
+        else this.help = next;
     }
 }
 

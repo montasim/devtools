@@ -169,7 +169,7 @@ export function SettingsItem({
                 <KeepCallout icon={Shield01Icon}>
                     <ConnText kind="strong">{t('What leaves this device.')} </ConnText>
                     {t(
-                        'Only what you send on purpose: shared links and short links, API and MCP calls, the temporary email check, and the leaked password check (the first 5 characters of a hash, never the password). Files and AI models stay here.',
+                        'Only what you send on purpose: shared links and short links, files you save or share to Google Drive, API and MCP calls, the temporary email check, and the leaked password check (the first 5 characters of a hash, never the password). Other files and AI models stay here.',
                     )}
                 </KeepCallout>
             );

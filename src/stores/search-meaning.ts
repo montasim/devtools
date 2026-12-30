@@ -4,7 +4,7 @@ import type { ModelDownload } from '@/components/ui/model-consent-dialog';
 import { plainReason } from '@/lib/plain-reason';
 import { startMeaningSearch } from '@/lib/meaning-search';
 import { allowModels, forgetModels, missingModels } from '@/lib/model-consent';
-import { markModelUsed, modelsChanged } from '@/lib/model-storage';
+import { markModelUsed, meaningWanted, modelsChanged } from '@/lib/model-storage';
 import { MEANING_NEED } from '@/lib/sentence-model';
 import { askBeforeDownload } from '@/stores/settings';
 
@@ -15,9 +15,10 @@ type SearchMeaningState = {
     asking: boolean;
     download: ModelDownload;
     check: () => void;
+    fetch: () => void;
     ask: () => void;
     hide: () => void;
-    start: () => void;
+    start: (quiet?: boolean) => void;
 };
 
 const READY_STAGE = 'Getting search by meaning ready';
@@ -33,13 +34,19 @@ export const useSearchMeaning = create<SearchMeaningState>()((set, get) => ({
             if (!missing.length && get().status === 'off') get().start();
         });
     },
+    fetch: () => {
+        void missingModels([MEANING_NEED], []).then((missing) => {
+            if (missing.length && ['unknown', 'off'].includes(get().status)) get().start(true);
+        });
+    },
     ask: () => {
         set({ asking: true });
         if (!askBeforeDownload()) get().start();
     },
     hide: () => set({ asking: false }),
-    start: () => {
+    start: (quiet = false) => {
         if (get().status === 'loading') return;
+        meaningWanted();
         allowModels([MEANING_NEED.id]);
         set({ status: 'loading', download: { done: 0, total: 0 } });
         startMeaningSearch({
@@ -58,6 +65,10 @@ export const useSearchMeaning = create<SearchMeaningState>()((set, get) => ({
             },
             failed: (message) => {
                 forgetModels([MEANING_NEED.id]);
+                if (quiet && !get().asking) {
+                    set({ status: 'off', download: { done: 0, total: 0 } });
+                    return;
+                }
                 set({
                     status: 'error',
                     download: {

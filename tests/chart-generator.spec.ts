@@ -122,7 +122,7 @@ const BLUE = '37,125,224';
 const ORANGE = '244,114,48';
 
 async function save(page: Page, format: string) {
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const [file] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('menuitem', { name: format }).click(),

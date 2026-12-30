@@ -17,6 +17,7 @@ export function roomFor(frames: number, channels: number) {
         throw new ToolError(
             'This recording is too long to work on here',
             'Up to about 27 minutes of stereo sound fits. Trim it into parts first.',
+            { tool: 'audio-trimmer', values: { start: 0, end: 25 * 60 } },
         );
 }
 

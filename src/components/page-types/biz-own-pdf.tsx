@@ -153,7 +153,6 @@ export function BizOwnPdf({
             fitPercent={75}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 disabled: !ready,
                 items: [
                     {

@@ -41,7 +41,7 @@ async function dragTo(page: Page, from: Locator, to: Locator, part: number) {
 }
 
 async function downloaded(page: Page, format: string) {
-    await taskButton(page, 'Download options').click();
+    await taskButton(page, 'Download').click();
     const waiting = page.waitForEvent('download');
     await chooseMenuItem(page, format);
     const file = await waiting;

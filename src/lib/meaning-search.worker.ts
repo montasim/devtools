@@ -1,4 +1,5 @@
 import { DIM } from '@/lib/meaning';
+import { fillIndex } from '@/lib/meaning-index';
 import { embedSentences } from '@/lib/sentence-model';
 
 type Ask =
@@ -36,18 +37,21 @@ function closest(query: Float32Array, limit: number) {
     return scores.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+const progress = (done: number, total: number) => postMessage({ type: 'progress', done, total });
+
 self.onmessage = async (event: MessageEvent<Ask>) => {
     const ask = event.data;
     try {
         if (ask.type === 'index') {
             index = await stored(ask.key);
             if (!index) {
-                index = await embedSentences(ask.texts, (done, total) =>
-                    postMessage({ type: 'progress', done, total }),
+                const { default: ready } = await import('@/data/meaning-vectors.json');
+                index = await fillIndex(ask.texts, ready, (missing) =>
+                    embedSentences(missing, progress),
                 );
                 await keep(ask.key, index);
             }
-            await embedSentences(['ready'], () => undefined);
+            await embedSentences(['ready'], progress);
             postMessage({ type: 'ready' });
             return;
         }

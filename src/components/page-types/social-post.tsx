@@ -57,7 +57,6 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
             tasks={tasks ?? [{ label: name }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (definition?.downloads ?? ['Text']).map((label) => ({
                     label,
                     onSelect: () =>

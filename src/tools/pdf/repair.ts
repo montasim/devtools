@@ -45,7 +45,9 @@ export async function rebuilt(bytes: Uint8Array) {
         { 'in.pdf': bytes },
     );
     if (/invalid password/i.test(stderr))
-        throw new ToolError(LOCKED, 'Use Unlock PDF first, then repair the copy it gives you.');
+        throw new ToolError(LOCKED, 'Use Unlock PDF first, then repair the copy it gives you.', {
+            tool: 'unlock-pdf',
+        });
     const made = files['out.pdf'] as Uint8Array | undefined;
     const usable = made?.length && (exitCode === 0 || exitCode === 3);
     return { bytes: usable ? made : undefined, notes: notesOf(stderr) };

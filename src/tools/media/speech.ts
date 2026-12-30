@@ -85,6 +85,7 @@ export async function transcribe(
         throw new ToolError(
             `This recording is ${clockText(seconds, 0)} long`,
             'Up to 30 minutes fit at once. Cut it into parts with the audio trimmer first.',
+            { tool: 'audio-trimmer', values: { start: 0, end: 25 * 60 } },
         );
     context.stage?.('Getting the speech model');
     await loadVoiceModel(context.progress, SPEECH_MODEL).catch((cause: unknown) => {

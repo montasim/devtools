@@ -117,7 +117,6 @@ export function ExcelPage({ title = 'Excel viewer', tasks, state }: PageTypeProp
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: EXCEL_FORMATS.map((label) => ({
                     label,
                     onSelect: page ? () => download(label) : undefined,

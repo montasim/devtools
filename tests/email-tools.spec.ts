@@ -160,7 +160,7 @@ test('an email marks its blanks, fills them and opens in Gmail', async ({ page }
     await field(page, 'Your name').fill('Ada');
     await expect(main(page).getByText('Ready to send')).toBeVisible();
 
-    await taskButton(page, 'Download options').click();
+    await taskButton(page, 'Download').click();
     await chooseMenuItem(page, 'Open in Gmail');
     const draft = new URL((await recorded(page)).opened.at(-1) ?? '');
     expect(draft.searchParams.get('su')).toBe('Re: Offer for Cook');

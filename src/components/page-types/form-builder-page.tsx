@@ -153,7 +153,6 @@ export function FormBuilderPage({ title = 'Form builder', tasks, state }: PageTy
                 opened={opened}
                 mainAction={{
                     label: 'Download',
-                    menuLabel: 'Download options',
                     items: FORM_FORMATS.map((name) => ({ label: name, onSelect: download(name) })),
                 }}
                 main={(at) =>

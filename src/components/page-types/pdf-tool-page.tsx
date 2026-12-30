@@ -12,7 +12,7 @@ import { PdfToolMain } from '@/components/page-types/pdf-tool-main';
 import { pdfToolSetup } from '@/components/page-types/pdf-tool-setups';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
+import { BackToAll } from '@/components/ui/stage-steps';
 import { Pane, StatusNote } from '@/components/ui/code';
 import { PdfPages } from '@/components/ui/document-preview';
 import { DropZone } from '@/components/ui/state';
@@ -28,6 +28,7 @@ import { usePdfMarks } from '@/hooks/use-pdf-marks';
 import { usePickedValue } from '@/hooks/use-picked-value';
 import { usePdfOrder } from '@/hooks/use-pdf-order';
 import { useSettled } from '@/hooks/use-settled';
+import { useToolHelp } from '@/hooks/use-tool-help';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
 import { chosenLabel } from '@/lib/file-paths';
@@ -221,6 +222,7 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
         (kindOfView === 'pick' && !String(saved.range ?? '').trim()) || (stamping && !picture);
     const needsMore = files.length > 0 && files.length < setup.least;
     const readScans = () => useToolValuesStore.getState().set(id, 'readText', 'Scanned pages too');
+    const better = useToolHelp()(id, files);
     const canReadScans = READS_SCANS.has(id) && !readsScans(saved);
     const states: ToolStates = {
         drop,
@@ -230,8 +232,8 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
             : broken
               ? {
                     ...pdfMessage(broken),
-                    action: 'Choose another',
-                    onAction: () => void choose(),
+                    action: better?.label ?? 'Choose another',
+                    onAction: better?.run ?? (() => void choose()),
                 }
               : needsMore
                 ? {
@@ -316,12 +318,8 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
             <ToggleGroupItem value="code">{t('Code')}</ToggleGroupItem>
         </ToggleGroup>
     ) : undefined;
-    const back =
-        chosen !== undefined && (result?.files.length ?? 0) > 1 ? (
-            <Button size="sm" onClick={() => setChosen(undefined)}>
-                {t('All files')}
-            </Button>
-        ) : null;
+    const made = result?.files.length ?? 0;
+    const among = !showLeft && chosen !== undefined && made > 1;
     const downloads =
         run.status === 'ready' && result
             ? pdfDownloads(id, result, Number.parseInt(String(saved.dpi ?? 150), 10))
@@ -332,13 +330,16 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
     const actions = (
         <>
             {showLeft && kindOfView === 'order' ? <PdfOrderActions order={order} /> : null}
-            {showLeft ? null : back}
+            {among ? (
+                <StatusNote>{t('{{a}} of {{b}}', { a: chosen + 1, b: made })}</StatusNote>
+            ) : null}
             {swap}
         </>
     );
     return (
         <ToolWorkspace
             run={run}
+            marking={showLeft}
             state={shownState}
             states={states}
             title={name}
@@ -369,7 +370,6 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
             guide={setup.guide}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 disabled: !downloads.length,
                 items: downloads.map((item) => ({
                     label: item.label,
@@ -462,6 +462,11 @@ export function PdfToolPage({ id, title, tasks, state }: PageTypeProps & { id: s
                                             : undefined
                                     }
                                 />
+                            ) : undefined
+                        }
+                        lead={
+                            among ? (
+                                <BackToAll label="All files" onBack={() => setChosen(undefined)} />
                             ) : undefined
                         }
                         onOpen={setChosen}

@@ -2,6 +2,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Command as CommandPrimitive } from 'cmdk';
 import type * as React from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
@@ -153,6 +154,20 @@ function CommandItem({
     );
 }
 
+function CommandLead({ waiting, first }: { waiting: boolean; first?: string }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        const root = ref.current?.closest('[cmdk-root]');
+        const items = [...(root?.querySelectorAll('[cmdk-item]:not([data-disabled=true])') ?? [])];
+        const group = ref.current?.closest('[cmdk-group]');
+        const others = items.filter((item) => !group?.contains(item));
+        const untouched = others[0]?.getAttribute('data-selected') === 'true';
+        if (!waiting && (first || untouched || !others.length))
+            root?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    }, [waiting, first]);
+    return <span ref={ref} hidden />;
+}
+
 function CommandFooter({
     hints,
     status,
@@ -192,5 +207,6 @@ export {
     CommandGroup,
     CommandInput,
     CommandItem,
+    CommandLead,
     CommandList,
 };

@@ -133,7 +133,6 @@ export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTyp
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: mail
                     ? [
                           {

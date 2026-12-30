@@ -257,7 +257,21 @@ const SAME = new Map([
     ['grey', 'gray'],
 ]);
 
-const SHORT = new Set(['qr', 'ai', 'id', 'ip', 'js', 'ts', 'md', 'ui', 'db', 'os', '3d', '2d']);
+const SHORT = new Set([
+    'qr',
+    'px',
+    'ai',
+    'id',
+    'ip',
+    'js',
+    'ts',
+    'md',
+    'ui',
+    'db',
+    'os',
+    '3d',
+    '2d',
+]);
 
 const stem = (word: string) =>
     word.length < 4 || word.endsWith('ss') || FILLER.has(word) || SKIP.has(word)

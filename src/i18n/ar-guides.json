@@ -3219,7 +3219,7 @@
     "Drawings made of lines, such as charts, may be left out. Compare the document with the PDF before you send it.": "قد تُستبعد الرسوم المكوّنة من خطوط، مثل الرسوم البيانية. قارن المستند بملف PDF قبل إرساله.",
     "How to use PDF to Excel": "طريقة استخدام تحويل PDF إلى Excel",
     "Pull the tables out of a PDF into an Excel workbook. Everything runs on this device.": "استخرج الجداول من PDF إلى مصنف Excel. يعمل كل شيء على هذا الجهاز.",
-    "Excel is first. CSV and JSON are under Download options.": "Excel هو الخيار الأول. تجد CSV وJSON ضمن “خيارات التنزيل”.",
+    "Excel, CSV and JSON are in the Download menu.": "توجد Excel وCSV وJSON في قائمة التنزيل.",
     "Yes, when the columns line up. Tables with lines are more exact.": "نعم، عندما تكون الأعمدة متحاذية. الجداول ذات الخطوط أدق.",
     "Tables without lines are found by their columns. If one looks wrong, compare it with the page.": "تُكتشف الجداول التي بلا خطوط من أعمدتها. إن بدا أحدها خاطئًا، فقارنه بالصفحة.",
     "How to use PDF to PowerPoint": "طريقة استخدام تحويل PDF إلى PowerPoint",

@@ -24,7 +24,7 @@ export function describeModel(id: string) {
     if (id === 'all-MiniLM-L6-v2')
         return {
             name: 'Meaning model',
-            use: 'Group lines by meaning, Find similar lines, Key phrase extractor',
+            use: 'Search, AI workspace, Group lines by meaning, Find similar lines, Key phrase extractor',
         };
     if (id === 'moonshine-base-ONNX')
         return { name: 'Voice typing model', use: 'The microphone in the AI chat and search' };
@@ -79,7 +79,12 @@ export async function storedModels(): Promise<StoredModel[]> {
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const REMOVED = 'devtools.meaning-removed';
+export const meaningRemoved = () => globalThis.localStorage?.getItem(REMOVED) === '1';
+export const meaningWanted = () => globalThis.localStorage?.removeItem(REMOVED);
+
 export async function removeModel(id: string) {
+    if (id === 'all-MiniLM-L6-v2') globalThis.localStorage?.setItem(REMOVED, '1');
     if (id === READER_ID) await removeReaderFiles();
     const cache = await caches.open(MODEL_CACHE);
     for (const request of await cache.keys())

@@ -26,6 +26,7 @@ import { useState, type Ref } from 'react';
 import { hitRows, rows, toolRows } from '@/components/shell/search-results';
 import { SearchPages } from '@/components/shell/search-pages';
 import { HomeNews } from '@/components/app-pages/home-news';
+import { SearchBest } from '@/components/shell/search-best';
 import { SearchMore } from '@/components/shell/search-more';
 import { CommandEmpty, CommandFooter, CommandGroup, CommandList } from '@/components/ui/command';
 import {
@@ -169,6 +170,7 @@ export function HomeHeroSection({
                                     hint="Try a tool name like “resize”, or describe the job in the AI workspace."
                                 />
                             )}
+                            {held || !typed ? null : <SearchBest query={query} onTool={open} />}
                             {held ? null : (
                                 <SearchPages
                                     query={query}

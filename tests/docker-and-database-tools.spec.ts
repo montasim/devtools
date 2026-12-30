@@ -180,7 +180,9 @@ test('Linked test data downloads SQL from the start', async ({ page }) => {
     await expect(tab(page, /^customers · 20/)).toBeVisible();
     const [file] = await Promise.all([
         page.waitForEvent('download'),
-        taskButton(page, 'Download').first().click(),
+        taskButton(page, 'Download')
+            .click()
+            .then(() => page.getByRole('menuitem').first().click()),
     ]);
     expect(file.suggestedFilename()).toMatch(/\.sql$/);
 });

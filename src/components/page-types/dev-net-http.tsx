@@ -130,7 +130,6 @@ export function DevNetHttp({ title = 'HTTP client', tasks, state }: PageTypeProp
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: result
                     ? [
                           textDownload(title, prettyBody(result), 'Response body'),

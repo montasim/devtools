@@ -162,7 +162,6 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
             onSave={() => void save()}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
             exactFormats

@@ -32,6 +32,7 @@ import { t } from '@/lib/language';
 const DRIVE = 'Google Drive';
 const WAYS = ['Link', 'Email', 'Work with AI'];
 const WAYS_WITH_DRIVE = ['Link', 'Email', DRIVE, 'Work with AI'];
+const NOTHING_TO_SAVE = 'Add something to work on first';
 const NOTHING_YET = 'Paste or type something first. There’s nothing to share yet.';
 const ASKS: Record<string, string> = {
     'Explain this': 'Explain this result step by step',
@@ -64,6 +65,7 @@ export function ToolShareDialog({
     fullRun,
     hiddenSecrets,
     files,
+    saving = false,
 }: {
     title: string;
     phone: boolean;
@@ -73,8 +75,9 @@ export function ToolShareDialog({
     fullRun?: ToolRun;
     hiddenSecrets?: string;
     files?: FileChoice[];
+    saving?: boolean;
 }) {
-    const [way, setWay] = useState('Link');
+    const [way, setWay] = useState(saving ? DRIVE : 'Link');
     const [prompt, setPrompt] = useState(ASKS['Explain this'] ?? '');
     const [locked, setLocked] = useState(false);
     const [password, setPassword] = useState('');
@@ -199,15 +202,22 @@ export function ToolShareDialog({
                 onChange={setWithSecrets}
             />
             <OverlayText kind="muted-xs">
-                {withSecrets
-                    ? t('Everyone who gets this can see: {{a}}.{{b}}', {
-                          a: secretNames || 'the secret values',
-                          b: way === 'Link' && !locked ? ' Require a password to be safer.' : '',
-                      })
-                    : t('Hidden: {{a}}. People see {{b}} instead.', {
-                          a: secretNames || 'the secret values',
-                          b: SECRET_MASK,
-                      })}
+                {saving
+                    ? withSecrets
+                        ? t('The file includes: {{a}}.', { a: secretNames || 'the secret values' })
+                        : t('Hidden: {{a}}. The file shows {{b}} instead.', {
+                              a: secretNames || 'the secret values',
+                              b: SECRET_MASK,
+                          })
+                    : withSecrets
+                      ? t('Everyone who gets this can see: {{a}}.{{b}}', {
+                            a: secretNames || 'the secret values',
+                            b: way === 'Link' && !locked ? ' Require a password to be safer.' : '',
+                        })
+                      : t('Hidden: {{a}}. People see {{b}} instead.', {
+                            a: secretNames || 'the secret values',
+                            b: SECRET_MASK,
+                        })}
             </OverlayText>
         </>
     ) : null;
@@ -253,14 +263,16 @@ export function ToolShareDialog({
             }}
             placement={phone ? 'sheet' : 'center'}
             width={520}
-            title={t('Share {{a}}', { a: title })}
+            title={saving ? t('Save to Google Drive') : t('Share {{a}}', { a: title })}
         >
-            <OverlaySegments
-                label="How to share"
-                options={canUseDrive && files ? WAYS_WITH_DRIVE : WAYS}
-                value={way}
-                onChange={setWay}
-            />
+            {saving ? null : (
+                <OverlaySegments
+                    label="How to share"
+                    options={canUseDrive && files ? WAYS_WITH_DRIVE : WAYS}
+                    value={way}
+                    onChange={setWay}
+                />
+            )}
             {problem ? <OverlayText kind="muted-xs">{problem}</OverlayText> : null}
             {way === 'Work with AI' ? (
                 <>
@@ -349,6 +361,7 @@ export function ToolShareDialog({
                 </>
             ) : way === DRIVE && (run ? ready : forDrive.length) ? (
                 <ShareDrive
+                    onlyYou={saving}
                     title={title}
                     choices={forDrive}
                     text={safe?.has || !forDrive.length ? emailed : undefined}
@@ -358,7 +371,7 @@ export function ToolShareDialog({
                     onClose={close}
                 />
             ) : way === DRIVE ? (
-                <OverlayText kind="muted-xs">{NOTHING_YET}</OverlayText>
+                <OverlayText kind="muted-xs">{saving ? NOTHING_TO_SAVE : NOTHING_YET}</OverlayText>
             ) : (
                 <>
                     {linkTab}

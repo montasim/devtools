@@ -112,7 +112,7 @@ export function SecToolPage({
             title={name}
             tasks={tasks ?? [{ label: name }]}
             optionsRight={id === 'uuid-generator' || UTILITY_GENERATOR_IDS.has(id)}
-            mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
+            mainAction={{ label: 'Download', items: downloads }}
             main={(size) => (
                 <SecToolResult setup={setup} run={run} size={size} now={now} missing={missing} />
             )}

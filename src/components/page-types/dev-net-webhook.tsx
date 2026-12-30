@@ -82,7 +82,6 @@ export function DevNetWebhook({ title = 'Webhook inbox', tasks, state }: PageTyp
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: inbox
                     ? [
                           jsonDownload(title, inbox.requests),

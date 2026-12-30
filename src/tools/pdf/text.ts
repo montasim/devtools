@@ -54,6 +54,7 @@ const NO_TEXT = () =>
     new ToolError(
         'This PDF has no text to read',
         'Its pages are pictures, such as scans. Open it in PDF to text and set Read text to Scanned pages too.',
+        { tool: 'pdf-to-text', values: { readText: 'Scanned pages too' } },
     );
 
 async function readLines(files: File[], context: RunContext) {

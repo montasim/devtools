@@ -11,10 +11,11 @@ import { plainAdvice } from '@/lib/plain-reason';
 import { markModelUsed, modelsChanged, onModelsChanged } from '@/lib/model-storage';
 import { isSecretField, settingsFor } from '@/lib/tool-settings';
 import { useHeldInput } from '@/hooks/use-held-input';
+import { useToolHelp } from '@/hooks/use-tool-help';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { askBeforeDownload } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
-import { idleContext, optionsOf, ToolError, type ToolAction } from '@/tools/define';
+import { idleContext, optionsOf, ToolError, type ToolAction, type ToolHelp } from '@/tools/define';
 import type { AnyTool } from '@/tools/index';
 import { runInWorker } from '@/tools/worker-pool';
 
@@ -32,6 +33,7 @@ export type ToolRun = {
         title: string;
         detail: string;
         action?: ToolAction;
+        help?: ToolHelp;
         consent?: { needs: ModelNeed[]; fallback?: ModelFallback };
     };
     progress?: { done: number; total: number };
@@ -55,6 +57,7 @@ export const problemOf = (error: unknown) =>
               title: error.message,
               detail: error.detail,
               ...(error.action ? { action: error.action } : {}),
+              ...(error.help ? { help: error.help } : {}),
               ...(error instanceof ConsentNeeded ? { consent: error.consent } : {}),
           }
         : {
@@ -135,6 +138,14 @@ function runOnPage(tool: AnyTool, input: unknown, options: Record<string, unknow
         return { error: problemOf(error) };
     }
 }
+
+const PAINT_LIMIT_MS = 100;
+
+const painted = () =>
+    new Promise<void>((resolve) => {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+        setTimeout(resolve, PAINT_LIMIT_MS);
+    });
 
 export function useToolRun(
     tool: AnyTool | undefined,
@@ -217,7 +228,12 @@ export function useToolRun(
         const start = () =>
             tool.runsIn === 'worker' || (tool.workerFrom && isLarge(input, tool))
                 ? runInWorker(tool.id, input, options, context)
-                : Promise.resolve(tool.run(input, options, context));
+                : tool.input === 'files'
+                  ? painted().then(() => {
+                        controller.signal.throwIfAborted();
+                        return tool.run(input, options, context);
+                    })
+                  : Promise.resolve(tool.run(input, options, context));
         const work = (
             tool.models && askBeforeDownload()
                 ? Promise.resolve(tool.models(options)).then(missingModels)
@@ -276,6 +292,13 @@ export function useToolRun(
             stop();
         };
     }, [waiting]);
+    const helpWith = useToolHelp();
+    const failure = now?.error;
+    const error = useMemo(() => {
+        if (!failure || failure.action || !tool) return failure;
+        const action = helpWith(tool.id, input, failure.help);
+        return action ? { ...failure, action } : failure;
+    }, [failure, tool, input, helpWith]);
     const status: ToolRunStatus = skip
         ? 'empty'
         : now?.error
@@ -291,7 +314,7 @@ export function useToolRun(
         result: status === 'ready' ? now?.result : undefined,
         previous: status === 'work' ? last : undefined,
         summary: status === 'ready' && tool ? tool.summary(now?.result, options, input) : [],
-        error: status === 'error' ? now?.error : undefined,
+        error: status === 'error' ? error : undefined,
         progress: settled.key === key ? settled.progress : undefined,
         stage: settled.key === key ? settled.stage : undefined,
         retry: () => setAttempt((count) => count + 1),

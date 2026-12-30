@@ -139,5 +139,12 @@
     ["revenue-calculator", "mrr forecast with churn"],
     ["cap-table-calculator", "how do my safes convert in a series a"],
     ["cap-table-calculator", "cap table after a funding round"],
-    ["cap-table-calculator", "what do founders get when the company is sold"]
+    ["cap-table-calculator", "what do founders get when the company is sold"],
+    ["bold-text-generator", "make bold text for my bio"],
+    ["italic-text-generator", "write this in italic text"],
+    ["cursive-text-generator", "cursive text for my name"],
+    ["strikethrough-text", "strikethrough text"],
+    ["upside-down-text", "turn this text upside down"],
+    ["small-caps-text", "small caps text"],
+    ["bubble-text", "bubble text letters"]
 ]

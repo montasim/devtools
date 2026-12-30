@@ -3,7 +3,16 @@ import type { ProgressInfo, RawImage } from '@huggingface/transformers';
 import { keepLargeFiles } from '@/lib/model-cache';
 import { noteRun } from '@/lib/model-runs';
 import { ToolError, type RunContext } from '@/tools/define';
-import { canvasFrom, canvasOf, copyOf, penOf, pixelsOf, type Canvas } from '@/tools/images/canvas';
+import {
+    canvasFrom,
+    canvasOf,
+    copyOf,
+    fitsCanvas,
+    hasAlpha,
+    penOf,
+    pixelsOf,
+    type Canvas,
+} from '@/tools/images/canvas';
 import { CUTOUT_MODEL, DEPTH_MODEL, UPSCALE_MODEL } from '@/tools/images/model-needs';
 import { blurPixels, clamp } from '@/tools/images/pixels';
 
@@ -90,10 +99,17 @@ async function ask(model: Model, canvas: Canvas, context: RunContext, spent: { m
     return 'depth' in first ? first.depth : first;
 }
 
+const answers = new Map<string, WeakMap<Canvas, RawImage>>();
+
 async function askOnce(model: Model, place: string, canvas: Canvas, context: RunContext) {
+    const known = answers.get(model.model) ?? new WeakMap<Canvas, RawImage>();
+    answers.set(model.model, known);
+    const before = known.get(canvas);
+    if (before) return before;
     const spent = { ms: 0 };
     const made = await ask(model, canvas, context, spent);
     void noteRun({ model: model.model, place, ...spent });
+    known.set(canvas, made);
     return made;
 }
 
@@ -150,7 +166,6 @@ export async function blurBehind(source: Canvas, blur: number, focus: number, co
 
 const TILE = 256;
 const OVERLAP = 16;
-export const UPSCALE_LIMIT = 2_000_000;
 
 export function tilesFor(width: number, height: number) {
     const step = TILE - OVERLAP * 2;
@@ -177,15 +192,26 @@ export function tilesFor(width: number, height: number) {
 }
 
 export async function doubleSize(source: Canvas, context: RunContext) {
-    if (source.width * source.height > UPSCALE_LIMIT)
+    if (!fitsCanvas(source.width * 2, source.height * 2))
         throw new ToolError(
             'This image is already large',
-            `It is ${source.width} × ${source.height} pixels. Upscaling runs on this device and takes images up to 2 megapixels. Crop it first, or use Image Resizer.`,
+            `It is ${source.width} × ${source.height} pixels, and twice that is more than a browser can draw. Crop it to the part you need first.`,
+            { tool: 'image-cropper' },
         );
     const [out, pen] = canvasOf(source.width * 2, source.height * 2);
     const spent = { ms: 0 };
     const tiles = tilesFor(source.width, source.height);
+    let shown = '';
     for (const [index, tile] of tiles.entries()) {
+        if (!globalThis.document?.hidden) await new Promise((resolve) => setTimeout(resolve));
+        context.signal.throwIfAborted();
+        const minutes = Math.ceil(((spent.ms / index) * (tiles.length - index)) / 60_000);
+        const label =
+            index > 2 && minutes > 1
+                ? `Enlarging the image, about ${minutes} minutes left`
+                : 'Enlarging the image';
+        if (label !== shown) context.stage?.(label);
+        shown = label;
         context.progress(index, tiles.length);
         const [part, ink] = canvasOf(tile.wide, tile.tall);
         ink.drawImage(source, -tile.left, -tile.top);
@@ -203,6 +229,7 @@ export async function doubleSize(source: Canvas, context: RunContext) {
         );
     }
     void noteRun({ model: UPSCALE.model, place: 'upscale-image', ...spent });
+    if (!hasAlpha(source)) return out;
     const alpha = copyOf(source, out.width, out.height);
     pen.globalCompositeOperation = 'destination-in';
     pen.drawImage(alpha, 0, 0);

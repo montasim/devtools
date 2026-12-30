@@ -188,7 +188,6 @@ export function DevCronPage({ title = 'Cron expression helper', tasks, state }: 
             guide={DEV_BUILD_GUIDES[ID]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'Schedule',

@@ -168,6 +168,7 @@ async function bcryptOf(password: string, cost: number, mark: string) {
         throw new ToolError(
             'Too long for bcrypt',
             `bcrypt reads only the first 72 bytes and this password has ${bytes.length}. Use Argon2id, or a shorter password.`,
+            { label: 'Use Argon2id', values: { task: 'Argon2id' } },
         );
     const { bcrypt } = await import('hash-wasm');
     const made = await bcrypt({ password: bytes, salt: randomBytes(16), costFactor: cost });

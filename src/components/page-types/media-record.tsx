@@ -278,7 +278,6 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: signal
                     ? [
                           {

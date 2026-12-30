@@ -155,7 +155,6 @@ export function PdfViewerPage({ id, title, tasks, state }: PageTypeProps & { id:
                       }
                     : {
                           label: 'Download',
-                          menuLabel: 'Download options',
                           disabled: !file,
                           items: [
                               {

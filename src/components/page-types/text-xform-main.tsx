@@ -22,6 +22,8 @@ import { useTextXform } from '@/hooks/use-text-xform';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { clipForPreview, foundStyles } from '@/lib/text-tools';
 import { reportLines } from '@/lib/bangla-reports';
+import { Button } from '@/components/ui/button';
+import type { ToolAction } from '@/tools/define';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { t } from '@/lib/language';
 
@@ -61,7 +63,7 @@ export function TextXformMain({
     };
     group?: string;
     skeleton?: number;
-    problem?: { title: string; detail: string };
+    problem?: { title: string; detail: string; action?: ToolAction };
     view?: { shown: ReactNode; copy: string };
 }) {
     const shown = useTextXform(tool, fallback);
@@ -91,7 +93,17 @@ export function TextXformMain({
         </CodeSurface>
     ) : problem && blank ? (
         <CodeSurface>
-            <ResultEmpty title={problem.title} hint={problem.detail} />
+            <ResultEmpty
+                title={problem.title}
+                hint={problem.detail}
+                action={
+                    problem.action ? (
+                        <Button size="sm" onClick={problem.action.run}>
+                            {t(problem.action.label)}
+                        </Button>
+                    ) : undefined
+                }
+            />
         </CodeSurface>
     ) : tool?.cards ? (
         <StyleGrid art={tool.art}>

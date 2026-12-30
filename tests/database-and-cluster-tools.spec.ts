@@ -411,7 +411,7 @@ test('the Save shortcut keeps nothing before a private file is checked', async (
 });
 
 async function chooseDownload(page: Page, name: RegExp) {
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     await page.getByRole('menuitem', { name }).click();
 }
 

@@ -2,6 +2,7 @@ import { removeUnusedModels } from '@/lib/model-storage';
 import { askToKeep } from '@/lib/persist-storage';
 import { useChatsStore } from '@/stores/chats';
 import { useLibraryStore } from '@/stores/library';
+import { fetchModelOnFirstVisit } from '@/stores/first-visit-model';
 import { readSetting } from '@/stores/settings';
 
 const DAY_MS = 86_400_000;
@@ -47,4 +48,5 @@ export function tidyOnStart(now = Date.now()) {
     if (recent) pruneRecent(now - recent * DAY_MS);
     if (readSetting<boolean>('Storage: Keep this data when space runs low', true) !== false)
         void askToKeep();
+    fetchModelOnFirstVisit();
 }

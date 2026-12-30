@@ -129,7 +129,6 @@ export function CombinePage({ title = 'Combine tables', tasks, state }: PageType
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (definition?.downloads ?? []).map((label) => ({
                     label,
                     onSelect: () => {

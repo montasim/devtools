@@ -17,6 +17,7 @@ import {
     Key01Icon,
     KeyboardIcon,
     LaptopIcon,
+    Link01Icon,
     Moon02Icon,
     Settings02Icon,
     SourceCodeIcon,
@@ -37,8 +38,11 @@ import {
 } from '@/hooks/use-shortcut-bindings';
 import { useKeptStorage } from '@/hooks/use-kept-storage';
 import { keptText } from '@/lib/persist-storage';
+import { canUseDrive } from '@/lib/google-drive';
+import { t } from '@/lib/language';
 import { ACCENTS, PLAIN_BACKGROUND } from '@/lib/setting-colors';
 import { useChatsStore } from '@/stores/chats';
+import { useDriveAccount } from '@/stores/drive-account';
 import { useLearntChoices } from '@/stores/learnt-choices';
 import { useLibraryStore } from '@/stores/library';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
@@ -54,6 +58,7 @@ export type SettingsKey =
     | 'aiws'
     | 'storage'
     | 'data'
+    | 'apps'
     | 'keys'
     | 'api'
     | 'about';
@@ -109,6 +114,17 @@ export const SETTINGS_CATEGORIES: {
         group: 'Data and access',
         hue: ART_HUES.teal,
     },
+    ...(canUseDrive
+        ? [
+              {
+                  key: 'apps' as const,
+                  icon: Link01Icon,
+                  label: 'Connected apps',
+                  group: 'Data and access',
+                  hue: ART_HUES.blue,
+              },
+          ]
+        : []),
     {
         key: 'api',
         icon: Key01Icon,
@@ -152,7 +168,8 @@ export type SettingControl =
               action?: SettingAction;
           }[];
       }
-    | { kind: 'address'; value: string };
+    | { kind: 'address'; value: string }
+    | { kind: 'drive' };
 
 export type SettingRow = {
     type: 'row';
@@ -361,7 +378,12 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         group('Downloads'),
         row(
             'Ask before every download',
-            'Every on-device model asks once before its first download. Turn off to download without asking.',
+            'Every on-device model asks once before its first download, except search by meaning. Turn off to download without asking.',
+            toggle(true),
+        ),
+        row(
+            'Download search by meaning on the first visit',
+            'Its model (about 23 MB) finds tools from what you describe, on this device. It is kept for next time and waits while your browser saves data.',
             toggle(true),
         ),
         row(
@@ -371,6 +393,12 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
     ],
     aiws: [
+        group('Understanding'),
+        row(
+            'Understand requests with online AI',
+            'Search and the AI workspace send your request to OpenRouter to find the right tool only when search by meaning isn’t on this device or can’t read your language. Files, pasted text and secrets are left out. Off: requests are matched on this device.',
+            toggle(true),
+        ),
         group('Learning'),
         row(
             'Learn from my choices in the AI workspace',
@@ -483,6 +511,14 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                     },
                 ],
             },
+        ),
+    ],
+    apps: [
+        group('Files'),
+        row(
+            'Google Drive',
+            'Files you save or share go to one DevTools folder in your own Google Drive. DevTools can reach only the files it puts there.',
+            { kind: 'drive' },
         ),
     ],
     keys: [
@@ -655,6 +691,7 @@ export function useSettings() {
     const threads = useChatsStore((state) => state.threads);
     const links = useSharedLinks((state) => state.links);
     const learnt = useLearntChoices((state) => state.choices.length);
+    const drive = useDriveAccount((state) => state.account);
     const kept = useKeptStorage();
     const { theme, set: applyTheme } = useTheme();
     const stored = useStoredModels();
@@ -689,6 +726,12 @@ export function useSettings() {
             : undefined,
         [settingKey('Storage', 'Chats')]:
             `${count(started.length, 'chat')} · ${sizeText(chatsBytes)}`,
+        [settingKey('Connected apps', 'Google Drive')]: drive
+            ? t(
+                  'Connected as {{a}} ({{b}}). Files you save or share go to the DevTools folder. Google asks again from time to time.',
+                  { a: drive.name, b: drive.email },
+              )
+            : undefined,
         [settingKey('AI workspace', 'What it has learnt')]: `${count(learnt, 'choice')}.`,
         [settingKey('Data and privacy', 'Your shared links')]: links.length
             ? `${active.length} active, ${locked} with a password. Manage them in Library → Shared.`
@@ -716,6 +759,7 @@ export function useSettings() {
             useToolValuesStore.getState().clear();
         },
         isModified,
+        driveConnected: drive !== null,
         live: (key: string) => live[key],
         nothingToClear: (action: SettingAction | undefined) =>
             (action === 'clear-library' && libraryCount === 0) ||
