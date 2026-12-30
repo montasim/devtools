@@ -221,6 +221,7 @@ function slices(rows: Row[], name: string) {
         throw new ToolError(
             `“${below.label}” is below zero`,
             'A part of a whole can’t be negative. Draw a bar chart instead.',
+            { label: 'Draw a bar chart', values: { type: 'bar' } },
         );
     if (!whole.length)
         throw new ToolError(`“${name}” has nothing above zero`, 'There is no part to draw.');
@@ -461,6 +462,7 @@ function build(input: string, chosen: Options): { config: ChartConfig; notes: st
             isBar
                 ? 'Draw up to 500 bars, or set Chart type to Line.'
                 : 'A radar chart is readable up to 40 labels. Set Chart type to Line or Bar.',
+            { label: 'Draw a line chart', values: { type: 'line' } },
         );
     const { soft, line, heading, base } = lookOf(chosen, names.length > 1);
     const isStacked = chosen.stacked && (isBar || isArea);

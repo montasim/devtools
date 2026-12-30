@@ -47,6 +47,7 @@ async function convert(page: Page, tool: string, name: string, buffer: Buffer) {
     await expect(button).toBeEnabled({ timeout: 30_000 });
     const saving = page.waitForEvent('download');
     await button.click();
+    await page.getByRole('menuitem').first().click();
     return readFileSync(await (await saving).path());
 }
 

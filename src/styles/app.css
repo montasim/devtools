@@ -94,6 +94,11 @@
     scroll-behavior: auto !important;
 }
 
+:root[data-motion='off'] [data-slot='work-main'][data-dim],
+:root[data-motion='off'] [data-slot='work-screen'] {
+    transition-delay: 300ms !important;
+}
+
 [data-swatch$='accent'] {
     --accent-colour: var(--swatch);
     --swatch-ring: var(--primary);

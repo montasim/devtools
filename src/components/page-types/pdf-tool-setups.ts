@@ -227,7 +227,7 @@ export function pdfToolSetup(id: string): PdfToolSetup {
                 ...(id === 'edit-pdf-text'
                     ? ['Click an outlined line and type in Details, or use Find and Replace with']
                     : VIEW_STEPS[view]),
-                'Download the result. Download options has the other formats',
+                'Download the result in the format you want',
             ],
             tip: TIPS[id] ?? 'Everything runs on this device. Nothing is uploaded.',
         },

@@ -2,6 +2,7 @@ import { Copy01Icon, Delete02Icon, Download04Icon, Upload04Icon } from '@hugeico
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 
+import { DriveConnection } from '@/components/app-pages/drive-connection';
 import { runSettingAction } from '@/components/app-pages/setting-actions';
 import type {
     SettingAction,
@@ -90,6 +91,7 @@ export function SettingsControl({
             />
         );
     }
+    if (control.kind === 'drive') return <DriveConnection onNote={onNote} />;
     if (control.kind === 'checks') {
         const checked = Array.isArray(value) ? value : [];
         return (

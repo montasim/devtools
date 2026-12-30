@@ -42,7 +42,6 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
             optionsRight
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: file
                     ? [{ label: file.label, onSelect: () => downloadBlob(file.name, file.make()) }]
                     : (own?.downloads ?? []).map((label) => ({

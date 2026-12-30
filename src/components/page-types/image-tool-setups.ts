@@ -173,7 +173,7 @@ export function imageToolSetup(id: string): ImageToolSetup {
                     ? ['Put the images in order with the arrows in the side panel']
                     : []),
                 'Change the settings: the result updates as you go',
-                'Download the result. Download options has the other formats',
+                'Download the result in the format you want',
             ],
             tip: TIPS[id] ?? 'Everything runs on this device. Nothing is uploaded.',
         },

@@ -7,7 +7,7 @@ import {
     Tick02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-work-progress';
@@ -128,7 +128,8 @@ function liveAmount(progress: LiveRun['progress']) {
     return `${progress.done} of ${progress.total}`;
 }
 
-function StripBar({ fraction }: { fraction?: number }) {
+function StripBar({ fraction: given }: { fraction?: number }) {
+    const fraction = given === undefined || given >= 1 ? undefined : given;
     return (
         <span
             role="progressbar"
@@ -138,10 +139,10 @@ function StripBar({ fraction }: { fraction?: number }) {
             className="h-1.5 overflow-hidden rounded-full bg-secondary"
         >
             <span
+                data-slot={fraction === undefined ? 'work-slide' : undefined}
                 className={cn(
                     'block h-full rounded-full bg-primary transition-[width] duration-200 ease-linear',
-                    fraction === undefined &&
-                        'w-1/3 motion-safe:animate-work-sheen motion-safe:bg-[linear-gradient(90deg,var(--primary)_0%,color-mix(in_srgb,var(--primary)_55%,white)_50%,var(--primary)_100%)] motion-safe:bg-[length:200%_100%]',
+                    fraction === undefined && 'w-1/3',
                 )}
                 style={fraction === undefined ? undefined : { width: `${fraction * 100}%` }}
             />
@@ -153,17 +154,24 @@ function WorkStrip({
     title,
     line,
     actions,
+    floating = false,
     children,
 }: {
     title: string;
     line?: string;
+    floating?: boolean;
     actions?: ReactNode;
     children: ReactNode;
 }) {
     return (
         <section
             aria-label={t(title)}
-            className="mx-3 mt-3 grid flex-none gap-2 rounded-xl border border-border bg-card px-3.5 py-3 shadow-[0_8px_24px_-16px_rgb(15_23_42/0.3)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1"
+            className={cn(
+                'grid flex-none gap-2 rounded-xl border border-border bg-card px-3.5 py-3',
+                floating
+                    ? 'w-full max-w-80 shadow-lg'
+                    : 'mx-3 mt-3 shadow-[0_8px_24px_-16px_rgb(15_23_42/0.3)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1',
+            )}
         >
             <div className="flex items-center gap-3">
                 <div role="status" aria-live="polite" className="grid min-w-0 flex-1 gap-0.5">
@@ -183,20 +191,22 @@ function WorkStrip({
     );
 }
 
-function LiveRunStrip({ live }: { live: LiveRun }) {
-    const [shown, setShown] = useState(false);
-    useEffect(() => {
-        const timer = setTimeout(() => setShown(true), 400);
-        return () => clearTimeout(timer);
-    }, []);
-    if (!shown) return null;
+function LiveRunCard({ live, aside }: { live: LiveRun; aside: boolean }) {
     const fraction = live.progress?.total
         ? Math.min(1, live.progress.done / live.progress.total)
         : undefined;
     return (
-        <WorkStrip title={live.stage ?? live.title} line={liveAmount(live.progress)}>
-            <StripBar fraction={fraction} />
-        </WorkStrip>
+        <div
+            data-slot="work-screen"
+            className={cn(
+                'pointer-events-none absolute inset-0 z-20 flex justify-center p-5',
+                aside ? 'items-end' : 'items-center',
+            )}
+        >
+            <WorkStrip floating title={live.stage ?? live.title} line={liveAmount(live.progress)}>
+                <StripBar fraction={fraction} />
+            </WorkStrip>
+        </div>
     );
 }
 
@@ -271,23 +281,31 @@ function WorkOverlay({
     work,
     active = true,
     live,
+    aside = false,
     children,
 }: {
     work: WorkProgress;
     active?: boolean;
     live?: LiveRun;
+    aside?: boolean;
     children: ReactNode;
 }) {
     const strip =
-        active && live ? (
-            <LiveRunStrip live={live} />
-        ) : active && work.plan && !work.dismissed && work.status !== 'done' ? (
+        !live && active && work.plan && !work.dismissed && work.status !== 'done' ? (
             <PlanStrip work={work} />
         ) : null;
     return (
         <div className="relative flex min-h-0 flex-1 flex-col">
             {strip}
-            <div className="flex min-h-0 flex-1 flex-col">{t(children)}</div>
+            <div
+                data-slot="work-main"
+                aria-busy={live ? true : undefined}
+                data-dim={live && !aside ? '' : undefined}
+                className="flex min-h-0 flex-1 flex-col"
+            >
+                {t(children)}
+            </div>
+            {live ? <LiveRunCard live={live} aside={aside} /> : null}
         </div>
     );
 }

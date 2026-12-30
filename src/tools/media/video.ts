@@ -41,6 +41,7 @@ async function openClip(file: File): Promise<Clip> {
         throw new ToolError(
             'No picture found',
             `${file.name} holds only sound. Use the audio tools for it.`,
+            { tool: 'audio-inspector' },
         );
     if (!(await video.canDecode()))
         throw new ToolError(
@@ -425,6 +426,10 @@ const gif = withClip(async (file, clip, options, context) => {
         throw new ToolError(
             `This GIF would have ${count.toLocaleString('en-US')} frames`,
             `Up to ${MAX_GIF_FRAMES} fit. Set End so the clip is about ${Math.floor(MAX_GIF_FRAMES / fps)} seconds or less, or lower the frames per second.`,
+            {
+                label: `Use ${Math.floor(MAX_GIF_FRAMES / fps)} seconds`,
+                values: { end: start + Math.floor(MAX_GIF_FRAMES / fps) },
+            },
         );
     const width = Math.round(options.n('width'));
     const height = Math.max(1, Math.round((width * clip.height) / clip.width));
@@ -484,6 +489,10 @@ const frames = withClip(async (file, clip, options, context) => {
         throw new ToolError(
             `That would save ${count.toLocaleString('en-US')} frames`,
             `Up to ${MAX_FRAMES} fit at once. Choose a longer interval or a shorter part.`,
+            {
+                label: `Take one every ${Math.ceil((end - start) / MAX_FRAMES)} s`,
+                values: { interval: Math.ceil((end - start) / MAX_FRAMES) },
+            },
         );
     const { type, ext, quality } = imageType(options);
     const { width, height } = clip;

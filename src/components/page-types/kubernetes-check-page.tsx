@@ -152,7 +152,6 @@ export function KubernetesCheckPage({ title = 'Kubernetes checker', tasks, state
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (definition?.downloads ?? []).map((label) => ({
                     label,
                     onSelect: () => {

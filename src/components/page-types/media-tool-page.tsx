@@ -10,7 +10,7 @@ import { MediaToolDetails } from '@/components/page-types/media-tool-details';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { VideoPreview } from '@/components/page-types/video-preview';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
+import { BackToAll, ResultSteps } from '@/components/ui/stage-steps';
 import { Pane, PaneRow, StatusNote } from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
@@ -220,6 +220,7 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
         return <FilesSavedPage id={id} saved={savedReport} title={title} tasks={tasks} />;
     const pictures = made?.files.map((file) => ({ width: 0, height: 0, ...file })) ?? [];
     const picture = pictures.length === 1 ? pictures[0] : pictures[opened ?? -1];
+    const among = shows && Boolean(picture) && pictures.length > 1;
     const facts: [string, string][] = first
         ? [
               ['Name', first.name],
@@ -232,10 +233,10 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
         : [];
     const actions = (
         <>
-            {shows && picture && pictures.length > 1 ? (
-                <Button size="sm" onClick={() => setOpened(undefined)}>
-                    {t('All frames')}
-                </Button>
+            {among ? (
+                <StatusNote>
+                    {t('{{a}} of {{b}}', { a: (opened ?? 0) + 1, b: pictures.length })}
+                </StatusNote>
             ) : null}
             {madeFirst && !joins ? (
                 <ToggleGroup
@@ -268,7 +269,7 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                     : undefined
             }
             exactFormats
-            mainAction={{ label: 'Download', menuLabel: 'Download options', items }}
+            mainAction={{ label: 'Download', items }}
             main={(size) => {
                 if (!first) return null;
                 if (made?.text && made.texts?.[0])
@@ -293,11 +294,23 @@ export function MediaToolPage({ title, tasks, state }: PageTypeProps) {
                                 : first.name
                         }
                         titleSize="xs"
+                        lead={
+                            among ? (
+                                <BackToAll label="All frames" onBack={() => setOpened(undefined)} />
+                            ) : undefined
+                        }
                         actions={actions}
                     >
                         {shows && made?.kind === 'image' ? (
                             picture ? (
-                                <ImageToolStage picture={picture} />
+                                <ResultSteps
+                                    at={opened}
+                                    total={pictures.length}
+                                    noun="frame"
+                                    onOpen={setOpened}
+                                >
+                                    <ImageToolStage picture={picture} />
+                                </ResultSteps>
                             ) : (
                                 <ImageToolGrid files={pictures} size={size} onOpen={setOpened} />
                             )

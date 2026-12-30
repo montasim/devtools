@@ -391,7 +391,7 @@
     "text-redactor": "Mask emails, phone and card numbers, secrets and names you list",
     "regex-escape": "Escape special characters so text matches literally in a regex",
     "regex-tester": "Try a regex or literal search on text and preview a replacement",
-    "find-and-replace": "Try a regex or literal search on text and preview a replacement",
+    "find-and-replace": "Swap a word or pattern for another everywhere in your text",
     "robots-txt-checker": "Test whether a crawler may fetch a path under a site’s robots.txt",
     "rsa-key-generator": "Create a 2048, 3072 or 4096-bit RSA key pair as PEM or DER",
     "rss-feed-viewer": "Fetch an RSS or Atom feed by URL and list its items, dates and problems",

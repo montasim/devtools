@@ -31,7 +31,6 @@ export function FilesSavedPage({
             }}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'Report (.txt)',

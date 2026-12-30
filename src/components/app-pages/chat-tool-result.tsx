@@ -464,12 +464,7 @@ export function ChatToolResult({
                               ))
                             : null}
                         {shown ? (
-                            <MenuButton
-                                label="Download"
-                                menuLabel="Download options"
-                                icon={Download04Icon}
-                                items={downloads}
-                            />
+                            <MenuButton label="Download" icon={Download04Icon} items={downloads} />
                         ) : null}
                     </ChatLayout>
                 </>

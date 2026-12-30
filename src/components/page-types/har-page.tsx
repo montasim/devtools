@@ -156,7 +156,6 @@ export function HarPage({ title = 'HAR viewer', tasks, state }: PageTypeProps) {
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
             exactFormats

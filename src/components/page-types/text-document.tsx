@@ -286,7 +286,6 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (live && definition
                     ? definition.downloads
                     : (own?.downloads ?? exportFirst(EXPORTS[exportAs] ?? 'HTML'))

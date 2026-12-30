@@ -134,7 +134,6 @@ export function HexViewerPage({ title = 'Hex viewer', tasks, state }: PageTypePr
             guide={FILES_TOOL_SETUPS[ID]?.guide}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items:
                     page && tool
                         ? [

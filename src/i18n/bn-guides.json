@@ -3219,7 +3219,7 @@
     "Drawings made of lines, such as charts, may be left out. Compare the document with the PDF before you send it.": "চার্টের মতো রেখা দিয়ে আঁকা ড্রয়িং বাদ পড়তে পারে। পাঠানোর আগে PDF-এর সঙ্গে ডকুমেন্টটি মিলিয়ে দেখুন।",
     "How to use PDF to Excel": "PDF থেকে Excel যেভাবে ব্যবহার করবেন",
     "Pull the tables out of a PDF into an Excel workbook. Everything runs on this device.": "PDF থেকে টেবিল বের করে Excel ওয়ার্কবুকে নিন। সবকিছু এই ডিভাইসেই চলে।",
-    "Excel is first. CSV and JSON are under Download options.": "প্রথমেই থাকে Excel। CSV ও JSON আছে “ডাউনলোড অপশন”-এ।",
+    "Excel, CSV and JSON are in the Download menu.": "Excel, CSV ও JSON আছে ডাউনলোড মেনুতে।",
     "Yes, when the columns line up. Tables with lines are more exact.": "হ্যাঁ, কলামগুলো সারিবদ্ধ থাকলে। রেখাযুক্ত টেবিল বেশি নিখুঁত হয়।",
     "Tables without lines are found by their columns. If one looks wrong, compare it with the page.": "রেখাহীন টেবিল কলাম দেখে খুঁজে নেওয়া হয়। কোনোটি ভুল মনে হলে পৃষ্ঠার সঙ্গে মিলিয়ে দেখুন।",
     "How to use PDF to PowerPoint": "PDF থেকে PowerPoint যেভাবে ব্যবহার করবেন",

@@ -189,7 +189,6 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: definition
                     ? definition.downloads.map((label) => ({
                           label,

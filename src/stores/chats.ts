@@ -32,7 +32,7 @@ export type StoredMessage = {
 
 export type MessageTrace = {
     ms: number;
-    by: 'words' | 'meaning' | 'chosen';
+    by: 'words' | 'meaning' | 'chosen' | 'online';
     scores: { id: string; score: number }[];
     learnt?: string;
     learning: boolean;

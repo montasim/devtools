@@ -229,7 +229,6 @@ export function ResumePage({ title = 'Resume builder', tasks, state }: PageTypeP
             guide={GUIDE}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'PDF document (.pdf)',

@@ -31,6 +31,7 @@ import { EditorTab, EditorTabs } from '@/components/ui/ide';
 import { Input } from '@/components/ui/input';
 import { SkeletonRegion } from '@/components/ui/skeleton';
 import { ToolArt } from '@/components/ui/tool-art';
+import { useToolHelp } from '@/hooks/use-tool-help';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { isTooLong, openWorkbook, opensWorkbooks, sheetSpot, tooLong } from '@/lib/open-workbook';
 import { isWorkbook, WORKBOOK_ACCEPT } from '@/lib/workbook-types';
@@ -48,6 +49,7 @@ import type { TextMark } from '@/lib/text-marks';
 import { useTouchText } from '@/hooks/use-phone';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/language';
+import { textHelp } from '@/lib/tool-help';
 
 const FILE_LABELS: Record<string, string> = { Markdown: 'MD', HTML: 'HTML' };
 
@@ -206,6 +208,8 @@ function TextSource({
     const spot = sheetSpot(toolId, label);
     const sheets = useOpenSheets((store) => store.books[spot]);
     const failed = useOpenSheets((store) => store.failed);
+    const [tried, setTried] = useState<File>();
+    const helpWith = useToolHelp();
     const turn = useRef(0);
     const begin = () => {
         setError('');
@@ -231,6 +235,7 @@ function TextSource({
         const [chosen] = files;
         if (!chosen) return;
         const own = begin();
+        setTried(onFiles || onFile ? undefined : chosen);
         const isLatest = () => turn.current === own;
         setOpening(files.some((file) => isWorkbook(file.name)));
         read(files, chosen, isLatest)
@@ -244,6 +249,7 @@ function TextSource({
     };
     const paste = () => {
         onPaste?.();
+        setTried(undefined);
         navigator.clipboard
             .readText()
             .then(take, () =>
@@ -269,6 +275,8 @@ function TextSource({
             </Button>
         </span>
     );
+    const better =
+        error && toolId && tried ? helpWith(toolId, tried, textHelp(tried.name)) : undefined;
     const problem = error || (failed?.toolId === toolId ? failed.message : '');
     const body = (
         <div
@@ -386,6 +394,11 @@ function TextSource({
             {problem ? (
                 <div className="absolute inset-x-3 bottom-3 rounded-lg border border-destructive/40 bg-destructive-soft px-2.5 py-2">
                     <ImportError>{worded(problem)}</ImportError>
+                    {better ? (
+                        <Button size="sm" onClick={better.run}>
+                            {t(better.label)}
+                        </Button>
+                    ) : null}
                 </div>
             ) : null}
             <div

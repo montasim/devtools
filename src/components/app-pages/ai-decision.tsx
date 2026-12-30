@@ -36,6 +36,7 @@ export type DecisionTrace = {
     decided: { title: string; why: string };
     settings: { words: string; value: string }[];
     engine?: string;
+    online?: boolean;
 };
 
 const STEP_MS = 550;
@@ -138,12 +139,14 @@ export function AiDecision({
                                 {t('Decided in')} {trace.time}
                             </ChatText>
                             <ChatText kind="muted-truncate">
-                                {open
-                                    ? t('· on this device{{a}}', { a: tokens })
-                                    : t('· {{a}} steps · on this device{{b}}', {
-                                          a: steps.length,
-                                          b: tokens,
-                                      })}
+                                {trace.online
+                                    ? t('· with online AI')
+                                    : open
+                                      ? t('· on this device{{a}}', { a: tokens })
+                                      : t('· {{a}} steps · on this device{{b}}', {
+                                            a: steps.length,
+                                            b: tokens,
+                                        })}
                             </ChatText>
                             <ChatText kind="spacer" />
                             <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} />

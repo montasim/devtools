@@ -23,10 +23,13 @@ export const EXTENSION: Record<Format, string> = {
 const MOST_PIXELS = 100_000_000;
 const LONGEST_SIDE = 16_384;
 
+export const fitsCanvas = (w: number, h: number) =>
+    w <= LONGEST_SIDE && h <= LONGEST_SIDE && w * h <= MOST_PIXELS;
+
 export function canvasOf(width: number, height: number): [Canvas, Pen] {
     const w = Math.max(1, Math.round(width));
     const h = Math.max(1, Math.round(height));
-    if (w > LONGEST_SIDE || h > LONGEST_SIDE || w * h > MOST_PIXELS)
+    if (!fitsCanvas(w, h))
         throw new ToolError(
             'The result would be too large',
             `It would be ${w} × ${h} pixels. Browsers can draw up to ${LONGEST_SIDE} pixels a side and 100 megapixels. Use a smaller size.`,

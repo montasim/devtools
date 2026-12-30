@@ -114,7 +114,6 @@ export function SchemaComparePage({ title = 'Schema compare', tasks, state }: Pa
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     ...(found?.identical
                         ? []

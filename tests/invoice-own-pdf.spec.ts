@@ -60,7 +60,7 @@ async function open(page: Page, name: string, buffer: Buffer) {
 }
 
 async function save(page: Page, item: string) {
-    await page.getByRole('button', { name: 'Download options' }).click();
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const saving = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: item, exact: true }).click();
     const file = await saving;

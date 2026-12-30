@@ -109,7 +109,6 @@ export function UtilCalculatorPage({ title = 'Calculator', tasks, state }: PageT
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     ...(schedule ? [{ label: 'Table as CSV' }] : []),
                     ...(CHARTS.has(id) ? [{ label: 'Chart as PNG' }] : []),

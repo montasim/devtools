@@ -25,7 +25,7 @@ const list = (...items: (string | LegalText[])[]): LegalBlock => ({
 
 export const PRIVACY: LegalDoc = {
     title: 'Privacy Policy',
-    updated: '28 Dec 2026',
+    updated: '29 Dec 2026',
     sections: [
         {
             id: 'local-tools',
@@ -39,7 +39,13 @@ export const PRIVACY: LegalDoc = {
                     'Screen, camera and voice recordings stay in the open tab until you download them or close it. The on-device AI tools, such as background removal, upscaling, text recognition and speech to text, download their models once and then run in your browser; your files and text are not sent with that download.',
                 ),
                 p(
+                    'On your first visit DevTools downloads one small AI model (about 23 MB) from Hugging Face, which finds tools from what you describe. It is kept in this browser and used again on later visits, and what you type is not sent with it. Hugging Face sees the normal data of a download, such as your IP address. You can turn this off or remove the model in Settings → AI models, and it waits while your browser is set to save data.',
+                ),
+                p(
                     'Your data only leaves the device when you choose an action that sends it somewhere: a share link, a short link, an email, the API, a network lookup or an integration. Those are described below.',
+                ),
+                p(
+                    'There is one exception, which you can turn off in Settings → AI workspace: when search by meaning isn’t on this device or can’t read your language, and online AI is available, search and the AI workspace send the request you type to OpenRouter, which passes it to an AI model that finds the right tool. Attached files, the text under or in quotes after a request, and what looks like a password, key, email address or long number are left out. DevTools asks for providers that don’t store or train on requests, and keeps recent requests only in memory to answer the same one faster.',
                 ),
             ],
         },
@@ -106,8 +112,7 @@ export const PRIVACY: LegalDoc = {
                     'Vercel hosts DevTools. A PostgreSQL database stores share links, short links with their clicks per day, API key records, webhook captures, short-lived request counts kept under a scrambled form of the address, and daily totals of how often each tool is opened.',
                     'Resend delivers the emails DevTools sends. It receives the recipient’s address and the message, which can be a confirmation link, a share link, a result or a note.',
                     'Work with AI opens ChatGPT, Claude or another assistant you pick with the text you chose to send. Opening an email draft hands the text to your own mail app. Those services handle it under their own privacy policies.',
-                    'Saving to Google Drive, Dropbox or OneDrive downloads the file to your device and opens the service, where you upload it yourself.',
-                    'Sharing through Google Drive signs you in with Google in its own window, and only when you choose it. The file goes from your browser straight to your Google Drive. DevTools can reach only the files it put there, stores neither the file nor your Google account details, and forgets the sign-in when you close or reload the page.',
+                    'Saving or sharing through Google Drive signs you in with Google in its own window, and only when you choose it. The file goes from your browser straight to your Google Drive. It’s kept in one DevTools folder, and DevTools can reach only the files it put there. The DevTools server never receives the file or your Google account. This browser remembers your Google name, email and the folder’s address until you disconnect in Settings, Connected apps. The sign-in itself is forgotten when you close or reload the page.',
                 ),
             ],
         },

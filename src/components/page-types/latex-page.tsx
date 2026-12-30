@@ -78,7 +78,6 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
             idle={!source.trim()}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 disabled: !source.trim(),
                 items: (TEXT_DOC_TOOLS[ID]?.downloads ?? ['PDF', 'ZIP']).map((label) => ({
                     label,

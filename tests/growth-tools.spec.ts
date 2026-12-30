@@ -148,7 +148,7 @@ test('The chart downloads as a sharp PNG and the table as CSV', async ({ page })
     await openTool(page, 'runway-calculator');
     await expect(chart(page, 'Cash month by month')).toBeVisible();
     const save = async (label: string) => {
-        await page.getByRole('button', { name: 'Download options' }).click();
+        await page.getByRole('button', { name: 'Download', exact: true }).click();
         const [file] = await Promise.all([
             page.waitForEvent('download'),
             page.getByRole('menuitem', { name: label }).click(),

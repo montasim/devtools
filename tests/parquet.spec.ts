@@ -245,7 +245,10 @@ test('the pages convert a table, open the file and save it back as CSV', async (
     await expect(page.getByRole('cell', { name: 'int64' })).toBeVisible({ timeout: 60_000 });
     const [made] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: 'Download', exact: true }).click(),
+        page
+            .getByRole('button', { name: 'Download', exact: true })
+            .click()
+            .then(() => page.getByRole('menuitem').first().click()),
     ]);
     expect(made.suggestedFilename()).toMatch(/\.parquet$/);
     const bytes = await readFile(await made.path());
@@ -266,7 +269,10 @@ test('the pages convert a table, open the file and save it back as CSV', async (
     await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
     const [saved] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: 'Download', exact: true }).click(),
+        page
+            .getByRole('button', { name: 'Download', exact: true })
+            .click()
+            .then(() => page.getByRole('menuitem').first().click()),
     ]);
     expect(saved.suggestedFilename()).toBe('rows.csv');
     expect(await readFile(await saved.path(), 'utf8')).toBe(`${LIST}\n`);

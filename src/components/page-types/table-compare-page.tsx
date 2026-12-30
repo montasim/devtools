@@ -109,7 +109,6 @@ export function TableComparePage({ title = 'Compare tables', tasks, state }: Pag
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (definition?.downloads ?? []).map((label) => ({
                     label,
                     onSelect: () => save(label),

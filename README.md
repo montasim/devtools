@@ -146,12 +146,15 @@ reference/        The design the app follows
 
 The maintained deployment runs at [devtoolsn.vercel.app](https://devtoolsn.vercel.app). A deployment needs:
 
-| Variable         | Purpose                                     |
-| ---------------- | ------------------------------------------- |
-| `DATABASE_URL`   | PostgreSQL connection                       |
-| `BASE_URL`       | Public site address, used in API key emails |
-| `RESEND_API_KEY` | Resend key for sending API keys             |
-| `FROM_EMAIL`     | Verified sender address                     |
+| Variable                | Purpose                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | PostgreSQL connection                                                                   |
+| `BASE_URL`              | Public site address, used in API key emails                                             |
+| `RESEND_API_KEY`        | Resend key for sending API keys                                                         |
+| `FROM_EMAIL`            | Verified sender address                                                                 |
+| `OPENROUTER_API_KEY`    | Optional: lets search and the AI workspace understand requests with free online models  |
+| `OPENROUTER_PER_DAY`    | Optional: the most requests sent to them a day, 900 unless set                          |
+| `VITE_GOOGLE_CLIENT_ID` | Optional: turns on Google Drive in Save, Share and Settings; read when the app is built |
 
 Run `pnpm db:migrate` before serving traffic.
 

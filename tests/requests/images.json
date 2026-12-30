@@ -202,5 +202,7 @@
     ["image-viewer", "find objects in a photo"],
     ["image-viewer", "what is in this photo"],
     ["blur-and-redact", "blur faces"],
-    ["find-photos-of-a-person", "photos of me"]
+    ["find-photos-of-a-person", "photos of me"],
+    ["image-watermark-remover", "remove the watermark from this image"],
+    ["heic-to-jpg", "convert heic to jpg"]
 ]

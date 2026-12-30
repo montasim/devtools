@@ -62,7 +62,6 @@ export function DevNetLookup({
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: reportDownloads(title, report),
             }}
             main={

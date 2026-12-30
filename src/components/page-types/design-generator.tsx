@@ -104,7 +104,7 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
             onSecret={(key, value) => setSecrets((current) => ({ ...current, [key]: value }))}
             settingsFirst={drawsCode}
             optionsRight={drawsCode}
-            mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
+            mainAction={{ label: 'Download', items: downloads }}
             main={(size) => (
                 <Canvas>
                     {made && code ? (

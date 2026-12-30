@@ -1,7 +1,8 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 
-import { ArrowLeft01Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon } from '@/lib/arrow-icons';
 import { t } from '@/lib/language';
 
 const TAKES_ARROWS =
@@ -71,4 +72,46 @@ function StageSteps({
     );
 }
 
-export { StageSteps };
+const STEP_LABELS = {
+    image: ['Previous image', 'Next image'],
+    file: ['Previous file', 'Next file'],
+    frame: ['Previous frame', 'Next frame'],
+} as const;
+
+function ResultSteps({
+    at,
+    total,
+    noun,
+    onOpen,
+    children,
+}: {
+    at?: number;
+    total: number;
+    noun: keyof typeof STEP_LABELS;
+    onOpen: (index: number) => void;
+    children: ReactNode;
+}) {
+    if (at === undefined || total < 2) return children;
+    const [previous, next] = STEP_LABELS[noun];
+    return (
+        <StageSteps
+            previous={previous}
+            next={next}
+            onPrevious={at > 0 ? () => onOpen(at - 1) : undefined}
+            onNext={at < total - 1 ? () => onOpen(at + 1) : undefined}
+        >
+            {children}
+        </StageSteps>
+    );
+}
+
+function BackToAll({ label, onBack }: { label: string; onBack: () => void }) {
+    return (
+        <Button size="sm" onClick={onBack}>
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
+            {t(label)}
+        </Button>
+    );
+}
+
+export { BackToAll, ResultSteps, StageSteps };

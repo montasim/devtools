@@ -91,7 +91,6 @@ export function DevNetSocket({ title = 'WebSocket tester', tasks, state }: PageT
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: reportDownloads(title, report),
             }}
             main={

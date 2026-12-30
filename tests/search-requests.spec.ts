@@ -8,6 +8,7 @@ import devBRequests from './requests/dev-b.json' with { type: 'json' };
 import utilitiesRequests from './requests/utilities.json' with { type: 'json' };
 import dataSecurityAiRequests from './requests/data-security-ai.json' with { type: 'json' };
 import designSocialBusinessRequests from './requests/design-social-business.json' with { type: 'json' };
+import textRequests from './requests/text.json' with { type: 'json' };
 import mediaRequests from './requests/media.json' with { type: 'json' };
 
 const SLICES: Record<string, [string, string][]> = {
@@ -18,6 +19,7 @@ const SLICES: Record<string, [string, string][]> = {
     utilities: utilitiesRequests as [string, string][],
     'data-security-ai': dataSecurityAiRequests as [string, string][],
     'design-social-business': designSocialBusinessRequests as [string, string][],
+    text: textRequests as [string, string][],
     media: mediaRequests as [string, string][],
 };
 

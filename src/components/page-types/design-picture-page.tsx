@@ -65,13 +65,12 @@ export function DesignPicturePage({ id, title, tasks, state }: PageTypeProps & {
                         ? 'Download the favicon package, or one PNG, ICO or SVG'
                         : css
                           ? 'Copy the CSS, or download it'
-                          : 'Copy the code, or download the picture from Download options',
+                          : 'Copy the code, or download the picture from the Download menu',
                 ],
                 tip: 'Everything is drawn on this device.',
             }}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: code
                     ? designDownloads(id, code, options).map((item) => ({
                           label: item.label,

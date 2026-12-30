@@ -160,19 +160,6 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
             guide={bangla ? BANGLA_GUIDE : undefined}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
-                onClick: bangla
-                    ? () =>
-                          downloadText(
-                              'bangla-fonts.css',
-                              fontsCss(
-                                  pinned.length
-                                      ? BANGLA_FONTS.filter((font) => pinned.includes(font.id))
-                                      : BANGLA_FONTS,
-                              ),
-                              'text/css',
-                          )
-                    : undefined,
                 items: bangla
                     ? [
                           ...(pinned.length

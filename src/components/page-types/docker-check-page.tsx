@@ -122,7 +122,6 @@ export function DockerCheckPage({ title = 'Docker checker', tasks, state }: Page
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (definition?.downloads ?? []).map((label) => ({
                     label,
                     onSelect: () => {

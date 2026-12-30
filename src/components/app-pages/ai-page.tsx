@@ -33,6 +33,7 @@ import { useChatDraft } from '@/stores/chat-draft';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useSearchMeaning } from '@/stores/search-meaning';
 import { useChatsStore } from '@/stores/chats';
+import { modelReads, useOnlineAi, useOnlineOn } from '@/stores/online-ai';
 import { useSetting } from '@/stores/settings';
 
 import { AppShell } from '@/components/shell/app-shell';
@@ -213,6 +214,11 @@ export default function AiPage({ state }: { state: string }) {
     const navigate = useNavigate();
     const [sent, setSent] = useState(false);
     const [waiting, setWaiting] = useState(false);
+    const [asking, setAsking] = useState(false);
+    const here = useSearchMeaning((store) => modelReads(store.status, ''));
+    const online = useOnlineOn() && !here;
+    const checkOnline = useOnlineAi((state) => state.check);
+    useEffect(() => void checkOnline(), [checkOnline]);
     const [draft] = useState(() => useChatDraft.getState().take());
     const [dropped] = useState(() => keepChatFiles(useChosenFiles.getState().take('ai') ?? []));
     const checkMeaning = useSearchMeaning((store) => store.check);
@@ -632,12 +638,14 @@ export default function AiPage({ state }: { state: string }) {
                             recall={recall}
                             onSend={(text, files, chosen) => {
                                 const last = current ? threads[current]?.at(-1)?.id : undefined;
+                                if (asking) return false;
                                 if (!files.length && chatBusy(last)) {
                                     setWaiting(true);
                                     return false;
                                 }
                                 setWaiting(false);
-                                void send(text, files, chosen);
+                                setAsking(online);
+                                void send(text, files, chosen).finally(() => setAsking(false));
                                 return true;
                             }}
                             draft={current ? '' : draft}
@@ -649,11 +657,17 @@ export default function AiPage({ state }: { state: string }) {
                                       : dropped
                             }
                             note={
-                                waiting ? (
+                                asking ? (
+                                    'Finding the right tool…'
+                                ) : waiting ? (
                                     'The last picture is still being made. Send this when it’s ready.'
                                 ) : (
                                     <>
-                                        {t('Runs on this device, except web lookups ·')}{' '}
+                                        {online
+                                            ? t(
+                                                  'Online AI reads your request, never your files or pasted text ·',
+                                              )
+                                            : t('Runs on this device, except web lookups ·')}{' '}
                                         <ChatNoteLink onClick={() => setAbilities(true)}>
                                             {t('What the chat can do')}
                                         </ChatNoteLink>

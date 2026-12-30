@@ -57,7 +57,7 @@ test('file compare', async ({ page }) => {
 
 test('the HTML report', async ({ page }) => {
     await openJsonDiff(page);
-    await taskButton(page, 'Download options').click();
+    await taskButton(page, 'Download').click();
     const saving = page.waitForEvent('download');
     await chooseMenuItem(page, 'HTML report');
     const report = await readFile(await (await saving).path(), 'utf8');

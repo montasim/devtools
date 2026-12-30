@@ -5,6 +5,7 @@ import { hitRows, rows } from '@/components/shell/search-results';
 import { Badge } from '@/components/ui/badge';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
+import { useMeaningLeads } from '@/hooks/use-lead-hits';
 import { useMeaningHits } from '@/hooks/use-meaning-hits';
 import { pagesFor, type PageLabel } from '@/lib/app-routes';
 import { referenceHits, TOPIC_LOOKS } from '@/lib/reference';
@@ -29,11 +30,13 @@ export function SearchMore({
     onAskAi: () => void;
 }) {
     const typed = query.trim();
-    const byMeaning = hitRows(useMeaningHits(typed, found), onTool);
+    const leads = useMeaningLeads(typed);
+    const byMeaning = hitRows(useMeaningHits(leads ? '' : typed, found), onTool);
     const model = useSearchMeaning();
     const sentence = Boolean(typed) && wantsMeaning(typed);
     const links = referenceHits(typed);
-    const matched = found.length + byMeaning.length + pagesFor(typed).length + links.length > 0;
+    const matched =
+        leads || found.length + byMeaning.length + pagesFor(typed).length + links.length > 0;
     const offer = sentence && (model.status === 'off' || model.status === 'error');
     const tryAgain = () => {
         model.ask();
@@ -113,7 +116,7 @@ export function SearchMore({
                         : {})}
                     onHide={model.hide}
                     reason="Search by meaning finds tools from what you describe, using a model on your device."
-                    onDownload={model.start}
+                    onDownload={() => model.start()}
                     onClose={model.hide}
                 />
             ) : null}

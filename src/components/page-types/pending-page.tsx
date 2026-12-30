@@ -9,7 +9,7 @@ export function PendingPage({ title = 'Tool', tasks }: PageTypeProps) {
         <ToolWorkspace
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            mainAction={{ label: 'Download', menuLabel: 'Download options', items: [] }}
+            mainAction={{ label: 'Download', items: [] }}
             main={
                 <Canvas>
                     <Text tone="muted">{t('This page type isn’t built yet.')}</Text>

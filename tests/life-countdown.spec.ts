@@ -32,6 +32,7 @@ test('the days left follow the country, the sex and the own estimate', async ({ 
     await expect(page.getByText('2,192 days of bonus time', { exact: true })).toBeVisible();
     const saved = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await page.getByRole('menuitem').first().click();
     const text = await readFile(await (await saved).path(), 'utf8');
     expect(text).toContain('2,192 days of bonus time');
     expect(text).toContain('Wed, 1 Jan 2020');

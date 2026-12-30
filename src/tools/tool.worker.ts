@@ -180,6 +180,7 @@ addEventListener('message', (event: MessageEvent<WorkerJob>) => {
     const context = {
         signal: new AbortController().signal,
         progress: (done: number, total: number) => reply({ job, kind: 'progress', done, total }),
+        stage: (label: string) => reply({ job, kind: 'stage', label }),
     };
     Promise.resolve()
         .then(() =>
@@ -197,6 +198,7 @@ addEventListener('message', (event: MessageEvent<WorkerJob>) => {
                     kind: 'error',
                     title: error instanceof Error ? error.message : 'Something went wrong',
                     detail: error instanceof ToolError ? error.detail : '',
+                    ...(error instanceof ToolError && error.help ? { help: error.help } : {}),
                 }),
         );
 });

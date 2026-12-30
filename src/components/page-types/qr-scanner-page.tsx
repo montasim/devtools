@@ -61,7 +61,6 @@ export function QrScannerPage({ title = 'QR code scanner', tasks, state }: PageT
             optionsRight
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     ...(text
                         ? [{ label: 'Text', onSelect: () => downloadText('qr-code.txt', text) }]

@@ -4,6 +4,7 @@ import { ImageToolText } from '@/components/page-types/image-tool-text';
 import { ColorResultGrid } from '@/components/ui/color-result';
 import { Pane, PaneRow } from '@/components/ui/code';
 import { StageRow } from '@/components/ui/image-stage';
+import { ResultSteps } from '@/components/ui/stage-steps';
 import { Canvas } from '@/components/ui/workspace';
 import type { ImageMarks } from '@/hooks/use-image-marks';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
@@ -102,7 +103,14 @@ export function ImageToolMain({
     const one = result.files.length === 1 ? first : result.files[chosen ?? -1];
     if (one)
         return (
-            <ImageToolStage picture={one} marks={marks} things={one.found?.objects} onFit={onFit} />
+            <ResultSteps at={chosen} total={result.files.length} noun="image" onOpen={onOpen}>
+                <ImageToolStage
+                    picture={one}
+                    marks={marks}
+                    things={one.found?.objects}
+                    onFit={onFit}
+                />
+            </ResultSteps>
         );
     return <ImageToolGrid files={result.files} size={size} onOpen={onOpen} />;
 }

@@ -18,7 +18,12 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     webServer: {
-        env: { VITE_GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com' },
+        env: {
+            VITE_GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com',
+            ...(process.env.ONLINE
+                ? { OPENROUTER_API_KEY: 'stand-in', OPENROUTER_URL: 'http://localhost:3399' }
+                : {}),
+        },
         command: DEV
             ? `pnpm exec vite dev --port ${PORT} --strictPort`
             : `pnpm build && pnpm exec vite preview --port ${PORT} --strictPort`,

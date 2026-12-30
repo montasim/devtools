@@ -148,7 +148,6 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             tasks={tasks ?? [{ label: title }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (
                     (identity && DOWNLOADS[identity.id]) ?? ['Patch (.diff)', 'HTML report']
                 ).map((label) => ({

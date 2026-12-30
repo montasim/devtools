@@ -210,7 +210,6 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: Object.keys(IMAGE_FORMATS).map((format) => ({
                     label: format,
                     onSelect: () => save(format),

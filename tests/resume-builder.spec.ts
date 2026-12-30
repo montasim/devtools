@@ -24,7 +24,7 @@ async function open(page: Page) {
 }
 
 async function saveFile(page: Page, name: string) {
-    await button(page, 'Download options').click();
+    await button(page, 'Download').click();
     const [file] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('menuitem', { name }).click(),
@@ -150,6 +150,7 @@ test('the checklist opens the section, and a nameless resume can’t be download
     let saved = 0;
     page.on('download', () => (saved += 1));
     await taskButton(page, 'Download').click();
+    await page.getByRole('menuitem').first().click();
     await expect(page.getByText('Add your name').first()).toBeVisible();
     await page.waitForTimeout(1500);
     expect(saved).toBe(0);

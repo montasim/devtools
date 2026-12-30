@@ -106,7 +106,6 @@ export function ParquetPageView({ title = 'Parquet viewer', tasks, state }: Page
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (['CSV', 'JSON'] as const).map((label) => ({
                     label,
                     onSelect: page ? () => download(label) : undefined,

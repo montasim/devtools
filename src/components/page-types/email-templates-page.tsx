@@ -100,7 +100,6 @@ export function EmailTemplatesPage({ title = 'Email templates', tasks, state }: 
             hints={HINTS}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'Text (.txt)',

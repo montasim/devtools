@@ -345,6 +345,7 @@ export async function imagesInPdf(
         throw new ToolError(
             'No images in this PDF',
             'Its pictures may be drawn as shapes. Use PDF to Images to save whole pages.',
+            { tool: 'pdf-to-images' },
         );
     const made = found.map(({ name, data }): MadeFile => {
         const view = new DataView(data.buffer, data.byteOffset);

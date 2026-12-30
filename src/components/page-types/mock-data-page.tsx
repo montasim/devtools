@@ -26,7 +26,6 @@ export function MockDataPage({ title = 'Mock data generator', tasks, state }: Pa
             formResult={<MockDataResult />}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: (csv ? ['CSV'] : ['JSON', 'CSV', 'SQL', 'TypeScript']).map((label) => ({
                     label,
                     onSelect: () => {

@@ -53,7 +53,9 @@ const isJson = (text: string) => {
 
 export function openTable(text: string, chosen: string) {
     if (/^\s*[[{]/.test(text) && isJson(text))
-        throw new ToolError('This is JSON, not CSV', 'Turn it into rows with JSON to CSV first.');
+        throw new ToolError('This is JSON, not CSV', 'Turn it into rows with JSON to CSV first.', {
+            tool: 'json-to-csv',
+        });
     const read = readTable(text, chosen);
     if (read.grid.open)
         throw new ToolError(

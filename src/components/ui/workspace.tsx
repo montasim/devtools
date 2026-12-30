@@ -125,7 +125,7 @@ function BarActions({ children }: Children) {
     return (
         <div
             data-slot="bar-actions"
-            className="flex min-w-[311.5px] items-center gap-2 [&>:last-child]:flex-1 [&>:last-child>:first-child]:flex-1"
+            className="flex min-w-[311.5px] items-center justify-end gap-2"
         >
             {t(children)}
         </div>

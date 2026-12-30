@@ -11,7 +11,7 @@ import { Pane } from '@/components/ui/code';
 import { DropZone } from '@/components/ui/state';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, ZoomControl } from '@/components/ui/workspace';
-import { Button } from '@/components/ui/button';
+import { BackToAll } from '@/components/ui/stage-steps';
 import { useChatResult } from '@/hooks/use-chat-result';
 import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useImageMarks } from '@/hooks/use-image-marks';
@@ -137,6 +137,7 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
     useDroppedFiles(shownState === 'ready' || shownState === 'work', addFiles);
     const downloads = run.status === 'ready' && result ? imageDownloads(id, result, single) : [];
     const chosen = opened !== undefined && result?.files[opened] ? opened : undefined;
+    const among = chosen !== undefined && (result?.files.length ?? 0) > 1;
     const gridded =
         !result?.pair && !result?.shown && (result?.files.length ?? 0) > 1 && chosen === undefined;
     const toggled = canToggle && view === 'original';
@@ -163,10 +164,10 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                 <ToggleGroupItem value="result">{t('Result')}</ToggleGroupItem>
                 <ToggleGroupItem value="original">{markLabel}</ToggleGroupItem>
             </ToggleGroup>
-        ) : chosen !== undefined && (result?.files.length ?? 0) > 1 ? (
-            <Button size="sm" onClick={() => setOpened(undefined)}>
-                {t('All images')}
-            </Button>
+        ) : among ? (
+            <StatusNote>
+                {t('{{a}} of {{b}}', { a: (chosen ?? 0) + 1, b: result?.files.length ?? 0 })}
+            </StatusNote>
         ) : undefined;
     const shownName =
         result?.files.length === 1 ? result.files[0]?.name : result?.files[chosen ?? -1]?.name;
@@ -189,12 +190,12 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
             }
             exactFormats
             settingsFirst
+            marking={toggled}
             takesCode={takesCode}
             fitPercent={fit}
             guide={setup.guide}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: downloads.map((item) => ({
                     label: item.label,
                     onSelect: () => Promise.resolve(item.run()),
@@ -233,6 +234,11 @@ export function ImageToolPage({ id, title, tasks, state }: PageTypeProps & { id:
                                 : t('{{a}} images', { a: result.files.length }))
                         }
                         titleSize="xs"
+                        lead={
+                            among ? (
+                                <BackToAll label="All images" onBack={() => setOpened(undefined)} />
+                            ) : undefined
+                        }
                         actions={actions}
                     >
                         {main}

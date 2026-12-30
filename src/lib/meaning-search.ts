@@ -1,4 +1,5 @@
 import { meaningTexts } from '@/lib/catalog';
+import { hashOf } from '@/lib/meaning-index';
 import { SENTENCE_MODEL } from '@/lib/sentence-model';
 
 export type MeaningHit = { id: string; score: number };
@@ -16,15 +17,10 @@ let seq = 0;
 const waiting = new Map<number, (hits: MeaningHit[]) => void>();
 const TEXTS = meaningTexts();
 
-const hashOf = (text: string) => {
-    let a = 0x811c9dc5;
-    let b = 0x01000193;
-    for (let i = 0; i < text.length; i += 1) {
-        a = Math.imul(a ^ text.charCodeAt(i), 16777619);
-        b = Math.imul(b + text.charCodeAt(i), 2246822519);
-    }
-    return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
-};
+function answerNone() {
+    for (const answer of waiting.values()) answer([]);
+    waiting.clear();
+}
 
 export function startMeaningSearch(events: {
     progress: (done: number, total: number) => void;
@@ -39,8 +35,10 @@ export function startMeaningSearch(events: {
         const reply = event.data;
         if (reply.type === 'progress') events.progress(reply.done, reply.total);
         else if (reply.type === 'ready') events.ready();
-        else if (reply.type === 'error') events.failed(reply.message);
-        else {
+        else if (reply.type === 'error') {
+            answerNone();
+            events.failed(reply.message);
+        } else {
             waiting.get(reply.seq)?.(
                 reply.hits
                     .filter((hit) => hit.score >= MEANING_FLOOR)
@@ -53,6 +51,7 @@ export function startMeaningSearch(events: {
         event.preventDefault();
         worker?.terminate();
         worker = undefined;
+        answerNone();
         events.failed('it stopped unexpectedly');
     };
     const texts = TEXTS.map((item) => item.text);

@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { StripBar } from '@/components/ui/work-card';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection } from '@/components/ui/workspace';
 import type { PdfMarks } from '@/hooks/use-pdf-marks';
@@ -57,6 +58,7 @@ export function PdfRedactDetails({
     };
     const find = () =>
         run(async () => {
+            setNote('Looking through the pages');
             const { findOnPages } = await import('@/tools/pdf/find');
             const found = await findOnPages(doc, query);
             place(
@@ -127,9 +129,10 @@ export function PdfRedactDetails({
                     {t('Clear face marks')}
                 </Button>
             ) : null}
+            {busy ? <StripBar /> : null}
             {note ? (
                 <Text size="xs" tone="muted">
-                    {note}
+                    {t(note)}
                 </Text>
             ) : null}
         </InspectorSection>

@@ -269,7 +269,6 @@ export function LiveTextPage({
             tasks={tasks ?? [{ label: title ?? setup.resultTitle }]}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: dataDownloads(setup.toolId, values, tool?.downloads ?? ['Text'], result).map(
                     (label) => ({
                         label,

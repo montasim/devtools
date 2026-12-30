@@ -119,7 +119,6 @@ export function FilesToolPage({
             hints={setup.filter ? { query: 'name, type or folder' } : undefined}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: downloads.map((item) => ({
                     label: item.label,
                     onSelect: () => Promise.resolve(item.run()),

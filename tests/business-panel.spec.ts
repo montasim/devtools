@@ -116,5 +116,6 @@ test('the invoice panel drives the preview, and Download opens it again', async 
     await page.getByRole('button', { name: 'Hide the side panel' }).click();
     await expect(panel(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await page.getByRole('menuitem').first().click();
     await expect(panel(page).getByLabel('Invoice number')).toBeFocused();
 });

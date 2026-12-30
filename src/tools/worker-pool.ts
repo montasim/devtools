@@ -1,11 +1,12 @@
-import { ToolError, type RunContext } from '@/tools/define';
+import { ToolError, type RunContext, type ToolHelp } from '@/tools/define';
 
 export type WorkerJob = { job: number; tool: string; input: unknown; options: unknown };
 
 export type WorkerReply =
     | { job: number; kind: 'progress'; done: number; total: number }
+    | { job: number; kind: 'stage'; label: string }
     | { job: number; kind: 'done'; result: unknown }
-    | { job: number; kind: 'error'; title: string; detail: string };
+    | { job: number; kind: 'error'; title: string; detail: string; help?: ToolHelp };
 
 type Waiting = {
     message: WorkerJob;
@@ -50,9 +51,13 @@ function listen(slot: Slot) {
             waiting.context.progress(reply.done, reply.total);
             return;
         }
+        if (reply.kind === 'stage') {
+            waiting.context.stage?.(reply.label);
+            return;
+        }
         finish(slot);
         if (reply.kind === 'done') waiting.resolve(reply.result);
-        else waiting.reject(new ToolError(reply.title, reply.detail));
+        else waiting.reject(new ToolError(reply.title, reply.detail, reply.help));
     };
 }
 

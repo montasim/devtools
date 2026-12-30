@@ -132,7 +132,6 @@ export function SignaturePage({
             guide={GUIDE}
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'Web page (.html)',

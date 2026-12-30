@@ -22,20 +22,24 @@ function useShares(first?: PdfDocument, second?: PdfDocument) {
     const [found, setFound] = useState<{
         first: PdfDocument;
         second: PdfDocument;
-        shares: number[];
+        shares?: number[];
     }>();
     useEffect(() => {
         if (!first || !second) return;
         let current = true;
         void comparePdfPages(first, second).then(
             (shares) => current && setFound({ first, second, shares }),
-            () => undefined,
+            () => current && setFound({ first, second }),
         );
         return () => {
             current = false;
         };
     }, [first, second]);
-    return found && found.first === first && found.second === second ? found.shares : undefined;
+    const known = found && found.first === first && found.second === second;
+    return {
+        shares: known ? found.shares : undefined,
+        comparing: Boolean(first && second) && !known,
+    };
 }
 
 export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTypeProps) {
@@ -43,7 +47,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     const docs = usePdfDocuments(opened);
     const [first, second] = docs.map((one) => one?.doc);
     const broken = docs.find((one) => one?.error)?.error;
-    const shares = useShares(first, second);
+    const { shares, comparing } = useShares(first, second);
     const pair: [File, File] | undefined =
         opened[0] && opened[1] ? [opened[0], opened[1]] : undefined;
     const total = first && second ? Math.max(first.numPages, second.numPages) : undefined;
@@ -113,6 +117,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
     };
     return (
         <ToolWorkspace
+            busyWith={comparing ? 'Comparing pages' : undefined}
             guide={{
                 steps: [
                     'Choose both PDFs together, or add them one at a time with the older version first.',
@@ -145,7 +150,6 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             }
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 disabled: !shares,
                 items: [{ label: 'CSV · changed pixels per page', onSelect: downloadComparison }],
             }}

@@ -156,7 +156,6 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
             exactFormats
             mainAction={{
                 label: 'Download',
-                menuLabel: 'Download options',
                 items: [
                     {
                         label: 'PDF (.pdf)',
